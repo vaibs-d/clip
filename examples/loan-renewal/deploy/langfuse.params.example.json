@@ -1,0 +1,16 @@
+[
+  {"ParameterKey":"VpcId","ParameterValue":"vpc-xxxxxxxxxxxxxxxxx"},
+  {"ParameterKey":"SubnetId","ParameterValue":"subnet-xxxxxxxxxxxxxxxxx"},
+  {"ParameterKey":"AppServiceSecurityGroupId","ParameterValue":"sg-xxxxxxxxxxxxxxxxx"},
+  {"ParameterKey":"AssignPublicIp","ParameterValue":"true"},
+  {"ParameterKey":"LangfusePublicKey","ParameterValue":"pk-lf-REPLACE_ME"},
+  {"ParameterKey":"LangfuseSecretKey","ParameterValue":"sk-lf-REPLACE_ME"},
+  {"ParameterKey":"LangfuseSalt","ParameterValue":"REPLACE_ME_openssl_rand_hex_24"},
+  {"ParameterKey":"LangfuseEncryptionKey","ParameterValue":"REPLACE_ME_openssl_rand_hex_32"},
+  {"ParameterKey":"NextAuthSecret","ParameterValue":"REPLACE_ME_openssl_rand_hex_24"},
+  {"ParameterKey":"MinioPassword","ParameterValue":"REPLACE_ME"},
+  {"ParameterKey":"ClickhousePassword","ParameterValue":"REPLACE_ME"},
+  {"ParameterKey":"PostgresPassword","ParameterValue":"REPLACE_ME"},
+  {"ParameterKey":"AdminEmail","ParameterValue":"observability@bbg-credit.local"},
+  {"ParameterKey":"AdminPassword","ParameterValue":"REPLACE_ME"}
+]

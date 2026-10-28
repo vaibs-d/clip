@@ -1,0 +1,34 @@
+flowchart LR
+  RM([RM uploads document pack]) --> SPLIT[plan_extraction<br/>split_pdf + fan-out]
+  SPLIT --> EX[extract_unit<br/>relevance gate then deep extract]
+
+  EX --> AECB[aecb<br/>AECB Credit Report]
+  EX --> SPR[spread<br/>Financial Spread]
+  EX --> ID[id<br/>Trade Licence / ID]
+  EX --> TS[term_sheet<br/>Facility Term Sheet]
+  EX --> RAT[rating<br/>Internal Credit Rating]
+  EX --> CBRB[cbrb<br/>CBRB Bank Borrowings]
+  EX --> NW[networth<br/>Net Worth Statement]
+  EX --> FIN[financials<br/>Audited Financials]
+  EX --> BS[bank_statement<br/>Cashflow / Perfios]
+  EX --> CM[credit_memo<br/>RM Writeup]
+  EX --> SCR[screening<br/>Compliance Pack]
+  EX --> REF[reference_report<br/>Output template]
+
+  AECB --> AECBf["parties[]: score, outstanding,<br/>monthly oblig, active facilities,<br/>defaults, bounced cheques,<br/>worst delinquency bucket"]
+  SPR --> SPRf["P&amp;L: revenue, COS, GP, opex,<br/>EBITDA, EBIT, finance cost, PBT, NP<br/>BS: cash, receivables, inventory,<br/>assets, liabilities + current/leverage ratio"]
+  ID --> IDf["entities[]: legal name, licence no,<br/>expiry, establishment, authority,<br/>signatories"]
+  TS --> TSf["facilities[]: limits/outstanding/proposed<br/>borrowers[], enhancement, fees,<br/>security, covenants, conditions"]
+  RAT --> RATf["rating model, current/proposed rating,<br/>override, IFRS9 stage + provision"]
+  CBRB --> CBRBf["banks, funded/non-funded/total limits,<br/>total outstanding, classification, security"]
+  NW --> NWf["guarantor name, net worth,<br/>assets, liabilities, statement date"]
+  FIN --> FINf["headline financials + margins,<br/>working capital, coverage/debt,<br/>business profile, highlights[],<br/>ageing[], shareholders[], suppliers/customers[]"]
+  BS --> BSf["monthly_activity[]: credits, debits,<br/>returned cheques, closing balance<br/>+ averages, period, totals"]
+  CM --> CMf["narrative: relationship, business,<br/>repayment, rationale, management,<br/>recommendation, risk_drivers[]"]
+  SCR --> SCRf["FIRCO, sanctions, world-check,<br/>blacklist, EMCR, ALOC, probe,<br/>adverse media, legal, RB5, overall"]
+  REF --> REFf["report structure only:<br/>sections[] in order (schema route)"]
+
+  classDef doc fill:#1f2937,stroke:#4b5563,color:#e5e7eb;
+  classDef fld fill:#0f766e,stroke:#134e4a,color:#ecfeff;
+  class AECB,SPR,ID,TS,RAT,CBRB,NW,FIN,BS,CM,SCR,REF doc;
+  class AECBf,SPRf,IDf,TSf,RATf,CBRBf,NWf,FINf,BSf,CMf,SCRf,REFf fld;

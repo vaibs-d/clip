@@ -1,0 +1,5 @@
+# Never bundle customer material or local-only overlays.
+web/_pack/
+web/calibration.local.js
+scratch/
+data/bank.sqlite3

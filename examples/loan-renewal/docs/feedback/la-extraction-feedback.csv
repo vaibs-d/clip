@@ -1,0 +1,24 @@
+section,item,status,comment,reviewer,timestamp,id
+Report gap,Business & Management Narrative,,"Google search + customer feedback.
+Web search (search about borrowing co) + needed for SME as well",,2026-08-21T07:20:18.596Z,reportgap:Business & Management Narrative
+Report gap,Competitors & Market Position,,"Manual process - We can do web search in clip (local competitors, size, industry) - Not applicable in SME",,2026-08-21T07:14:08.794Z,reportgap:Competitors & Market Position
+Report gap,Group Organisation Chart,,"Company has to provide directly. If not available, don't add it - NA",,2026-08-21T06:21:44.575Z,reportgap:Group Organisation Chart
+Report gap,Manager Age / Years / Nationality / Qualification,,Combine with above section - manual/extract from email doc,,2026-08-21T07:22:49.745Z,reportgap:Manager Age / Years / Nationality / Qualification
+Report gap,Per-related-party CBRB Limits & Status,,"CBRB document - if available, populate -else skip",,2026-08-21T06:56:24.327Z,reportgap:Per-related-party CBRB Limits & Status
+Report gap,Related-party Beneficial Owners,,"trade license of related party
+RM prepared letter",,2026-08-21T06:55:30.923Z,reportgap:Related-party Beneficial Owners
+Report gap,Related-party Incorporation Date & Location,,"trade license of related party
+RM prepared letter",,2026-08-21T06:30:56.713Z,reportgap:Related-party Incorporation Date & Location
+Report gap,Shareholding % / Ownership-since Date,,"Check in following order:
+Each company's trade license - use and find their ownership
+Certificate of shareholding/incumbency
+Share certificate",,2026-08-21T06:28:37.573Z,reportgap:Shareholding % / Ownership-since Date
+Report gap,Specific Transaction Request Narrative,,"Eligibility gap, building a narrative from the data extracted from all docs, credit need of customer and create 
+currently docs are uploaded to copilot and we ask copilot to build this section based on approval/rejection 
+client finding, term sheet - read information from all
+Different for SME based on deterministic ",,2026-08-21T07:32:20.023Z,reportgap:Specific Transaction Request Narrative
+Report gap,Top 5 Suppliers (name / country / % / terms),,Buyer Supplier doc (Mustafa),,2026-08-21T06:58:09.958Z,reportgap:Top 5 Suppliers (name / country / % / terms)
+Report gap,Total Staff Count,,Email extraction - manually entered,,2026-08-21T07:24:37.819Z,reportgap:Total Staff Count
+Report section,Header - Header Information,Needs change,"Date of Establishment, Trade License number - Issue data - Trade finance
+Last approval report for renewal (for new to bank - NA)
+Memorandum of Association (MoA) + Power of Attorney docs",,2026-08-21T05:56:46.319Z,trace:Header

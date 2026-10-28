@@ -1,0 +1,210 @@
+# Loan Application (LA) renewal orchestrator - the BBG credit-renewal pipeline.
+#
+# A relationship manager says "start an LA renewal for CIF 884411". The agent
+# resolves the CIF against the archive, opens (or creates) the LA case, collects
+# the required documents (AECB report, financial spread, IDs, plus a reference
+# report that defines the output format), extracts each document with a Bedrock
+# model, filters to the fields the reference report requires, composes a cited
+# final report gated by the grounding check, and - only after human approval -
+# writes the renewal record back to the LA database.
+#
+# Products beyond LA (RBL, TWC) are a product-config addition, not a new agent.
+
+name: loan-renewal
+runtime: python
+entrypoint: src/agent.py
+version: 0.1.0
+owner: bbg-credit
+instructions: >
+  Orchestrate business-banking loan application renewals end to end: intent to
+  document collection to extraction to a cited, human-approved final report.
+  Never write to the LA database without an approval. Never state a financial
+  figure that does not come from an extracted document.
+
+# One global budget covers every handler, and compose_report is the long one: a
+# full pack composes a 45-section report and, if the grounding gate blocks a
+# figure, makes a second model call to repair it. Two Sonnet calls over a large
+# prompt do not fit in 600s, and what a too-small budget produces is not a slow
+# report but no report - the run dies mid-generation and the case ends empty.
+# The cost of the larger number is that a genuinely hung extract unit holds its
+# worker longer before the deadline surfaces it.
+# 2700 (was 1500): the pipeline now runs Sonnet 4.6 for extraction and compose.
+# Sonnet is slower per call than Haiku; the budget must hold a full compose plus
+# a grounding repair pass at Sonnet speed. Pair this with
+# RYA_BEDROCK_READ_TIMEOUT=900 on both ECS services - the botocore default of
+# 300s is what previously killed Sonnet compose mid-generation.
+timeout_seconds: 2700
+
+model:
+  provider: bedrock
+  default: "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+  temperature: 0.2
+  routes:
+    # cheap + deterministic for routing the user's sentence
+    intent:  { model: "us.anthropic.claude-haiku-4-5-20251001-v1:0", temperature: 0.0, max_tokens: 500 }
+    # per-document CLASSIFICATION. Sonnet 4.6, deliberately a stronger model
+    # than the rest of the pipeline: bank UAT (True Jeans / GR Media, Sep 2026)
+    # returned a list of misclassifications - MOL screenshots typed as IDs, VAT
+    # returns as corporate tax, AECB reports unrecognised - and an A/B over the
+    # actual failure documents scored Sonnet 4.6 5/5 vs Haiku 4.5 4/5 at the
+    # same ~5s latency. One small call per file, so neither the compose-route
+    # timeout problem nor meaningful cost applies here.
+    classify: { model: "us.anthropic.claude-sonnet-4-6", temperature: 0.0, max_tokens: 500 }
+    # conversational copilot: answers the RM's free-form questions, guides them
+    # through the renewal process, tells them which documents are still missing,
+    # and explains the CLIP credit maths (DSCR, RORWA, IT%, LTV, ...). Needs
+    # room for a helpful multi-paragraph answer, hence a larger cap than intent.
+    assist:  { model: "us.anthropic.claude-haiku-4-5-20251001-v1:0", temperature: 0.3, max_tokens: 1200 }
+    # case copilot in the Ask panel: answers an analyst's question from this case's
+    # LA cells only, citing a cell address after every figure so the page can link
+    # each one to its boxed source. Sonnet: it has to read a few hundred cells and
+    # keep every figure exact.
+    copilot: { model: "us.anthropic.claude-sonnet-4-6", temperature: 0.1, max_tokens: 4000 }
+    # per-document extraction over PDF document blocks. Sonnet 4.6: bank UAT
+    # flagged incomplete extraction (Financial Highlights, external borrowings,
+    # group exposure figures missing or wrong), and an A/B over a dense AECB
+    # showed Sonnet returning fields Haiku left null (total limit) at ~1.3x
+    # latency. Extraction calls are per-chunk and bounded, so the compose-route
+    # timeout history does not apply. Cap unchanged: a multi-borrower term sheet
+    # plus per-field `_evidence` locators can exceed a smaller budget, which
+    # truncates the JSON mid-object and fails the parse.
+    extract: { model: "us.anthropic.claude-sonnet-4-6", temperature: 0.0, max_tokens: 32000 }
+    # derive the report structure (EVERY section, in order) + required fields
+    # from the reference report. A full LA has ~45 sections, so this needs real
+    # headroom or sections get dropped at derivation time, before compose runs.
+    schema:  { model: "us.anthropic.claude-sonnet-4-6", temperature: 0.0, max_tokens: 8192 }
+    # compose the final cited report - large cap: a full LA has ~45 sections /
+    # ~150 fields plus a conflicts section, and compose emits EVERY section
+    # (blank ones included). 16384: the ARAB co-borrower pack proved 8192 too
+    # small - the report was truncated mid-security-table.
+    #
+    # Sonnet 4.6, restored. The earlier note here rejected Sonnet because a
+    # 45-section report did not return inside botocore's DEFAULT 300s read
+    # timeout and the retries burned the run. That was a default, not a
+    # platform limit: RYA_BEDROCK_READ_TIMEOUT is now 900 on both ECS services
+    # and the job deadline is 2700, so the constraint that forced Haiku is
+    # gone. Sonnet produces materially fewer grounding-gate failures (Haiku
+    # 4.5 printed "VAT Sales AED 8.93 Mn" where the questionnaire states 42.29
+    # and invented a summed AECB total row on the Glazier pack), so fewer
+    # repair passes - some latency cost is bought back. The grounding gate +
+    # repair pass still backstops whatever the model gets wrong.
+    compose: { model: "us.anthropic.claude-sonnet-4-6", temperature: 0.1, max_tokens: 16384 }
+
+memory:
+  type: managed
+  collections: [cases]
+
+tools:
+  - id: archive.lookup_cif
+    description: Look up a CIF in the bank's archive database.
+    permission: allowed
+    input_schema:
+      type: object
+      properties: { cif: { type: string, description: Customer Information File number } }
+      required: [cif]
+
+  - id: la.create_file
+    description: Establish a new customer file in the LA database (new CIF).
+    permission: allowed
+    input_schema:
+      type: object
+      properties:
+        cif: { type: string }
+        customerName: { type: string }
+      required: [cif]
+
+  - id: la.create_renewal
+    description: Open a renewal case (draft) in the LA database for a CIF.
+    permission: allowed
+    input_schema:
+      type: object
+      properties:
+        cif: { type: string }
+        product: { type: string, enum: [LA, RBL, TWC] }
+      required: [cif, product]
+
+  - id: case.save_extraction
+    description: Persist one document's extracted data into the case working file.
+    permission: allowed
+
+  - id: case.load
+    description: Load the full case working file (record + all extractions).
+    permission: allowed
+    input_schema:
+      type: object
+      properties: { cif: { type: string } }
+      required: [cif]
+
+  - id: case.reports
+    description: >
+      List a customer's prior renewal reports (metadata only, newest first).
+      Read-only - exposed to the copilot so it can tell the RM what history exists.
+    permission: read_only
+    input_schema:
+      type: object
+      properties: { cif: { type: string } }
+      required: [cif]
+
+  - id: analysis.get_financial
+    description: >
+      Get persisted financial analysis (spread + financials data) for a case.
+      Read-only - used by the Frontend Financial tab to load extracted data.
+    permission: allowed
+    input_schema:
+      type: object
+      properties:
+        caseId: { type: string, description: Case ID }
+        cif: { type: string, description: Customer Information File number }
+      required: [caseId, cif]
+
+  - id: analysis.get_cashflow
+    description: >
+      Get persisted cashflow analysis (bank statement data) for a case.
+      Read-only - used by the Frontend Cashflow tab to load extracted data.
+    permission: allowed
+    input_schema:
+      type: object
+      properties:
+        caseId: { type: string, description: Case ID }
+        cif: { type: string, description: Customer Information File number }
+      required: [caseId, cif]
+
+  - id: analysis.update_financial
+    description: >
+      Update persisted financial analysis with computed metrics (DSCR, margins, etc).
+      Side-effectful write - allows Frontend to save computed financial analysis.
+    permission: allowed
+    input_schema:
+      type: object
+      properties:
+        caseId: { type: string }
+        cif: { type: string }
+        data: { type: object, description: Financial analysis data (computed metrics) }
+      required: [caseId, cif, data]
+
+  - id: analysis.update_cashflow
+    description: >
+      Update persisted cashflow analysis with computed metrics (monthly grid, DSCR, etc).
+      Side-effectful write - allows Frontend to save computed cashflow analysis.
+    permission: allowed
+    input_schema:
+      type: object
+      properties:
+        caseId: { type: string }
+        cif: { type: string }
+        data: { type: object, description: Cashflow analysis data (monthly grid + metrics) }
+      required: [caseId, cif, data]
+
+  - id: la.update_record
+    description: >
+      Write the final renewal report and data summary to the LA database.
+      The single side-effectful write of the pipeline - always approval-gated.
+    permission: approval_required
+
+triggers:
+  - { id: manual, type: manual, handler: main }
+
+approvals:
+  default: required_for_external_actions
+
+observability: { logs: true, traces: true, audit: true }
