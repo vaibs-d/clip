@@ -1136,8 +1136,16 @@ EXTRACTION_SCHEMAS = {
             # One object per filed return. The LA shows four rolling quarters and
             # the row a quarter lands on is what labels it, so the ORDER of this
             # array carries meaning - see the comment on the `vat` table map.
+            # Sales are the bank's definition - boxes 1a-1g + 4 + 5 - and the model
+            # reads each box as printed; _fix_vat_sales adds them up in code on
+            # save, so `sales_aed` is never a figure the model computed.
             "quarters": {"type": "array", "items": {"type": "object", "properties": {
-                "period": {}, "sales_aed": {}, "standard_rated_sales_aed": {},
+                "period": {},
+                "standard_rated_lines": {"type": "array", "items": {"type": "object",
+                    "properties": {"box": {}, "emirate": {}, "amount_aed": {}}}},
+                "zero_rated_supplies_aed": {}, "exempt_supplies_aed": {},
+                "total_outputs_aed": {},
+                "sales_aed": {}, "standard_rated_sales_aed": {},
                 "payable_tax_aed": {}, "paid_on": {}}}},
             "trn": {},
             "_evidence": {"type": "object"}, "_quotes": {"type": "object"}, "_conf": {"type": "object"},
@@ -2125,13 +2133,22 @@ EXTRACTION_PROMPTS = {
     "vat_returns": "Extract from these filed UAE VAT returns (FTA form VAT 201). Return "
                  "`quarters` as an array with ONE OBJECT PER RETURN / tax period, "
                  "ORDERED OLDEST FIRST, each with the period exactly as the return states "
-                 "it (e.g. '01/06/2025 - 31/08/2025'), the total sales / taxable supplies "
-                 "for that period TAKEN FROM LINE '8 Totals' (all outputs) as `sales_aed`, "
-                 "the line-1 standard-rated supplies amount as `standard_rated_sales_aed` "
-                 "where the return shows it (they differ when zero-rated or exempt "
-                 "supplies exist, and the LA reviewer may reconcile against either), "
-                 "the net payable tax for that period, and the date the "
-                 "tax was paid if the pack shows it. Return the TRN if it is printed. "
+                 "it (e.g. '01/06/2025 - 31/08/2025'), and these output boxes EXACTLY AS "
+                 "PRINTED, each its own field - never add them up: "
+                 "`standard_rated_lines` = one row per standard-rated supplies line "
+                 "1a to 1g (Abu Dhabi, Dubai, Sharjah, Ajman, Umm Al Quwain, Ras Al "
+                 "Khaimah, Fujairah) with `box` ('1a'..'1g'), `emirate` and its "
+                 "`amount_aed` (the supplies amount column, not the VAT column; include "
+                 "lines printed as 0); `zero_rated_supplies_aed` = box 4; "
+                 "`exempt_supplies_aed` = box 5; `total_outputs_aed` = box 8 Totals. "
+                 "Do NOT return `sales_aed` or `standard_rated_sales_aed` - they are "
+                 "worked out from the boxes after extraction (bank rule: sales = 1a-1g "
+                 "+ 4 + 5; reverse charge, imports, adjustments and tourist refunds are "
+                 "not sales). Also return the net payable tax for that period, and "
+                 "`paid_on`: the date the tax was paid as a payment receipt, FTA payment "
+                 "confirmation or bank debit in these pages states it for that period "
+                 "(a receipt on its own still returns its period and `paid_on`). Return "
+                 "the TRN if it is printed. "
                  "Use the figure for THAT return only - never a year-to-date or cumulative "
                  "column, and never add two periods together. If a period shows a "
                  "refundable rather than payable amount, return the payable tax as "
@@ -2967,6 +2984,53 @@ def _period_ym(raw):
     return y, mon
 
 
+def _num_or_none(v):
+    if v is None or isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    t = str(v).strip().replace(",", "")
+    neg = t.startswith("(") and t.endswith(")")
+    t = t.strip("()").strip()
+    try:
+        n = float(t)
+    except ValueError:
+        return None
+    return -n if neg else n
+
+
+def _fix_vat_sales(data):
+    """VAT 'Sales' is the bank's definition, not box 8: standard-rated supplies
+    1a-1g + zero-rated (box 4) + exempt (box 5) (UAT 26-27 Oct, three testers).
+    Box 8 also carries reverse-charge, import and adjustment lines, which are not
+    sales. The model returns each box as printed and this adds them - in code, so
+    the figure is deterministic and the model never computed it. A quarter whose
+    1a-1g lines were not read gets no sales figure rather than box 8."""
+    if not isinstance(data, dict):
+        return
+    qs = data.get("quarters")
+    if not isinstance(qs, list):
+        return
+    for q in qs:
+        if not isinstance(q, dict):
+            continue
+        lines = q.get("standard_rated_lines")
+        amts = [_num_or_none(r.get("amount_aed")) for r in lines if isinstance(r, dict)] \
+            if isinstance(lines, list) else []
+        amts = [a for a in amts if a is not None]
+        if not amts:
+            # Model-supplied totals are not trusted here: the prompt asks only for boxes.
+            q.pop("sales_aed", None)
+            q.pop("standard_rated_sales_aed", None)
+            continue
+        std = sum(amts)
+        z = _num_or_none(q.get("zero_rated_supplies_aed")) or 0.0
+        e = _num_or_none(q.get("exempt_supplies_aed")) or 0.0
+        q["standard_rated_sales_aed"] = round(std, 2)
+        q["sales_aed"] = round(std + z + e, 2)
+        q["_sales_basis"] = "boxes 1a-1g + 4 + 5 as printed, added on save"
+
+
 def _fix_conduct_months(data):
     """The LA has separate 12M and 6M conduct tables keyed on months_covered, and a
     mislabelled window misstates every figure in the row. The model is told to count
@@ -3023,6 +3087,8 @@ async def case_save_extraction(input: dict) -> dict:
               (json.dumps(_merge_schema(input["caseId"], input.get("part"),
                                         input["data"])), input["caseId"]))
     _fix_conduct_months(input.get("data"))
+    if str(input.get("docType") or "").split("#")[0] == "vat_returns":
+        _fix_vat_sales(input.get("data"))
     if DB_URL:
         _exec("INSERT INTO la_extractions (case_id, doc_type, data) VALUES (%s, %s, %s) "
               "ON CONFLICT (case_id, doc_type) DO UPDATE SET data = EXCLUDED.data",
@@ -3273,11 +3339,24 @@ async def la_workbook(input: dict) -> dict:
     # assessment is completed manually by the RM, and a default 'N' reads as a
     # completed assessment nobody performed. A value the reviewer explicitly
     # resolved for one of these cells still gets written.
+    # D20 is skipped: the UTP sheet repeats its 'Criteria Met (Y/N)' header there.
+    # LA!I13 (Credit Policy Breach/Deviation) and LA!E14 (Risk Approval) ship as
+    # 'No' - the same problem: the workbook printed "No" on a case where nobody
+    # had answered (UAT 26 Oct). Rows <= 152 sit at the same address in both
+    # layouts, so these need no translation.
     blank = {"SICR checklist": [f"D{r}" for r in range(11, 30)],
-             "UTP checklist": [f"D{r}" for r in range(8, 35)]}
+             "UTP checklist": [f"D{r}" for r in range(8, 35) if r != 20],
+             "LA": ["I13", "E14"]}
+    # Ownership '% of Shareholding' arrives as a fraction (0.4); the template
+    # formats only E77 as a percent, so E78:E84 printed 0.4 (UAT 26 Oct: E78).
+    percent = {"LA": [f"E{r}" for r in range(77, 85)]}
 
     import sme_la as _la
     tpl_bytes = tpl.read_bytes()
+    # CLIP offers 'Appraised By' (LA!L8) as a dropdown; the bank's template has
+    # none there, so the downloaded workbook lost it (UAT 26 Oct). Added only
+    # where the template has no validation of its own.
+    lists = {"LA": {"L8": _la.LISTS.get("appraised_by") or []}}
     # Which LA release is this template? The values arrive in the section map's
     # (July) addresses; a June template gets them translated, and a cell June does
     # not have (the co-borrower Corporate Tax block) is reported, never written.
@@ -3302,7 +3381,8 @@ async def la_workbook(input: dict) -> dict:
     try:
         out, report = _wb.fill_template(tpl_bytes, values, blank=blank,
                                         anchors=_la.LAYOUTS[layout or _la.TEMPLATE_LAYOUT]["anchors"],
-                                        layout=layout or _la.TEMPLATE_LAYOUT)
+                                        layout=layout or _la.TEMPLATE_LAYOUT,
+                                        percent=percent, lists=lists)
         report["layout"] = layout
         if unmapped:
             report["notInLayout"] = unmapped

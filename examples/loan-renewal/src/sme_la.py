@@ -152,6 +152,10 @@ SHEET_CAM = "CAM"
 # Scheduler. This is the real product axis for SME - NOT the old LA/RBL/TWC
 # enum, which conflated the umbrella process with the products inside it.
 PRODUCT_TYPES = ["TWC", "CREL", "FIGP"]
+# What LA!D5's own dropdown offers (template data validation, UAT 26 Oct 2026:
+# "D5 has 3 options in CLIP against 10 in the template").
+LA_PRODUCT_TYPES = ["FIGP", "CREI", "POS", "TWC", "ABF", "TERM LOAN",
+                    "TWC/CREI", "TWC/CREI/ABF", "TWC/ABF", "CREI/ABF"]
 
 # The SME renewal document set. Keys are docTypes; values are the reviewer-
 # facing label used in citations. Ordered roughly by how much of the LA sheet
@@ -257,13 +261,17 @@ OPTIONAL_DOCS = [
 # deviation and breach catalogues, bank names, countries, free zones, staff
 # rosters) stay in that sheet and are referenced by name, not inlined.
 LISTS = {
+    # List Sheet column AP ("Request type"), all 11 - column E is an older,
+    # shorter copy without the two reschedule types.
     "request_type": ["New", "Renewal", "Renewal/Enhancement",
                      "Mid-Year Enhancement", "New/Additional (RBL Takeover)",
                      "New/Additional (Amal Business Finance Takeover)",
-                     "Renewal/Reduction", "Amendment", "Renewal/Exit"],
-    "product_type": PRODUCT_TYPES,
-    "type_of_la": ["Financial LA", "Non-Financial LA"],
-    "strategy": ["Grow", "Maintain", "Exit"],
+                     "Renewal/Reduction", "Amendment", "Renewal/Exit",
+                     "Renewal/Reschedule", "Reschedule"],
+    "product_type": LA_PRODUCT_TYPES,
+    # LA!G5 and LA!H5 data validations, verbatim and in template order.
+    "type_of_la": ["Non-Financial LA", "Financial LA", "Restructure"],
+    "strategy": ["New", "Hold", "Grow", "Exit"],
     # Vocabularies below transcribed from the bank template's own data
     # validations (dropdown audit, Oct 2026) so every cell that is a dropdown
     # in the human LA is a dropdown here too.
@@ -354,6 +362,8 @@ LISTS = {
     "yes_no": ["Yes", "No"],
     "y_n": ["Y", "N"],
     "met": ["Yes", "No", "NA"],
+    "yes_no_na": ["Yes", "No", "NA"],
+    "crel_availed": ["Under Construction", "Completed", "No", "NA"],
     "new_existing": ["New", "Existing"],
     "internal_external": ["Internal", "External"],
     # The vocabularies below are copied verbatim from the bank template's own
@@ -364,8 +374,7 @@ LISTS = {
                   "5+", "5"],
     # The bank's R-scale as the exposure print states it ("R6 - BUSINESS -
     # SCORE 20-34"). Reviewer picks the grade; never auto-populated.
-    "credit_grade": ["R1", "R2", "R3", "R4", "R5",
-                     "R6", "R7", "R8", "R9", "R10"],
+    "credit_grade": ["R1", "R2", "R3", "R4", "R5", "R6", "S7", "S8", "S9"],
     "restructure_code": ["NA",
                          "NDB01-NON-DISTRESSED RESTRUCTURE SICR",
                          "NDA01-NON-DISTRESSED RESTRUCTURE",
@@ -593,7 +602,7 @@ SECTIONS = [
         _f("G5", "Type of LA", "enum", "manual", "manual", enum="type_of_la"),
         _f("H5", "Strategy", "enum", "manual", "manual",
            enum="strategy",
-           note="Grow, Maintain or Exit - picked from the dropdown, the "
+           note="New, Hold, Grow or Exit - picked from the dropdown, the "
                 "same vocabulary the bank template's List Sheet carries."),
         _f("I5", "Simplified Questionnaire", "flag", "manual", "manual",
            enum="yes_no",
@@ -869,8 +878,8 @@ SECTIONS = [
                 "where no MOL list is in the pack."),
         _f("H53", "Legal Case (collections/remedial confirmation)", "flag",
            "manual", "manual", enum="yes_no"),
-        _f("C54", "CREL availed for real estate", "flag", "manual", "manual",
-           enum="yes_no"),
+        _f("C54", "CREL availed for real estate", "enum", "manual", "manual",
+           enum="crel_availed"),
         _f("H54", "Re-pricing Flag", "flag", "manual", "manual",
            enum="yes_no",
            note="Yes if any product is linked to a floating or bank lending rate."),
@@ -1295,11 +1304,12 @@ SECTIONS = [
                     note="e.g. '01/06/2025 - 31/08/2025'."),
                _col("F", "Sales", "money", "extract", "vat_returns",
                     units="AED",
-                    note="Box 8 totals - the return's own stated turnover. "
-                         "Analysts split between box 8 and box 1 by customer "
-                         "(zero-rated-heavy traders are keyed from box 8), so "
-                         "box 1 standard-rated supplies is only the fallback "
-                         "when box 8 was not readable."),
+                    note="Bank rule (UAT 26-27 Oct): standard-rated supplies "
+                         "1a-1g + zero-rated (box 4) + exempt (box 5). Not box 8, "
+                         "which also carries reverse charge, imports and "
+                         "adjustments. Each box is read as printed and added on "
+                         "save; a quarter whose 1a-1g lines were not read stays "
+                         "blank."),
                _col("G", "Payable Tax", "money", "extract", "vat_returns",
                     units="AED"),
                _col("H", "Paid on", "date", "extract", "vat_returns"),
@@ -1329,6 +1339,12 @@ SECTIONS = [
             "R166:R171", [
         _f("A167", "Receivables as at (date)", "date", "extract",
            "receivables_ageing"),
+        # The single figure the template's "Current Receivables as at ..." line
+        # carries (Jun LA!C157; UAT 27 Oct: "Receivables table - total should
+        # show in Cell C157"). The schedule's own total, as the total column on
+        # row 169 shows it.
+        _f("C167", "Current Receivables - total", "money", "extract",
+           "receivables_ageing", units="AED '000"),
         # The customer's own ageing buckets, left to right, then a Total column
         # straight after the last one (bank, 23 Oct: "ageing days has to follow
         # the format the customer gives in the ageing report"). Row 168 carries
@@ -1648,7 +1664,7 @@ SECTIONS = [
                 "readable; otherwise leave BLANK for manual entry. Never "
                 "default to no-adverse-remarks."),
         _f("C240", "Past Dues - borrower", "flag", "extract",
-           "cmr", enum="yes_no",
+           "cmr", enum="yes_no_na",
            note="As the BBG Customer Monitoring Report states it."),
         _f("D240", "Past Dues - borrower resolution text", "text", "derive",
            "formula",
@@ -1659,7 +1675,7 @@ SECTIONS = [
         _f("F240", "Past Dues - borrower comments", "prose", "manual",
            "manual"),
         _f("C241", "Past Dues - related party / partners / signatories / "
-                   "guarantors", "flag", "extract", "cmr", enum="yes_no",
+                   "guarantors", "flag", "extract", "cmr", enum="yes_no_na",
            note="As the BBG Customer Monitoring Report states it."),
         _f("D241", "Past Dues - related party resolution text", "text",
            "derive", "formula",
@@ -1813,12 +1829,12 @@ SECTIONS = [
         # "Visit done", so writing there overwrote a template label. The
         # representative names already have their home at call_report!B4.
         _f("K280", "VP Visit done", "flag", "manual", "manual",
-           enum="yes_no",
+           enum="yes_no_na",
            note="Manual (bank workshop): the Call Report rarely "
                 "distinguishes a VP visit from the RM's own, so this is "
                 "not auto-filled in phase 1."),
         _f("K281", "Has the visit been recorded in LA", "flag", "manual",
-           "manual", enum="yes_no"),
+           "manual", enum="yes_no_na"),
         # Manual, and specifically NOT the Call Report's date of visit. This
         # block is the VP's visit, and the template proves it: the Call Report
         # Scheduler's VP row reads =IF(ISBLANK(LA!K272),"",LA!K272). The Call

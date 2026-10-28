@@ -255,13 +255,17 @@ class Workbook(object):
 
     # ---- writing ---------------------------------------------------------
 
-    def fill(self, values, allow_overwrite_formula=False, highlight=True):
+    def fill(self, values, allow_overwrite_formula=False, highlight=True,
+             percent=None):
         """values: {sheet name: {address: value}}. Addresses may be merged
         ranges as the section map declares them.
 
         highlight paints every written cell with HIGHLIGHT_RGB (keeping the
         rest of its format - font, borders, number format) so the reviewer can
         see exactly what was populated.
+
+        percent names cells ({sheet: [addr]}) whose numeric value is a fraction
+        to be shown as 0% even where the template row has no percent format.
 
         Returns a report - never a bare success. Every address that did not
         get written says why, because a filler that quietly drops a third of
@@ -278,6 +282,7 @@ class Workbook(object):
                     rep['skipped'].append({'sheet': name, 'addr': a,
                                            'why': 'no sheet by that name in the template'})
                 continue
+            self._percent = set((percent or {}).get(name) or ())
             n, notes = self._fill_sheet(part, cells, allow_overwrite_formula)
             rep['written'] += n
             rep['sheets'][name] = n
@@ -317,6 +322,46 @@ class Workbook(object):
         if cleared:
             self._force_recalc()
         return cleared
+
+    def add_list_validation(self, sheet, addr, items):
+        """Give one cell an in-cell dropdown of `items` when the template has none
+        there (LA!L8 'Appraised By' is a dropdown in CLIP but plain in the bank's
+        template - UAT 26 Oct). Returns True when one was added. Never touches a
+        cell the template already validates, and never writes a list Excel would
+        reject (a literal list is at most 255 characters and cannot hold commas)."""
+        part = self._sheets.get(sheet)
+        items = [str(i).strip() for i in (items or []) if str(i).strip()]
+        literal = ','.join(items)
+        if not part or not items or any(',' in i or '"' in i for i in items) \
+                or len(literal) > 255:
+            return False
+        xml = self._parts[part].decode('utf-8', 'replace')
+        col, row = split_addr(addr)
+        c = col_to_num(col)
+        for sq in re.findall(r'<dataValidation\b[^>]*\bsqref="([^"]+)"', xml):
+            for rng in sq.split():
+                a, _, b = rng.partition(':')
+                c1, r1 = split_addr(a)
+                c2, r2 = split_addr(b) if b else (c1, r1)
+                if col_to_num(c1) <= c <= col_to_num(c2) and r1 <= row <= r2:
+                    return False
+        dv = ('<dataValidation type="list" allowBlank="1" showInputMessage="1" '
+              'showErrorMessage="1" sqref="%s%d"><formula1>"%s"</formula1>'
+              '</dataValidation>' % (col, row, _esc(literal)))
+        m = re.search(r'<dataValidations count="(\d+)"([^>]*)>', xml)
+        if m:
+            xml = xml.replace(m.group(0), '<dataValidations count="%d"%s>'
+                              % (int(m.group(1)) + 1, m.group(2)), 1)
+            xml = xml.replace('</dataValidations>', dv + '</dataValidations>', 1)
+        else:
+            # Schema order: dataValidations sits before hyperlinks / print setup.
+            anchor = re.search(r'<(hyperlinks|printOptions|pageMargins|pageSetup)\b', xml)
+            if not anchor:
+                return False
+            xml = (xml[:anchor.start()] + '<dataValidations count="1">' + dv
+                   + '</dataValidations>' + xml[anchor.start():])
+        self._parts[part] = xml.encode('utf-8')
+        return True
 
     def _fill_sheet(self, part, cells, allow_formula):
         xml = self._parts[part].decode('utf-8', 'replace')
@@ -412,6 +457,8 @@ class Workbook(object):
         return ''.join(p[1] for p in pieces), written, notes
 
     def _cell_xml(self, addr, sidx, val):
+        if addr in getattr(self, '_percent', ()) and _num(val) is not None:
+            sidx = self._pct_style(sidx)
         if getattr(self, '_highlight', False):
             sidx = self._hl_style(sidx)
         s = ' s="%d"' % sidx if sidx is not None else ''
@@ -432,6 +479,43 @@ class Workbook(object):
         # "we found a problem with some content" repair prompt.
         return '<c r="%s"%s t="inlineStr"><is><t xml:space="preserve">%s</t></is></c>' % (
             addr, s, _esc(val))
+
+    # ---- percent styles ----------------------------------------------------
+
+    def _pct_style(self, sidx):
+        """The cellXfs index of 'this cell's own format, shown as 0%'. The
+        template gives only the first row of some % columns a percent format
+        (LA!E77 is 0%, E78:E84 are General), so a share written as 0.4 printed
+        as 0.4 below the first row (UAT 26 Oct: "E78 should show 40%")."""
+        if not hasattr(self, '_pct_map'):
+            self._pct_map = {}
+        key = -1 if sidx is None else sidx
+        if key in self._pct_map:
+            return self._pct_map[key]
+        st = self._parts.get('xl/styles.xml', b'').decode('utf-8', 'replace')
+        xfs = re.search(r'<cellXfs count="(\d+)">(.*?)</cellXfs>', st, re.S)
+        if not xfs:
+            self._pct_map[key] = sidx
+            return sidx
+        count, body = int(xfs.group(1)), xfs.group(2)
+        elems = re.findall(r'<xf\b[^>]*?(?:/>|>.*?</xf>)', body, re.S)
+        src = elems[sidx] if (sidx is not None and sidx < len(elems)) \
+            else (elems[0] if elems else '<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>')
+        if re.search(r'\bnumFmtId="(9|10)"', src):     # already a built-in percent
+            self._pct_map[key] = sidx
+            return sidx
+        head = re.match(r'<xf\b([^>]*?)(/?)>', src)
+        attrs, selfclose = head.group(1), head.group(2)
+        attrs = re.sub(r'\s*numFmtId="[^"]*"', '', attrs)
+        attrs = re.sub(r'\s*applyNumberFormat="[^"]*"', '', attrs)
+        attrs += ' numFmtId="9" applyNumberFormat="1"'
+        clone = '<xf' + attrs + ('/>' if selfclose else
+                                 '>' + src[head.end():src.rfind('</xf>')] + '</xf>')
+        st = st.replace(xfs.group(0), '<cellXfs count="%d">%s%s</cellXfs>'
+                        % (count + 1, body, clone), 1)
+        self._parts['xl/styles.xml'] = st.encode('utf-8')
+        self._pct_map[key] = count
+        return count
 
     # ---- highlight styles --------------------------------------------------
 
@@ -608,12 +692,15 @@ class LayoutMismatch(ValueError):
 
 
 def fill_template(template_bytes, values, allow_overwrite_formula=False,
-                  highlight=True, blank=None, anchors=None, layout=None):
+                  highlight=True, blank=None, anchors=None, layout=None,
+                  percent=None, lists=None):
     """One-shot: template bytes plus {sheet: {addr: value}} -> (bytes, report).
     highlight paints every cell this writer fills so the reviewer can see what
     was populated versus what the template already carried. blank names cells
     whose template default must be emptied ({sheet: [addr]}); a cell also named
-    in values is written, not blanked."""
+    in values is written, not blanked. percent: see Workbook.fill. lists adds a
+    dropdown the template lacks ({sheet: {addr: [items]}}) - never replacing one
+    the template already has."""
     wb = Workbook(template_bytes)
     # Layout first. A template from another LA release accepts every write and
     # puts each value in the wrong row, so nothing is written unless every anchor
@@ -632,6 +719,8 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
     else:
         cleared = 0
     rep = wb.fill(values, allow_overwrite_formula=allow_overwrite_formula,
-                  highlight=highlight)
+                  highlight=highlight, percent=percent)
     rep['blanked'] = cleared
+    rep['dropdowns'] = [s + '!' + a for s, cells in (lists or {}).items()
+                        for a, items in cells.items() if wb.add_list_validation(s, a, items)]
     return wb.to_bytes(), rep
