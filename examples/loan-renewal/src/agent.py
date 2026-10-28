@@ -4060,6 +4060,11 @@ def _classify_schema():
     }
 
 
+# rya.providers.llm._doc_blocks cuts every document name to this many characters
+# before it reaches Converse; _uniq_doc_blocks must judge uniqueness on that cut.
+_DOC_NAME_MAX = 60
+
+
 def _converse_doc(doc, fallback="document"):
     """A copy of `doc` whose name Bedrock Converse will accept.
 
@@ -4089,19 +4094,32 @@ def _uniq_doc_blocks(blocks):
     an email whose attachment has the same sanitised name as the message, or
     two attachments exported under one name (the Avalon Limit Application Form
     failed all three attempts on exactly this). Image blocks carry no name and
-    pass through untouched."""
-    seen, out = {}, []
+    pass through untouched.
+
+    Uniqueness is decided on the name Bedrock actually receives, not the one
+    handed in: the provider cuts names to _DOC_NAME_MAX characters, so two long
+    filenames sharing their first 60 characters - or "<long name> (2)", whose
+    suffix fell past the cut - arrived as the same name and three classify jobs
+    on 27 Oct 2026 failed every attempt. Names are sanitised the way
+    _converse_doc does, compared case-insensitively, and a suffix is fitted
+    inside the limit and re-checked until it is free (a renamed "X (2)" can no
+    longer collide with a block that was already called "X (2)")."""
+    used, out = set(), []
     for b in blocks:
-        if not isinstance(b, dict) or "name" not in b:
+        if not isinstance(b, dict) or "name" not in b \
+                or str(b.get("format") or "").lower() in _IMG_FMTS:
             out.append(b)
             continue
-        name = b["name"] or "document"
-        n = seen.get(name, 0) + 1
-        seen[name] = n
-        if n > 1:
+        base = _converse_doc(b)["name"][:_DOC_NAME_MAX].rstrip() or "document"
+        name, n = base, 1
+        while name.casefold() in used:
+            n += 1
+            suffix = f" ({n})"
+            name = base[:_DOC_NAME_MAX - len(suffix)].rstrip() + suffix
+        used.add(name.casefold())
+        if name != b["name"]:
             b = dict(b)
-            b["name"] = f"{name} ({n})"
-            seen[b["name"]] = 1
+            b["name"] = name
         out.append(b)
     return out
 
