@@ -12941,8 +12941,13 @@ function _xlCellHtml(sec, cell){
     const opts = `<option value=""></option>` + list.map(o =>
       `<option${o === cur ? ' selected' : ''}>${escapeHtml(o)}</option>`).join('')
       + (cur && !list.includes(cur) ? `<option selected>${escapeHtml(cur)}</option>` : '');
-    return `<td class="xc xdd${has ? ' xfill' : ''}"${prov} title="${tip}">${lab}`
-      + `<select class="xsel" onchange="laSheetPut('${escAttr(id)}', this.value)">${opts}</select>${lin}</td>`;
+    // The dropdown cell is part of the keyboard order like any other (UAT 26 Oct:
+    // TAB did not move through the SICR checklist's Y/N answers). Picking a value
+    // keeps focus on this cell across the re-render, so the next Tab / Enter
+    // carries on from here instead of from the top of the page.
+    return `<td class="xc xdd${has ? ' xfill' : ''}"${prov} title="${tip}" data-cid="${escAttr(id)}">${lab}`
+      + `<select class="xsel" onchange="_xlFocus = {id: '${escAttr(id)}', dir: null}; laSheetPut('${escAttr(id)}', this.value)"`
+      + ` onkeydown="laSheetKeyInSelect(event, this)">${opts}</select>${lin}</td>`;
   }
   const disp = has ? _xlDisp(sec, cell, val.v) : '';
   const num = has && (cell.it.ty === 'money' || cell.it.ty === 'number' || cell.it.ty === 'percent');
@@ -12985,7 +12990,8 @@ function laSheetEdit(td, id){
 let _xlPending = null;
 document.addEventListener('pointerdown', e => {
   const td = e.target.closest && e.target.closest('.xc[data-cid]');
-  _xlPending = (td && !td.querySelector('input')) ? td.dataset.cid : null;
+  // A dropdown cell edits through its own select, never the text editor.
+  _xlPending = (td && !td.querySelector('input') && !td.querySelector('select')) ? td.dataset.cid : null;
 }, true);
 function _xlOpenPending(){
   if(!_xlPending) return;
@@ -13033,7 +13039,21 @@ function _xlMove(from, dir){
     // fall off the table edge -> continue to the next/prev cell in document order
     if(!to && tab) to = dir === 'down' ? cells[i + 1] : cells[i - 1];
   }
-  if(to){ to.focus(); to.scrollIntoView({block: 'nearest', inline: 'nearest'}); }
+  if(to) _xlFocusCell(to);
+}
+// Tab / Shift+Tab leave a dropdown cell for the next / previous cell, Enter for
+// the one below - the same moves the grid's other cells make.
+function laSheetKeyInSelect(e, sel){
+  const td = sel.closest('.xc[data-cid]');
+  if(!td) return;
+  if(e.key === 'Tab'){ e.preventDefault(); _xlMove(td, e.shiftKey ? 'prev' : 'next'); }
+  else if(e.key === 'Enter'){ e.preventDefault(); _xlMove(td, 'down'); }
+}
+// Focus a grid cell: a dropdown cell's focus belongs to its select.
+function _xlFocusCell(td){
+  const sel = td.querySelector('select');
+  (sel || td).focus();
+  td.scrollIntoView({block: 'nearest', inline: 'nearest'});
 }
 function laSheetKeyInInput(e, id, inp){
   if(e.key === 'Enter' || e.key === 'Tab'){
@@ -13049,7 +13069,7 @@ function laSheetKeyInInput(e, id, inp){
 function _xlRefocus(id, dir){
   const td = document.querySelector(`.xc[data-cid="${CSS.escape(id)}"]`);
   if(!td) return;
-  if(dir){ td.focus(); _xlMove(td, dir); } else td.focus();
+  if(dir){ _xlFocusCell(td); _xlMove(td, dir); } else _xlFocusCell(td);
 }
 document.addEventListener('keydown', e => {
   const td = e.target.closest && e.target.closest('.xc[data-cid]');
