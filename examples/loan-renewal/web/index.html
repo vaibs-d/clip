@@ -16386,8 +16386,26 @@ let _deriveStack = null;
 // cellValue, so a derived input - a per-row total feeding a ratio - is computed
 // too, and a reviewer's override on an input flows into the result. The guard set
 // stops a formula that references itself, directly or through a chain, from looping.
-function _fxCell(ref, inputs){
-  const hit = addrIndex()[ref];
+// Sheets a formula may read across to. Only the two checklists LA!B10 / E10
+// summarise (UAT 26 Oct: checklist edits must update the LA's SICR / UTP cells);
+// any other sheet - ROA, List Sheet lookups - is still left to Excel.
+const _FX_SHEETS = new Set(['SICR checklist', 'UTP checklist']);
+let _fxSheet = 'LA';         // the sheet an unqualified reference belongs to
+let _addrIndexSh = null;
+function _fxHit(ref, sh){
+  const sheet = sh || _fxSheet || 'LA';
+  if(sheet === 'LA') return addrIndex()[ref];
+  if(!_addrIndexSh){
+    _addrIndexSh = {};
+    for(const sec of LA_SECTIONS) for(const c of secCells(sec)){
+      const k = (sec.s || 'LA') + '!' + c.addr;
+      if(!_addrIndexSh[k]) _addrIndexSh[k] = {sec, cell: c};
+    }
+  }
+  return _addrIndexSh[sheet + '!' + ref];
+}
+function _fxCell(ref, inputs, sh){
+  const hit = _fxHit(ref, sh);
   if(!hit) throw _XL_MISSING;
   const gkey = hit.sec.k + '!' + hit.cell.addr;
   if(_deriveStack && _deriveStack.has(gkey)) throw _XL_MISSING;
@@ -16405,6 +16423,27 @@ function _fxTokenize(s){
   while(i < s.length){
     const c = s[i];
     if(c === ' ' || c === '\t' || c === '\n' || c === '\r'){ i++; continue; }
+    // A sheet prefix: 'SICR checklist'!D11 or ROA!F35. It rides on the ref or
+    // range token that follows; anything else after it is not a reference.
+    const bare = c !== "'" && isA(c) ? /^([A-Za-z_][A-Za-z0-9_]*)!/.exec(s.slice(i)) : null;
+    if(c === "'" || bare){
+      let j, name = '';
+      if(bare){ name = bare[1]; j = i + bare[1].length; }
+      else {
+        j = i + 1;
+        while(j < s.length){
+          if(s[j] === "'"){ if(s[j + 1] === "'"){ name += "'"; j += 2; continue; } j++; break; }
+          name += s[j++];
+        }
+      }
+      if(s[j] !== '!') throw _XL_CALC;
+      const m = /^\$?([A-Za-z]{1,2})\$?([0-9]{1,4})(?::\$?([A-Za-z]{1,2})\$?([0-9]{1,4}))?/.exec(s.slice(j + 1));
+      if(!m) throw _XL_CALC;                 // a column range (B:C) or a name - not modelled
+      const r1 = m[1].toUpperCase() + m[2];
+      t.push(m[3] ? {k: 'range', a: r1, b: m[3].toUpperCase() + m[4], sh: name}
+                  : {k: 'ref', v: r1, sh: name});
+      i = j + 1 + m[0].length; continue;
+    }
     if(c === '"'){
       let j = i + 1, str = '';
       while(j < s.length){
@@ -16486,8 +16525,8 @@ function _fxParse(tokens){
     if(!tk) throw _XL_CALC;
     if(tk.k === 'num') return {t: 'num', v: tk.v};
     if(tk.k === 'str') return {t: 'str', v: tk.v};
-    if(tk.k === 'ref') return {t: 'ref', v: tk.v};
-    if(tk.k === 'range') return {t: 'range', a: tk.a, b: tk.b};
+    if(tk.k === 'ref') return {t: 'ref', v: tk.v, sh: tk.sh};
+    if(tk.k === 'range') return {t: 'range', a: tk.a, b: tk.b, sh: tk.sh};
     if(tk.k === 'op' && tk.v === '('){
       const e = parseExpr(); const c = next();
       if(!c || c.v !== ')') throw _XL_CALC; return e;
@@ -16546,7 +16585,7 @@ function _fxCollect(args, inputs){
   for(const a of args){
     if(a.t === 'range'){
       for(const ref of _fxRangeRefs(a.a, a.b)){
-        try{ nums.push(_fxNum(_fxCell(ref, inputs))); sawValue = true; }
+        try{ nums.push(_fxNum(_fxCell(ref, inputs, a.sh))); sawValue = true; }
         catch(e){ if(e === _XL_MISSING) continue; throw e; }
       }
     } else {
@@ -16560,7 +16599,7 @@ function _fxEval(node, inputs){
   switch(node.t){
     case 'num': return node.v;
     case 'str': return node.v;
-    case 'ref': return _fxCell(node.v, inputs);
+    case 'ref': return _fxCell(node.v, inputs, node.sh);
     case 'range': throw _XL_CALC;   // a bare range is only valid inside a function
     case 'un': {
       const x = _fxNum(_fxEval(node.x, inputs));
@@ -16570,7 +16609,20 @@ function _fxEval(node, inputs){
       const op = node.op;
       if(op === '&') return String(_fxEval(node.l, inputs)) + String(_fxEval(node.r, inputs));
       if(['=', '<>', '<', '>', '<=', '>='].includes(op)){
-        let l = _fxEval(node.l, inputs), r = _fxEval(node.r, inputs);
+        // A blank cell compared with a non-empty text literal is certainly not
+        // equal to it - Excel's answer, and nothing ungrounded is asserted. This
+        // lets =IF(C5="New",...) proceed while C5 is still unanswered.
+        const blankVsText = (side, other) => {
+          try{ return {v: _fxEval(side, inputs)}; }
+          catch(e){
+            if(e === _XL_MISSING && (op === '=' || op === '<>') && other.t === 'str' && other.v !== '')
+              return {blank: true};
+            throw e;
+          }
+        };
+        const L = blankVsText(node.l, node.r), R = blankVsText(node.r, node.l);
+        if(L.blank || R.blank) return op === '<>';
+        let l = L.v, r = R.v;
         if(typeof l === 'number' || typeof r === 'number'){ l = _fxNum(l); r = _fxNum(r); }
         else { l = String(l).toLowerCase(); r = String(r).toLowerCase(); }
         switch(op){
@@ -16628,6 +16680,31 @@ function _fxCall(node, inputs){
     case 'ISBLANK':
       try{ _fxEval(args[0], inputs); return false; }
       catch(e){ if(e === _XL_MISSING) return true; throw e; }
+    case 'COUNTBLANK': case 'COUNTIF': {
+      // Over a range of cells this sheet map models; a cell outside it cannot be
+      // read here, so the whole formula is left to Excel.
+      const a = args[0];
+      if(!a || a.t !== 'range') throw _XL_CALC;
+      let crit = null;
+      if(name === 'COUNTIF'){
+        crit = _fxEval(args[1], inputs);
+        if(typeof crit === 'string' && /^[<>=]/.test(crit.trim())) throw _XL_CALC;   // operator criteria not modelled
+      }
+      let n = 0;
+      for(const ref of _fxRangeRefs(a.a, a.b)){
+        const hit = _fxHit(ref, a.sh);
+        if(!hit) throw _XL_MISSING;
+        const cv = cellValue(hit.sec, hit.cell).v;
+        const blank = cv == null || String(cv).trim() === '';
+        if(name === 'COUNTBLANK'){ if(blank) n++; continue; }
+        if(blank) continue;
+        if(typeof crit === 'number' ? _fxNum(cv) === crit
+           : String(cv).trim().toLowerCase() === String(crit).trim().toLowerCase()) n++;
+      }
+      if(inputs) inputs.push({ref: (a.sh ? "'" + a.sh + "'!" : '') + a.a + ':' + a.b,
+                              label: name === 'COUNTBLANK' ? 'blank answers' : 'answers = ' + crit, v: String(n)});
+      return n;
+    }
   }
   // A function we do not model (COUNTBLANK, COUNTIF, VLOOKUP, EDATE, ...) reaches
   // past what can be grounded here - leave the whole cell to Excel.
@@ -16659,7 +16736,10 @@ function _evalDerive(sec, cell){
     fx = fx.replace(/\{offset\}/g, cell.row - 7);
   if(fx[0] === '=') fx = fx.slice(1);
   fx = fx.replace(/\bLA!/g, '');            // this sheet - strip to a bare ref
-  if(fx.indexOf('!') >= 0) return null;     // any other sheet is left to Excel
+  // Another sheet is left to Excel unless it is one this calculator reads.
+  const others = fx.replace(/'([^']|'')*'!/g, m => _FX_SHEETS.has(m.slice(1, -2).replace(/''/g, "'")) ? '' : '!')
+                   .replace(/"[^"]*"/g, '');
+  if(others.indexOf('!') >= 0) return null;
   if(fx.indexOf('{') >= 0) return null;     // an unresolved placeholder, e.g. {offset}
   if(!fx.trim()) return null;
   // A table derive cell computes only on a row that actually holds data. Some
@@ -16672,6 +16752,8 @@ function _evalDerive(sec, cell){
   if(_deriveStack.has(gkey)) return null;
   _deriveStack.add(gkey);
   const inputs = [];
+  const prevSheet = _fxSheet;
+  _fxSheet = sec.s || 'LA';
   try{
     // A plain two-cell sum whose inputs both read 'Nil' (a CBRB row with no
     // exposure) is 'Nil' too - the External Borrowings totals per party.
@@ -16697,6 +16779,7 @@ function _evalDerive(sec, cell){
   }catch(e){
     return null;   // a missing input or an unsupported construct: leave it blank
   }finally{
+    _fxSheet = prevSheet;
     _deriveStack.delete(gkey);
   }
 }
@@ -18493,15 +18576,48 @@ function startCellEdit(id){
   const cact = row.querySelector('.cact');
   cact.innerHTML = `<button class="editbtn" onclick="cancelCellEdit('${id}')">Cancel</button>`
     + `<button class="pos editbtn" onclick="commitCellEdit('${id}')">Save</button>`;
-  const inp = $('in-' + cssId(id)); if(inp) inp.focus();
+  const inp = $('in-' + cssId(id)); if(!inp) return;
+  // Keyboard like the workbook grid (UAT 26 Oct: "TAB does not move to the next
+  // row" on the SICR checklist): Tab / Shift+Tab save and open the next or
+  // previous answerable row of this section, Enter saves, Escape cancels.
+  inp.addEventListener('keydown', ev => {
+    if(ev.key === 'Tab'){
+      ev.preventDefault();
+      commitCellEdit(id, ev.shiftKey ? -1 : 1);
+    } else if(ev.key === 'Enter' && inp.tagName !== 'TEXTAREA'){
+      ev.preventDefault();
+      commitCellEdit(id);
+    } else if(ev.key === 'Escape'){
+      ev.preventDefault();
+      cancelCellEdit(id);
+    }
+  });
+  inp.focus();
+}
+// The next (dir 1) or previous (dir -1) row of the same section a reviewer can
+// type into: derive cells and cells held by another answer are skipped.
+function _nextEditId(id, dir){
+  const [secKey, addr] = id.split('!');
+  const sec = LA_SECTIONS.find(s => s.k === secKey);
+  if(!sec) return null;
+  const cells = secDisplayCells(sec);
+  let i = cells.findIndex(c => c.addr === addr);
+  if(i < 0) return null;
+  for(i += dir; i >= 0 && i < cells.length; i += dir){
+    const c = cells[i], nid = secKey + '!' + c.addr;
+    if(c.it.kd === 'derive' || _condLock(nid)) continue;
+    return nid;
+  }
+  return null;
 }
 function cancelCellEdit(id){
   if(flow && flow.step === 'calcs'){ renderCalcs(); return; }
   const [secKey] = id.split('!');
   toggleSec(secKey); toggleSec(secKey);        // re-render the open body
 }
-async function commitCellEdit(id){
+async function commitCellEdit(id, move){
   const inp = $('in-' + cssId(id)); if(!inp) return;
+  const nextId = move ? _nextEditId(id, move) : null;
   const value = String(inp.value || '').trim();
   const [secKey, addr] = id.split('!');
   const sec = LA_SECTIONS.find(s => s.k === secKey);
@@ -18513,9 +18629,13 @@ async function commitCellEdit(id){
   // An edit that feeds a template formula or gates other cells (A8, I13, C5)
   // changes values OUTSIDE this section - re-render the whole list so derived
   // cells recompute and dependent dropdowns lock/unlock immediately.
-  if(_drivesOthers(addr)) renderSections();
+  // A checklist answer feeds LA!B10 / E10 through a range, whose inner cells
+  // _drivesOthers (endpoints only) does not list - any edit on those sheets
+  // re-renders everything so the LA's SICR / UTP cells update at once.
+  if(_drivesOthers(addr) || _FX_SHEETS.has(sec.s)) renderSections();
   else { toggleSec(secKey); toggleSec(secKey); }
   renderSectionsMeta();
+  if(nextId) startCellEdit(nextId);
 }
 async function saveGridCell(inp){
   const id = inp.dataset.id;
