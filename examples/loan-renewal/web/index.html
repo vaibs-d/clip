@@ -2868,7 +2868,7 @@ const LA_SECTOR_ACTIVITY = {"FEDERAL GOVERNMENT":"GOVERNMENT","EMIRATE GOVERNMEN
 const LA_SECTIONS = [
   {"k":"header","t":"Cover Summary","sh":"f","rows":"R1:R21","it":[{"a":"L2","l":"Template version","ty":"text","kd":"derive","sr":"formula","n":"Constant for the template release; assert it matches TEMPLATE_VERSION before writing any other cell."},{"a":"A2","l":"Cover title","ty":"text","kd":"derive","sr":"formula","fx":"=\"COVER SUMMARY - \"&A59&\" , CIF#\"&C59"},{"a":"A5","l":"Date","ty":"date","kd":"manual","sr":"manual"},{"a":"B5","l":"LA Ref No.","ty":"text","kd":"fetch","sr":"bank_system","n":"e.g. ER/SME/2026/795. Allocated by the LA workflow."},{"a":"C5","l":"Request Type","ty":"enum","kd":"manual","sr":"manual","e":"request_type","n":"Renewal for this path. Gates SICR/UTP (B10/E10 return 'Not applicable' when New) and the CAM reference check."},{"a":"D5","l":"Product Type","ty":"enum","kd":"manual","sr":"manual","e":"product_type"},{"a":"E5","l":"iBPS Work Item No.","ty":"text","kd":"fetch","sr":"bank_system"},{"a":"F5","l":"PY LA Reference No.","ty":"text","kd":"extract","sr":"la_prior","sr2":"correspondence","n":"e.g. SFR/SME/2025/213. Renewals only. Read from the prior LA itself, the PY LA approval email chain, or the SCC document - never from this year's workflow reference."},{"a":"G5","l":"Type of LA","ty":"enum","kd":"manual","sr":"manual","e":"type_of_la"},{"a":"H5","l":"Strategy","ty":"enum","kd":"manual","sr":"manual","e":"strategy","n":"New, Hold, Grow or Exit - picked from the dropdown, the same vocabulary the bank template's List Sheet carries."},{"a":"I5","l":"Simplified Questionnaire","ty":"flag","kd":"manual","sr":"manual","e":"yes_no","n":"Yes routes the case through the Simplified Questionnaire for TWC renewals instead of the full assessment."},{"a":"L4","l":"Relationship Manager","ty":"enum","kd":"fetch","sr":"bank_system","sr2":"bank_exposure","e":"rm_names"},{"a":"L5","l":"Associate Vice President","ty":"enum","kd":"fetch","sr":"bank_system","e":"rm_names"},{"a":"L6","l":"Vice President","ty":"enum","kd":"fetch","sr":"bank_system","e":"rm_names"},{"a":"A8","l":"Account Restructure","ty":"flag","kd":"manual","sr":"manual","e":"yes_no"},{"a":"B8","l":"Restructure Code","ty":"enum","kd":"manual","sr":"manual","e":"restructure_code"},{"a":"C8","l":"Distress/Non-Distress","ty":"enum","kd":"manual","sr":"manual","e":"distress"},{"a":"D8","l":"IFRS Stage","ty":"enum","kd":"manual","sr":"manual","e":"ifrs_stage"},{"a":"E8","l":"DPD","ty":"number","kd":"extract","sr":"cmr"},{"a":"G8","l":"Big Nudge Ref #","ty":"text","kd":"fetch","sr":"bank_system"},{"a":"H8","l":"Islamic / Conventional","ty":"enum","kd":"manual","sr":"manual","e":"islamic_conventional","n":"Stated in the Previous Year LA (bank annotation). Renewals carry it over; manual for NTB."},{"a":"L8","l":"Appraised By","ty":"enum","kd":"manual","sr":"manual","e":"appraised_by"},{"a":"L9","l":"Supported By","ty":"enum","kd":"manual","sr":"manual","e":"approvers"},{"a":"L10","l":"Approving Authority","ty":"enum","kd":"manual","sr":"manual","e":"approvers"},{"a":"B10","l":"Qualifies under SICR","ty":"enum","kd":"derive","sr":"formula","fx":"=IF(C5=\"New\",\"Not applicable\",IF(OR(COUNTBLANK('SICR checklist'!D11:D13)>0,COUNTBLANK('SICR checklist'!D15:D29)>0),\"kindly fill the SICR checklist\",IF(OR(COUNTIF('SICR checklist'!D11:D13,\"Y\")>0,COUNTIF('SICR checklist'!D15:D29,\"Y\")>0),\"Yes\",\"No\")))","n":"Any single Y across the 3 deferral + 15 wholesale SICR criteria flips this to Yes. Blanks are an error state, not No."},{"a":"E10","l":"Qualifies under UTP","ty":"enum","kd":"derive","sr":"formula","fx":"=IF(C5=\"New\",\"Not applicable\",IF(OR(COUNTBLANK('UTP checklist'!D8:D17)>0,COUNTBLANK('UTP checklist'!D21:D34)>0),\"kindly fill the UTP checklist\",IF(OR(COUNTIF('UTP checklist'!D8:D17,\"Y\")>0,COUNTIF('UTP checklist'!D21:D34,\"Y\")>0),\"Yes\",\"No\")))","n":"Any single Y across the 10 general + 14 wholesale UTP criteria flips this to Yes."},{"a":"B11","l":"SICR Code","ty":"text","kd":"derive","sr":"formula","fx":"=IF(B10=\"YES\",\"SICR-SIGNIFICANT INCREASE IN CREDIT RISK\",\"NA\")"},{"a":"I13","l":"Credit Policy Breach/Deviation for proposed request","ty":"flag","kd":"manual","sr":"manual","e":"yes_no"},{"a":"E14","l":"Risk Approval (for Policy Breaches)","ty":"enum","kd":"manual","sr":"manual","e":"met"},{"a":"L13","l":"Proposed Limit","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=E25"},{"a":"L14","l":"Proposed Security","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=F25"},{"a":"L15","l":"Proposed Clean Exp","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=G25"},{"a":"L16","l":"CL rating","ty":"text","kd":"derive","sr":"formula","fx":"=J59"},{"a":"B21","l":"Expat Risk","ty":"flag","kd":"manual","sr":"manual","e":"yes_no"},{"a":"E21","l":"Overseas Risk","ty":"flag","kd":"manual","sr":"manual","e":"yes_no"},{"a":"H21","l":"Name Lending","ty":"flag","kd":"manual","sr":"manual","e":"yes_no","n":"Bank rule (meeting decision): the bank does not do name lending - the answer is always No. Kept as a manual dropdown so the RM confirms it."}]},
   {"k":"policy_breaches","t":"Credit Policy Breaches and Deviations","sh":"t","rows":"R15:R19","hdr":15,"r0":15,"r1":19,"it":[{"a":"B","l":"Credit Policy Breach","ty":"enum","kd":"manual","sr":"manual","e":"breaches"},{"a":"D","l":"Breach New/Existing","ty":"enum","kd":"manual","sr":"manual","e":"new_existing"},{"a":"E","l":"Risk Approval","ty":"enum","kd":"manual","sr":"manual","e":"met"},{"a":"G","l":"Credit Policy Deviation","ty":"enum","kd":"manual","sr":"manual","e":"deviations"},{"a":"I","l":"Deviation New/Existing","ty":"enum","kd":"manual","sr":"manual","e":"new_existing"}],"n":"Defaults to 'NA - Within policy parameters' when I13 is No. The Credit Tracker carries only the first three breaches (T2:V2), so a fourth or fifth breach is invisible to MIS."},
-  {"k":"facility_snapshot","t":"Facility Snapshot","sh":"f","rows":"R23:R29","it":[{"a":"A25","l":"Approved Limit","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=B25+C25"},{"a":"B25","l":"Approved Security","ty":"money","kd":"extract","sr":"la_prior","sr2":"cmr","u":"AED","n":"As per PY LA (bank, 22 Oct): what last year's LA proposed is what was approved, so this reads the prior LA's Proposed Security. The CMR's tangible figure stands in without one."},{"a":"C25","l":"Approved Clean Exp","ty":"money","kd":"extract","sr":"la_prior","sr2":"cmr","u":"AED","n":"As per PY LA: the prior LA's Proposed Clean Exposure; the CMR's intangible figure stands in."},{"a":"D25","l":"Current Expiry Date","ty":"date","kd":"extract","sr":"la_prior","sr2":"cmr","n":"As per PY LA: the prior LA's Proposed Limit Expiry Date; the CMR's limit expiry stands in."},{"a":"E25","l":"Proposed Limit","ty":"money","kd":"extract","sr":"structure","u":"AED","n":"The structure sheet's Total [Sought] figure, printed as a single number. The bank's own workbook fills this cell and computes the clean split from it."},{"a":"F25","l":"Proposed Security","ty":"money","kd":"extract","sr":"structure","u":"AED"},{"a":"G25","l":"Proposed Clean Exp","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=E25-F25","n":"The structure sheet never prints the clean portion as a figure; the bank's reference workbook computes it as total proposed minus security, as a visible Excel formula."},{"a":"H25","l":"Proposed Limit Expiry Date","ty":"date","kd":"manual","sr":"manual","n":"Drives the Call Report Scheduler's Next Review Date."},{"a":"I25","l":"Pricing Current","ty":"text","kd":"manual","sr":"manual","n":"Free text - pricing wordings vary (e.g. '1% per annum below SME Prime Rate', 'EIBOR + 3%'). MANUAL by meeting decision (8 Oct): approvals often amend pricing after the LA, so the Previous Year LA's proposed pricing is unreliable as a source."},{"a":"K25","l":"Pricing Proposed","ty":"text","kd":"extract","sr":"structure","sr2":"term_sheet","n":"From the Current Year Structure sheet's interest cell (bank annotation). Rates vary by facility; free text, not a dropdown."},{"a":"L25","l":"Credit Grade","ty":"enum","kd":"manual","sr":"manual","e":"credit_grade","n":"Always picked by the reviewer from the R-scale dropdown - no document populates this cell."},{"a":"B26","l":"Approved Security %","ty":"percent","kd":"derive","sr":"formula","fx":"=B25/A25"},{"a":"F26","l":"Proposed Security %","ty":"percent","kd":"derive","sr":"formula","fx":"=F25/E25"},{"a":"A29","l":"OD Limit","ty":"money","kd":"extract","sr":"bank_exposure","u":"AED"},{"a":"B29","l":"Avg Utilization","ty":"money","kd":"extract","sr":"bank_statement","u":"AED"},{"a":"C29","l":"Avg Usable Bal","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=A29-B29"},{"a":"D29","l":"Avg Credit Bal","ty":"money","kd":"extract","sr":"bank_statement","u":"AED","n":"The 12-month RAKBANK average credit balance as the SAS / Perfios analysis sheet states it - not an average computed from monthly closing balances."},{"a":"E29","l":"Avg Cash Margin","ty":"money","kd":"manual","sr":"manual","u":"AED"},{"a":"F29","l":"Total Usable Bal","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=C29+D29+E29"},{"a":"G29","l":"Total O/s","ty":"money","kd":"extract","sr":"bank_exposure","sr2":"bank_system","u":"AED","n":"From the Customer Monitoring Report (bank annotation): sum of ALL outstandings printed there - but only where the print-out states a total as one figure; never arithmetic invented at compose time."},{"a":"H29","l":"Limit Utilization %","ty":"percent","kd":"derive","sr":"formula","fx":"=IFERROR(G29/A25,0)"},{"a":"I29","l":"Current Position","ty":"enum","kd":"manual","sr":"manual","sr2":"bank_system","e":"current_position","n":"e.g. Regular, Irregular. From the Customer Monitoring Report's own wording (bank annotation) - closed past-dues read Regular, open/uncleared read Past due. A position is a status the bank records, not a conclusion to be drawn from a balance."},{"a":"J29","l":"Satisfactory Site/VP Visit Date","ty":"date","kd":"extract","sr":"call_report"},{"a":"K29","l":"Ownership/Signatory Change?","ty":"flag","kd":"manual","sr":"manual","sr2":"bank_exposure","e":"yes_no","n":"The bank's own method is a COMPARISON: the CMR's recorded shareholding against the current Trade Licence. The Call Report's 'Any Change in Ownership / Signatory' answer is read where present; a mismatch between CMR and TL shareholding is the reviewer's cue to override."},{"a":"L29","l":"Legal Case?","ty":"flag","kd":"manual","sr":"manual","e":"yes_no"}]},
+  {"k":"facility_snapshot","t":"Facility Snapshot","sh":"f","rows":"R23:R29","it":[{"a":"A25","l":"Approved Limit","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=B25+C25"},{"a":"B25","l":"Approved Security","ty":"money","kd":"extract","sr":"la_prior","sr2":"cmr","u":"AED","n":"As per PY LA (bank, 22 Oct): what last year's LA proposed is what was approved, so this reads the prior LA's Proposed Security. The CMR's tangible figure stands in without one."},{"a":"C25","l":"Approved Clean Exp","ty":"money","kd":"extract","sr":"la_prior","sr2":"cmr","u":"AED","n":"As per PY LA: the prior LA's Proposed Clean Exposure; the CMR's intangible figure stands in."},{"a":"D25","l":"Current Expiry Date","ty":"date","kd":"extract","sr":"la_prior","sr2":"cmr","n":"As per PY LA: the prior LA's Proposed Limit Expiry Date; the CMR's limit expiry stands in."},{"a":"E25","l":"Proposed Limit","ty":"money","kd":"extract","sr":"structure","u":"AED","n":"The structure sheet's Total [Sought] figure, printed as a single number. The bank's own workbook fills this cell and computes the clean split from it."},{"a":"F25","l":"Proposed Security","ty":"money","kd":"extract","sr":"structure","u":"AED"},{"a":"G25","l":"Proposed Clean Exp","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=E25-F25","n":"The structure sheet never prints the clean portion as a figure; the bank's reference workbook computes it as total proposed minus security, as a visible Excel formula."},{"a":"H25","l":"Proposed Limit Expiry Date","ty":"date","kd":"manual","sr":"manual","n":"Drives the Call Report Scheduler's Next Review Date."},{"a":"I25","l":"Pricing Current","ty":"text","kd":"manual","sr":"manual","n":"Free text - pricing wordings vary (e.g. '1% per annum below SME Prime Rate', 'EIBOR + 3%'). MANUAL by meeting decision (8 Oct): approvals often amend pricing after the LA, so the Previous Year LA's proposed pricing is unreliable as a source."},{"a":"K25","l":"Pricing Proposed","ty":"text","kd":"extract","sr":"structure","sr2":"term_sheet","n":"From the Current Year Structure sheet's interest cell (bank annotation). Rates vary by facility; free text, not a dropdown."},{"a":"L25","l":"Credit Grade","ty":"enum","kd":"manual","sr":"manual","e":"credit_grade","n":"Always picked by the reviewer from the R-scale dropdown - no document populates this cell."},{"a":"B26","l":"Approved Security %","ty":"percent","kd":"derive","sr":"formula","fx":"=B25/A25"},{"a":"F26","l":"Proposed Security %","ty":"percent","kd":"derive","sr":"formula","fx":"=F25/E25"},{"a":"A29","l":"OD Limit","ty":"money","kd":"extract","sr":"bank_exposure","u":"AED"},{"a":"B29","l":"Avg Utilization","ty":"money","kd":"extract","sr":"bank_statement","u":"AED"},{"a":"C29","l":"Avg Usable Bal","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=A29-B29"},{"a":"D29","l":"Avg Credit Bal","ty":"money","kd":"extract","sr":"bank_statement","u":"AED","n":"The SAS's printed Total Average Balance - the 6-month SAS, else the 12-month one - added across the SAS's workbooks when the accounts overflow into a second (UAT 27 Oct, Nuwan 3c). Never an average computed from monthly closing balances."},{"a":"E29","l":"Avg Cash Margin","ty":"money","kd":"manual","sr":"manual","u":"AED"},{"a":"F29","l":"Total Usable Bal","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=C29+D29+E29"},{"a":"G29","l":"Total O/s","ty":"money","kd":"extract","sr":"bank_exposure","sr2":"bank_system","u":"AED","n":"From the Customer Monitoring Report (bank annotation): sum of ALL outstandings printed there - but only where the print-out states a total as one figure; never arithmetic invented at compose time."},{"a":"H29","l":"Limit Utilization %","ty":"percent","kd":"derive","sr":"formula","fx":"=IFERROR(G29/A25,0)"},{"a":"I29","l":"Current Position","ty":"enum","kd":"manual","sr":"manual","sr2":"bank_system","e":"current_position","n":"e.g. Regular, Irregular. From the Customer Monitoring Report's own wording (bank annotation) - closed past-dues read Regular, open/uncleared read Past due. A position is a status the bank records, not a conclusion to be drawn from a balance."},{"a":"J29","l":"Satisfactory Site/VP Visit Date","ty":"date","kd":"extract","sr":"call_report"},{"a":"K29","l":"Ownership/Signatory Change?","ty":"flag","kd":"manual","sr":"manual","sr2":"bank_exposure","e":"yes_no","n":"The bank's own method is a COMPARISON: the CMR's recorded shareholding against the current Trade Licence. The Call Report's 'Any Change in Ownership / Signatory' answer is read where present; a mismatch between CMR and TL shareholding is the reviewer's cue to override."},{"a":"L29","l":"Legal Case?","ty":"flag","kd":"manual","sr":"manual","e":"yes_no"}]},
   {"k":"group_exposure","t":"Group Exposure Details","sh":"t","rows":"R31:R44","hdr":33,"r0":34,"r1":43,"tr":44,"it":[{"a":"A","l":"Facility / Product Type","ty":"text","kd":"derive","sr":"formula","n":"Fixed ladder: SME, CREL, ABF, Term Loan/Finance, RBL/RIF, Mortgage/Home Finance, Auto Loan/Finance, Credit card, Leverage Loan/Finance, FIGP. Rows are positional - do not reorder or the Total and CAM references break."},{"a":"B","l":"Borrowing entity Clean","ty":"money","kd":"extract","sr":"bank_exposure","u":"AED","n":"From the Customer Monitoring Report (bank annotation). Figures in the CMR limit details print in AED 000. ABF split rule: EMI tenor under 2 years -> 50% of total O/s clean; 2 years on -> 70% clean (vehicle depreciation). Term loans and RBL/RIF are fully clean; mortgage is fully secured. Credit cards: the LIMIT, primary card only, every status except CLSB counts."},{"a":"C","l":"Borrowing entity Security","ty":"money","kd":"extract","sr":"bank_exposure","u":"AED","n":"CMR limit details - the tangible/security figure. ABF complement of the clean split above."},{"a":"D","l":"Borrowing entity Total","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=+C{row}+B{row}"},{"a":"E","l":"Borrowing entity Regular?","ty":"flag","kd":"extract","sr":"bank_exposure","e":"yes_no","n":"Per the CMR's conduct wording for this product's accounts - never inferred from a balance."},{"a":"F","l":"Related entity Clean","ty":"money","kd":"extract","sr":"bank_exposure","u":"AED","n":"From the related parties' own CMR / BBG reports, cumulative across all shareholders and related CIFs. Shareholder credit cards land here, not on the borrowing entity."},{"a":"G","l":"Related entity Security","ty":"money","kd":"extract","sr":"bank_exposure","u":"AED"},{"a":"H","l":"Related entity Total","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=+G{row}+F{row}"},{"a":"I","l":"Related entity Regular?","ty":"flag","kd":"extract","sr":"bank_exposure","e":"yes_no"},{"a":"J","l":"Group Clean","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=+F{row}+B{row}"},{"a":"K","l":"Group Security","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=+G{row}+C{row}"},{"a":"L","l":"Group Total","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=+K{row}+J{row}"}],"n":"Total row 44 sums B34:B43 etc, EXCEPT J44 which is =SUM(J34:J41) and silently omits Leverage and FIGP. Transcribed as-is - do not 'fix' it, the CAM and Credit Tracker reconcile against the template's own number."},
   {"k":"exposure_summary","t":"Group and Clean Exposure Summary","sh":"f","rows":"R45:R55","it":[{"a":"C45","l":"Details on Group Exposure","ty":"prose","kd":"manual","sr":"manual","n":"Account numbers for group ABF and credit card lines."},{"a":"B48","l":"RAKBANK Group Exposure","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=L44"},{"a":"B49","l":"RAKBANK Clean Exposure","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=J44"},{"a":"E48","l":"Total Other Bank Clean Exposure","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=I224"},{"a":"E49","l":"No of banks (other)","ty":"number","kd":"manual","sr":"manual"},{"a":"E51","l":"Clean Exposure as % of 12 Months CTO","ty":"percent","kd":"derive","sr":"formula","fx":"=IFERROR(ROUNDUP((G25/1000)/B107,2),\"-\")","n":"POLICY GATE: must not exceed 20% of annualised CTO per the Credit Underwriting Approach Checklist."},{"a":"G51","l":"Clean Exposure as % of 6 Months CTO","ty":"percent","kd":"derive","sr":"formula","fx":"=IFERROR(ROUNDUP((G25/1000)/B126,2),\"-\")"},{"a":"C53","l":"Number of Employees","ty":"text","kd":"extract","sr":"mol","sr2":"wps","n":"Shown as 'Borrower: n; Branch: n; Co-Borrower: n' - the number of employees on each party's own MOL list, the borrower's branch establishments counted separately (bank, 23 Oct). The WPS / proof-of-staff list stands in where no MOL list is in the pack."},{"a":"H53","l":"Legal Case (collections/remedial confirmation)","ty":"flag","kd":"manual","sr":"manual","e":"yes_no"},{"a":"C54","l":"CREL availed for real estate","ty":"enum","kd":"manual","sr":"manual","e":"crel_availed"},{"a":"H54","l":"Re-pricing Flag","ty":"flag","kd":"manual","sr":"manual","e":"yes_no","n":"Yes if any product is linked to a floating or bank lending rate."},{"a":"C55","l":"Real Estate Code","ty":"enum","kd":"manual","sr":"manual","e":"real_estate_code"}]},
   {"k":"profile","t":"Profile","sh":"t","rows":"R57:R63","hdr":58,"r0":59,"r1":63,"it":[{"a":"A","l":"Customer Name","ty":"text","kd":"extract","sr":"trade_licence"},{"a":"C","l":"CIF#","ty":"text","kd":"extract","sr":"cmr","n":"The BBG / CRM report states it (bank annotation) when no system feed is wired."},{"a":"D","l":"Constitution","ty":"enum","kd":"manual","sr":"manual","e":"constitution","n":"LLC, FZE, Sole-proprietor, ... FZE and Sole-proprietor change how CAM computes related-party RBL exposure."},{"a":"E","l":"Emirate","ty":"enum","kd":"extract","sr":"trade_licence","e":"emirates"},{"a":"F","l":"Name of the FZ","ty":"enum","kd":"extract","sr":"trade_licence","e":"free_zones"},{"a":"G","l":"Date of est.","ty":"date","kd":"extract","sr":"trade_licence"},{"a":"H","l":"Banking Relation since","ty":"date","kd":"extract","sr":"la_prior","sr2":"bank_exposure","n":"Previous Year LA first (bank annotation); otherwise the CIF Opened Date as the BBG Customer Monitoring Report states it - never an account-opening or licence date."},{"a":"I","l":"Borrowing/Financing Relation since","ty":"date","kd":"extract","sr":"la_prior","n":"From the Previous Year LA's same cell (meeting decision 8 Oct): a 1-2 month disbursement drift is acceptable; do not re-derive from account history."},{"a":"J","l":"CL rating","ty":"text","kd":"extract","sr":"spread","sr2":"rating","e":"cl_rating","n":"From the MRA sheet, filled for the borrower row and each co-borrower row that has its own MRA. Credit Lens output is the fallback when no MRA is in the pack."},{"a":"K","l":"Credit Grade","ty":"enum","kd":"manual","sr":"manual","e":"credit_grade","n":"Always picked by the reviewer - never auto-populated."},{"a":"L","l":"Borrower / Co-borrower","ty":"enum","kd":"manual","sr":"manual","e":"borrower_role","n":"Row 59 is the borrower. Rows 60-63 are co-borrowers, each with its own trade licence, CBRB and personal AECB."}],"n":"Up to 5 parties. Every downstream sheet keys off row 59 for the primary borrower."},
@@ -14301,8 +14301,46 @@ function _nickEntity(nick){
   }
   return 99;
 }
+// The bank's own conduct workbook: RAKBANK's 'BANK STATEMENT ANALYSIS Format',
+// the 'Standard Account Statement' print, or a file the RM named SAS. Read off its
+// Summary sheet, a unit is the analyst's consolidated figure whatever its name.
+function _isSasRow(r){
+  return !!r && (r._summ === true
+    || /bank\s*statement\s*analysis|standard\s*account\s*statement|\bsas\b/i.test(String(r._file || '')));
+}
+// An SAS row's account label as the analyst wrote it, less the party word some
+// workbooks put in front ('Borrower RAKBANK, AED'): the party heads its own block.
+function _sasLabel(r){
+  return String((r && r.bank_name) || '').replace(/^\s*(co[\s-]*borrower|borrower)\b[\s:,\-]*/i, '')
+    .replace(/\s+/g, ' ').trim();
+}
 function _conductGrouped(arr, ex, months){
   if(!Array.isArray(arr)) return arr;
+  // SAS present: the conduct tables are the SAS and nothing else (UAT 27 Oct:
+  // Pradeep 14, Nuwan 3k/3l, Lalitha 10, Mustufa 5/6). Every other document only
+  // added rows the analyst's sheet does not have - Perfios' NBF row in a 12-month
+  // table whose SAS is RAKBANK only, a Perfios 'Emirates Islamic' CTO of 46.18M in
+  // the 6-month table, Perfios' 12-month RAK CTO and inward return over the SAS's
+  // - and grouping by bank folded the SAS's own accounts together ('ADCB AED' and
+  // 'ADCB USD', three 'DU_RAK_...' accounts, 'Borrower RAKBANK, AED' and '... USD')
+  // and renamed them. So each SAS account is its own row under its own label, in
+  // the workbook's order, a continuation workbook ('... 06M 2', when the accounts
+  // overflow the first) after the main one. 6-month rows composed from the 12-month
+  // SAS's M-O-M sheet (_mom_basis) stand in only where no 6-month SAS was read.
+  const sasMode = arr.some(_isSasRow);
+  if(sasMode){
+    let win = arr.filter(r => _isSasRow(r) && (months == null || _eqVal(r.months_covered, months)));
+    if(win.some(r => !r._mom_basis)) win = win.filter(r => !r._mom_basis);
+    const fk = r => {
+      const base = String(r._file || '').split(/[\\/]/).pop().replace(/\.[a-z0-9]+$/i, '').trim();
+      const m = base.match(/^(.*?)\s+(\d{1,2})$/);
+      return m ? [m[1], +m[2]] : [base, 1];
+    };
+    const part = r => +((String(r._chunk || '').match(/#part(\d+)/) || [])[1] || 0);
+    arr = win.map((r, i) => ({r, i, f: fk(r)})).sort((a, b) =>
+      a.f[0].localeCompare(b.f[0]) || a.f[1] - b.f[1] || (b.r._summ ? 1 : 0) - (a.r._summ ? 1 : 0)
+      || part(a.r) - part(b.r) || a.i - b.i).map(x => x.r);
+  }
   const pick = {};
   // Numbered accounts first, so an un-numbered row of the same bank can find its
   // account. Banks with no numbered account are unaffected.
@@ -14322,7 +14360,7 @@ function _conductGrouped(arr, ex, months){
   const nicks = [...new Set(arr.filter(r => r && r.average_balance_aed != null && r.bank_name
                               && !KNOWN[_bankTag(r.bank_name)] && norm(r.bank_name).length >= 6)
                            .map(r => String(r.bank_name).trim()))];
-  if(nicks.length){
+  if(nicks.length && !sasMode){
     arr = arr.map(r => {
       if(!r || r.average_balance_aed != null || !KNOWN[_bankTag(r.bank_name)]) return r;
       const f = norm(r._file);
@@ -14349,7 +14387,8 @@ function _conductGrouped(arr, ex, months){
     // turnover) it repeats - the same account, two reports - and a row matching
     // neither is the bank's aggregate and is dropped rather than seated as a
     // third account.
-    if(!acct && numbered[role + '|' + bank]){
+    if(sasMode) key = role + '|' + _sasLabel(r).toUpperCase();
+    if(!sasMode && !acct && numbered[role + '|' + bank]){
       const near = (a, b) => a != null && b != null && isFinite(+a) && isFinite(+b) && +b !== 0
                              && Math.abs(+a - +b) / Math.abs(+b) <= 0.01;
       const home = numbered[role + '|' + bank].find(k2 =>
@@ -14406,7 +14445,7 @@ function _conductGrouped(arr, ex, months){
   const coborrower = entities[1] || 'Co-borrower';
   // The analysts order each block RAKBANK first, then the other banks by their
   // credit turnover, largest first - the order the reviewer reads significance in.
-  const keysInOrder = keys => keys.slice().sort((a, b) => {
+  const keysInOrder = keys => sasMode ? keys : keys.slice().sort((a, b) => {
     const ta = a.split('|')[1].split('#')[0], tb = b.split('|')[1].split('#')[0];
     const ra = ta === 'RAKBANK' ? 1 : 0, rb = tb === 'RAKBANK' ? 1 : 0;
     if(ra !== rb) return rb - ra;
@@ -14438,6 +14477,7 @@ function _conductGrouped(arr, ex, months){
   // AED') and the analyst's LA carries that label verbatim, so it is kept; any
   // other wording falls back to the canonical bank tag.
   const rowLabel = (r, tag) => {
+    if(sasMode) return _jointLabel(r, _sasLabel(r));
     const raw = String(r.bank_name || '').trim();
     return /^[A-Z]{2,6}\s+(AED|USD|EUR|GBP)(\s+\d{1,2})?$/i.test(raw) ? raw.toUpperCase() : _jointLabel(r, tag);
   };
@@ -15910,6 +15950,56 @@ function _knownFact(sec, cell){
               cite: _cite('bank_exposure', 'related_parties'),
               note: "Related CIFs: the borrower's exposure report's related parties, plus each guarantor's / related entity's own CIF."};
     }
+    case 'facility_snapshot!D29': {
+      // Avg Credit Balance is the SAS's own printed 'Total Average Balance'. A pack
+      // with more than eight accounts carries the SAS as two workbooks ('... 06M' and
+      // its continuation '... 06M 2'), each printing the total of its own accounts,
+      // and the cell took whichever one merged first (UAT 27 Oct, Nuwan 3c). So the
+      // totals of every workbook of the window are added here - workbooks whose
+      // accounts overlap are versions of one SAS, and only the newest counts. The
+      // 6-month SAS is read first (the window both UAT packs were checked against),
+      // the 12-month one where no 6-month SAS was read. A workbook whose total was not
+      // read stands in with the sum of its own accounts' printed averages.
+      const raw = (state && state.rawExtractions) || {};
+      const num = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(f) ? f : null; };
+      const files = {};
+      for(const k of Object.keys(raw)){
+        if(!/^bank_statement(#|$)/.test(k)) continue;
+        const p = raw[k] || {};
+        if(/^(guarantor|corp_guarantor|related)$/i.test(String(p._party || ''))) continue;
+        const summ = /\bsheet\b[^,;]*\bsummary\b/i.test(String(p._pages || ''));
+        if(!_isSasRow({_file: p._file, _summ: summ})) continue;
+        const rows = (Array.isArray(p.conduct_by_bank) ? p.conduct_by_bank : []).filter(r => r && !r._mom_basis);
+        const fid = String(p._fileId || p._file || k);
+        const g = files[fid] = files[fid] || {file: p._file, fileId: p._fileId, chunk: k, pages: p._pages,
+                                               months: null, total: null, labels: {}, fd: _fileDateKey(p._file)};
+        const n = Number(p.number_of_months) || Number((rows.find(r => r.months_covered) || {}).months_covered) || null;
+        if(n && g.months == null) g.months = n;
+        const t = num(p.average_closing_balance_aed);
+        if(t != null && (g.total == null || summ)){ g.total = t; g.chunk = k; g.pages = p._pages; }
+        for(const r of rows){
+          const lk = _sasLabel(r).toUpperCase(), ab = num(r.average_balance_aed);
+          if(lk && ab != null && (!(lk in g.labels) || summ)) g.labels[lk] = ab;
+        }
+      }
+      for(const w of [6, 12]){
+        const cands = Object.values(files).filter(g => g.months === w && (g.total != null || Object.keys(g.labels).length))
+          .sort((a, b) => String(b.fd).localeCompare(String(a.fd)));
+        const kept = [];
+        for(const g of cands)
+          if(!kept.some(h => Object.keys(g.labels).some(l => l in h.labels))) kept.push(g);
+        if(!kept.length) continue;
+        const parts = kept.map(g => g.total != null ? g.total : Object.values(g.labels).reduce((s, v) => s + v, 0));
+        const v = parts.reduce((s, x) => s + x, 0);
+        const names = kept.map(g => String(g.file || '').split(/[\\/]/).pop());
+        return {v, from: 'bank_statement', field: 'average_closing_balance_aed', raw: v,
+                cite: {chunk: kept[0].chunk, file: kept[0].file, fileId: kept[0].fileId, pages: kept[0].pages},
+                note: (kept.length > 1 ? 'Sum of the Total Average Balance printed on each ' + w + '-month SAS workbook ('
+                       + names.join(' + ') + ')' : 'Total Average Balance printed on the ' + w + '-month SAS (' + names[0] + ')')
+                      + (kept.some(g => g.total == null) ? '; a workbook whose total was not read adds its accounts\' printed averages.' : '.')};
+      }
+      return null;
+    }
     case 'facility_snapshot!A29': {
       // OD limit as the Customer Exposure Report prints it (bank, 22 Oct).
       const d = _exDoc(ex, 'bank_exposure');
@@ -16017,10 +16107,22 @@ function _knownFact(sec, cell){
         if(v && v.cite && v.cite.chunk){ chunk = String(v.cite.chunk); break; }
       }
       let part = chunk && raw[chunk] && Number(raw[chunk].number_of_months) === months ? raw[chunk] : null;
+      // A 6-month table composed from the 12-month SAS's M-O-M sheet (Lalitha 11)
+      // states its own six months on the row; no 6-month document exists to read.
+      if(!part && !twelve){
+        const sas6 = Object.entries(raw).some(([k, v]) => /^bank_statement(#|$)/.test(k) && v
+          && Number(v.number_of_months) === 6 && _isSasRow({_file: v._file}));
+        for(const [k, v] of Object.entries(raw)){
+          if(sas6 || !/^bank_statement(#|$)/.test(k) || !v || !Array.isArray(v.conduct_by_bank)) continue;
+          const r = v.conduct_by_bank.find(x => x && x._mom_basis && x.period_from && x.period_to);
+          if(r){ chunk = k; part = Object.assign({}, v, {period_from: r.period_from, period_to: r.period_to}); break; }
+        }
+      }
       if(!part){
         const cands = Object.entries(raw).filter(([k, v]) => /^bank_statement(#|$)/.test(k) && v
           && Number(v.number_of_months) === months && v.period_from && v.period_to);
-        cands.sort((a, b) => (/analysis/i.test(String(b[1]._file || '')) - /analysis/i.test(String(a[1]._file || '')))
+        cands.sort((a, b) => (_isSasRow({_file: b[1]._file}) - _isSasRow({_file: a[1]._file}))
+          || (/analysis/i.test(String(b[1]._file || '')) - /analysis/i.test(String(a[1]._file || '')))
           || String(b[1].period_to).localeCompare(String(a[1].period_to)));
         if(cands.length){ chunk = cands[0][0]; part = cands[0][1]; }
       }

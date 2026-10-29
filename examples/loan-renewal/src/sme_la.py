@@ -755,9 +755,10 @@ SECTIONS = [
            formula="=A29-B29"),
         _f("D29", "Avg Credit Bal", "money", "extract", "bank_statement",
            units="AED",
-           note="The 12-month RAKBANK average credit balance as the SAS / "
-                "Perfios analysis sheet states it - not an average computed "
-                "from monthly closing balances."),
+           note="The SAS's printed Total Average Balance - the 6-month SAS, "
+                "else the 12-month one - added across the SAS's workbooks when "
+                "the accounts overflow into a second (UAT 27 Oct, Nuwan 3c). "
+                "Never an average computed from monthly closing balances."),
         _f("E29", "Avg Cash Margin", "money", "manual", "manual",
            units="AED"),
         _f("F29", "Total Usable Bal", "money", "derive", "formula",
