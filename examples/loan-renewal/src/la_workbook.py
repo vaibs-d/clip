@@ -342,18 +342,52 @@ class Workbook(object):
                     out[c] = int(st.group(1))
         return out
 
-    def add_list_validation(self, sheet, addr, items):
+    def add_list_column(self, sheet, col, items):
+        """Store `items` down one column of a (hidden) list sheet, from row 1, and
+        return the absolute range a validation can point at - or None when the
+        sheet is missing or the column is already used. A literal dropdown is
+        capped at 255 characters, so a roster like the 150 RM names (LA!L4-L6,
+        UAT 29 Oct) needs its list stored in the workbook. Never highlighted:
+        nobody reads this column, it only feeds the dropdown."""
+        part = self._sheets.get(sheet)
+        items = [str(i).strip() for i in (items or []) if str(i).strip()]
+        if not part or not items:
+            return None
+        xml = self._parts[part].decode('utf-8', 'replace')
+        if re.search(r'<c\b[^>]*\br="' + re.escape(col) + r'\d+"', xml):
+            return None
+        keep = (getattr(self, '_highlight', False), getattr(self, '_percent', set()))
+        self._highlight, self._percent = False, set()
+        try:
+            n, _ = self._fill_sheet(part, {'%s%d' % (col, i + 1): v
+                                           for i, v in enumerate(items)}, False,
+                                    grow=True)
+        finally:
+            self._highlight, self._percent = keep
+        if n != len(items):
+            return None
+        return "'%s'!$%s$1:$%s$%d" % (sheet.replace("'", "''"), col, col, len(items))
+
+    def add_list_validation(self, sheet, addr, items, formula=None):
         """Give one cell an in-cell dropdown of `items` when the template has none
         there (LA!L8 'Appraised By' is a dropdown in CLIP but plain in the bank's
         template - UAT 26 Oct). Returns True when one was added. Never touches a
         cell the template already validates, and never writes a list Excel would
-        reject (a literal list is at most 255 characters and cannot hold commas)."""
+        reject (a literal list is at most 255 characters and cannot hold commas).
+        formula, when given, is the list source instead of `items` - a range or
+        an IF over ranges, as the template's own B8:D8 dropdowns use."""
         part = self._sheets.get(sheet)
         items = [str(i).strip() for i in (items or []) if str(i).strip()]
         literal = ','.join(items)
-        if not part or not items or any(',' in i or '"' in i for i in items) \
+        if formula:
+            if not part or len(formula) > 255:
+                return False
+            source = _esc(formula)
+        elif not part or not items or any(',' in i or '"' in i for i in items) \
                 or len(literal) > 255:
             return False
+        else:
+            source = '"%s"' % _esc(literal)
         xml = self._parts[part].decode('utf-8', 'replace')
         col, row = split_addr(addr)
         c = col_to_num(col)
@@ -365,8 +399,8 @@ class Workbook(object):
                 if col_to_num(c1) <= c <= col_to_num(c2) and r1 <= row <= r2:
                     return False
         dv = ('<dataValidation type="list" allowBlank="1" showInputMessage="1" '
-              'showErrorMessage="1" sqref="%s%d"><formula1>"%s"</formula1>'
-              '</dataValidation>' % (col, row, _esc(literal)))
+              'showErrorMessage="1" sqref="%s%d"><formula1>%s</formula1>'
+              '</dataValidation>' % (col, row, source))
         m = re.search(r'<dataValidations count="(\d+)"([^>]*)>', xml)
         if m:
             xml = xml.replace(m.group(0), '<dataValidations count="%d"%s>'
@@ -738,14 +772,17 @@ class LayoutMismatch(ValueError):
 
 def fill_template(template_bytes, values, allow_overwrite_formula=False,
                   highlight=True, blank=None, anchors=None, layout=None,
-                  percent=None, lists=None, grow_sheets=None):
+                  percent=None, lists=None, grow_sheets=None, list_columns=None):
     """One-shot: template bytes plus {sheet: {addr: value}} -> (bytes, report).
     highlight paints every cell this writer fills so the reviewer can see what
     was populated versus what the template already carried. blank names cells
     whose template default must be emptied ({sheet: [addr]}); a cell also named
     in values is written, not blanked. percent: see Workbook.fill. lists adds a
     dropdown the template lacks ({sheet: {addr: [items]}}) - never replacing one
-    the template already has."""
+    the template already has. A lists entry may instead be a formula string; any
+    {name} in it is replaced by the range list_columns stored for that name
+    (list_columns: {name: (sheet, column, [items])}). A formula naming a column
+    that could not be stored is skipped, never written half-resolved."""
     wb = Workbook(template_bytes)
     # Layout first. A template from another LA release accepts every write and
     # puts each value in the wrong row, so nothing is written unless every anchor
@@ -766,6 +803,22 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
     rep = wb.fill(values, allow_overwrite_formula=allow_overwrite_formula,
                   highlight=highlight, percent=percent, grow_sheets=grow_sheets)
     rep['blanked'] = cleared
-    rep['dropdowns'] = [s + '!' + a for s, cells in (lists or {}).items()
-                        for a, items in cells.items() if wb.add_list_validation(s, a, items)]
+    ranges = {}
+    for name, (lsheet, lcol, litems) in (list_columns or {}).items():
+        rng = wb.add_list_column(lsheet, lcol, litems)
+        if rng:
+            ranges[name] = rng
+    rep['dropdowns'] = []
+    for s, cells in (lists or {}).items():
+        for a, items in cells.items():
+            if isinstance(items, str):
+                try:
+                    f = items.format(**ranges)
+                except (KeyError, IndexError, ValueError):
+                    continue
+                ok = wb.add_list_validation(s, a, None, formula=f)
+            else:
+                ok = wb.add_list_validation(s, a, items)
+            if ok:
+                rep['dropdowns'].append(s + '!' + a)
     return wb.to_bytes(), rep

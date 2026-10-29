@@ -302,9 +302,10 @@ LISTS = {
                      "Meera P Ramachandran", "Mustafa Mohammad",
                      "Pradeep Nambiar", "Reshma Rajan", "Sreejith M S Nair",
                      "Fatima Ibrahim Azizallah"],
-    # List Sheet column Z - the RM / AVP / VP roster the template's own
-    # dropdowns point at.
-    "rm_names": [
+    # List Sheet column Z ('RM/ARM') - the roster the template's own dropdowns
+    # point at. Sorted A-Z (closed at the end of the literal) because the bank
+    # asked for the L4-L6 names "sorted in order" (UAT 29 Oct, Brightway).
+    "rm_names": sorted([
         "Abhishek Kumar", "Abhishek Sharma", "Abir Shrikant Shirgaonker",
         "Ankit Lohia", "Ajeet Singh Tomer", "Alphin Joseph",
         "Amaresh Kumar Rai", "Ambika Oberoi", "Amjad Chaudhary", "Amna Akram",
@@ -359,6 +360,31 @@ LISTS = {
         "Chrishantha Kurukulasuriya Fernando", "Alexander Joseph Thomas",
         "Sajith Rajendran", "Rajeev Baskaran", "Belal Yousry Mostafa",
         "Saed Jamil Mahmoud Alabsi", "Mohammad Imran", "Vinesh Kumar"],
+        key=str.casefold),
+    # List Sheet column AA ('VP/AVP') and AB ('EVP & Head'), sorted the same
+    # way. L5 / L6 offer these when K5 / K6 name an AVP, VP or EVP.
+    "vp_names": sorted([
+        "Anurag Misra", "Easwar Natraj Raghu", "Kartik Balasubramanian",
+        "Nidhin Raj", "Vinay Gupta", "Yingna Chen", "Zahir Abbas",
+        "Badusha Abdulsalam", "Amaresh Kumar Rai",
+        "Sayooj Thenammackel Nazarudeen", "Ramit Raj Sushil Kumar Kapoor",
+        "Nitesh Agarwal", "Tarik Abdelrahman Abdalla Ahmed"],
+        key=str.casefold),
+    "evp_names": sorted(["Lalatendu Mohanty", "Emad Ahmed", "Vinay Nair",
+                         "Vishal Shah"], key=str.casefold),
+    # The designation dropdowns beside the names, verbatim from the template's
+    # own validations: K4:K5, K6 (same list, "& Head" without "-TWC") and K8.
+    # K9:K10 carry no list in the template.
+    "rm_designation": ["Relationship Manager", "Relationship Officer",
+                       "Associate Vice President", "Vice President",
+                       "Executive Vice President & Head-TWC",
+                       "Managing Director"],
+    "vp_designation": ["Relationship Manager", "Relationship Officer",
+                       "Associate Vice President", "Vice President",
+                       "Executive Vice President & Head",
+                       "Managing Director"],
+    "credit_designation": ["Assistant Manager", "Credit Analyst",
+                           "Sr. Credit Analyst"],
     "ifrs_stage": ["NA", "Stage1", "Stage2", "Stage3"],
     "distress": ["NA", "Distress", "Non-Distress"],
     "yes_no": ["Yes", "No"],
@@ -614,12 +640,26 @@ SECTIONS = [
         # wording. Left `manual` in kind because the AVP and VP above it are not on
         # any document and the reviewer confirms the trio together, but naming the
         # source stops the one name the pack does state being retyped from it.
+        # K4:K6 hold the designation the template prints beside each name and
+        # lets the RM change from its dropdown (UAT 29 Oct, Brightway: "K4-K6 to
+        # be made available on the CLIP Platform"). Left blank, the template's
+        # own label (Relationship Manager / AVP / VP) stays in the file. The
+        # name list offered in L follows the designation picked in K.
+        _f("K4", "Designation (Relationship Manager)", "enum", "manual",
+           "manual", enum="rm_designation",
+           note="Blank keeps the template's 'Relationship Manager'."),
+        _f("K5", "Designation (Associate Vice President)", "enum", "manual",
+           "manual", enum="rm_designation",
+           note="Blank keeps the template's 'Associate Vice President'."),
+        _f("K6", "Designation (Vice President)", "enum", "manual", "manual",
+           enum="vp_designation",
+           note="Blank keeps the template's 'Vice President'."),
         _f("L4", "Relationship Manager", "enum", "manual", "bank_system",
            alt_source="bank_exposure", enum="rm_names"),
         _f("L5", "Associate Vice President", "enum", "manual", "bank_system",
-           enum="rm_names"),
+           enum="vp_names"),
         _f("L6", "Vice President", "enum", "manual", "bank_system",
-           enum="rm_names"),
+           enum="vp_names"),
         _f("A8", "Account Restructure", "flag", "manual", "manual",
            enum="yes_no"),
         _f("B8", "Restructure Code", "enum", "manual", "manual",
@@ -633,6 +673,15 @@ SECTIONS = [
            enum="islamic_conventional",
            note="Stated in the Previous Year LA (bank annotation). Renewals "
                 "carry it over; manual for NTB."),
+        # K8:K10, the designation of the appraiser / supporter / approver
+        # beside the J8:J10 labels (UAT 29 Oct, Brightway: "The K8-K10 section is
+        # to be added to the CLIP Platform"). The template's only list here is
+        # K8's; K9 and K10 are free text in the template, so they are here too.
+        _f("K8", "Designation (Appraised By)", "enum", "manual", "manual",
+           enum="credit_designation"),
+        _f("K9", "Designation (Supported By)", "text", "manual", "manual"),
+        _f("K10", "Designation (Approving Authority)", "text", "manual",
+           "manual"),
         _f("L8", "Appraised By", "enum", "manual", "manual",
            enum="appraised_by"),
         _f("L9", "Supported By", "enum", "manual", "manual",
