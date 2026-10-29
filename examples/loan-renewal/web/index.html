@@ -9382,7 +9382,7 @@ const LA_TABLE_MAP = {
     // wants. prefer:true: the AECB parties array always answers with more rows
     // (every related individual), which outvoted the checklist on row count and
     // seated the bureau's copied limit=outstanding figures over the real split.
-    {doc:'cbrb', arr:'entities', dedupe:{path:'name', prefer:'exposure'}, prefer:true, rosterOnly:'name',
+    {doc:'cbrb', arr:'entities', dedupe:{path:'name', prefer:'exposure'}, prefer:true, rosterOnly:'name', keepBorrowing:'name',
       requireAny:['funded_limit_aed','funded_outstanding_aed','non_funded_limit_aed',
                   'non_funded_outstanding_aed','number_of_banks','classification'],
       sort:{path:'name', by:'party_role'},
@@ -9522,7 +9522,14 @@ const LA_TABLE_MAP = {
   // Column F is the bank's sales definition (UAT 26-27 Oct): standard-rated
   // 1a-1g + zero-rated (box 4) + exempt (box 5), added up server-side on save
   // from the boxes as printed (agent._fix_vat_sales). Box 8 is no longer used.
-  vat: {doc:'vat_returns', arr:'quarters', sort:{path:'period'},
+  // ownFirst: the block is ONE party's returns, the borrower's when the pack holds
+  // any. A joint pack holds the co-borrower's returns for the same quarters, and
+  // the period dedupe seated Bluedot's Nov-Jan quarter (3,401,247) in the
+  // borrower's row where Brightway's own return prints 8,450,882 (UAT 29 Oct,
+  // Brightway 143); the co-borrower's quarters are listed in the VAT comment
+  // (vat_variance!A164) instead. A pack whose only returns are the co-borrower's
+  // (the borrower files under it) keeps them here, as before.
+  vat: {doc:'vat_returns', arr:'quarters', sort:{path:'period'}, ownFirst:'sales_aed',
     dedupe:{path:'period', by:'period'}, tail:4,
     cols:{E:{path:'period', xf:'vat_period'}, F:{path:'sales_aed'},
           G:{path:'payable_tax_aed'}, H:{path:'paid_on', xf:'excel_date'}}},
@@ -14118,6 +14125,12 @@ function _tabRowsRaw(tab, ex){
     arr = arr.filter(r => !(r && typeof r === 'object')
       || !(/^(guarantor|corp_guarantor|related)$/.test(r._party || '') || (tab.ownParty && r._party === 'coborrower'))
       || (_bnKey && _nameKey(_dig(r, 'entity_name') || '') === _bnKey));
+  // ownFirst: the co-borrowers' rows only when no other row states the named
+  // figure (LA_TABLE_MAP.vat).
+  if(tab.ownFirst && Array.isArray(arr)){
+    const own = arr.filter(r => !(r && typeof r === 'object' && r._party === 'coborrower'));
+    if(own.some(r => r && typeof r === 'object' && !_rowEmpty(_dig(r, tab.ownFirst)))) arr = own;
+  }
   // requireAny: a row that states none of these figures has nothing to show in
   // this table. A per-party CBRB check that found NO record still yields an entity
   // row with every amount null; the analyst's LA leaves such parties out.
@@ -14131,7 +14144,7 @@ function _tabRowsRaw(tab, ex){
     const it = flow.intake || {};
     const names = [flow.declaredName, (typeof caseName === 'function' && caseName()) || '']
       .concat(['coBorrowerNames','guarantorNames','corpGuarantorNames','relatedPartyNames']
-        .flatMap(k => String(it[k] || '').split(/[;\n]/).concat(_rosterNames(k))));
+        .flatMap(k => String(it[k] || '').split(/[;\n]/).concat(_rosterNames(k), _rosterCifs(k).map(_cifName))));
     for(const tl of Object.keys(ex).filter(k => k === 'trade_licence' || k === 'id')){
       const d = _exDoc(ex, tl);
       for(const el of (d.partners || d.individuals || []))
@@ -14142,6 +14155,9 @@ function _tabRowsRaw(tab, ex){
     const known = v => {
       const k = _nameKey(v); if(!k) return false;
       if(keys.some(w => w === k)) return true;
+      // The same words one typo apart is the same company (_coNameNear): the RM
+      // declared "Enviromental" and the CBRB prints "ENVIRONMENTAL" (UAT 29 Oct, Brightway).
+      if(names.some(n => _coNameNear(v, n))) return true;
       // A COMPANY matches by exact name only: "<Group> Star Building Contracting"
       // is not "<Group> Contracting LLC", however much they share. People may be
       // written in a different word order by different prints, so they match on
@@ -14171,8 +14187,14 @@ function _tabRowsRaw(tab, ex){
       return !(has('term_loans') && !has('facilities'));
     });
   }
+  // keepBorrowing: the borrower's and a declared co-borrower's own row stays even
+  // when its print states no figure - a joint case's External Borrowings without
+  // the co-borrower reads as if it had none (UAT 29 Oct, Brightway 171: Bluedot's
+  // CBRB row was read with every amount blank and the row vanished). The blank
+  // cells are left for the RM; nothing is defaulted.
   if(tab.requireAny)
     arr = arr.filter(el => _noRecordRow(el)
+      || (tab.keepBorrowing && _isBorrowingParty(_dig(el, tab.keepBorrowing)))
       || tab.requireAny.some(p => { const v = _dig(el, p); return v != null && v !== ''; }));
   if(tab.filter){
     const f = tab.filter;
@@ -14214,10 +14236,16 @@ function _tabRowsRaw(tab, ex){
     // split, and a CIF-typed entry resolved to its name.
     for(const n of _rosterNames('coBorrowerNames'))
       if(n && _nameKey(n)) want.push(_nameKey(n));
+    // UAT 29 Oct (Brightway A75): the co-borrower was declared "Enviromental" and its
+    // licence prints "ENVIRONMENTAL", so the exact-name rule kept the borrower's
+    // owners only. A near spelling of a declared co-borrower, or the name the
+    // bank's own print gives its declared CIF, counts as exact.
+    const cobN = _rosterNames('coBorrowerNames').concat(_rosterCifs('coBorrowerNames').map(_cifName)).filter(Boolean);
+    const isCob = n => !!_nameKey(n || '') && cobN.some(c => _nameKey(c) === _nameKey(n) || _coNameNear(n, c));
     if(want.length){
       // Exact entity names win outright: when the borrower's own licence is in the
       // pack, its branch licence ("<borrower> - UAQ Branch") must not add owners.
-      const exact = arr.filter(el => want.indexOf(_nameKey(_dig(el, 'entity_name') || '')) >= 0);
+      const exact = arr.filter(el => want.indexOf(_nameKey(_dig(el, 'entity_name') || '')) >= 0 || isCob(_dig(el, 'entity_name')));
       arr = exact.length ? exact : arr.filter(el => {
         const k = _nameKey(_dig(el, 'entity_name') || '');
         return k && want.some(w => k === w || k.indexOf(w) >= 0 || w.indexOf(k) >= 0);
@@ -14257,7 +14285,7 @@ function _tabRowsRaw(tab, ex){
       const out = [], used = new Set();
       for(const e of ents){
         const ek = _nameKey(e);
-        const mine = arr.filter((el, i) => !used.has(i) && (() => { const k = _nameKey(_dig(el, 'entity_name') || ''); return k && (k === ek || k.indexOf(ek) >= 0 || ek.indexOf(k) >= 0); })());
+        const mine = arr.filter((el, i) => !used.has(i) && (() => { const k = _nameKey(_dig(el, 'entity_name') || ''); return k && (k === ek || k.indexOf(ek) >= 0 || ek.indexOf(k) >= 0 || _coNameNear(_dig(el, 'entity_name'), e)); })());
         if(!mine.length) continue;
         out.push({name: e, _label: true, _party: 'borrower'});
         mine.forEach(el => { used.add(arr.indexOf(el)); out.push(el); });
@@ -14301,10 +14329,21 @@ function _tabRowsRaw(tab, ex){
       // The borrower first, then the people (partners, signatories, guarantors),
       // then the co-borrower and related companies - the order the analysts'
       // own LAs list the CBRB parties in; declared entity order breaks ties.
-      const ROLE = {'Borrower': 0, 'Partner': 1, 'Signatory': 1, 'Related party': 1, 'Co-borrower': 2, 'Related entity': 3};
+      // Ranked by the relationship the C column prints (the Declare step's roles
+      // first): ranked on the CBRB's own wording, a declared co-borrower the
+      // print calls a related entity sorted among the related companies and fell
+      // off the ten-row band (UAT 29 Oct, Brightway 171).
+      const ROLE = {'Borrower': 0, 'Partner': 1, 'Signatory': 1, 'Related party': 1, 'Co-borrower': 2, 'Related entity': 3, 'Related': 3};
       const ord = _entityOrder(ex).map(_nameKey);
       const rank = el => {
-        const rel = _xf(String(_dig(el, 'relationship') || 'borrower'), 'cbrb_relationship', el, ex);
+        const rel = _xf(String(_dig(el, 'relationship') || 'borrower'), 'declared_relationship', el, ex);
+        // A declared corporate guarantor backs this facility: it seats ahead of the
+        // other related companies when the band cannot hold every party (Brightway's
+        // pack screens fourteen; National Polystyrene, a corporate guarantor the
+        // bank asked to see, fell off - UAT 29 Oct, Brightway 171).
+        if(rel === 'Related' && _rosterNames('corpGuarantorNames').some(g => {
+          const n = String(_dig(el, tab.sort.path) || ''); const a = _nameKey(g), b = _nameKey(n);
+          return !!a && !!b && (a === b || _coNameNear(g, n)); })) return 2.5;
         return rel in ROLE ? ROLE[rel] : 4;
       };
       const eo = el => { const i = ord.indexOf(_nameKey(_dig(el, tab.sort.path))); return i >= 0 ? i : 999; };
@@ -14370,7 +14409,7 @@ function _tabRowsRaw(tab, ex){
     // its seat only when it names that subject. Rows from files with no
     // recorded subject are kept as before.
     arr = arr.filter(r => !(r && typeof r === 'object' && r._subject && !/%/.test(String(r._subject)))
-      || _nameMatch(_dig(r, 'name'), r._subject));
+      || _nameMatch(_dig(r, 'name'), r._subject) || _coNameNear(_dig(r, 'name'), r._subject));
     // Rows carry the party their file was classified under: the borrower's
     // licence seats row 59, the co-borrowers' the rows below, and an untagged
     // one only after those. Stable, so declared entity order still breaks ties.
@@ -14382,13 +14421,28 @@ function _tabRowsRaw(tab, ex){
     // licence tagged shared or untagged) no longer seats as a co-borrower.
     const cobK = _rosterNames('coBorrowerNames').map(_nameKey).filter(Boolean);
     if(cobK.length){
-      const bk = _nameKey((typeof caseName === 'function' && caseName()) || (flow && flow.declaredName) || '');
+      const bName = (typeof caseName === 'function' && caseName()) || (flow && flow.declaredName) || '';
+      const bk = _nameKey(bName);
+      // UAT 29 Oct (Brightway): "Section 57 (Profile) is to cover only the borrower
+      // and co-borrower". The classifier tagged two sister companies' licences
+      // (same owner) as the borrower's, and the tag alone seated them in rows 60-61
+      // ahead of the declared co-borrower. A row now seats when it NAMES the
+      // borrower or a declared co-borrower - the declared spelling, a near spelling
+      // of it, or the name the bank's own print gives a co-borrower's declared CIF.
+      // The party tag only decides for a role no row names, so a licence spelt
+      // unlike the declaration still seats rather than leaving the row empty.
+      const cobN = _rosterNames('coBorrowerNames')
+        .concat(_rosterCifs('coBorrowerNames').map(_cifName)).filter(Boolean);
+      const nm = r => String(_dig(r, 'name') || '');
+      const isB = r => { const k = _nameKey(nm(r)); return !!k && !!bk && (k === bk || _coNameNear(nm(r), bName)); };
+      const isC = r => { const k = _nameKey(nm(r)); return !!k && (cobK.includes(k) || cobN.some(n => _nameKey(n) === k || _coNameNear(nm(r), n))); };
+      const obj = arr.filter(r => r && typeof r === 'object');
+      const anyB = obj.some(isB), anyC = obj.some(isC);
       arr = arr.filter(r => {
         if(!(r && typeof r === 'object')) return true;
+        if(isB(r) || isC(r)) return true;
         const p = String(r._party || '');
-        if(p === 'borrower' || p === 'coborrower') return true;
-        const k = _nameKey(_dig(r, 'name') || '');
-        return !!k && (k === bk || cobK.includes(k));
+        return (p === 'borrower' && !anyB) || (p === 'coborrower' && !anyC);
       });
     }
   }
@@ -14537,6 +14591,43 @@ function _tokNear(a, b){
     skipped = true; j++;
   }
   return true;
+}
+// One company under two spellings: the same words, each at most one typo apart
+// (the _tokNear rule). The RM declared "Bluedot Enviromental Cleaning Services
+// LLC" while its licence prints "ENVIRONMENTAL", and the exact-key match kept
+// the declared co-borrower out of Profile row 60 (UAT 29 Oct, Brightway A60).
+// Same word count and at least two words, so a group's sister companies sharing
+// most of a name stay apart.
+function _coNameNear(a, b){
+  const ka = _nameKey(a), kb = _nameKey(b);
+  if(!ka || !kb) return false;
+  if(ka === kb) return true;
+  const ta = _nameTokens(a), tb = _nameTokens(b);
+  if(ta.length < 2 || ta.length !== tb.length) return false;
+  const used = new Set();
+  return ta.every(t => {
+    const i = tb.findIndex((u, j) => !used.has(j) && _tokNear(t, u));
+    if(i < 0) return false;
+    used.add(i);
+    return true;
+  });
+}
+// Is this name the case's borrower or one of its DECLARED co-borrowers (the
+// declared spelling, a near spelling, or the name the bank's own print gives a
+// co-borrower's declared CIF)? A branch is not its head office.
+function _isBorrowingParty(n){
+  const k = _nameKey(n || '');
+  if(!k || /\bbranch\b|\bbr\b/i.test(String(n))) return false;
+  const bName = (typeof caseName === 'function' && caseName()) || (flow && flow.declaredName) || '';
+  const names = [bName].concat(_rosterNames('coBorrowerNames'), _rosterCifs('coBorrowerNames').map(_cifName)).filter(Boolean);
+  return names.some(x => { const h = _nameKey(x); return !!h && (h === k || h.indexOf(k) === 0 || k.indexOf(h) === 0 || _coNameNear(n, x)); });
+}
+// A declared co-borrower under any of the spellings _isBorrowingParty accepts.
+function _isDeclaredCoBorrower(n){
+  const k = _nameKey(n || '');
+  if(!k) return false;
+  const names = _rosterNames('coBorrowerNames').concat(_rosterCifs('coBorrowerNames').map(_cifName)).filter(Boolean);
+  return names.some(x => _nameKey(x) === k || _coNameNear(n, x));
 }
 function _filledScore(obj){
   let n = 0;
@@ -15032,6 +15123,11 @@ function _xf(v, xf, row, ex){
       // A margin the extractor reports in PERCENT POINTS (9.55 meaning 9.55%),
       // written into a cell the sheet formats as a percentage - the sheet wants
       // the fraction. Always divides: 0.25 here means 0.25%, not 25%.
+      // Two margins in one cell ("7%/ 9%": a joint case's prior LA printed one per
+      // entity) are not one number: stripping the separators read "79" and C87
+      // showed 79% (UAT 29 Oct, Brightway 87-88). Nothing is written; the reviewer
+      // keys the margin.
+      if(typeof v !== 'number' && (s.match(/\d+(?:\.\d+)?\s*%/g) || []).length > 1) return '';
       const n = typeof v === 'number' ? v : parseFloat(s.replace(/[^0-9.\-]/g, ''));
       if(!isFinite(n)) return v;
       return n / 100;
@@ -15126,7 +15222,16 @@ function _xf(v, xf, row, ex){
       // the analyst's LA says Partner - same person, the bank's word for it.
       const t = s.toLowerCase();
       if(/signator/.test(t) && !/shareholder|owner|partner|proprietor/.test(t)) return 'Signatory';
-      if(/shareholder|owner|manager|director|proprietor|partner/.test(t)) return 'Partner';
+      // A manager or director who holds no share is not a Partner: the licence
+      // names S G I Capital the 100% owner and the two individuals its Managers,
+      // and both printed as Partner (UAT 29 Oct, Brightway C79). Nothing is returned
+      // so the row's own shareholding decides (partner_if_share), else the reviewer
+      // picks from the dropdown, which holds no Manager value.
+      if(/manager|director/.test(t) && !/shareholder|owner|proprietor|partner/.test(t)){
+        const pct = parseFloat(row && row.shareholding_pct);
+        return isFinite(pct) && pct > 0 ? 'Partner' : '';
+      }
+      if(/shareholder|owner|proprietor|partner/.test(t)) return 'Partner';
       return s;
     }
     case 'signatory_default_yes': {
@@ -15326,13 +15431,39 @@ function _xf(v, xf, row, ex){
         // An EXACT declared name wins before any prefix match: "<borrower> Dubai
         // Branch" is the declared co-borrower, not the borrower whose name it extends.
         const exact = list => String(list || '').split(';').map(x => _nameKey(x)).some(x => x && x === k);
+        // A declared personal guarantor is a Partner when the borrower's or a
+        // co-borrower's own licence (or RAKBANK exposure print) shows him holding a
+        // share; one they name only as Manager / signatory is a Signatory. Brightway's
+        // two guarantors manage Brightway and Bluedot, which S G I Capital owns 100%,
+        // and both printed as Partner (UAT 29 Oct, Brightway C185/C186). A share in a
+        // related company's licence does not make him a partner of the borrower.
+        const gRole = () => {
+          const exd = ex || (state && state.extractions) || {};
+          const same = n => { const h = _nameKey(n || ''); if(!h) return false;
+            if(h === k || h.indexOf(k) === 0 || k.indexOf(h) === 0) return true;
+            const a = _nameTokens(n), b = _nameTokens(nm);
+            const [sh, lo] = a.length <= b.length ? [a, b] : [b, a];
+            return sh.length >= 3 && sh.every(x => lo.some(u => _tokNear(x, u))); };
+          const own = [caseName() || ''].concat(_rosterNames('coBorrowerNames'));
+          const ownEntity = p => /^(borrower|coborrower)$/.test(String(p._party || ''))
+            && own.some(o => _nameKey(o) && (_nameKey(p.entity_name || '') === _nameKey(o) || _coNameNear(p.entity_name, o)));
+          const ppl = (_dig(_exDoc(exd, 'trade_licence'), 'partners') || []).filter(p => p && ownEntity(p))
+            .concat(_dig(_exDoc(exd, 'bank_exposure'), 'shareholders') || [])
+            .filter(p => p && same(p.name));
+          if(!ppl.length) return 'Partner';
+          if(ppl.some(p => { const n = parseFloat(p.shareholding_pct != null ? p.shareholding_pct : p.share_pct); return isFinite(n) && n > 0; })) return 'Partner';
+          if(ppl.some(p => /manager|signator|director/i.test(String(p.relationship_type || p.role || '')))) return 'Signatory';
+          return 'Partner';
+        };
         if(bk === k) return 'Borrower';
-        if(exact(ik.coBorrowerNames)) return 'Co-borrower';
-        if(exact(ik.guarantorNames)) return 'Partner';
+        // Also a near spelling or the bank's own name for the declared CIF: the CBRB
+        // prints "ENVIRONMENTAL" where the RM typed "Enviromental" (UAT 29 Oct, Brightway).
+        if(exact(ik.coBorrowerNames) || _isDeclaredCoBorrower(nm)) return 'Co-borrower';
+        if(exact(ik.guarantorNames)) return gRole();
         if(exact(ik.corpGuarantorNames) || exact(ik.relatedPartyNames)) return 'Related';
         if(inList(ik.coBorrowerNames)) return 'Co-borrower';
         if(bk && (bk.indexOf(k) === 0 || k.indexOf(bk) === 0)) return 'Borrower';
-        if(inList(ik.guarantorNames)) return 'Partner';
+        if(inList(ik.guarantorNames)) return gRole();
         if(inList(ik.corpGuarantorNames) || inList(ik.relatedPartyNames)) return 'Related';
       }
       return _xf(v, 'cbrb_relationship', row, ex);
@@ -16254,29 +16385,54 @@ function _cmrPastDueNil(){
 }
 // The establishment date a LICENCE in the pack prints for the named entity: the
 // licence reads (trade_licence, or a licence typed as an identity document) whose
-// file is not an MOA, addendum or amendment. First licence read wins.
+// file is not an MOA, addendum or amendment. The EARLIEST date wins, not the first
+// read: a Dubai licence file carries the licence (Issue Date 01/11/2011), the
+// Commercial Register page (Reg. Date 05/07/2015) and the Chamber certificate, and
+// each page read as a licence; the register's later date seated in G59 where the
+// licence prints Nov 2011 (UAT 29 Oct, Brightway: "align Date of Est. with the Trade
+// Licence"). A later date on any of those pages is a re-registration or renewal,
+// never the day the business was established, so the licence's first issue date
+// counts as well.
 const _DEED_FILE_RE = /\bm\.?\s?o\.?\s?a\b|memorandum|amendment|amendmnet|updaet|addendum|\bdeed\b/i;
 function _licenceEstablished(name, ex){
   const raw = (state && state.rawExtractions) || {};
   const want = _nameKey(name);
   if(!want) return null;
-  const same = n => { const h = _nameKey(n || ''); return !!h && (h === want || h.indexOf(want) === 0 || want.indexOf(h) === 0); };
+  // The entity's own name (or a near spelling) first; a name that only extends it
+  // ("<entity> - Branch of Abu Dhabi") answers when nothing names it exactly.
+  const exact = n => { const h = _nameKey(n || ''); return !!h && (h === want || _coNameNear(n, name)); };
+  const near = n => { const h = _nameKey(n || ''); return !!h && (h.indexOf(want) === 0 || want.indexOf(h) === 0); };
+  return _licenceEstablishedBy(exact, ex) || _licenceEstablishedBy(near, ex);
+}
+function _licenceEstablishedBy(same, ex){
+  const raw = (state && state.rawExtractions) || {};
+  let best = null;
   for(const kind of ['trade_licence', 'id']){
     for(const k of Object.keys(raw)){
       if(k.split('#part')[0] !== kind) continue;
       const p = raw[k] || {};
       if(_DEED_FILE_RE.test(String(p._file || ''))) continue;
-      const cands = (Array.isArray(p.entities) ? p.entities : []).map(e => e && [e.name, e.date_of_establishment])
-        .concat([[p.legal_entity_name || p.entity_name, p.date_of_establishment]]);
+      const cands = [];
+      for(const e of (Array.isArray(p.entities) ? p.entities : [])){
+        if(!e) continue;
+        cands.push([e.name, e.date_of_establishment, 'date_of_establishment'], [e.name, e.license_issue_date, 'license_issue_date']);
+      }
+      cands.push([p.legal_entity_name || p.entity_name, p.date_of_establishment, 'date_of_establishment']);
       for(const c of cands){
-        if(!c || c[1] == null || c[1] === '' || !same(c[0])) continue;
-        return {v: _xf(c[1], 'excel_date', null, ex), from: kind, field: 'date_of_establishment', raw: c[1],
-                cite: {chunk: k, file: p._file, fileId: p._fileId || null, pages: p._pages || null},
-                note: 'Establishment date as the licence prints it (' + String(p._file || '').split(/[\\/]/).pop() + '); an MOA or amendment is dated by the deed.'};
+        if(c[1] == null || c[1] === '' || !same(c[0])) continue;
+        const d = _xParseDate(c[1]);
+        if(!d) continue;
+        // Equal dates: the establishment field outranks the issue date as the cited field.
+        if(best && (d > best.d || (+d === +best.d && !(best.f === 'license_issue_date' && c[2] === 'date_of_establishment')))) continue;
+        best = {d, f: c[2], raw: c[1], kind, k, p};
       }
     }
   }
-  return null;
+  if(!best) return null;
+  const p = best.p;
+  return {v: _xf(best.raw, 'excel_date', null, ex), from: best.kind, field: best.f, raw: best.raw,
+          cite: {chunk: best.k, file: p._file, fileId: p._fileId || null, pages: p._pages || null},
+          note: 'Establishment date as the licence prints it (' + String(p._file || '').split(/[\\/]/).pop() + (best.f === 'license_issue_date' ? ', first issue date' : '') + '); the earliest date the licence pages print, so a later register or chamber date does not stand in. An MOA or amendment is dated by the deed.'};
 }
 function _receivablesBands(ex){
   const d = _exDoc(ex, 'receivables_ageing');
@@ -16360,6 +16516,36 @@ function _coPartyFact(k, col, row, ex){
   // Industry and sector: the CMR first (bank, 22 Oct), as on row 66.
   return (k === 'industry' && (col === 'C' || col === 'E')) ? (fromCmr() || fromPy()) : (fromPy() || fromCmr());
 }
+// Each co-borrower's last four VAT quarters, oldest first, one line per party:
+// "<party> VAT sales: <period> AED n; ...; last 4 quarters AED n". Rows are the
+// co-borrower-tagged returns, grouped by the party their file was filed under,
+// deduped by period the way the borrower's block is.
+function _coVatLines(ex){
+  const all = _dig(_exDoc(ex, 'vat_returns'), 'quarters');
+  if(!Array.isArray(all)) return [];
+  // The block itself is the co-borrower's when the borrower filed none (ownFirst).
+  if(!all.some(r => r && r._party !== 'coborrower' && !_rowEmpty(r.sales_aed))) return [];
+  const groups = [];
+  for(const r of all){
+    if(!r || r._party !== 'coborrower' || r.sales_aed == null || r.sales_aed === '' || !isFinite(Number(r.sales_aed))) continue;
+    const who = String(r._subject || '').trim();
+    let g = groups.find(x => _nameKey(x.who) === _nameKey(who) || _coNameNear(x.who, who));
+    if(!g){ g = {who, rows: []}; groups.push(g); }
+    g.rows.push(r);
+  }
+  const out = [];
+  for(const g of groups){
+    let rows = _dedupeRows(g.rows, {path:'period', by:'period'}, ['period', 'sales_aed']);
+    rows = rows.filter(r => _periodKey(r.period)).sort((a, b) => _periodKey(a.period) < _periodKey(b.period) ? -1 : 1).slice(-4);
+    if(!rows.length) continue;
+    const name = _rosterNames('coBorrowerNames').find(n => _coNameNear(n, g.who) || _nameKey(n) === _nameKey(g.who)) || g.who || 'Co-borrower';
+    const sum = rows.reduce((a, r) => a + Number(r.sales_aed), 0);
+    out.push('Co-borrower ' + name + ' VAT sales: '
+      + rows.map(r => _xf(r.period, 'vat_period', r, ex) + ' ' + _aed(r.sales_aed)).join('; ')
+      + (rows.length === 4 ? '; last 4 quarters ' + _aed(Math.round(sum * 100) / 100) : '') + '.');
+  }
+  return out;
+}
 function _knownFact(sec, cell){
   const key = sec.k + '!' + cell.addr;
   const ex = (state && state.extractions) || {};
@@ -16433,6 +16619,18 @@ function _knownFact(sec, cell){
     if(cif != null && cif !== '')
       return {v: String(cif), from: 'bank_system', field: 'case.cif',
               note: 'The CIF this case was opened for.'};
+  }
+  // The template's VAT block holds one party's four quarters (the borrower's, see
+  // LA_TABLE_MAP.vat). UAT 29 Oct (Brightway 143): "VAT details of the co-borrower
+  // are to be included". Without inserting template rows, each co-borrower's last
+  // four quarters as its own returns print them go into the VAT comment under the
+  // standing note, with their sum; nothing else is computed.
+  if(key === 'vat_variance!A164'){
+    const lines = _coVatLines(ex);
+    if(lines.length)
+      return {v: KNOWN_STATIC[key] + '\n' + lines.join('\n'), from: 'vat_returns', field: 'quarters[].sales_aed',
+              cite: _cite('vat_returns', 'quarters'),
+              note: 'Co-borrower VAT sales (the bank\'s sales definition, as for column F) quarter by quarter from its own returns; the block above is the borrower\'s.'};
   }
   if(KNOWN_STATIC[key] != null)
     return {v: KNOWN_STATIC[key], from: 'formula', field: 'template.static'};
@@ -16987,6 +17185,13 @@ function _knownFact(sec, cell){
       // co-borrower's list is the one tagged to that party on the Declare step.
       const raw = (state && state.rawExtractions) || {};
       const slots = {borrower: {}, branch: {}, coborrower: {}};
+      // The kind (MOL / proof of staff / WPS) that filled each slot. The MOL-over-
+      // WPS rule was keyed on the employer NAME, so the co-borrower's MOL list
+      // ("BLUEDOT ENVIRONMENTAL ...", 43) and its WPS summary (typed "Enviromental",
+      // 35) read as two establishments and printed "Co-Borrower: 78" (UAT 29 Oct,
+      // Brightway C53). Once a slot has a figure off the preferred kind, a lower kind
+      // never adds to it; establishments within that kind still sum.
+      const slotKind = {};
       let citeDoc = null, any = false;
       for(const kind of ['mol', 'proof_of_staff', 'wps']){
         for(const k of Object.keys(raw)){
@@ -17005,9 +17210,11 @@ function _knownFact(sec, cell){
             const key = _nameKey(e.name || p.employer_name || k) || k;
             // The first kind that states an establishment wins (MOL list over WPS);
             // a later print of the same list is the newer figure.
+            if(slotKind[slot] && slotKind[slot] !== kind) continue;
             if(slots[slot][key] && slots[slot][key].kind !== kind) continue;
             if(slots[slot][key] && String(_fileDateKey(p._file || '')) <= String(slots[slot][key].date)) continue;
             slots[slot][key] = {n, kind, date: _fileDateKey(p._file || '')};
+            slotKind[slot] = kind;
             if(!citeDoc) citeDoc = kind;
             any = true;
           }
