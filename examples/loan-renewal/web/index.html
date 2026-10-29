@@ -2237,7 +2237,8 @@ function fullReport(a){
 }
 // Resolve a citation (doc label + optional filename) to an uploaded file id for
 // the active case: prefer an exact filename match, else fall back to docType.
-function fileIdForCite(docLabel, fileHint){
+function fileIdForCite(docLabel, fileHint, fileId){
+  if(fileId) return fileId;    // the extraction's own file - no name lookup to go wrong
   const ids = (state && state.fileIds) || {}, names = (state && state.filesByName) || {};
   if(fileHint && names[fileHint]) return names[fileHint];
   const type = DOC_TYPE_BY_LABEL[docLabel]
@@ -2367,11 +2368,23 @@ async function ensureCaseFilesIndexed(){
   try{
     const j = await apiJson('/files');
     // Names the case itself lists (received list) are indexed whatever their
-    // tag says - staged uploads are tagged "stg...", not with the CIF.
+    // tag says - staged uploads are tagged "stg...", not with the CIF. But a file
+    // tagged with ANOTHER customer's CIF is never this case's, whatever its name:
+    // /files lists the whole workspace, and a generic name ("PY LA.xlsm") matched
+    // a different customer's upload and overwrote this case's own entry, so the
+    // B25/C25 source opened Panavex Technologies' prior LA on the Brightway case
+    // (UAT 29 Oct). Nor does a staged file displace an entry already indexed.
     const mine = new Set(Object.keys(state.filesByName || {}));
+    const ownCif = String(state.cif || '');
     for(const f of (j.files || [])){
       const tg = f.tags || {};
-      if(String(tg.cif || '') !== String(state.cif || '') && !(f.name && mine.has(f.name))) continue;
+      const fc = String(tg.cif || '');
+      const own = fc === ownCif;
+      if(!own){
+        if(/^\d{4,}$/.test(fc)) continue;                       // another customer's CIF
+        if(!(f.name && mine.has(f.name))) continue;
+        if(state.filesByName[f.name]) continue;                // keep the case's own id
+      }
       if(f.name && f.id) state.filesByName[f.name] = f.id;
       if(tg.docType && f.id && !state.fileIds[tg.docType]) state.fileIds[tg.docType] = f.id;
       if(tg.docType) _addDocFile(tg.docType, f.name || tg.docType, f.size || null, f.id || null);
@@ -20693,7 +20706,7 @@ function applyExtractions(exts){
         && _fileStampKey(file) > _fileStampKey(state.citations[ck].file);
       if(!state.citations[ck] || newer)
         state.citations[ck] = {pages: pages || null, file: file || null,
-                               locator: ev[k] || null, chunk: key};
+                               locator: ev[k] || null, chunk: key, fileId: src._fileId || null};
     }
   }
   // Scalars are first-wins in merge order, so a guarantor's or a related
@@ -20754,7 +20767,7 @@ function applyExtractions(exts){
       // file, and different page numbering, in each one.
       if(!state.citations[ck])
         state.citations[ck] = {pages: pages || null, file: file || null,
-                               locator: ev[k] || null, chunk: key};
+                               locator: ev[k] || null, chunk: key, fileId: src._fileId || null};
     }
   }
   /* Which documents this case holds. A stored extraction exists only because its document was
