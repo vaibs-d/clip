@@ -2898,6 +2898,7 @@ const LA_SECTIONS = [
   {"k":"banking_conduct_12m","t":"Banking Conduct - 12 Months Performance","sh":"t","rows":"R95:R107","hdr":96,"r0":97,"r1":106,"tr":107,"it":[{"a":"A","l":"Bank Name","ty":"text","kd":"extract","sr":"bank_statement","e":"banks","n":"Includes the currency, e.g. 'RAK AED'."},{"a":"B","l":"CTO","ty":"money","kd":"extract","sr":"bank_statement","u":"AED","n":"Credit turnover. Per the sheet footnote this EXCLUDES returned cheques, margin refunds and reversals, inter-account movement, currency transfers and related-party non-sales receipts."},{"a":"C","l":"Avg Balance","ty":"money","kd":"extract","sr":"bank_statement","u":"AED","n":"For an OD, state the OD limit and average utilisation instead."},{"a":"D","l":"Inward Returns - No.","ty":"number","kd":"extract","sr":"bank_statement"},{"a":"E","l":"Inward Returns - Amt","ty":"money","kd":"extract","sr":"bank_statement","u":"AED"},{"a":"F","l":"Inward Returns Re-presented - No.","ty":"number","kd":"extract","sr":"bank_statement"},{"a":"G","l":"Inward Returns Re-presented - Amt","ty":"money","kd":"extract","sr":"bank_statement","u":"AED"},{"a":"H","l":"Outward Returns - No.","ty":"number","kd":"extract","sr":"bank_statement"},{"a":"I","l":"Outward Returns - Amt","ty":"money","kd":"extract","sr":"bank_statement","u":"AED"},{"a":"J","l":"Outward Returns Re-presented - No.","ty":"number","kd":"extract","sr":"bank_statement"},{"a":"K","l":"Outward Returns Re-presented - Amt","ty":"money","kd":"extract","sr":"bank_statement","u":"AED"},{"a":"L","l":"Outward Return %","ty":"percent","kd":"derive","sr":"formula","fx":"=IFERROR((I{row}-K{row})/B{row},0)","n":"Net of re-presentations. POLICY GATE: >10% is a listed breach."}],"n":"Period is stated in E95 (from) and G95 (till). B107 is the 12M group CTO and feeds the clean-exposure ratio at E51. One row per bank from the Perfios / SAS analysis. The inward and outward return counts and amounts include ONLY returns whose stated reason is NON-TECHNICAL (insufficient funds, account closed, account frozen/blocked). Technical returns - signature mismatch, date or amount discrepancy, presentation or clearing errors - are excluded from every figure in this block."},
   {"k":"banking_conduct_periods","t":"Banking Conduct Periods","sh":"f","rows":"R95:R109","it":[{"a":"E95","l":"12M period from","ty":"date","kd":"extract","sr":"bank_statement"},{"a":"G95","l":"12M period till","ty":"date","kd":"extract","sr":"bank_statement"},{"a":"E109","l":"6M period from","ty":"date","kd":"extract","sr":"bank_statement"},{"a":"G109","l":"6M period till","ty":"date","kd":"extract","sr":"bank_statement"}]},
   {"k":"la_conduct_totals","t":"Banking Conduct - Total Rows","sh":"f","rows":"R107:R126","it":[{"a":"B107","l":"12M Total - CTO","ty":"money","kd":"derive","sr":"formula","u":"AED '000","fx":"=SUM(LA!B97:B106)"},{"a":"C107","l":"12M Total - Avg Balance","ty":"money","kd":"derive","sr":"formula","u":"AED '000","fx":"=SUM(LA!C97:C106)"},{"a":"D107","l":"12M Total - Inward Returns No.","ty":"number","kd":"derive","sr":"formula","fx":"=SUM(LA!D97:D106)"},{"a":"E107","l":"12M Total - Inward Returns Amt","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=SUM(LA!E97:E106)"},{"a":"F107","l":"12M Total - Inward Re-presented No.","ty":"number","kd":"derive","sr":"formula","fx":"=SUM(LA!F97:F106)"},{"a":"G107","l":"12M Total - Inward Re-presented Amt","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=SUM(LA!G97:G106)"},{"a":"H107","l":"12M Total - Outward Returns No.","ty":"number","kd":"derive","sr":"formula","fx":"=SUM(LA!H97:H106)"},{"a":"I107","l":"12M Total - Outward Returns Amt","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=SUM(LA!I97:I106)"},{"a":"J107","l":"12M Total - Outward Re-presented No.","ty":"number","kd":"derive","sr":"formula","fx":"=SUM(LA!J97:J106)"},{"a":"K107","l":"12M Total - Outward Re-presented Amt","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=SUM(LA!K97:K106)"},{"a":"L107","l":"12M Total - Outward Return %","ty":"percent","kd":"derive","sr":"formula","fx":"=IFERROR((SUM(LA!I97:I106)-SUM(LA!K97:K106))/SUM(LA!B97:B106),0)"},{"a":"B126","l":"6M Total - CTO","ty":"money","kd":"derive","sr":"formula","u":"AED '000","fx":"=SUM(LA!B111:B125)"},{"a":"C126","l":"6M Total - Avg Balance","ty":"money","kd":"derive","sr":"formula","u":"AED '000","fx":"=SUM(LA!C111:C125)"},{"a":"D126","l":"6M Total - Inward Returns No.","ty":"number","kd":"derive","sr":"formula","fx":"=SUM(LA!D111:D125)"},{"a":"E126","l":"6M Total - Inward Returns Amt","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=SUM(LA!E111:E125)"},{"a":"F126","l":"6M Total - Inward Re-presented No.","ty":"number","kd":"derive","sr":"formula","fx":"=SUM(LA!F111:F125)"},{"a":"G126","l":"6M Total - Inward Re-presented Amt","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=SUM(LA!G111:G125)"},{"a":"H126","l":"6M Total - Outward Returns No.","ty":"number","kd":"derive","sr":"formula","fx":"=SUM(LA!H111:H125)"},{"a":"I126","l":"6M Total - Outward Returns Amt","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=SUM(LA!I111:I125)"},{"a":"J126","l":"6M Total - Outward Re-presented No.","ty":"number","kd":"derive","sr":"formula","fx":"=SUM(LA!J111:J125)"},{"a":"K126","l":"6M Total - Outward Re-presented Amt","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=SUM(LA!K111:K125)"},{"a":"L126","l":"6M Total - Outward Return %","ty":"percent","kd":"derive","sr":"formula","fx":"=IFERROR((SUM(LA!I111:I125)-SUM(LA!K111:K125))/SUM(LA!B111:B125),0)"}],"n":"B107/B126 are declared as the template's own SUM so the page computes them too: the bank's CTO/VAT and CTO/Sales variance (I151, I152) and the clean-exposure ratios read them. The workbook keeps the template formula as written."},
+  {"k":"py_conduct","t":"Banking Conduct - PY figures","sh":"f","rows":"R108:R108","it":[{"a":"A108","l":"PY figures label","ty":"text","kd":"extract","sr":"la_prior","n":"Reads 'PY figures' when the prior LA states either figure."},{"a":"B108","l":"PY 12M Total - CTO","ty":"money","kd":"extract","sr":"la_prior","u":"AED '000","n":"The prior LA's own 12-month conduct Total CTO, as printed."},{"a":"C108","l":"PY 12M Total - Avg Balance","ty":"money","kd":"extract","sr":"la_prior","u":"AED '000","n":"The prior LA's own 12-month conduct Total Avg Balance."}]},
   {"k":"banking_conduct_6m","t":"Banking Conduct - 06 Months Performance","sh":"t","rows":"R109:R126","hdr":110,"r0":111,"r1":125,"tr":126,"it":[{"a":"A","l":"Bank Name","ty":"text","kd":"extract","sr":"bank_statement","e":"banks"},{"a":"B","l":"CTO","ty":"money","kd":"extract","sr":"bank_statement","u":"AED"},{"a":"C","l":"Avg Balance","ty":"money","kd":"extract","sr":"bank_statement","u":"AED"},{"a":"D","l":"Inward Returns - No.","ty":"number","kd":"extract","sr":"bank_statement"},{"a":"E","l":"Inward Returns - Amt","ty":"money","kd":"extract","sr":"bank_statement","u":"AED"},{"a":"F","l":"Inward Returns Re-presented - No.","ty":"number","kd":"extract","sr":"bank_statement"},{"a":"G","l":"Inward Returns Re-presented - Amt","ty":"money","kd":"extract","sr":"bank_statement","u":"AED"},{"a":"H","l":"Outward Returns - No.","ty":"number","kd":"extract","sr":"bank_statement"},{"a":"I","l":"Outward Returns - Amt","ty":"money","kd":"extract","sr":"bank_statement","u":"AED"},{"a":"J","l":"Outward Returns Re-presented - No.","ty":"number","kd":"extract","sr":"bank_statement"},{"a":"K","l":"Outward Returns Re-presented - Amt","ty":"money","kd":"extract","sr":"bank_statement","u":"AED"},{"a":"L","l":"Outward Return %","ty":"percent","kd":"derive","sr":"formula","fx":"=IFERROR((I{row}-K{row})/B{row},0)"}],"n":"B126 is the 6M group CTO. It feeds the clean-exposure ratio at G51, the CTO-vs-VAT variance at I151 and the CTO-vs-sales variance at I152 - the three hardest policy gates in the LA. The band is 15 rows deep versus 10 for the 12M table. Return counts and amounts carry NON-TECHNICAL reasons only, same rule as the 12M table."},
   {"k":"banking_conduct_comments","t":"Banking Conduct Comments","sh":"f","rows":"R127:R128","it":[{"a":"A127","l":"Comment on other bank details","ty":"prose","kd":"manual","sr":"manual","n":"Why another bank shows minimal activity: EMI servicing only, inter-bank transfers only, secondary bank, and so on."},{"a":"A128","l":"Comment - Perfios FCU Indicators","ty":"prose","kd":"manual","sr":"manual","n":"Fraud-control-unit indicators raised by Perfios and why they do or do not affect business CTO."}]},
   {"k":"inward_return_detail","t":"Inward cheque / direct debit returns re-presented and cleared","sh":"t","rows":"R130:R141","hdr":131,"r0":132,"r1":141,"it":[{"a":"A","l":"Type","ty":"enum","kd":"extract","sr":"bank_statement","e":"inward_return_type"},{"a":"B","l":"Date of Return","ty":"date","kd":"extract","sr":"bank_statement"},{"a":"C","l":"Cheque #","ty":"text","kd":"extract","sr":"bank_statement"},{"a":"D","l":"Amount","ty":"money","kd":"extract","sr":"bank_statement","u":"AED"},{"a":"F","l":"Date of clearance","ty":"date","kd":"extract","sr":"bank_statement"},{"a":"H","l":"EOD available usable balance","ty":"prose","kd":"extract","sr":"bank_statement","n":"Free text, per bank, e.g. 'RAK : AED 547,132'."},{"a":"J","l":"Remarks","ty":"prose","kd":"manual","sr":"manual"}]},
@@ -8392,6 +8393,12 @@ const LA_CELL_MAP = {
   // on a real pack: the CMR's TWC-format ref against the analyst's PY ER/SME ref), so it is
   // never a fallback for this cell.
   'header!F5':                {doc:'la_prior', path:'la_reference_no'},
+  // The prior LA's own 12-month conduct Total (CTO, Avg Balance) as "PY figures" on
+  // the spacer row under this year's Total (UAT 29 Oct, Brightway 5). AED '000 like
+  // the band above; A108's label is _knownFact's, shown only beside a figure.
+  'py_conduct!A108':          {doc:'la_prior', path:'conduct_12m_cto_aed'},
+  'py_conduct!B108':          {doc:'la_prior', path:'conduct_12m_cto_aed', k1000:true},
+  'py_conduct!C108':          {doc:'la_prior', path:'conduct_12m_avg_balance_aed', k1000:true},
   // Renewal carry-overs the bank's annotated template reads off the prior LA.
   'profile!C59':              {doc:'bank_exposure', path:'cif'},
   'profile!H59':              {doc:'la_prior', path:'banking_relation_since',
@@ -16748,6 +16755,14 @@ function _knownFact(sec, cell){
         + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear();
       return {v, from:'intake', field:'case.report_date', note:'Listed automatically from the classified pack.'};
     }
+    // "PY figures" labels row 108 only when the prior LA states a figure for it.
+    case 'py_conduct!A108': {
+      const py = _exDoc(ex, 'la_prior');
+      const has = p => { const v = _dig(py, p); return v != null && v !== ''; };
+      return has('conduct_12m_cto_aed') || has('conduct_12m_avg_balance_aed')
+        ? {v: 'PY figures', from: 'la_prior', field: 'la_prior.conduct_12m_cto_aed',
+           note: "Last year's LA 12-month conduct Total, carried beside this year's."} : null;
+    }
     // The LA workflow reference, declared by the analyst when the case opens.
     case 'header!B5': {
       const r = flow && flow.laRef;
@@ -17576,7 +17591,7 @@ function _machineValue(sec, cell){
       // the value carries its own document, so the reviewer sees which was read.
       for(const c of (Array.isArray(col) ? col : [col])){
         const hit = _colValue(c, el, tab, ex);
-        if(hit) return hit;
+        if(hit) return _bandOverflowNote(sec, cell, tab, arr, hit);
       }
     }
   }
@@ -17588,6 +17603,22 @@ function _machineValue(sec, cell){
     if(d) return d;
   }
   return {v: null, from: null};
+}
+// The Related Party Details band has seven template rows; a group with more
+// related entities used to lose the rest silently (UAT 29 Oct, Brightway 7c: 13
+// declared). Rows are never inserted - every address below would move - so the
+// band's last row names the entities that did not fit, for the RM to add.
+function _bandOverflowNote(sec, cell, tab, arr, hit){
+  if(sec.k !== 'related_party_details' || cell.row !== sec.r1 || !cell.it || cell.it.a !== 'A'
+     || !Array.isArray(arr) || arr.length <= sec.r1 - sec.r0 + 1) return hit;
+  const nameCol = tab.cols && tab.cols.A;
+  const rest = arr.slice(sec.r1 - sec.r0 + 1)
+    .map(el => String(_dig(el, (Array.isArray(nameCol) ? nameCol[0] : nameCol || {}).path || 'name') || '').trim())
+    .filter(Boolean);
+  if(!rest.length) return hit;
+  const msg = rest.length + ' more related ' + (rest.length === 1 ? 'entity does' : 'entities do')
+    + ' not fit the template\'s ' + (sec.r1 - sec.r0 + 1) + ' rows - add rows in the workbook for: ' + rest.join('; ') + '.';
+  return Object.assign({}, hit, {note: (hit.note ? hit.note + ' ' : '') + msg});
 }
 // Whether anything has actually been built to read this cell out of its source.
 // An extract cell with no mapping is not "waiting for a document" - it is a gap
@@ -20951,6 +20982,36 @@ function applyExtractions(exts){
     ks.sort((a, b) => _fdOf(b).localeCompare(_fdOf(a)) || scalarOrder.indexOf(a) - scalarOrder.indexOf(b));
     pos.forEach((i, j) => { scalarOrder[i] = ks[j]; });
   }
+  // A prior-year LA workbook prints its OWN reference (LAF# / LA Ref No.) on one
+  // sheet and, on its Portfolio or cover sheet, a "PY LA Reference No." column -
+  // the LA before IT. Read as separate chunks, both came back as la_reference_no
+  // and the first merged won: a PY LA whose LAF# is PM/JUL/2025/610 seated its own
+  // predecessor PM/MAY/2024/1863 at F5 (UAT 29 Oct, Brightway 1a). So a read the
+  // extractor labels as the PY / previous-year reference is set aside when the
+  // same file prints an own reference older than this cycle and newer than it, and
+  // kept as previous_la_reference_no. A file whose own reference is this year's
+  // (the RM's working LA) keeps its PY read: there it is exactly what F5 wants.
+  const _pyRefSkip = new Set();
+  {
+    const PY_LBL = /\b(PY|previous(\s*year)?|prior(\s*year)?|last\s*year)\s*LA\s*ref/i;
+    const yOf = r => { const m = String(r == null ? '' : r).match(/(20\d{2})/); return m ? +m[1] : null; };
+    const isPy = e => PY_LBL.test(String((e._evidence || {}).la_reference_no || '') + ' '
+                                  + String((e._quotes || {}).la_reference_no || ''));
+    const fOf = (e, k) => String(e._fileId || e._file || k);
+    const cy = _cycleYear(), own = {};
+    for(const k in exts){
+      if(!/^(la_prior|reference_report)/.test(k)) continue;
+      const e = exts[k] || {}, y = yOf(e.la_reference_no);
+      if(y == null || isPy(e) || y >= cy) continue;
+      const f = fOf(e, k);
+      if(own[f] == null || y > own[f]) own[f] = y;
+    }
+    for(const k in exts){
+      if(!/^(la_prior|reference_report)/.test(k)) continue;
+      const e = exts[k] || {}, y = yOf(e.la_reference_no), f = fOf(e, k);
+      if(y != null && isPy(e) && own[f] != null && y < own[f]) _pyRefSkip.add(k);
+    }
+  }
   for(const key of scalarOrder){
     const dt = _mergeDt(key);
     const src = exts[key] || {};
@@ -20960,6 +21021,10 @@ function applyExtractions(exts){
     for(const k in src){
       if(k.charAt(0) === '_' || Array.isArray(src[k])) continue;
       const v = src[k];
+      if(k === 'la_reference_no' && _pyRefSkip.has(key)){
+        if(dst.previous_la_reference_no == null || dst.previous_la_reference_no === '') dst.previous_la_reference_no = v;
+        continue;
+      }
       const fresh = v != null && v !== '' && (dst[k] == null || dst[k] === '');
       if(!fresh) continue;
       dst[k] = v;
