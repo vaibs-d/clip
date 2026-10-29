@@ -9374,14 +9374,10 @@ def read_portfolio_la(blob, cif):
     LA's own reference, the Date of est. as the banking relation, and the 'Limit as
     per PY LA' columns as the other-bank limits. These overwrite those fields only;
     covenants, conduct and profiles stay the model's."""
-    try:
-        import io
-        import openpyxl
-        wb = openpyxl.load_workbook(io.BytesIO(blob), data_only=True, read_only=False,
-                                    keep_vba=False)
-    except Exception:
-        return None
-    if "Portfolio" not in wb.sheetnames:
+    # _xl_open, not openpyxl directly: the runtime image has no openpyxl, and its
+    # standard-library reader is what opens the workbook there.
+    wb = _xl_open(blob)
+    if wb is None or "Portfolio" not in wb.sheetnames:
         return None
     ws = wb["Portfolio"]
     grid = {}
@@ -9395,8 +9391,7 @@ def read_portfolio_la(blob, cif):
     out, ev = {}, {}
 
     def addr(r, c):
-        from openpyxl.utils import get_column_letter
-        return f"Portfolio!{get_column_letter(c)}{r}"
+        return f"Portfolio!{_xl_col_letter(c)}{r}"
 
     def put(k, v, r, c):
         if v is not None and v != "":

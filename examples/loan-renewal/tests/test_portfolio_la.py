@@ -24,7 +24,7 @@ def _agent(*names):
     return ns
 
 
-A = _agent("_pla_txt", "_pla_num", "_pla_date", "read_portfolio_la",
+A = _agent("_pla_txt", "_pla_num", "_pla_date", "read_portfolio_la", "_xl_open",
            "_XlCell", "_XlSheet", "_XlBook", "_xl_col_letter")
 
 CELLS = {
@@ -106,6 +106,15 @@ def test_the_row_is_the_cases_cif():
 def test_no_row_for_the_cif_or_no_portfolio_sheet_reads_nothing():
     assert _read(CELLS, "999") is None
     assert _read(CELLS, "1234567", sheet="LA") is None
+
+
+def test_reader_does_not_need_openpyxl():
+    # The runtime image has no openpyxl (a re-read on release 54 left the model's
+    # answer in place): the workbook is opened through _xl_open, whose own .xlsx
+    # reader stands in.
+    i = SRC.index("def read_portfolio_la(")
+    body = SRC[i:SRC.index("\ndef ", i + 10)]
+    assert "_xl_open(blob)" in body and "import openpyxl" not in body
 
 
 def test_overlay_is_wired_into_the_unit_save():
