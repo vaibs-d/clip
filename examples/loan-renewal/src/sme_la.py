@@ -98,6 +98,50 @@ def _jun_row(row):
     return row - 10
 
 
+def jun_coborrower_ct_comment(la):
+    """The co-borrower Corporate Tax block (Jul B155:B161) as one line for the
+    June workbook's Corporate Tax comment cell (Jun A153 = Jul A163), or None.
+
+    June has no rows for the block, and inserting rows into the bank's template
+    shifts every address below it, so the figures the July block holds were
+    dropped from a June download (UAT 29 Oct, Brightway 143: "Corporate Tax ...
+    details of the co-borrower are to be included"). Only the printed figures
+    are written; the two margins are the July block's own formulas (B157 =
+    B156/B155, B159 = B158/B155) applied to them. `la` is the LA sheet's values
+    in July addresses; the co-borrower's name is Profile row 60."""
+    def num(a):
+        v = la.get(a)
+        try:
+            return float(str(v).replace(",", "")) if v not in (None, "") else None
+        except ValueError:
+            return None
+
+    def aed(n):
+        return "AED " + ("{:,.0f}".format(n) if n == int(n) else "{:,.2f}".format(n))
+
+    sales, np_, ebitda, equity = num("B155"), num("B156"), num("B158"), num("B160")
+    opinion = str(la.get("B161") or "").strip()
+    if sales is None and np_ is None and ebitda is None and equity is None:
+        return None
+    bits = []
+    if sales is not None:
+        bits.append("Sales " + aed(sales))
+    if np_ is not None:
+        bits.append("Net Profit " + aed(np_)
+                    + (" (NPM %.2f%%)" % (np_ / sales * 100) if sales else ""))
+    if ebitda is not None:
+        bits.append("EBITDA " + aed(ebitda)
+                    + (" (EBITDA margin %.2f%%)" % (ebitda / sales * 100) if sales else ""))
+    if equity is not None:
+        bits.append("Equity " + aed(equity))
+    if opinion:
+        bits.append("Audit Opinion " + opinion)
+    who = str(la.get("A60") or "").strip()
+    period = str(la.get("A154") or "").strip()
+    head = "Co-borrower" + (" " + who if who else "") + " Corporate Tax" + (" " + period if period else "")
+    return head + ": " + "; ".join(bits) + "."
+
+
 def translate_la_addr(addr, layout):
     """A Jul-layout LA address ('C167', merged 'A268:A272') in `layout`, or None
     when that layout has no such cell."""
