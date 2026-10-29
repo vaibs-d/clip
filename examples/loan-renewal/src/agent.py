@@ -9360,6 +9360,134 @@ def _prior_la_from_file(raw_bytes, file_name):
     return None
 
 
+
+def read_portfolio_la(blob, cif):
+    """The figures an older-format prior LA (the 'SME - PORTFOLIO MANAGED ACCOUNTS'
+    sheet, no LA sheet) prints in fixed tables, read cell by cell for `cif`'s row:
+    the snapshot row's Proposed and Approved columns, the sheet's own Ref No., the
+    profile table's relation dates and the Other Bank Borrowings aggregate limits.
+    None when the workbook has no such sheet or no row for `cif`.
+
+    The model reads this sheet too, but not reliably: re-reading Brightway's PY LA
+    (UAT 29 Oct) returned the Approved columns (600,000 / 31-May-25, the year before)
+    for B25:D25 instead of the Proposed ones, the 'PY LA Reference No.' column as the
+    LA's own reference, the Date of est. as the banking relation, and the 'Limit as
+    per PY LA' columns as the other-bank limits. These overwrite those fields only;
+    covenants, conduct and profiles stay the model's."""
+    try:
+        import io
+        import openpyxl
+        wb = openpyxl.load_workbook(io.BytesIO(blob), data_only=True, read_only=False,
+                                    keep_vba=False)
+    except Exception:
+        return None
+    if "Portfolio" not in wb.sheetnames:
+        return None
+    ws = wb["Portfolio"]
+    grid = {}
+    for row in ws.iter_rows(min_row=1, max_row=min(ws.max_row, 300), max_col=26):
+        for c in row:
+            if c.value is not None and _pla_txt(c.value) != "":
+                grid[(c.row, c.column)] = c.value
+    if not any(re.search(r"PORTFOLIO", _pla_txt(v), re.I) for (r, _), v in grid.items() if r <= 3):
+        return None
+    cif = _pla_txt(cif)
+    out, ev = {}, {}
+
+    def addr(r, c):
+        from openpyxl.utils import get_column_letter
+        return f"Portfolio!{get_column_letter(c)}{r}"
+
+    def put(k, v, r, c):
+        if v is not None and v != "":
+            out[k] = v
+            ev[k] = addr(r, c)
+
+    def header_cols(r):
+        return {c: _pla_txt(v) for (rr, c), v in grid.items() if rr == r}
+
+    def cif_row(r0, r1, col=None):
+        for (r, c), v in sorted(grid.items()):
+            if r0 <= r <= r1 and (col is None or c == col) and _pla_txt(v).split(".")[0] == cif:
+                return r
+        return None
+
+    # Snapshot: the header row naming both Approved and Proposed columns.
+    hdr = next((r for (r, c), v in sorted(grid.items())
+                if re.match(r"^Total Proposed Limits", _pla_txt(v), re.I)), None)
+    if hdr is None or not cif:
+        return None
+    cols = header_cols(hdr)
+    def col(pat):
+        return next((c for c, t in sorted(cols.items()) if re.match(pat, t, re.I)), None)
+    cif_c = col(r"^CIF")
+    row = cif_row(hdr + 1, hdr + 12, cif_c)
+    if row is None:
+        return None
+    for key, pat, kind in (
+            ("approved_total_aed", r"^Total Proposed Limits", "n"),
+            ("approved_security_aed", r"^Proposed Cash Securities", "n"),
+            ("approved_clean_exposure_aed", r"^Proposed Clean", "n"),
+            ("current_expiry_date", r"^Proposed Limit Expiry", "d"),
+            ("snapshot_approved_security_aed", r"^Cash Securities", "n"),
+            ("snapshot_approved_clean_exposure_aed", r"^Approved Clean", "n"),
+            ("snapshot_current_expiry_date", r"^Limit Expiry", "d")):
+        c = col(pat)
+        if c is not None and (row, c) in grid:
+            v = grid[(row, c)]
+            put(key, _pla_date(v) if kind == "d" else _pla_num(v), row, c)
+
+    # The sheet's own reference: the cell right of "Ref No." in its title rows.
+    for (r, c), v in sorted(grid.items()):
+        if r <= 3 and re.match(r"^Ref\.?\s*No", _pla_txt(v), re.I):
+            nxt = next(((cc, grid[(r, cc)]) for cc in range(c + 1, c + 4) if (r, cc) in grid), None)
+            if nxt and re.search(r"/\d{4}/", _pla_txt(nxt[1])):
+                put("la_reference_no", _pla_txt(nxt[1]), r, nxt[0])
+            break
+
+    # Profile table: the borrower's Banking / Borrowing Relation since.
+    for (r, c), v in sorted(grid.items()):
+        if re.match(r"^Banking Relation since", _pla_txt(v), re.I):
+            pr = cif_row(r + 1, r + 8)
+            if pr is not None:
+                put("banking_relation_since", _pla_date(grid.get((pr, c))), pr, c)
+                bc = next((cc for cc in range(c + 1, c + 3)
+                           if re.match(r"^Borrowing Relation since", _pla_txt(grid.get((r, cc))), re.I)), None)
+                if bc is not None:
+                    put("borrowing_relation_since", _pla_date(grid.get((pr, bc))), pr, bc)
+            break
+
+    # Other Bank Borrowings: that LA's own Aggregate Limits / Clean per bank, in
+    # AED '000 - not the "Limit as per PY LA" columns beside them (the year before).
+    ob = next((r for (r, c), v in sorted(grid.items()) if re.match(r"^Other Bank Borrowings", _pla_txt(v), re.I)), None)
+    if ob is not None:
+        h = next((r for r in range(ob + 1, ob + 4)
+                  if any(re.match(r"^Aggregate Limits", t, re.I) for t in header_cols(r).values())), None)
+        if h is not None:
+            hc = header_cols(h)
+            bank_c = next((c for c, t in hc.items() if re.match(r"^Bank Name", t, re.I)), None)
+            agg_c = next((c for c, t in hc.items() if re.match(r"^Aggregate Limits", t, re.I)), None)
+            clean_c = next((c for c, t in sorted(hc.items()) if re.match(r"^Clean$", t, re.I)), None)
+            banks = {}
+            for r in range(h + 1, h + 30):
+                name = _pla_txt(grid.get((r, bank_c)))
+                if re.match(r"^Total$", name, re.I):
+                    break
+                tot = _pla_num(grid.get((r, agg_c)))
+                if not name or tot is None:
+                    continue
+                b = banks.setdefault(name.lower(), {"bank_name": name, "total_aed": 0, "clean_aed": 0})
+                b["total_aed"] += tot * 1000
+                b["clean_aed"] += (_pla_num(grid.get((r, clean_c))) or 0) * 1000
+            if banks:
+                out["other_bank_facilities"] = list(banks.values())
+                ev["other_bank_facilities"] = addr(h, agg_c)
+    if not out:
+        return None
+    out["_evidence"] = ev
+    return out
+
+
 def _pla_day(v):
     """A date as an LA prints it ("30-Sep-26", "9/30/26", "2026-09-30") as a date,
     or None. Day-first unless the day-first reading is impossible."""
@@ -9806,6 +9934,17 @@ async def _extract_unit_impl(ctx, job):
     # number its first page has in the original document, so "page 9" can be
     # opened and the figure found on it. Without them a reviewer is told a page
     # number and has no way to get to that page.
+    # An older-format prior LA's Portfolio tables, read exactly over the model's
+    # answer for the fields they print (see read_portfolio_la).
+    if p["docType"] == "la_prior" and "Portfolio" in (p.get("sheets") or []) and raw.get("bytes"):
+        pf = read_portfolio_la(raw["bytes"], p.get("cif"))
+        if pf:
+            pev = pf.pop("_evidence", {})
+            was = _pla_txt(data.get("la_reference_no"))
+            if was and pf.get("la_reference_no") and was != pf["la_reference_no"]:
+                data["previous_la_reference_no"] = was
+            data.update(pf)
+            data["_evidence"] = {**(data.get("_evidence") or {}), **pev}
     note = "; ".join(n for n in (scan_note, gate_note) if n)
     await ctx.tools.call("case.save_extraction",
                          {"caseId": p["caseId"],
