@@ -727,12 +727,12 @@ SECTIONS = [
                 "proposed minus security, as a visible Excel formula."),
         _f("H25", "Proposed Limit Expiry Date", "date", "manual", "manual",
            note="Drives the Call Report Scheduler's Next Review Date."),
-        _f("I25", "Pricing Current", "text", "manual", "manual",
+        _f("I25", "Pricing Current", "text", "extract", "la_prior",
            note="Free text - pricing wordings vary (e.g. '1% per annum below "
-                "SME Prime Rate', 'EIBOR + 3%'). MANUAL by meeting decision "
-                "(8 Oct): approvals often amend pricing after the LA, so the "
-                "Previous Year LA's proposed pricing is unreliable as a "
-                "source."),
+                "SME Prime Rate', 'EIBOR + 3%'). From the Previous Year LA's "
+                "proposed pricing, or the amended pricing where its approval "
+                "remark changed it (UAT 27 Oct, Lalitha 2; manual by the 8 Oct "
+                "meeting until then)."),
         _f("K25", "Pricing Proposed", "text", "extract", "structure",
            alt_source="term_sheet",
            note="From the Current Year Structure sheet's interest cell "
@@ -1497,7 +1497,10 @@ SECTIONS = [
                     note="Free text carrying prior-year Funded Limit, Funded "
                          "O/S, bank count and classification, e.g. "
                          "'FL :6,052 / FO :5,968 / Banks :3 / Normal'. The "
-                         "year-on-year comparison a reviewer reads first."),
+                         "year-on-year comparison a reviewer reads first. "
+                         "Built from the party's CBRB figures the prior LA "
+                         "reported, never that LA's own 'CBRB as per PY LA' "
+                         "column (UAT 26 Oct, Pradeep 17)."),
            ],
            note="The CBRB report date is stated in the D181 heading and must "
                 "be carried into the rendered LA. A193 takes remarks "
@@ -1742,7 +1745,10 @@ SECTIONS = [
                _col("A", "Existing Covenant / Condition", "prose", "extract",
                     "la_prior",
                     note="From the PY structure (the structure-and-security "
-                         "section of the prior-year LA), verbatim."),
+                         "section of the prior-year LA), verbatim: only the "
+                         "conditions under 'Special Covenants / Conditions "
+                         "[Internal] - PROPOSED LIMIT' and '[External] - "
+                         "PROPOSED LIMIT' (UAT 26 Oct, Pradeep 19)."),
                _col("G", "Met", "enum", "manual", "manual", enum="met"),
                _col("H", "Internal/External", "enum", "extract", "la_prior",
                     enum="internal_external"),
@@ -2150,24 +2156,23 @@ SECTIONS = [
                     alt_source="bank_system",
                     note="Previous Year LA (bank annotation); bank systems "
                          "otherwise."),
-               _col("C", "Name", "text", "extract", "id"),
-               _col("G", "Nationality", "text", "extract", "id"),
-               _col("I", "DOB", "date", "extract", "id"),
+               _col("C", "Name", "text", "extract", "la_prior"),
+               _col("G", "Nationality", "text", "extract", "la_prior"),
+               _col("I", "DOB", "date", "extract", "la_prior"),
                _col("J", "Waived / Collected", "text", "manual", "manual",
                     note="NEVER defaulted to 'Collected'. Collected is a fact "
                          "about a policy document in hand; it is written only "
                          "when the RM confirms the insurance was actually "
                          "collected or waived."),
            ],
-           note="The three extracted columns are DELIBERATELY not wired to the "
-                "KYC pack's list of individuals. That list is everyone the pack "
-                "holds an identity document for - partners, signatories, a "
-                "general manager - and a keyman is the person the bank "
-                "designates as key to the business for insurance purposes. "
-                "Filling these rows from that list would assert a designation "
-                "nobody made, for a person the bank may not have named. No "
-                "document in the pack states who the keyman is, so the columns "
-                "stay unfilled until one does."),
+           note="The rows of the Previous Year LA's own Keyman table, carried "
+                "forward (UAT 27 Oct, Lalitha 21, Mustufa 12): that table is "
+                "where the bank recorded the designation. DELIBERATELY not "
+                "wired to the KYC pack's list of individuals - that list is "
+                "everyone the pack holds an identity document for, and a "
+                "keyman is the person the bank designates as key to the "
+                "business for insurance purposes. Without a prior LA the "
+                "columns stay unfilled."),
 
     _table("guarantors",
            "Notes for CROPS / Trade - Personal and Corporate Guarantors",
