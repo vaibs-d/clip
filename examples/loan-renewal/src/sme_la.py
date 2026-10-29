@@ -764,13 +764,15 @@ SECTIONS = [
            units="AED"),
         _f("C29", "Avg Usable Bal", "money", "derive", "formula", units="AED",
            formula="=A29-B29"),
-        _f("D29", "Avg Credit Bal", "money", "extract", "bank_statement",
+        _f("D29", "Avg Credit Bal (last 6 Months - all Banks) (AED)", "money",
+           "extract", "bank_statement",
            units="AED",
-           note="The SAS's printed Total Average Balance - the 12-month SAS "
-                "(bank, 29 Oct), else the 6-month one - added across the SAS's "
-                "workbooks when "
-                "the accounts overflow into a second (UAT 27 Oct, Nuwan 3c). "
-                "Never an average computed from monthly closing balances."),
+           note="Bank, 29 Oct (Pradeep): the average balance for ALL banks over the "
+                "last 6 months as per the 6-month SAS - the same figure as C126, the "
+                "total of the 6-month conduct table's Avg Balance column (C111:C125), "
+                "shown here in AED. A SAS split across two workbooks for its account "
+                "count is all in that table. Never an average computed from monthly "
+                "closing balances."),
         _f("E29", "Avg Cash Margin", "money", "manual", "manual",
            units="AED"),
         _f("F29", "Total Usable Bal", "money", "derive", "formula",

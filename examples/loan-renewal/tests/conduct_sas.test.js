@@ -54,27 +54,5 @@ assert.deepStrictEqual(api._conductGrouped(pack.concat([row(S12, {bank_name: 'RA
 // No SAS in the pack: grouping by bank as before.
 assert.strictEqual(api._conductGrouped(pack.filter(r => !api._isSasRow(r)), {}, 12).length, 2);
 
-// D29: the 12-month SAS's printed totals (bank, 29 Oct), added across a workbook
-// and its continuation when the accounts overflow; the 6-month SAS only without one.
-const i = script.indexOf("case 'facility_snapshot!D29': {"), j = script.indexOf("case 'facility_snapshot!A29': {");
-const d29 = new Function('state', '_isSasRow', '_sasLabel', '_fileDateKey',
-  'switch("x"){' + script.slice(i, j).replace("case 'facility_snapshot!D29':", "case 'x':") + '}');
-const raw = {
-  'bank_statement#part1': {_file: S6, _fileId: 'f1', _pages: 'sheet Summary, M-O-M', number_of_months: 6, average_closing_balance_aed: 800,
-                           conduct_by_bank: [{bank_name: 'DU_RAK_AED_7001', average_balance_aed: 799}]},
-  'bank_statement#part2': {_file: S6b, _fileId: 'f2', _pages: 'sheet Summary', number_of_months: 6, average_closing_balance_aed: 30,
-                           conduct_by_bank: [{bank_name: 'DU_ENBD_CAD_6803', average_balance_aed: 30}]},
-  'bank_statement#part3': {_file: S12, _fileId: 'f3', number_of_months: 12, average_closing_balance_aed: 400,
-                           conduct_by_bank: [{bank_name: 'DU_RAK_AED_7001', average_balance_aed: 400}]},
-  'bank_statement#part4': {_file: 'PERFIOS.xlsx', _fileId: 'f4', number_of_months: 6, average_closing_balance_aed: 5},
-};
-const run = r => d29({rawExtractions: r}, api._isSasRow, api._sasLabel, api._fileDateKey);
-assert.strictEqual(run(raw).v, 400);                                                // 12-month SAS first
-raw['bank_statement#part5'] = {_file: S12.replace(/12M/, '12M 2'), _fileId: 'f5', number_of_months: 12, average_closing_balance_aed: 25,
-                               conduct_by_bank: [{bank_name: 'DU_ENBD_CAD_6803', average_balance_aed: 25}]};
-assert.strictEqual(run(raw).v, 425);                                                // split 12-month SAS: both workbooks added
-delete raw['bank_statement#part3']; delete raw['bank_statement#part5'];
-assert.strictEqual(run(raw).v, 830);                                                // 6-month SAS when no 12-month one
-delete raw['bank_statement#part1']; delete raw['bank_statement#part2'];
-assert.strictEqual(run(raw), null);                                                 // no SAS: the old cell map answers
+// D29 is covered in group_exposure.test.js: it is now the 6-month table's own total.
 console.log('ok conduct_sas: SAS-only conduct tables and D29');

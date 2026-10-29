@@ -94,6 +94,21 @@ assert.strictEqual(cell('group_exposure!B34'), 13590);
 assert.strictEqual(cell('group_exposure!C34'), 9910);
 assert.strictEqual(cell('group_exposure!B35'), null);
 
+// 2c. D29 = the 6-month conduct table's Avg Balance total (= C126), in AED, all
+//     banks - a 6-month SAS split across two workbooks is all in it (bank, 29 Oct).
+load('1000006', {
+  'bank_statement#part0': {_file: 'BANK STATEMENT ANALYSIS Format - 06M.xlsx', _fileId: 'a', _party: 'borrower', _pages: 'sheet Summary',
+    number_of_months: 6, average_closing_balance_aed: 1500000,
+    conduct_by_bank: [{bank_name: 'DU_RAK_AED_7001', months_covered: 6, period_from: '2026-03-01', period_to: '2026-08-31', credit_turnover_aed: 9000000, average_balance_aed: 1000000},
+                      {bank_name: 'DU_ENBD_AED_1001', months_covered: 6, period_from: '2026-03-01', period_to: '2026-08-31', credit_turnover_aed: 3000000, average_balance_aed: 500000}]},
+  'bank_statement#part1': {_file: 'BANK STATEMENT ANALYSIS Format - 06M 2.xlsx', _fileId: 'b', _party: 'borrower', _pages: 'sheet Summary',
+    number_of_months: 6, average_closing_balance_aed: 250000,
+    conduct_by_bank: [{bank_name: 'DU_FAB_AED_7012', months_covered: 6, period_from: '2026-03-01', period_to: '2026-08-31', credit_turnover_aed: 800000, average_balance_aed: 250000}]},
+}, {borrowerName: 'GAMMA LLC'});
+assert.strictEqual(cell('facility_snapshot!D29'), 1750000);
+load('1000007', {}, {borrowerName: 'DELTA LLC'});
+assert.strictEqual(cell('facility_snapshot!D29'), null);
+
 // 3. Visa sponsor joins the visa page's shorter spelling of the licence name;
 //    establishment date comes off the licence, not the MOA amendment.
 load('1000003', {
