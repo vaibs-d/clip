@@ -623,7 +623,13 @@ EXTRACTION_SCHEMAS = {
             **{n: {} for n in ("customer_name", "cif", "laf_no", "structure_date",
                                "total_existing_limit_aed", "total_proposed_limit_aed",
                                "processing_fees_aed", "fee_debit_account",
-                               "proposed_security_aed", "proposed_clean_exposure_aed")},
+                               # The SECURITY block's TOTAL row prints two totals:
+                               # Value and FSV. The LA's Proposed Security is the
+                               # FSV total (proposed_security_aed); the Value total
+                               # is kept beside it so the two are never confused
+                               # again (UAT 26 Oct, Pradeep 8).
+                               "proposed_security_aed", "security_total_value_aed",
+                               "proposed_clean_exposure_aed")},
             # One row per numbered limit, INCLUDING the inner sub-limits: the sheet
             # numbers them 1, 1a, 1b, 1c and marks each Outer or Inner, and an inner
             # sub-limit is a facility the customer can draw. `usage` is what keeps
@@ -1676,10 +1682,13 @@ EXTRACTION_PROMPTS = {
                  "lines that create a guarantee ('Continuing Personal Guarantee of Mr X'), "
                  "each with `name` as printed, `guarantor_type` (personal or corporate) and "
                  "`guarantee_amount_aed` only if an amount is stated. TOTALS: return "
-                 "`total_existing_limit_aed`, `total_proposed_limit_aed`, "
-                 "`proposed_security_aed` and `proposed_clean_exposure_aed` ONLY where the "
+                 "`total_existing_limit_aed` and `total_proposed_limit_aed` ONLY where the "
                  "sheet prints that figure as a single number - do not arrive at one by "
-                 "adding the rows up. FEES: return `processing_fees_aed` (the expected "
+                 "adding the rows up. The SECURITY block's TOTAL row prints two figures: "
+                 "return the one under the FSV column as `proposed_security_aed` and the one "
+                 "under the Value column as `security_total_value_aed`. Return "
+                 "`proposed_clean_exposure_aed` ONLY where the sheet prints a figure labelled "
+                 "clean exposure - an FSV total is never the clean exposure. FEES: return `processing_fees_aed` (the expected "
                  "processing fee including VAT, as printed), `fee_debit_account`, and "
                  "`crops_limits` as an array with one object per product type the sheet names "
                  "for CROPS (product_type as printed - TWC, CREL or FIGP - with its limit_aed "
@@ -1968,7 +1977,9 @@ EXTRACTION_PROMPTS = {
                  "letter states an unsecured or clean portion outright - do NOT subtract "
                  "security from the limit to produce one, and do NOT compute any other figure "
                  "the letter does not print. ALSO return `bank_summaries` as an array with "
-                 "exactly ONE object for this letter: `bank_name`; `overall_limit_aed` = the "
+                 "exactly ONE object for this letter, summarising its revolving FACILITIES "
+                 "(when the letter grants only term / business loans, every item is in "
+                 "`term_loans` and `bank_summaries` is an empty array): `bank_name`; `overall_limit_aed` = the "
                  "TOTAL / overall / aggregate limit the letter itself states for the customer "
                  "(letters often print an outer limit with sub-limits inside it - the outer "
                  "one is this field; NEVER add sub-limits together, leave null if no total is "
@@ -9751,6 +9762,16 @@ def _with_title(report: str, case_id: str, name: str) -> str:
     return want + "\n\n" + report
 
 
+def _file_stamp(fname):
+    """The iBPS timestamp a working file's name carries, as a sortable
+    'yyyymmddhhmmss' ('Structure_Sheet(2026_10_22_17_50_10)(...)' ->
+    '20261022175010'); '' when the name has none. Date-only names sort before
+    any time on the same day."""
+    m = re.search(r"20\d{2}[._-]?\d{2}[._-]?\d{2}(?:[._ T-]?\d{2}[._:-]?\d{2}[._:-]?\d{2}(?!\d))?",
+                  str(fname or ""))
+    return re.sub(r"[._: T-]", "", m.group(0)) if m else ""
+
+
 @agent.job("compose_report")
 async def compose_report(ctx, job):
     p = job.payload
@@ -10075,7 +10096,17 @@ async def compose_report(ctx, job):
         for g in groups:
             if len(g) < 2:
                 continue
-            order = {fn: max(pt.get("part") or 0 for pt in files[fn]) for fn in g}
+            # The iBPS timestamp in the file name first (Structure_Sheet(2026_10_22_
+            # 17_50_10)): the part number is only upload order, and a retried or
+            # salvaged extraction is renumbered past later uploads, so an older
+            # version could win and the LA read a sheet the Classify step had
+            # superseded (UAT 26 Oct, Pradeep 9). Upload order decides only when
+            # some file in the group carries no stamp.
+            stamps = {fn: _file_stamp(fn) for fn in g}
+            if all(stamps.values()):
+                order = {fn: (stamps[fn], max(pt.get("part") or 0 for pt in files[fn])) for fn in g}
+            else:
+                order = {fn: max(pt.get("part") or 0 for pt in files[fn]) for fn in g}
             latest = max(order, key=lambda f: order[f])
             old_g = [f for f in order if f != latest]
             older.extend(old_g)
