@@ -3615,6 +3615,16 @@ async def la_workbook(input: dict) -> dict:
                 unmapped.append(addr)
             else:
                 moved[t] = v
+        # The co-borrower Corporate Tax block has no rows in June: its figures go
+        # into June's Corporate Tax comment (Jul A163 -> Jun A153) under whatever
+        # the reviewer wrote there, so a June download still carries them (UAT
+        # 29 Oct, Brightway 143). The cell holds its own label, as the VAT comment
+        # does, so an empty comment keeps it. The block's cells stay listed as
+        # notInLayout.
+        line = _la.jun_coborrower_ct_comment(values["LA"]) if layout == "Jun_2026" else None
+        if line:
+            have = str(moved.get("A153") or "").strip() or "Comment on Corporate Tax (if any):"
+            moved["A153"] = have + "\n" + line
         values = {**values, "LA": moved}
     try:
         out, report = _wb.fill_template(tpl_bytes, values, blank=blank,
