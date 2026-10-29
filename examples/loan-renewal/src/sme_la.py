@@ -713,18 +713,27 @@ SECTIONS = [
            alt_source="cmr",
            note="As per PY LA: the prior LA's Proposed Limit Expiry Date; "
                 "the CMR's limit expiry stands in."),
-        _f("E25", "Proposed Limit", "money", "extract", "structure",
-           units="AED",
-           note="The structure sheet's Total [Sought] figure, printed as a "
-                "single number. The bank's own workbook fills this cell and "
-                "computes the clean split from it."),
+        # The template's own arithmetic: E25 is =F25+G25 and F25 / G25 are the
+        # inputs. Declared the other way round (E25 extracted, G25 =E25-F25) the
+        # extracted limit could never be written - the workbook writer leaves a
+        # template formula alone - and the snapshot's E25 was a figure no cell of
+        # the downloaded LA held (UAT 27 Oct).
+        _f("E25", "Proposed Limit", "money", "derive", "formula", units="AED",
+           formula="=F25+G25",
+           note="The template's formula: security plus clean, which gives back "
+                "the structure sheet's Total [Sought] - every outer limit, a "
+                "credit card, CREL or term loan included (UAT 27 Oct)."),
         _f("F25", "Proposed Security", "money", "extract", "structure",
-           units="AED"),
-        _f("G25", "Proposed Clean Exp", "money", "derive", "formula",
-           units="AED", formula="=E25-F25",
-           note="The structure sheet never prints the clean portion as a "
-                "figure; the bank's reference workbook computes it as total "
-                "proposed minus security, as a visible Excel formula."),
+           units="AED",
+           note="The security block's TOTAL row, FSV column (the tangible "
+                "security at forced-sale value), of the latest structure "
+                "sheet - not the Value column (UAT 26 Oct, Pradeep 8)."),
+        _f("G25", "Proposed Clean Exp", "money", "extract", "structure",
+           units="AED",
+           note="The structure sheet prints the Total Sought and the security, "
+                "never the clean portion: composed deterministically as Total "
+                "Sought less F25, both as printed, and the cell's note says "
+                "so. Excel's E25 (=F25+G25) then shows the Total Sought."),
         _f("H25", "Proposed Limit Expiry Date", "date", "manual", "manual",
            note="Drives the Call Report Scheduler's Next Review Date."),
         _f("I25", "Pricing Current", "text", "extract", "la_prior",
@@ -2128,8 +2137,13 @@ SECTIONS = [
              note="Fixed: TWC, CREL (New/Enhancement), FIGP "
                   "(New/Enhancement)."),
         _col("D", "Limits", "money", "extract", "structure", units="AED"),
-        _col("F", "Processing Fee", "money", "derive", "formula", units="AED",
-             formula="=D{row}*1.1%"),
+        # Was =D*1.1%, a rate the bank's sheets do not use (1% to 2% on the UAT
+        # packs, 27 Oct). The structure sheet prints the fee itself.
+        _col("F", "Processing Fee", "money", "extract", "structure", units="AED",
+             note="The structure sheet's Expected Processing Fees (including "
+                  "VAT) net of the 5% VAT in column G, so Total PF equals the "
+                  "printed fee. Placed on the TWC row while that is the only "
+                  "product row with a limit."),
         _col("G", "VAT %", "percent", "derive", "formula", formula="0.05"),
         _col("H", "VAT Amount", "money", "derive", "formula", units="AED",
              formula="=F{row}*G{row}"),
@@ -2137,9 +2151,12 @@ SECTIONS = [
              formula="=F{row}+H{row}"),
     ],
            total_row=340,
-           note="Processing fee is 1.1% of the limit plus 5% VAT. The total "
-                "must match the amount in iBPS, and the Call Report "
-                "Scheduler mirrors this whole block."),
+           note="TWC limits are the proposed outer working-capital limits; a "
+                "credit card, a CAC (cash) backed line and the standalone "
+                "loans carry no TWC fee (UAT 27 Oct, Lalitha 23). The fee is "
+                "the structure sheet's own, plus 5% VAT. The total must match "
+                "the amount in iBPS, and the Call Report Scheduler mirrors "
+                "this whole block."),
 
     _fields("forex", "Forex and Confirmations", "R342", [
         _f("D342", "Forex Rate Offered USD [Buy/Sell]", "text", "manual",
