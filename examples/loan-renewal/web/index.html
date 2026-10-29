@@ -14234,10 +14234,23 @@ function _tabRowsRaw(tab, ex){
   // the co-borrower reads as if it had none (UAT 29 Oct, Brightway 171: Bluedot's
   // CBRB row was read with every amount blank and the row vanished). The blank
   // cells are left for the RM; nothing is defaulted.
-  if(tab.requireAny)
-    arr = arr.filter(el => _noRecordRow(el)
-      || (tab.keepBorrowing && _isBorrowingParty(_dig(el, tab.keepBorrowing)))
-      || tab.requireAny.some(p => { const v = _dig(el, p); return v != null && v !== ''; }));
+  if(tab.requireAny){
+    const filled = el => tab.requireAny.some(p => { const v = _dig(el, p); return v != null && v !== ''; });
+    // A blank-figure row stands in for a borrowing party only while no row with
+    // figures already names that party, and only once: the CBRB prints the same
+    // company short ('... SUPPLIES TR') and long ('... TR LLC SP'), and keeping the
+    // short blank one put a declared co-borrower in the table twice.
+    const covered = new Set(), blankSeen = new Set();
+    if(tab.keepBorrowing)
+      for(const el of arr) if(filled(el)){ const k = _borrowingPartyKey(_dig(el, tab.keepBorrowing)); if(k) covered.add(k); }
+    arr = arr.filter(el => {
+      if(_noRecordRow(el) || filled(el)) return true;
+      if(!tab.keepBorrowing) return false;
+      const k = _borrowingPartyKey(_dig(el, tab.keepBorrowing));
+      if(!k || covered.has(k) || blankSeen.has(k)) return false;
+      blankSeen.add(k); return true;
+    });
+  }
   if(tab.filter){
     const f = tab.filter;
     const re = f.notMatch ? new RegExp(f.notMatch, 'i') : null;
@@ -14663,6 +14676,16 @@ function _isBorrowingParty(n){
   const bName = (typeof caseName === 'function' && caseName()) || (flow && flow.declaredName) || '';
   const names = [bName].concat(_rosterNames('coBorrowerNames'), _rosterCifs('coBorrowerNames').map(_cifName)).filter(Boolean);
   return names.some(x => { const h = _nameKey(x); return !!h && (h === k || h.indexOf(k) === 0 || k.indexOf(h) === 0 || _coNameNear(n, x)); });
+}
+// WHICH borrowing party a name is - the declared name it matches under the
+// _isBorrowingParty rules, as a key - or '' when it is none of them.
+function _borrowingPartyKey(n){
+  const k = _nameKey(n || '');
+  if(!k || /\bbranch\b|\bbr\b/i.test(String(n))) return '';
+  const bName = (typeof caseName === 'function' && caseName()) || (flow && flow.declaredName) || '';
+  const names = [bName].concat(_rosterNames('coBorrowerNames'), _rosterCifs('coBorrowerNames').map(_cifName)).filter(Boolean);
+  const hit = names.find(x => { const h = _nameKey(x); return !!h && (h === k || h.indexOf(k) === 0 || k.indexOf(h) === 0 || _coNameNear(n, x)); });
+  return hit ? _nameKey(hit) : '';
 }
 // A declared co-borrower under any of the spellings _isBorrowingParty accepts.
 function _isDeclaredCoBorrower(n){
