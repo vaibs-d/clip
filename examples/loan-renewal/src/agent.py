@@ -1089,15 +1089,26 @@ EXTRACTION_SCHEMAS = {
                 "islamic_or_conventional", "group_name", "group_code",
                 "borrowing_relation_since", "banking_relation_since",
                 "po_box", "activity_in_detail",
-                "effective_lob_since")},
+                "effective_lob_since",
+                # The document's OWN Approved / Current snapshot columns, kept apart
+                # from the Proposed figures above. On last year's LA they are the
+                # year before and unused; when the only LA in the pack is THIS
+                # cycle's, they are last cycle's approval as printed (UAT 27 Oct,
+                # Mustufa 1: B25:C25 had no other source).
+                "snapshot_approved_security_aed", "snapshot_approved_clean_exposure_aed",
+                "snapshot_current_expiry_date", "snapshot_pricing_current")},
             # The new LA's External Borrowings table carries last year's CBRB as a
-            # single free-text cell per party, not as separate figures - the
-            # template's own example is "FL :6,052 / FO :5,968 / Banks :3 /
-            # Normal". So this returns the prior LA's cell text verbatim rather
-            # than parsed parts, and the entity name is what lines it up against
-            # this year's row for that same party.
+            # single free-text cell per party - the template's own example is
+            # "FL :6,052 / FO :5,968 / Banks :3 / Normal". That is the PRIOR LA's
+            # own CBRB figures for the party, not the prior LA's "CBRB as per PY
+            # LA" column, which is the year before (UAT 26 Oct, Pradeep 17). So
+            # the row's figures are read as printed and _fix_la_prior_cbrb joins
+            # them on save; `summary` is kept only for a row printed as one text.
+            # The entity name lines it up against this year's row for that party.
             "cbrb_prior": {"type": "array", "items": {"type": "object", "properties": {
-                "entity_name": {}, "summary": {}}}},
+                "entity_name": {}, "funded_limit": {}, "funded_outstanding": {},
+                "non_funded_limit": {}, "non_funded_outstanding": {},
+                "number_of_banks": {}, "classification": {}, "summary": {}}}},
             # The prior LA's Related Party Details rows: the shareholder /
             # signatory names and % cells verbatim, the fallback for this
             # year's table when a related entity's licence is not in the pack
@@ -1111,8 +1122,15 @@ EXTRACTION_SCHEMAS = {
             # The covenants and conditions the prior LA imposed. Whether each is
             # still met is an analyst judgement against this year's conduct data,
             # so it is a manual cell in the template and is not asked for here.
+            # `section` is the heading the condition sits under, so only the
+            # PROPOSED LIMIT special covenants carry forward (UAT 26 Oct, Pradeep 19).
             "covenants": {"type": "array", "items": {"type": "object", "properties": {
-                "covenant": {}, "internal_or_external": {}}}},
+                "covenant": {}, "internal_or_external": {}, "section": {}}}},
+            # The prior LA's Keyman details rows: the bank's own designation of
+            # who is key to the business, carried forward (UAT 27 Oct, Lalitha 21,
+            # Mustufa 12). No other document in a pack names the keyman.
+            "keyman": {"type": "array", "items": {"type": "object", "properties": {
+                "cif": {}, "name": {}, "nationality": {}, "dob": {}}}},
             # The prior LA's own Financial Highlights ladder: the new LA's first
             # two year rows are copied from here (meeting decision, 20 Oct) -
             # last year's approved figures, not re-derived from this year's pack.
@@ -2084,13 +2102,15 @@ EXTRACTION_PROMPTS = {
                  "figure, return the amended figure and quote the remark in _evidence. "
                  "Return the LA reference number as printed (e.g. SFR/SME/2025/213). "
                  "Return `cbrb_prior` as an array with ONE OBJECT PER PARTY listed in "
-                 "the prior LA's external borrowings / CBRB table, each with that "
-                 "party's name and `summary` set to the prior-year CBRB text for that "
-                 "row copied VERBATIM as the LA prints it (typically funded limit, "
-                 "funded outstanding, number of banks and classification run together, "
-                 "e.g. 'FL :6,052 / FO :5,968 / Banks :3 / Normal'). If that row states "
-                 "the figures in separate columns instead, join them in that same form "
-                 "using only the figures printed on that row. "
+                 "the prior LA's external borrowings / CBRB table: `entity_name`, and "
+                 "that row's OWN CBRB figures - the ones the prior LA reported from the "
+                 "CBRB report it was written against - each copied as text exactly as "
+                 "printed and NOT rescaled: `funded_limit`, `funded_outstanding`, "
+                 "`non_funded_limit`, `non_funded_outstanding`, `number_of_banks` and "
+                 "`classification`. The table's last column, 'CBRB as per PY LA', is "
+                 "the year BEFORE that LA: never return it, in any field. Only when "
+                 "the row prints its own CBRB position as one combined text rather "
+                 "than in columns, return that text verbatim as `summary`. "
                  "Return `related_party_details` as an array with one object per row of "
                  "the prior LA's Related Party Details table: `name` (the related entity "
                  "as that row names it), `shareholders` (the 'Names of shareholder / "
@@ -2103,12 +2123,25 @@ EXTRACTION_PROMPTS = {
                  "term loans table: bank name, the loan amount and its clean portion. "
                  "The bank name must be repeated on EVERY object - it is what lines each "
                  "prior-year figure up against this year's row for the same bank. "
-                 "Return `covenants` as an array with one object per covenant or "
-                 "condition the prior LA imposed, each with the covenant text as written "
-                 "(shortened only by dropping boilerplate, never reworded) and "
-                 "`internal_or_external` set to 'Internal' or 'External' where the "
-                 "document classifies it. Do not return whether a covenant was met - "
-                 "that is judged against this year's data, not stated here. "
+                 "Return `covenants` as an array with one object per condition the "
+                 "prior LA's structure-and-security section lists under the headings "
+                 "'Special Covenants / Conditions [Internal] - PROPOSED LIMIT' and "
+                 "'Special Covenants / Conditions [External] - PROPOSED LIMIT' (what "
+                 "it proposed is what was approved), each with `covenant` = the text as "
+                 "written (shortened only by dropping boilerplate, never reworded), "
+                 "`internal_or_external` = 'Internal' or 'External' from that heading, "
+                 "and `section` = the heading verbatim. Do NOT return General "
+                 "Conditions, anything under an EXISTING LIMIT heading, the LA sheet's "
+                 "own 'Existing Covenants / Conditions' block (that is the year "
+                 "before), or blank template lines such as 'NA' or 'To route minimum "
+                 "______ ...'. Where the document holds draft and Final versions of the "
+                 "structure sheet, read the Final one. Do not return whether a covenant "
+                 "was met - that is judged against this year's data, not stated here. "
+                 "Return `keyman` as an array with one object per filled row of the "
+                 "prior LA's 'Keyman details' table (group insurance / CROPS data "
+                 "entry): `cif`, `name`, `nationality` and `dob` exactly as the row "
+                 "prints them. Return an empty array when that table is blank or "
+                 "absent - never take a name from anywhere else in the document. "
                  "Return `financial_highlights` as an array with ONE OBJECT PER full "
                  "fiscal-year column printed in the prior LA's Financial Highlights "
                  "table (skip YTD / interim / projected columns), oldest first, each "
@@ -2128,6 +2161,14 @@ EXTRACTION_PROMPTS = {
                  "`activity_in_detail` (the customer's described business "
                  "activity, verbatim) and `effective_lob_since` (the effective "
                  "line-of-business date). "
+                 "Separately, and ONLY in these four fields, return this document's "
+                 "own Facility Snapshot 'Approved' / 'Current' columns as printed: "
+                 "`snapshot_approved_security_aed` (Approved Security), "
+                 "`snapshot_approved_clean_exposure_aed` (Approved Clean Exp), "
+                 "`snapshot_current_expiry_date` (Current Expiry Date) and "
+                 "`snapshot_pricing_current` (Pricing Current); null when the "
+                 "document prints no such snapshot. They never replace the Proposed "
+                 "figures asked for above. "
                  "If this document is not a prior LA or credit application for this "
                  "customer, return empty arrays." + _AED_UNITS,
     "vat_returns": "Extract from these filed UAE VAT returns (FTA form VAT 201). Return "
@@ -3031,6 +3072,39 @@ def _fix_vat_sales(data):
         q["_sales_basis"] = "boxes 1a-1g + 4 + 5 as printed, added on save"
 
 
+def _fix_la_prior_cbrb(data):
+    """The new LA's 'CBRB as per PY LA' cell is the prior LA's own CBRB figures for
+    the party, written as the template's example writes them: 'FL :6,052 / FO :5,968
+    / Banks :3 / Normal' (UAT 26 Oct, Pradeep 17: the prior LA's own 'CBRB as per PY
+    LA' column, the year before, was carried forward instead). The model reads each
+    figure as printed and this joins them - in code, text as printed, nothing
+    computed. A row with none of the figures keeps the model's verbatim summary."""
+    if not isinstance(data, dict) or not isinstance(data.get("cbrb_prior"), list):
+        return
+    def txt(v):
+        s = re.sub(r"\s+", " ", str(v)).strip() if v is not None else ""
+        return "" if s.lower() in ("", "none", "null") else s
+    for r in data["cbrb_prior"]:
+        if not isinstance(r, dict):
+            continue
+        fl, fo = txt(r.get("funded_limit")), txt(r.get("funded_outstanding"))
+        nfl, nfo = txt(r.get("non_funded_limit")), txt(r.get("non_funded_outstanding"))
+        nb, cl = txt(r.get("number_of_banks")), txt(r.get("classification"))
+        if not (fl or fo or nfl or nfo or nb or cl):
+            continue
+        parts = ["FL :" + (fl or "-"), "FO :" + (fo or "-")]
+        # Non-funded only where the row prints a position: the template's example
+        # leaves it out, and most SME rows carry none.
+        if (nfl or nfo) and not all(x.lower() in ("", "-", "0", "nil") for x in (nfl, nfo)):
+            parts += ["NFL :" + (nfl or "-"), "NFO :" + (nfo or "-")]
+        if nb:
+            parts.append("Banks :" + nb)
+        if cl:
+            parts.append(cl)
+        r["summary"] = " / ".join(parts)
+        r["_summary_basis"] = "the prior LA's CBRB figures for this party as printed, joined on save"
+
+
 def _fix_conduct_months(data):
     """The LA has separate 12M and 6M conduct tables keyed on months_covered, and a
     mislabelled window misstates every figure in the row. The model is told to count
@@ -3089,6 +3163,8 @@ async def case_save_extraction(input: dict) -> dict:
     _fix_conduct_months(input.get("data"))
     if str(input.get("docType") or "").split("#")[0] == "vat_returns":
         _fix_vat_sales(input.get("data"))
+    if str(input.get("docType") or "").split("#")[0] in ("la_prior", "reference_report"):
+        _fix_la_prior_cbrb(input.get("data"))
     if DB_URL:
         _exec("INSERT INTO la_extractions (case_id, doc_type, data) VALUES (%s, %s, %s) "
               "ON CONFLICT (case_id, doc_type) DO UPDATE SET data = EXCLUDED.data",
@@ -8668,6 +8744,10 @@ def read_prior_la_workbook(blob):
     # The Sales ROW label ("Sales*" / "Sales* (AED'000)"), not a comment cell that
     # happens to open with the word ("Sales for the customer has reduced...").
     sales = find(r"^Sales\*?\s*(\(AED|$)")
+    # Both branches below collect projections here; it was bound only inside them,
+    # so a workbook with neither a Sales row nor a FINANCIAL HIGHLIGHTS block
+    # raised UnboundLocalError and lost every other field read above.
+    proj = []
     if sales:
         hdr_row = None
         for rr in range(sales[0] - 1, max(1, sales[0] - 4), -1):
@@ -8715,10 +8795,8 @@ def read_prior_la_workbook(blob):
                 (proj if re.search(r"YTD|Projected", label, re.I) else fh).append(rec)
             if fh:
                 out["financial_highlights"] = fh; ev["financial_highlights"] = fh[0]["_cell"]
-            if proj:
-                out["financial_projections"] = proj; ev["financial_projections"] = proj[0]["_cell"]
-        if proj:
-            out["financial_projections"] = proj; ev["financial_projections"] = proj[0]["_cell"]
+    if proj:
+        out["financial_projections"] = proj; ev["financial_projections"] = proj[0]["_cell"]
 
     def block(head_pat, cols, stop_pat, max_rows=14):
         h = find(head_pat)
@@ -8823,10 +8901,45 @@ def _prior_la_from_file(raw_bytes, file_name):
     return None
 
 
+def _pla_day(v):
+    """A date as an LA prints it ("30-Sep-26", "9/30/26", "2026-09-30") as a date,
+    or None. Day-first unless the day-first reading is impossible."""
+    if hasattr(v, "date") and callable(v.date):
+        return v.date()
+    s = _pla_txt(v)
+    from datetime import date
+    mon = {m: i + 1 for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul",
+                                           "aug", "sep", "oct", "nov", "dec"))}
+    try:
+        m = re.fullmatch(r"(\d{4})-(\d{1,2})-(\d{1,2})", s)
+        if m:
+            return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        m = re.fullmatch(r"(\d{1,2})[-\s/]([A-Za-z]{3})[A-Za-z]*[-\s/](\d{2}|\d{4})", s)
+        if m and m.group(2).lower() in mon:
+            y = int(m.group(3))
+            return date(y + 2000 if y < 100 else y, mon[m.group(2).lower()], int(m.group(1)))
+        m = re.fullmatch(r"(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})", s)
+        if m:
+            d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+            if mo > 12 >= d:
+                d, mo = mo, d
+            return date(y + 2000 if y < 100 else y, mo, d)
+    except ValueError:
+        return None
+    return None
+
+
 def _is_current_cycle_la(prior):
     """True when the LA read is THIS cycle's own application (its reference carries
     the current year), which a pack often carries as the RM's working file. It is
-    never last year's LA, whatever it was typed as."""
+    never last year's LA, whatever it was typed as. An LA whose own proposed expiry
+    falls due within a quarter of today is the approval being renewed now, whatever
+    year its reference carries (UAT 27 Oct, Nuwan 3e: ER/SME/2026/735 expiring
+    30-Sep-26 was set aside as this cycle's)."""
+    from datetime import timedelta
+    exp = _pla_day(prior.get("current_expiry_date"))
+    if exp and exp <= (datetime.now(timezone.utc) + timedelta(days=92)).date():
+        return False
     m = re.search(r"(20\d{2})", str(prior.get("la_reference_no") or ""))
     if m:
         return int(m.group(1)) >= datetime.now(timezone.utc).year
