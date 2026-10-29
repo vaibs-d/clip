@@ -8691,10 +8691,12 @@ const LA_CELL_MAP = {
                                xf:'dedupe_text'},
   // ALOC is its own document (the clearance email / check result, 23 Oct); the
   // dedupe pack's ALOC line stands in for packs that only carry that.
+  // The category alone read as a bare 'CAT D' with the clearance's reason dropped
+  // (UAT 27 Oct, Lalitha 18): each party's remarks ride along, verbatim.
   'pre_screening!C239':       {doc:'aloc', arr:'parties', dedupe:{path:'name'},
                                where:{path:'aloc', re:'\\S'},
                                list:{sep:'\n', tmpl:[
-                                {p:'name'}, {l:'ALOC', p:'aloc'}]},
+                                {p:'name'}, {l:'ALOC', p:'aloc'}, {l:'Remarks', p:'remarks'}]},
                                alts:[{doc:'aloc', path:'aloc_status'},
                                      {doc:'screening', arr:'parties', dedupe:{path:'name'},
                                       where:{path:'aloc', re:'\\S'},
@@ -9316,7 +9318,7 @@ const LA_TABLE_MAP = {
   // read when no offer letter states them. The address falls back to the licence
   // either way.
   guarantors: {srcs: [
-    {doc:'structure', arr:'guarantors', dedupe:{path:'name'},
+    {doc:'structure', arr:'guarantors', dedupe:{path:'name'}, sort:{path:'name', by:'guarantor_kind'},
       cols:{A:{path:'name', xf:'person_full'},
             D:{doc:'bank_exposure', arr:'related_parties', path:'cif',
                joinOn:{rowPath:'name', elPath:'name'}},
@@ -9324,7 +9326,7 @@ const LA_TABLE_MAP = {
                 joinOn:{rowPath:'name', elPath:'name', exact:true}}],
             H:{doc:'id', arr:'individuals', path:'mobile', xf:'uae_mobile',
                joinOn:{rowPath:'name', elPath:'name', exact:true}}}},
-    {doc:'term_sheet', arr:'guarantors', dedupe:{path:'name'},
+    {doc:'term_sheet', arr:'guarantors', dedupe:{path:'name'}, sort:{path:'name', by:'guarantor_kind'},
       cols:{A:{path:'name', xf:'person_full'},
             // The CIF is a bank-system key: the exposure report lists every related
             // party with its CIF, so a guarantor named there gets its CIF from
@@ -14166,6 +14168,31 @@ function _tabRowsRaw(tab, ex){
       arr = arr.map((el, i) => ({el, i, r: rank(el), e: eo(el)}))
         .sort((a, b) => a.r - b.r || a.e - b.e || a.i - b.i)
         .map(x => x.el);
+    }else if(tab.sort.by === 'guarantor_kind' && arr.length <= 4){
+      // Fits the block: the sheet's own order stands.
+    }else if(tab.sort.by === 'guarantor_kind'){
+      // The CROPS guarantor block has four rows. Personal guarantors lead, then
+      // corporate guarantors, and last the borrower / co-borrower's own cross
+      // guarantee - a joint pack's structure sheet lists both companies among its
+      // guarantors and they pushed the third PG off the block (UAT 27 Oct,
+      // Lalitha 22: Gohudonb Narendran missed). Sheet order breaks ties.
+      const own = new Set([_nameKey((typeof caseName === 'function' && caseName()) || '')]);
+      const raw = (state && state.rawExtractions) || {};
+      const dg = c => String(c == null ? '' : c).replace(/\D/g, '').replace(/^0+/, '');
+      const caseCif = dg(state && state.cif);
+      const co = new Set((String((flow && flow.intake && flow.intake.coBorrowerNames) || '').match(/\d{5,}/g) || []).map(dg));
+      for(const [k, p] of Object.entries(raw)){
+        if(!p || !/^(bank_exposure|cmr)(#|$)/.test(k)) continue;
+        const c = dg(p.cif);
+        if(c && (c === caseCif || co.has(c) || String(p._party || '').toLowerCase() === 'coborrower')) own.add(_nameKey(p.customer_name || ''));
+      }
+      String((flow && flow.intake && flow.intake.coBorrowerNames) || '').split(';').forEach(n => own.add(_nameKey(n)));
+      own.delete('');
+      const isOwn = el => { const k = _nameKey(_dig(el, tab.sort.path) || ''); return !!k && [...own].some(o => o === k || o.indexOf(k) === 0 || k.indexOf(o) === 0); };
+      const rank = el => /personal/i.test(String(_dig(el, 'guarantor_type') || '')) ? 0 : isOwn(el) ? 2 : 1;
+      arr = arr.map((el, i) => ({el, i, r: rank(el)}))
+        .sort((a, b) => a.r - b.r || a.i - b.i)
+        .map(x => x.el);
     }else if(tab.sort.by === 'entity_order'){
       const ord = _entityOrder(ex).map(_nameKey);
       const rank = el => {
@@ -15398,14 +15425,27 @@ function _joinEl(col, row, ex){
   // When no exact key matches, a name whose every
   // token appears in the other's (at least three tokens, so no two people who
   // merely share a family name join) is the same person.
-  if(!matches.length && !_CORP_RE.test(String(_dig(row, col.joinOn.rowPath) || ''))){
+  const tokMatches = () => {
+    if(_CORP_RE.test(String(_dig(row, col.joinOn.rowPath) || ''))) return [];
     const mine = _nameTokens(_dig(row, col.joinOn.rowPath));
-    matches = arr.filter(el => {
+    return arr.filter(el => {
       const theirs = _nameTokens(_dig(el, col.joinOn.elPath));
       if(!mine.length || !theirs.length) return false;
       const [sh, lo] = mine.length <= theirs.length ? [mine, theirs] : [theirs, mine];
       return sh.length >= 3 && sh.every(t => lo.some(u => _tokNear(t, u)));
     });
+  };
+  const hasVal = el => { const v = col.path ? _dig(el, col.path) : null; return v != null && v !== ''; };
+  if(!matches.length) matches = tokMatches();
+  // An exact-name hit that does not RECORD the asked field does not end the search:
+  // the licence and the Emirates ID print "JOLOZ ARUN POWAWOLUO ARUN COZCUPOHWOM
+  // POWAWOLUO" while the visa page that carries the sponsor prints the short
+  // "JOLOZ ARUN POWAWOLUO", so the exact hit (the EID, no sponsor) hid the visa and
+  // the Visa Sponsor column stayed blank (UAT 26 Oct, Pradeep 12; Lalitha 8/9). The
+  // same-person token rule above then adds the other spellings that do carry it.
+  else if(col.path && !matches.some(hasVal)){
+    const more = tokMatches().filter(el => matches.indexOf(el) < 0 && hasVal(el));
+    if(more.length) matches = matches.concat(more);
   }
   if(!matches.length) return null;
   if(col.joinAll) return matches;
@@ -15723,16 +15763,28 @@ function _ctHighlight(cell, yr, state){
 const _LADDER_RULES = [
   [41, /credit\s*card|\bcard\b/i],
   [39, /mortgage|home\s*(loan|finance)|housing/i],
-  [40, /auto\s*(loan|finance)|vehicle|car\s*(loan|finance)/i],
+  // 'AUTO CREDIT APPROVED' is how the CMR prints a company's auto loan (UAT 27 Oct, Mustufa 2).
+  [40, /auto\s*(loan|finance|credit)|vehicle|car\s*(loan|finance)/i],
   [36, /\babf\b|asset[\s-]*backed/i],
   [38, /\brbl\b|\brif\b|business\s*(loan|finance)|rak\s*finance|amal/i],
   [42, /leverage/i],
   [43, /\bfigp\b/i],
-  [35, /\bcrel\b|real\s*estate/i],
+  // CREF: the CMR's 'TERM FINANCE CREF-ISLAMIC' is the commercial real estate line.
+  [35, /\bcrel\b|\bcref\b|real\s*estate/i],
   // A SHORT term loan (STL, the import/local working-capital line) is SME, not a term loan.
   [37, /(?<!short[\s-]*)term\s*(loan|finance)|\btl\b|one[\s-]*off/i],
 ];
 const _LADDER_SECURED = {39: true, 40: true};
+// A term loan whose PURPOSE is a building is CREL, whatever the product is called:
+// a real sheet's 'Murabaha Term Financing (One-off)' "For Construction of Warehouses
+// cum offices" seated on the Term Loan row (UAT 27 Oct, Nuwan 3f.2). Read off the
+// sheet's own purpose wording, not inferred from the amount or tenor.
+const _CREL_PURPOSE_RE = /construct|warehouse|real\s*estate|\bpropert(y|ies)\b|\bbuilding\b|premises|\bplot\b|\bland\b|\bvilla\b/i;
+function _ladderRow(name, purpose){
+  const hit = _LADDER_RULES.find(([, re]) => re.test(name));
+  if(hit && hit[0] === 37 && _CREL_PURPOSE_RE.test(String(purpose || ''))) return 35;
+  return hit ? hit[0] : null;
+}
 function _structureLadder(ex){
   const num = x => { const n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : null; };
   let src = 'structure', d = _exDoc(ex, 'structure');
@@ -15753,9 +15805,9 @@ function _structureLadder(ex){
   fac.forEach((f, i) => {
     const nm = String(f.name || '');
     if(/^total/i.test(nm.trim())) return;
-    const hit = _LADDER_RULES.find(([, re]) => re.test(nm));
-    if(!hit) return;
-    const r = hit[0], lim = num(f.proposed_limit_aed);
+    const r = _ladderRow(nm, f.purpose);
+    if(r == null) return;
+    const lim = num(f.proposed_limit_aed);
     const row = rows[r] || (rows[r] = {total: 0, security: 0, clean: 0, names: [], idx: []});
     row.total += lim; row.names.push(nm.trim()); row.idx.push(i);
     if(_LADDER_SECURED[r]) row.security += lim; else row.clean += lim;
@@ -15769,10 +15821,184 @@ function _structureLadder(ex){
   if(smeTotal < 0) smeTotal = 0;
   const sec = num(d && d.proposed_security_aed);
   if(sme.length || (total != null && smeTotal > 0)){
+    // A printed security total LARGER than the SME limit, on a sheet that also
+    // carries other products, is the security for the whole structure (the
+    // mortgages behind a CREL line, say), not the working-capital lines' own.
+    // Capping it at the SME limit wrote the whole SME limit as secured (UAT 27 Oct,
+    // Nuwan 3f.1: AED 13.5 Mn). The sheet does not state the SME share, so the
+    // split is left to the reviewer rather than invented.
+    const secOver = sec != null && sec > smeTotal && placed > 0;
     const smeSec = sec != null ? Math.min(sec, smeTotal) : 0;
-    rows[34] = {total: smeTotal, security: smeSec, clean: smeTotal - smeSec, names: sme.map(f => String(f.name || '').trim()), idx: [], secStated: sec != null};
+    rows[34] = {total: smeTotal, security: secOver ? null : smeSec, clean: secOver ? null : smeTotal - smeSec,
+                secOver, secTotal: sec, names: sme.map(f => String(f.name || '').trim()), idx: [], secStated: sec != null};
   }
   return {src, rows, total, placed};
+}
+// The ladder rows 35-43 off the RAKBANK exposure prints (CRM / CMR), one side per
+// party: B/C the borrower's and co-borrowers' own reports, F/G the guarantors' and
+// related parties' (sme_la: "cumulative across all shareholders and related CIFs;
+// shareholder credit cards land here"). Each account or loan line is placed on the
+// row its printed product wording belongs to (the structure sheet's own rules), and
+// the figures are the printed ones, composed per the bank's annotated rules:
+//   credit card - the LIMIT, primary card only, every status except CLSB;
+//   loans - the outstanding; ABF and auto split 50% clean under a 2-year tenor,
+//   70% clean from 2 years (vehicle depreciation); mortgage fully security;
+//   term loans, RBL/RIF and the rest fully clean.
+// The same line printed on several reports (the owner's CRM lists the company's
+// loans, two holders list one card) counts once: a line the borrowing side prints
+// is the borrower's. Working-capital lines (trade finance, guarantees) are the SME
+// row, which comes off the structure sheet, and are not read here. Null when the
+// pack holds no exposure print at all.
+const _SME_LINE_RE = /trade\s*finance|tradefinance|\bamal\s*trade|letter\s*of\s*credit|guarantee|\bgtee\b|\bstl\b|short\s*term|trust\s*receipt|invoice|overdraft|\bod\b/i;
+function _exposureLadder(ex){
+  const raw = (state && state.rawExtractions) || {};
+  const num = x => { const n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : null; };
+  const digits = c => String(c == null ? '' : c).replace(/\D/g, '').replace(/^0+/, '');
+  const caseCif = digits(state && state.cif);
+  const coNames = String((typeof flow !== 'undefined' && flow && flow.intake && flow.intake.coBorrowerNames) || '');
+  // A masked card prints as 559580******2389 on one report and in full on another.
+  const lineKey = n => {
+    const s = String(n == null ? '' : n).replace(/\s/g, '');
+    const m = s.match(/^(\d{6})[\dX*]{4,8}(\d{4})$/i);
+    if(m) return 'c' + m[1] + m[2];
+    const d = s.replace(/\D/g, '');
+    return d.length >= 6 ? 'n' + d.replace(/^0+/, '') : null;
+  };
+  const isCardNo = n => /^\d{6}[\dX*]{4,8}\d{4}$/i.test(String(n == null ? '' : n).replace(/\s/g, ''));
+  // The side is decided by the report's own CIF where it prints one - the party tag
+  // is a classifier's guess and a partner's CRM print was tagged 'borrower' on a
+  // real pack. The borrowing entities are the case CIF and the co-borrowers (the
+  // CIFs the Declare step names as co-borrowers, and any report tagged co-borrower).
+  const isExp = k => /^(bank_exposure|cmr)(#|$)/.test(k);
+  const coCifs = new Set((coNames.match(/\d{5,}/g) || []).map(digits));
+  for(const k of Object.keys(raw)){
+    const p = raw[k] || {};
+    if(isExp(k) && String(p._party || '').toLowerCase() === 'coborrower' && digits(p.cif)) coCifs.add(digits(p.cif));
+  }
+  let any = false;
+  const lines = [];
+  for(const k of Object.keys(raw)){
+    if(!isExp(k)) continue;
+    const p = raw[k] || {};
+    any = true;
+    const party = String(p._party || '').toLowerCase();
+    const cif = digits(p.cif);
+    const borrowing = cif ? (cif === caseCif || coCifs.has(cif))
+      : !/^(guarantor|corp_guarantor|related)$/.test(party);
+    const holder = String(p.customer_name || p._subject || '').trim();
+    const cite = {chunk: k, file: p._file, fileId: p._fileId || null, pages: p._pages || null};
+    for(const a of (Array.isArray(p.accounts) ? p.accounts : [])){
+      if(!a) continue;
+      const text = [a.account_type, a.facility_type].filter(Boolean).join(' ');
+      lines.push({borrowing, holder, cite, kind: 'acct', no: a.account_number, key: lineKey(a.account_number),
+                  text, card: isCardNo(a.account_number) || /credit\s*card|\bcard\b/i.test(text),
+                  limit: num(a.limit_aed), os: num(a.outstanding_aed), status: String(a.status || ''), tenor: null});
+    }
+    for(const l of (Array.isArray(p.loans) ? p.loans : [])){
+      if(!l) continue;
+      lines.push({borrowing, holder, cite, kind: 'loan', no: l.agreement_number, key: lineKey(l.agreement_number),
+                  text: String(l.product || ''), card: false,
+                  limit: num(l.amount_aed), os: num(l.outstanding_aed), status: String(l.remarks || ''), tenor: num(l.tenor_months)});
+    }
+  }
+  if(!any) return null;
+  // Every wording a line is printed under, across reports, decides its product:
+  // one report prints 'TERMFINANCE' where the CMR prints 'TERM FINANCE CREF-ISLAMIC'.
+  const texts = {};
+  for(const ln of lines) if(ln.key) texts[ln.key] = (texts[ln.key] || '') + ' ' + ln.text;
+  const borrowKeys = new Set(lines.filter(ln => ln.borrowing && ln.key).map(ln => ln.key));
+  const out = {borrowing: {}, related: {}};
+  const seen = {borrowing: new Set(), related: new Set()};
+  for(const ln of lines){
+    const sideK = ln.borrowing ? 'borrowing' : 'related';
+    if(!ln.borrowing && ln.key && borrowKeys.has(ln.key)) continue;
+    if(ln.key && seen[sideK].has(ln.key)) continue;
+    const text = ln.key ? texts[ln.key] : ln.text;
+    let row;
+    if(ln.card) row = 41;
+    else {
+      if(_SME_LINE_RE.test(text)) continue;
+      row = _ladderRow(text, '');
+      if(row == null) continue;
+    }
+    let amt, clean, security, how;
+    if(row === 41){
+      if(/secondary|supplementary|add[\s-]*on/i.test(text)) continue;
+      if(/^\s*clsb\s*$/i.test(ln.status)) continue;
+      amt = ln.limit;
+      if(amt == null || amt === 0) continue;
+      clean = Math.abs(amt); security = 0; how = 'limit';
+    } else {
+      amt = ln.os != null ? ln.os : null;
+      if(amt == null || amt === 0) continue;
+      amt = Math.abs(amt);
+      if(row === 39){ clean = 0; security = amt; how = 'O/s, mortgage - all security'; }
+      else if(row === 36 || row === 40){
+        if(ln.tenor == null){ clean = null; security = null; how = 'O/s, tenor not printed - the clean split is the reviewer\'s'; }
+        else { const pc = ln.tenor < 24 ? 0.5 : 0.7; clean = Math.round(amt * pc * 100) / 100; security = Math.round((amt - clean) * 100) / 100;
+               how = 'O/s, ' + ln.tenor + '-month tenor - ' + Math.round(pc * 100) + '% clean'; }
+      }
+      else { clean = amt; security = 0; how = 'O/s, all clean'; }
+    }
+    if(ln.key) seen[sideK].add(ln.key);
+    const r = out[sideK][row] || (out[sideK][row] = {clean: 0, security: 0, parts: [], cite: ln.cite, field: ln.kind === 'loan' ? 'loans' : 'accounts'});
+    if(clean == null){ r.clean = null; r.security = null; }
+    else if(r.clean != null){ r.clean += clean; r.security += security; }
+    r.parts.push(ln.holder + ' ' + (ln.no || ln.text) + ' ' + _aed(amt) + ' (' + how + ')');
+  }
+  for(const s of ['borrowing', 'related']) for(const row in out[s]){
+    const r = out[s][row];
+    if(r.clean != null){ r.clean = Math.round(r.clean * 100) / 100; r.security = Math.round(r.security * 100) / 100; }
+    r.note = (s === 'related' ? 'Related parties\' own RAKBANK exposure reports' : 'The borrowing entities\' own RAKBANK exposure reports')
+      + ': ' + r.parts.join('; ') + (r.parts.length > 1 ? ' - added together' : '') + '.';
+  }
+  return out;
+}
+// The borrower's own BBG CMR (case CIF) read with an empty past-dues table and DPD
+// 0, and no exposure line of the borrower's printing a past-due balance. Null
+// otherwise - including when no CMR of the borrower is in the pack.
+function _cmrPastDueNil(){
+  const raw = (state && state.rawExtractions) || {};
+  const dg = c => String(c == null ? '' : c).replace(/\D/g, '').replace(/^0+/, '');
+  const caseCif = dg(state && state.cif);
+  let hit = null;
+  for(const [k, p] of Object.entries(raw)){
+    if(!p || !/^(cmr|bank_exposure)(#|$)/.test(k) || !caseCif || dg(p.cif) !== caseCif) continue;
+    if(Array.isArray(p.past_due_instances) && p.past_due_instances.length) return null;
+    const lines = [].concat(Array.isArray(p.accounts) ? p.accounts : [], Array.isArray(p.loans) ? p.loans : []);
+    if(lines.some(l => l && /past\s*due/i.test([l.account_type, l.facility_type, l.status, l.product, l.remarks].join(' '))
+                       && [l.balance_aed, l.outstanding_aed].some(x => x != null && Number(x) !== 0 && !/past\s*dues?\s*0(\.0+)?\b/i.test(String(l.remarks || ''))))) return null;
+    if(k.split('#part')[0] === 'cmr' && Number(p.dpd) === 0 && Array.isArray(p.past_due_instances) && !hit)
+      hit = {cite: {chunk: k, file: p._file, fileId: p._fileId || null, pages: p._pages || null},
+             note: 'The borrower\'s BBG CMR (' + String(p._file || '').split(/[\\/]/).pop() + ') prints no past-due instance and DPD 0.'};
+  }
+  return hit;
+}
+// The establishment date a LICENCE in the pack prints for the named entity: the
+// licence reads (trade_licence, or a licence typed as an identity document) whose
+// file is not an MOA, addendum or amendment. First licence read wins.
+const _DEED_FILE_RE = /\bm\.?\s?o\.?\s?a\b|memorandum|amendment|amendmnet|updaet|addendum|\bdeed\b/i;
+function _licenceEstablished(name, ex){
+  const raw = (state && state.rawExtractions) || {};
+  const want = _nameKey(name);
+  if(!want) return null;
+  const same = n => { const h = _nameKey(n || ''); return !!h && (h === want || h.indexOf(want) === 0 || want.indexOf(h) === 0); };
+  for(const kind of ['trade_licence', 'id']){
+    for(const k of Object.keys(raw)){
+      if(k.split('#part')[0] !== kind) continue;
+      const p = raw[k] || {};
+      if(_DEED_FILE_RE.test(String(p._file || ''))) continue;
+      const cands = (Array.isArray(p.entities) ? p.entities : []).map(e => e && [e.name, e.date_of_establishment])
+        .concat([[p.legal_entity_name || p.entity_name, p.date_of_establishment]]);
+      for(const c of cands){
+        if(!c || c[1] == null || c[1] === '' || !same(c[0])) continue;
+        return {v: _xf(c[1], 'excel_date', null, ex), from: kind, field: 'date_of_establishment', raw: c[1],
+                cite: {chunk: k, file: p._file, fileId: p._fileId || null, pages: p._pages || null},
+                note: 'Establishment date as the licence prints it (' + String(p._file || '').split(/[\\/]/).pop() + '); an MOA or amendment is dated by the deed.'};
+      }
+    }
+  }
+  return null;
 }
 function _receivablesBands(ex){
   const d = _exDoc(ex, 'receivables_ageing');
@@ -15977,6 +16203,10 @@ function _knownFact(sec, cell){
   if(sec.k === 'group_exposure' && row >= 34 && row <= 43 && (col === 'B' || col === 'C')){
     const lad = _structureLadder(ex);
     const r = lad && lad.rows[row];
+    if(r && r.secOver)
+      return {v: null, from: null,
+              note: 'The structure sheet\'s security total (' + _aed(r.secTotal) + ') covers more than the SME lines (' + _aed(r.total)
+                    + ') and the sheet does not state the SME share of it - the clean / security split is the reviewer\'s.'};
     if(r){
       const v = col === 'B' ? r.clean : r.security;
       const what = col === 'B' ? 'clean' : 'security';
@@ -15985,6 +16215,66 @@ function _knownFact(sec, cell){
         : `${r.names.join(', ')} on the structure sheet - ${_LADDER_SECURED[row] ? 'asset-backed, counted as security' : 'unsecured, counted as clean'}.`;
       return {v: _unit(v, true), from: lad.src, field: row === 34 ? 'total_proposed_limit_aed' : 'facilities[' + r.idx.join(',') + '].proposed_limit_aed',
               raw: v, k1000: true, cite: _cite(lad.src, row === 34 ? 'total_proposed_limit_aed' : 'facilities'), note};
+    }
+  }
+  // Date of establishment as the LICENCE prints it. An MOA or its amendment read
+  // as a licence carries the deed's own date, and that seated: a real pack's
+  // 'MOA UPDATE AND AMENDMENT' put 22-Dec-20 in G59 where the commercial licence
+  // prints 20/05/2019 (UAT 27 Oct, Mustufa 3). Only a document that is not an MOA
+  // / amendment answers here; with none, the table read below stands.
+  if(sec.k === 'profile' && col === 'G' && row >= 59 && row <= 63){
+    const aIt = sec.it.find(i => i.a === 'A');
+    const nm = aIt ? (_machineValue(sec, {it: aIt, addr: 'A' + row, row}) || {}).v : null;
+    const lic = nm ? _licenceEstablished(nm, ex) : null;
+    if(lic) return lic;
+  }
+  // A guarantor's CIF where no exposure report lists him among its related
+  // parties: his OWN CRM / CMR print states it in its header. Ram Hopiih Gohudonb's
+  // CIF 9080765 sat on his own CRM print and the CROPS row read blank (UAT 27 Oct,
+  // Lalitha 22). A related-party listing, when there is one, still answers first.
+  if(sec.k === 'guarantors' && col === 'D' && row >= 353 && row <= 356){
+    const aIt = sec.it.find(i => i.a === 'A');
+    const nm = aIt ? (_machineValue(sec, {it: aIt, addr: 'A' + row, row}) || {}).v : null;
+    const want = nm ? _nameKey(nm) : '';
+    const near = n => { const h = _nameKey(n || ''); return !!h && !!want && (h === want || h.indexOf(want) === 0 || want.indexOf(h) === 0); };
+    // The same person under a longer or shorter spelling: every token of the
+    // shorter name in the longer, at least three of them (the _joinEl rule).
+    const samePerson = n => {
+      const a = _nameTokens(n), b = _nameTokens(nm);
+      if(!a.length || !b.length) return false;
+      const [sh, lo] = a.length <= b.length ? [a, b] : [b, a];
+      return sh.length >= 3 && sh.every(t => lo.some(u => _tokNear(t, u)));
+    };
+    const listed = (_dig(_exDoc(ex, 'bank_exposure'), 'related_parties') || []).some(rp => rp && rp.cif && (near(rp.name) || samePerson(rp.name)));
+    if(want && !listed){
+      const raw = (state && state.rawExtractions) || {};
+      for(const [k, p] of Object.entries(raw)){
+        if(!p || !/^(bank_exposure|cmr)(#|$)/.test(k) || !p.cif || !/\d{5,}/.test(String(p.cif))) continue;
+        if(!near(p.customer_name) && !samePerson(p.customer_name)) continue;
+        return {v: String(p.cif), from: 'bank_exposure', field: 'cif', raw: p.cif,
+                cite: {chunk: k, file: p._file, fileId: p._fileId || null, pages: p._pages || null},
+                note: 'CIF as the guarantor\'s own RAKBANK exposure print states it in its header.'};
+      }
+    }
+  }
+  // Every other ladder cell of the borrowing (B/C) and related (F/G) columns from
+  // the RAKBANK exposure reports, PER PARTY: the borrower's and co-borrowers' own
+  // reports feed B/C, the guarantors' / related parties' own reports feed F/G.
+  // The old cell map read the merged account list whatever party it came from, so
+  // a guarantor's card sat in the borrower's B41 and the related column was never
+  // filled - a shareholder's AED 75K card on his own CRM print was missing
+  // (UAT 26 Oct, Pradeep 10), as were an owner's cards and the company's auto loan
+  // printed in the CMR's loan table (UAT 27 Oct, Mustufa 2: B40, F41).
+  if(sec.k === 'group_exposure' && row >= 35 && row <= 43 && 'BCFG'.indexOf(col) >= 0){
+    const gx = _exposureLadder(ex);
+    if(gx){
+      const side = (col === 'B' || col === 'C') ? gx.borrowing : gx.related;
+      const r = side[row];
+      if(!r) return {v: null, from: null};
+      const v = (col === 'B' || col === 'F') ? r.clean : r.security;
+      if(v == null) return {v: null, from: null, note: r.note};
+      return {v: _unit(v, true), from: 'bank_exposure', field: r.field, raw: v, k1000: true,
+              cite: r.cite || _cite('bank_exposure', r.field), note: r.note};
     }
   }
   if(sec.k === 'group_exposure' && row >= 36 && row <= 43
@@ -16159,6 +16449,13 @@ function _knownFact(sec, cell){
     case 'pre_screening!C241': {
       // Past dues as the BBG CMR states them (bank, 22 Oct); nothing printed = nothing filled.
       const v = _dig(_exDoc(ex, 'bank_exposure'), 'past_dues');
+      if((v == null || String(v).trim() === '') && cell.addr === 'C240'){
+        // The borrower's CMR read with its past-dues table EMPTY and DPD 0 is the
+        // CMR saying no past dues - a stated nil, not a missing figure (UAT 27 Oct,
+        // Nuwan 3n: "Past Dues 0.00" on every loan row, cell left blank).
+        const nil = _cmrPastDueNil();
+        if(nil) return {v: 'No', from: 'cmr', field: 'past_due_instances', cite: nil.cite, note: nil.note};
+      }
       if(v == null || String(v).trim() === '') return null;
       const none = /^(no\b|nil\b|none\b)|no past[- ]due|not printed|empty/i.test(String(v));
       return {v: none ? 'No' : String(v).trim(), from:'cmr', field:'past_dues', raw: v, cite:_cite('bank_exposure', 'past_dues')};
@@ -16230,6 +16527,14 @@ function _knownFact(sec, cell){
       if(!isFinite(n)) return null;
       return {v: Math.round(n / 1000), from: 'formula', field: 'facility_snapshot.G25',
               note: 'Proposed Clean Exp (G25 = E25 - F25) in AED 000.'};
+    }
+    // The template's own word for an empty past-dues block is NIL; only when the
+    // borrower's CMR was read and states none (see _cmrPastDueNil).
+    case 'past_dues!A245': {
+      const rows = _dig(_exDoc(ex, 'bank_exposure'), 'past_due_instances');
+      if(Array.isArray(rows) && rows.length) return null;
+      const nil = _cmrPastDueNil();
+      return nil ? {v: 'NIL', from: 'cmr', field: 'past_due_instances', cite: nil.cite, note: nil.note} : null;
     }
     // No qualifying inward return in a statement analysis that WAS read: the LA's
     // own word for that is NIL (as the analyst writes it), not a blank row.
