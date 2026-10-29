@@ -94,6 +94,48 @@ assert.strictEqual(cell('group_exposure!B34'), 13590);
 assert.strictEqual(cell('group_exposure!C34'), 9910);
 assert.strictEqual(cell('group_exposure!B35'), null);
 
+// 2d. Facility by facility (UAT 29 Oct, Brightway 3/7b): D = the outer limits on the
+//     row, C = the FSV of the tangible securities listed against those limit
+//     numbers, B = D - C. Three limits all named 'Term Loan (One-off)' are three
+//     loans (keyed on the name alone, 3 and 4 were dropped and landed on SME), an
+//     inner sub-limit is not counted again, and one cash margin read by two chunks
+//     with different amounts counts once when the items exceed the sheet's FSV total.
+const tl = (no, pr, ex) => ({limit_no: no, usage: 'Outer', name: 'Term Loan (One-off)', purpose: 'For Working capital requirements.', existing_limit_aed: ex, proposed_limit_aed: pr});
+const SS = 'Structure_Sheet(2026_10_13_13_03_27)(Structure_Sheet.xlsx).xlsx';
+load('9725093', {
+  'structure#part0': {_file: SS, _party: 'borrower', customer_name: 'ZETA TRADING LLC', cif: 9725093,
+    total_proposed_limit_aed: 3361244.07,
+    facilities: [{limit_no: '1', usage: 'Outer', name: 'Letter of Credit (Sight/Usance) (Local/Imports)', existing_limit_aed: 2000000, proposed_limit_aed: 2000000},
+                 {limit_no: '1a', usage: 'Inner', name: 'Loan Against Trust Receipt (Import)', existing_limit_aed: 2000000, proposed_limit_aed: 2000000},
+                 tl('2', 181151.76, 399545.95), tl('3', 480092.31, 750000), tl('4', 700000, 0)],
+    security_items: [{security_type: 'Signed, undated cheque for AED 800,000', tangible_or_intangible: 'I', value_aed: 800000, fsv_aed: 'NA', limits_covered: 'All'},
+                     {security_type: 'Cash Margin as stated in the particulars above.', tangible_or_intangible: 'T', value_aed: 400000, fsv_aed: 'NA', limits_covered: '1, 1a'}]},
+  'structure#part1': {_file: SS, _party: 'borrower', customer_name: 'ZETA TRADING LLC', security_total_value_aed: 400000, proposed_security_aed: 400000,
+    security_items: [{security_type: 'Cash Margin as stated in the particulars above.', tangible_or_intangible: 'T', value_aed: 200000, fsv_aed: 'NA', limits_covered: '1, 1a'}]},
+}, {borrowerName: 'ZETA TRADING LLC'});
+assert.strictEqual(cell('group_exposure!B34'), 1600);
+assert.strictEqual(cell('group_exposure!C34'), 400);
+assert.strictEqual(cell('group_exposure!B37'), 1361);
+assert.strictEqual(cell('group_exposure!C37'), 0);
+assert.deepStrictEqual([286, 287, 288].map(r => cell('structure_proposed!A' + r)), ['2', '3', '4']);
+assert.deepStrictEqual([286, 287, 288].map(r => cell('structure_proposed!D' + r)), [181, 480, 700]);
+assert.strictEqual(cell('structure_proposed!B289'), null);
+
+// 2e. A security listed against the RAK Finance Loan's limit (2, 2a) sits on the
+//     RBL/RIF row 38, not on SME.
+load('9118395', {
+  'structure#part0': {_file: SS, _party: 'borrower', customer_name: 'ETA LLC', cif: 9118395,
+    total_proposed_limit_aed: 1087890.98, proposed_security_aed: 225000,
+    facilities: [{limit_no: '1', usage: 'Outer', name: 'Short Term Loan - (Local/Import)', proposed_limit_aed: 750000},
+                 {limit_no: '1a', usage: 'Inner', name: 'Loan Against Trust Receipt (Import)', proposed_limit_aed: 750000},
+                 {limit_no: '2', usage: 'Outer', name: 'RAK Finance Loan', proposed_limit_aed: 337890.98}],
+    security_items: [{security_type: 'Cash Margin as stated in the particulars above.', tangible_or_intangible: 'T', value_aed: 225000, fsv_aed: 225000, limits_covered: '2,2a'}]},
+}, {borrowerName: 'ETA LLC'});
+assert.strictEqual(cell('group_exposure!B34'), 750);
+assert.strictEqual(cell('group_exposure!C34'), 0);
+assert.strictEqual(cell('group_exposure!B38'), 113);
+assert.strictEqual(cell('group_exposure!C38'), 225);
+
 // 2c. D29 = the 6-month conduct table's Avg Balance total (= C126), in AED, all
 //     banks - a 6-month SAS split across two workbooks is all in it (bank, 29 Oct).
 load('1000006', {
