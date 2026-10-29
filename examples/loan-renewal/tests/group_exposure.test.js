@@ -67,18 +67,32 @@ assert.strictEqual(cell('group_exposure!B38'), null);   // trade finance is the 
 assert.strictEqual(cell('pre_screening!C240'), 'No');
 assert.strictEqual(cell('past_dues!A245'), 'NIL');
 
-// 2. A term finance whose purpose is a building is CREL (row 35); a security total
-//    larger than the SME limit on a sheet with other products is not capped onto SME.
+// 2. A term finance whose purpose is a building is CREL (row 35) - on its own row
+//    when the facilities do not share a security.
 load('9625640', {
   'structure#part0': {_file: 'Structure_Sheet(2026_10_01_10_00_00).xlsx', _party: 'borrower', customer_name: 'BETA CARS LLC',
-    structure_date: '01-Oct-2026', total_proposed_limit_aed: 23500000, proposed_security_aed: 27050000,
+    structure_date: '01-Oct-2026', total_proposed_limit_aed: 23500000, proposed_security_aed: 5000000,
     facilities: [{limit_no: '1', usage: 'Outer', name: 'Murabaha Short Term Financing - (Local/Import)', proposed_limit_aed: 13500000},
                  {limit_no: '2', usage: 'Outer', name: 'Murabaha Term Financing (One-off)', purpose: 'For Construction of Warehouses cum offices', proposed_limit_aed: 10000000}]},
 }, {borrowerName: 'BETA CARS LLC'});
 assert.strictEqual(cell('group_exposure!B35'), 10000);
 assert.strictEqual(cell('group_exposure!B37'), null);
-assert.strictEqual(cell('group_exposure!C34'), null);
-assert.strictEqual(cell('group_exposure!B34'), null);
+
+// 2b. A common tangible security (an FSV-bearing mortgage covering ALL limits): the
+//     whole exposure goes under SME, security = the FSV total, and the RM splits it
+//     in the Group Exposure details (bank, 29 Oct - Nuwan's 23.5M / 9.91M / 13.59M).
+load('1000004', {
+  'structure#part0': {_file: 'Structure_Sheet(2026_10_01_10_00_00).xlsx', _party: 'borrower', customer_name: 'BETA CARS LLC',
+    structure_date: '01-Oct-2026', total_proposed_limit_aed: 23500000, proposed_security_aed: 27050000,
+    _quotes: {proposed_security_aed: 'TOTAL 27,050,000 9,910,000'},
+    security_items: [{security_type: 'First degree mortgage', value_aed: '26290000', fsv_aed: '9500000', limits_covered: 'ALL'},
+                     {security_type: 'Continuing personal guarantee', value_aed: 'All Monies', fsv_aed: 'NA', limits_covered: 'ALL'}],
+    facilities: [{limit_no: '1', usage: 'Outer', name: 'Murabaha Short Term Financing - (Local/Import)', proposed_limit_aed: 13500000},
+                 {limit_no: '2', usage: 'Outer', name: 'Murabaha Term Financing (One-off)', purpose: 'For Construction of Warehouses cum offices', proposed_limit_aed: 10000000}]},
+}, {borrowerName: 'BETA CARS LLC'});
+assert.strictEqual(cell('group_exposure!B34'), 13590);
+assert.strictEqual(cell('group_exposure!C34'), 9910);
+assert.strictEqual(cell('group_exposure!B35'), null);
 
 // 3. Visa sponsor joins the visa page's shorter spelling of the licence name;
 //    establishment date comes off the licence, not the MOA amendment.

@@ -766,8 +766,9 @@ SECTIONS = [
            formula="=A29-B29"),
         _f("D29", "Avg Credit Bal", "money", "extract", "bank_statement",
            units="AED",
-           note="The SAS's printed Total Average Balance - the 6-month SAS, "
-                "else the 12-month one - added across the SAS's workbooks when "
+           note="The SAS's printed Total Average Balance - the 12-month SAS "
+                "(bank, 29 Oct), else the 6-month one - added across the SAS's "
+                "workbooks when "
                 "the accounts overflow into a second (UAT 27 Oct, Nuwan 3c). "
                 "Never an average computed from monthly closing balances."),
         _f("E29", "Avg Cash Margin", "money", "manual", "manual",
