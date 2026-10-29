@@ -1115,6 +1115,15 @@ EXTRACTION_SCHEMAS = {
             # (bank, 22 Oct: "TL / MOA / PY LA / Manual").
             "related_party_details": {"type": "array", "items": {"type": "object", "properties": {
                 "name": {}, "shareholders": {}, "shareholding_pct": {}}}},
+            # One object per party row of the prior LA's Profile block (borrower and
+            # each co-borrower), with that party's Industry-block row: the co-borrower
+            # rows of this year's LA carry over from THEIR row, not the borrower's
+            # (UAT 27 Oct, Nuwan 3g/3h).
+            "party_profiles": {"type": "array", "items": {"type": "object", "properties": {
+                "name": {}, "cif": {}, "role": {}, "constitution": {},
+                "banking_relation_since": {}, "borrowing_relation_since": {},
+                "industry": {}, "sector": {}, "activity_in_detail": {},
+                "effective_lob_since": {}}}},
             "other_bank_facilities": {"type": "array", "items": {"type": "object",
                 "properties": {"bank_name": {}, "total_aed": {}, "clean_aed": {}}}},
             "other_bank_term_loans": {"type": "array", "items": {"type": "object",
@@ -2119,6 +2128,14 @@ EXTRACTION_PROMPTS = {
                  "as that row names it), `shareholders` (the 'Names of shareholder / "
                  "signatory' cell copied verbatim) and `shareholding_pct` (the '% of "
                  "shareholding' cell verbatim). "
+                 "Return `party_profiles` as an array with ONE OBJECT PER PARTY ROW of "
+                 "the prior LA's Profile table (the borrower and each co-borrower), each "
+                 "with that row's `name`, `cif`, `role` (Borrower / Co-borrower), "
+                 "`constitution`, `banking_relation_since` and "
+                 "`borrowing_relation_since` as printed, plus from that same party's row "
+                 "of the Industry & Activity table: `industry`, `sector`, "
+                 "`activity_in_detail` and `effective_lob_since`. Never copy one party's "
+                 "value onto another party's row. "
                  "Return `other_bank_facilities` as an array with one object per BANK in "
                  "the prior LA's other-bank facilities table, with the bank name, that "
                  "bank's total facility figure and its clean portion. Return "
@@ -9102,6 +9119,50 @@ def read_prior_la_workbook(blob):
                 rows.append(rec)
             if rows:
                 out["group_exposure"] = rows; ev["group_exposure"] = addr(ge[0], ge[1])
+
+    # Per-party Profile and Industry rows (UAT 27 Oct, Nuwan 3g/3h): the co-borrower's
+    # relation dates, activity and LOB carry over from ITS row of last year's LA, not
+    # the borrower's. Rows are read under the "Customer Name" header of each block, by
+    # the header labels; the Industry block's rows mirror the Profile rows by the
+    # template's own formula (A66 = A59, ...), so the two are joined by position.
+    def party_block(need, cols, max_rows=5):
+        for (r, c) in sorted(grid):
+            if c > 3 or not re.match(r"^Customer\s*Name", _pla_txt(grid[(r, c)]), re.I) or not find(need, r, r):
+                continue
+            colmap = {"name": c}
+            for key, pat in cols:
+                rc = find(pat, r, r)
+                if rc:
+                    colmap[key] = rc[1]
+            rows = []
+            for rr in range(r + 1, r + 1 + max_rows):
+                nm = _pla_txt(grid.get((rr, c)))
+                if not nm or nm in ("NA", "N/A", "0"):
+                    continue
+                rec = {}
+                for k, cc in colmap.items():
+                    v = grid.get((rr, cc))
+                    if v is None or _pla_txt(v) in ("", "Select"):
+                        continue
+                    rec[k] = _pla_date(v) if k.endswith("_since") else _pla_txt(v)
+                rec["_cell"] = addr(rr, c)
+                rows.append(rec)
+            return rows
+        return []
+
+    prof = party_block(r"^Banking\s*Relation", (("cif", r"^CIF"), ("constitution", r"^Constitution"),
+                                                 ("banking_relation_since", r"^Banking\s*Relation"),
+                                                 ("borrowing_relation_since", r"^Borrowing"),
+                                                 ("role", r"^Borrower\s*/")))
+    inds = party_block(r"^Effective\s*LOB|^Activity\s*in\s*Detail", (("industry", r"^Industry$"), ("sector", r"^Sector$"),
+                                                                       ("activity_in_detail", r"^Activity\s*in\s*Detail"),
+                                                                       ("effective_lob_since", r"^Effective\s*LOB")))
+    if prof:
+        for i, rec in enumerate(inds[:len(prof)]):
+            for k, v in rec.items():
+                if k not in ("name", "_cell") and k not in prof[i]:
+                    prof[i][k] = v
+        out["party_profiles"] = prof; ev["party_profiles"] = prof[0]["_cell"]
 
     if not (out.get("la_reference_no") or out.get("approved_total_aed") or out.get("financial_highlights")):
         return None

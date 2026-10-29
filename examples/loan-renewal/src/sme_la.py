@@ -895,10 +895,13 @@ SECTIONS = [
         _col("C", "CIF#", "text", "extract", "cmr",
              note="The BBG / CRM report states it (bank annotation) when no "
                   "system feed is wired."),
-        _col("D", "Constitution", "enum", "manual", "manual",
+        _col("D", "Constitution", "enum", "extract", "trade_licence",
              enum="constitution",
              note="LLC, FZE, Sole-proprietor, ... FZE and Sole-proprietor "
-                  "change how CAM computes related-party RBL exposure."),
+                  "change how CAM computes related-party RBL exposure. Read "
+                  "off each party's licence legal form (UAT 27 Oct: captured "
+                  "for borrower and co-borrower); blank when the form maps "
+                  "to no dropdown entry."),
         _col("E", "Emirate", "enum", "extract", "trade_licence",
              enum="emirates"),
         _col("F", "Name of the FZ", "enum", "extract", "trade_licence",
