@@ -3620,7 +3620,10 @@ async def la_workbook(input: dict) -> dict:
         out, report = _wb.fill_template(tpl_bytes, values, blank=blank,
                                         anchors=_la.LAYOUTS[layout or _la.TEMPLATE_LAYOUT]["anchors"],
                                         layout=layout or _la.TEMPLATE_LAYOUT,
-                                        percent=percent, lists=lists)
+                                        percent=percent, lists=lists,
+                                        # The System checklist's party grid sits
+                                        # below the template's last stored row.
+                                        grow_sheets={"System checklist_BU"})
         report["layout"] = layout
         if unmapped:
             report["notInLayout"] = unmapped

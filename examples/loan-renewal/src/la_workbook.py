@@ -256,7 +256,7 @@ class Workbook(object):
     # ---- writing ---------------------------------------------------------
 
     def fill(self, values, allow_overwrite_formula=False, highlight=True,
-             percent=None):
+             percent=None, grow_sheets=None):
         """values: {sheet name: {address: value}}. Addresses may be merged
         ranges as the section map declares them.
 
@@ -266,6 +266,10 @@ class Workbook(object):
 
         percent names cells ({sheet: [addr]}) whose numeric value is a fraction
         to be shown as 0% even where the template row has no percent format.
+
+        grow_sheets names sheets whose table runs below the last row the
+        template stores (see _fill_sheet); everywhere else a missing row is
+        reported, never created.
 
         Returns a report - never a bare success. Every address that did not
         get written says why, because a filler that quietly drops a third of
@@ -283,7 +287,8 @@ class Workbook(object):
                                            'why': 'no sheet by that name in the template'})
                 continue
             self._percent = set((percent or {}).get(name) or ())
-            n, notes = self._fill_sheet(part, cells, allow_overwrite_formula)
+            n, notes = self._fill_sheet(part, cells, allow_overwrite_formula,
+                                        grow=name in (grow_sheets or ()))
             rep['written'] += n
             rep['sheets'][name] = n
             for note in notes:
@@ -322,6 +327,20 @@ class Workbook(object):
         if cleared:
             self._force_recalc()
         return cleared
+
+    @staticmethod
+    def _col_styles(xml):
+        """{column number: cellXfs index} from the sheet's <cols> - the format a
+        cell in an unstored row shows in Excel."""
+        out = {}
+        for m in re.finditer(r'<col\b([^>]*)/?>', xml):
+            a = m.group(1)
+            lo, hi, st = (re.search(r'\bmin="(\d+)"', a), re.search(r'\bmax="(\d+)"', a),
+                          re.search(r'\bstyle="(\d+)"', a))
+            if lo and hi and st:
+                for c in range(int(lo.group(1)), int(hi.group(1)) + 1):
+                    out[c] = int(st.group(1))
+        return out
 
     def add_list_validation(self, sheet, addr, items):
         """Give one cell an in-cell dropdown of `items` when the template has none
@@ -363,7 +382,7 @@ class Workbook(object):
         self._parts[part] = xml.encode('utf-8')
         return True
 
-    def _fill_sheet(self, part, cells, allow_formula):
+    def _fill_sheet(self, part, cells, allow_formula, grow=False):
         xml = self._parts[part].decode('utf-8', 'replace')
         swallowed = self._merges(part)
         # Group the wanted values by row, so each row's XML is rewritten once
@@ -410,12 +429,38 @@ class Workbook(object):
         out.append(xml[pos:])
         xml = ''.join(out)
 
-        # Rows the template does not have at all. Every address in the section
-        # map points at a row the LA already prints, so this should stay empty;
-        # it is reported rather than silently created, because a value landing
-        # on a row that does not exist in the bank's layout is a mapping bug and
-        # inventing the row would hide it.
-        for rnum in sorted(set(by_row) - seen_rows):
+        # Rows the template does not have at all. On the LA every address in the
+        # section map points at a row the sheet already prints, so a missing row
+        # is reported rather than silently created: a value landing on a row the
+        # bank's layout lacks is a mapping bug, and inventing the row would hide
+        # it. A grow sheet is different - its table runs on below the template's
+        # header with nothing stored (the System checklist stops at row 12 and
+        # every party's checks were dropped, UAT 28 Oct) - so its rows are made,
+        # in order, each cell styled from its column like Excel would.
+        missing = sorted(set(by_row) - seen_rows)
+        if grow and missing:
+            col_styles = self._col_styles(xml)
+            for rnum in missing:
+                cells_xml = []
+                for col in sorted(by_row[rnum], key=col_to_num):
+                    cells_xml.append(self._cell_xml(col + str(rnum),
+                                                    col_styles.get(col_to_num(col)),
+                                                    by_row[rnum][col]))
+                    written += 1
+                row_xml = '<row r="%d">%s</row>' % (rnum, ''.join(cells_xml))
+                later = None
+                for m in re.finditer(r'<row\b[^>]*\br="(\d+)"', xml):
+                    if int(m.group(1)) > rnum:
+                        later = m
+                        break
+                if later:
+                    xml = xml[:later.start()] + row_xml + xml[later.start():]
+                elif '<sheetData/>' in xml:
+                    xml = xml.replace('<sheetData/>', '<sheetData>' + row_xml + '</sheetData>', 1)
+                else:
+                    xml = xml.replace('</sheetData>', row_xml + '</sheetData>', 1)
+            missing = []
+        for rnum in missing:
             for col in sorted(by_row[rnum], key=col_to_num):
                 notes.append({'addr': col + str(rnum),
                               'why': 'the template has no row ' + str(rnum)})
@@ -693,7 +738,7 @@ class LayoutMismatch(ValueError):
 
 def fill_template(template_bytes, values, allow_overwrite_formula=False,
                   highlight=True, blank=None, anchors=None, layout=None,
-                  percent=None, lists=None):
+                  percent=None, lists=None, grow_sheets=None):
     """One-shot: template bytes plus {sheet: {addr: value}} -> (bytes, report).
     highlight paints every cell this writer fills so the reviewer can see what
     was populated versus what the template already carried. blank names cells
@@ -719,7 +764,7 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
     else:
         cleared = 0
     rep = wb.fill(values, allow_overwrite_formula=allow_overwrite_formula,
-                  highlight=highlight, percent=percent)
+                  highlight=highlight, percent=percent, grow_sheets=grow_sheets)
     rep['blanked'] = cleared
     rep['dropdowns'] = [s + '!' + a for s, cells in (lists or {}).items()
                         for a, items in cells.items() if wb.add_list_validation(s, a, items)]
