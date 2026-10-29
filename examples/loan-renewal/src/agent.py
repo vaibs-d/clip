@@ -3595,6 +3595,20 @@ async def la_workbook(input: dict) -> dict:
     # none there, so the downloaded workbook lost it (UAT 26 Oct). Added only
     # where the template has no validation of its own.
     lists = {"LA": {"L8": _la.LISTS.get("appraised_by") or []}}
+    # L4:L6 (RM / AVP / VP names) are plain cells in the template; the bank
+    # wants them as dropdowns in the file, names sorted (UAT 29 Oct, Brightway).
+    # The RM roster is ~150 names, far past Excel's 255-character literal list,
+    # so the sorted rosters are stored in unused columns of the hidden List
+    # Sheet and each cell's dropdown follows the designation in its K cell, the
+    # way the template's B8:D8 dropdowns follow A8: an EVP designation offers the
+    # EVP list, an AVP / VP one the VP/AVP list, anything else the RM/ARM list.
+    list_columns = {"rm": ("List Sheet", "BR", _la.LISTS.get("rm_names") or []),
+                    "vp": ("List Sheet", "BS", _la.LISTS.get("vp_names") or []),
+                    "evp": ("List Sheet", "BT", _la.LISTS.get("evp_names") or [])}
+    for r in (4, 5, 6):
+        lists["LA"]["L%d" % r] = ('IF(LEFT($K${r},9)="Executive",{{evp}},'
+                                  'IF(RIGHT($K${r},9)="President",{{vp}},{{rm}}))'
+                                  .format(r=r))
     # Which LA release is this template? The values arrive in the section map's
     # (July) addresses; a June template gets them translated, and a cell June does
     # not have (the co-borrower Corporate Tax block) is reported, never written.
@@ -3621,6 +3635,7 @@ async def la_workbook(input: dict) -> dict:
                                         anchors=_la.LAYOUTS[layout or _la.TEMPLATE_LAYOUT]["anchors"],
                                         layout=layout or _la.TEMPLATE_LAYOUT,
                                         percent=percent, lists=lists,
+                                        list_columns=list_columns,
                                         # The System checklist's party grid sits
                                         # below the template's last stored row.
                                         grow_sheets={"System checklist_BU"})
