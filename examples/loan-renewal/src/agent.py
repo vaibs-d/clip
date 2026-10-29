@@ -1032,6 +1032,17 @@ EXTRACTION_SCHEMAS = {
                     "outward_returns_count": {}, "outward_returns_amount_aed": {},
                     "outward_returns_represented_count": {},
                     "outward_returns_represented_amount_aed": {}}}},
+            # UAT 27 Oct (Lalitha 11): a customer banking 100% with RAKBANK has no
+            # 6-month SAS; the analyst reads the last six months of each account off
+            # the 12-month SAS's M-O-M sheet. monthly_activity above is one total per
+            # month, so it cannot give a per-account figure. These rows carry the
+            # M-O-M sheet verbatim and the 6-month row is composed from them on save
+            # (_fill_conduct_6m_from_mom), never by the model.
+            "monthly_by_account": {"type": "array", "items": {"type": "object",
+                "properties": {"account": {}, "month": {}, "credit_turnover_aed": {},
+                    "average_balance_aed": {}, "inward_returns_count": {},
+                    "inward_returns_amount_aed": {}, "outward_returns_count": {},
+                    "outward_returns_amount_aed": {}}}},
             # One row per returned instrument, which is the cheque-level detail
             # the LA's Inward Return Detail table asks for. Separate from the
             # per-bank counts above: those are totals, these are the instruments.
@@ -2013,6 +2024,13 @@ EXTRACTION_PROMPTS = {
                  "a recomputed average was 1-3% off the analyst's figure on every row. "
                  "Where the Summary's Inward Cheque Returns count for a bank is 0, "
                  "`inward_return_detail` must hold no rows for that bank. "
+                 "M-O-M RULE: where that workbook also has a M-O-M (month-on-month) sheet, "
+                 "return `monthly_by_account` with ONE object per account PER MONTH as that "
+                 "sheet prints it: `account` = the account's label exactly as the Summary "
+                 "sheet writes it, `month` (e.g. 'Jan 2026'), and that month's credit "
+                 "turnover, average balance and inward / outward return count and amount, "
+                 "each copied from the sheet - never summed or averaged by you. Outside such "
+                 "a workbook return `monthly_by_account` as an empty array. "
                  "Return `conduct_by_bank` as an array with ONE OBJECT PER BANK the pack "
                  "covers (if the analysis covers a single account, that is one object). Each "
                  "object must state `months_covered` as the NUMBER of months that bank's "
@@ -3063,6 +3081,12 @@ def _fix_conduct_months(data):
         b = _period_ym(r.get("period_to"))
         if a and b:
             months = (b[0] - a[0]) * 12 + (b[1] - a[1]) + 1
+            # A statement dated from the LAST day of a month starts from that day's
+            # opening balance: '2026-02-28 - 2026-08-31' is Mar-Aug, six months, and
+            # counting it as seven pushed real 6-month statements out of the 6M table
+            # (UAT 27 Oct, Nuwan 3l / Pradeep 14).
+            if months > 1 and _is_month_end(r.get("period_from")):
+                months -= 1
         elif single and ma_span:
             months = ma_span
         else:
@@ -3077,6 +3101,97 @@ def _fix_conduct_months(data):
             r["months_covered"] = months
 
 
+def _month_days(y, m):
+    if m == 2:
+        return 29 if (y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)) else 28
+    return 30 if m in (4, 6, 9, 11) else 31
+
+
+def _is_month_end(raw):
+    """True when a full date string (ISO, day-first, or '28-Feb-2026') is the last
+    day of its month. Month-only labels ('Feb-26') are never a month end."""
+    s = str(raw or "").strip().lower()
+    m = re.match(r"^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})", s)
+    if m:
+        y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    else:
+        m = re.match(r"^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$", s)
+        if m:
+            d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+            if mo > 12 and d <= 12:
+                mo, d = d, mo
+        else:
+            m = re.match(r"^(\d{1,2})[\s\-/.]([a-z]{3})[a-z]*[\s\-/.](\d{4})$", s)
+            mons = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+            if not m or m.group(2) not in mons:
+                return False
+            d, mo, y = int(m.group(1)), mons.index(m.group(2)) + 1, int(m.group(3))
+    return 1 <= mo <= 12 and d == _month_days(y, mo)
+
+
+def _fill_conduct_6m_from_mom(data):
+    """UAT 27 Oct (Lalitha 11): a customer banking 100% with RAKBANK gets no 6-month
+    SAS, and the analyst takes the 6-month conduct of EACH account from the last six
+    months of the 12-month SAS's M-O-M sheet. Where a unit carries 12-month conduct
+    rows and the M-O-M sheet's per-account months (monthly_by_account) but no 6-month
+    row, one 6-month row per account is ADDED here, deterministically, from the six
+    printed months ending at the 12-month window's own end: credit turnover and
+    return counts/amounts are the sum of the six printed months, the average balance
+    is the mean of the six printed monthly averages. A figure is left out unless all
+    six months print it, and every added row says how it was made (_mom_basis). The
+    browser seats these rows only when the pack has no 6-month SAS of its own."""
+    if not isinstance(data, dict):
+        return
+    rows, mom = data.get("conduct_by_bank"), data.get("monthly_by_account")
+    if not isinstance(rows, list) or not isinstance(mom, list) or not mom:
+        return
+    if any(isinstance(r, dict) and r.get("months_covered") == 6 for r in rows):
+        return
+    key = lambda s: re.sub(r"[^a-z0-9]", "", str(s or "").lower())
+    mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    for r in [r for r in rows if isinstance(r, dict) and r.get("months_covered") == 12
+              and key(r.get("bank_name"))]:
+        by_month = {}
+        for m in mom:
+            if not isinstance(m, dict) or key(m.get("account")) != key(r.get("bank_name")):
+                continue
+            ym = _period_ym(m.get("month"))
+            if ym:
+                by_month.setdefault(ym[0] * 12 + ym[1] - 1, m)
+        end = _period_ym(r.get("period_to"))
+        last = end[0] * 12 + end[1] - 1 if end else (max(by_month) if by_month else None)
+        if last is None:
+            continue
+        six = [by_month.get(i) for i in range(last - 5, last + 1)]
+        if any(m is None for m in six):
+            continue
+        cto = [_num_or_none(m.get("credit_turnover_aed")) for m in six]
+        if any(v is None for v in cto):
+            continue
+        y0, m0 = divmod(last - 5, 12)
+        y1, m1 = divmod(last, 12)
+        new = {"bank_name": r.get("bank_name"), "months_covered": 6,
+               "period_from": f"{y0}-{m0 + 1:02d}-01",
+               "period_to": f"{y1}-{m1 + 1:02d}-{_month_days(y1, m1 + 1):02d}",
+               "credit_turnover_aed": round(sum(cto), 2)}
+        ab = [_num_or_none(m.get("average_balance_aed")) for m in six]
+        if all(v is not None for v in ab):
+            new["average_balance_aed"] = round(sum(ab) / 6, 2)
+        for f in ("inward_returns_count", "inward_returns_amount_aed",
+                  "outward_returns_count", "outward_returns_amount_aed"):
+            vals = [_num_or_none(m.get(f)) for m in six]
+            if all(v is not None for v in vals):
+                new[f] = round(sum(vals), 2)
+        for f in ("joint_account", "account_holders"):
+            if r.get(f) is not None:
+                new[f] = r[f]
+        new["_mom_basis"] = (f"last 6 months ({mon[m0]} {y0} - {mon[m1]} {y1}) of the 12-month "
+                             "SAS M-O-M sheet for this account, added on save: turnover and "
+                             "returns summed, average balance the mean of the six monthly "
+                             "averages")
+        rows.append(new)
+
+
 @agent.tool("case.save_extraction")
 async def case_save_extraction(input: dict) -> dict:
     rows = _exec("SELECT extractions FROM la_cases WHERE case_id = %s", (input["caseId"],), fetch=True)
@@ -3087,6 +3202,7 @@ async def case_save_extraction(input: dict) -> dict:
               (json.dumps(_merge_schema(input["caseId"], input.get("part"),
                                         input["data"])), input["caseId"]))
     _fix_conduct_months(input.get("data"))
+    _fill_conduct_6m_from_mom(input.get("data"))
     if str(input.get("docType") or "").split("#")[0] == "vat_returns":
         _fix_vat_sales(input.get("data"))
     if DB_URL:
