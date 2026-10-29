@@ -205,7 +205,9 @@ DOC_LABELS = {
     # geopolitical-impact block, none of which any other document states.
     "call_report": "Call Report / Site Visit Report",
     "avg_balance_report": "Average Balance Report",
-    "turnover_report": "Turnover Report (STLI)",
+    # Renamed at UAT (Mustufa, case 9306450): the same RAKNet / STLI print family
+    # carries the Outstanding Report, which had no option of its own.
+    "turnover_report": "Outstanding / Turnover Report",
     "invoice": "Invoices",
     "mol": "MOL & MOL Status",
     "wps": "WPS - Salary Proofs & Payments",

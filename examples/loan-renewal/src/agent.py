@@ -263,7 +263,7 @@ DOC_LABELS = {
     "vat_certificate": "VAT Registration Certificate",
     "insurance": "Insurance Copy",
     "avg_balance_report": "Average Balance Report",
-    "turnover_report": "Turnover Report (STLI)",
+    "turnover_report": "Outstanding / Turnover Report",
     "title_deed": "Title Deed",
     "valuation": "Property Valuation Report",
     "invoice": "Invoices",
@@ -1842,7 +1842,12 @@ EXTRACTION_PROMPTS = {
             "another row." + _AED_UNITS,
     "networth": "Extract from this personal/corporate net worth statement: the guarantor or "
                 "owner name, estimated net worth, total assets, total liabilities, and the "
-                "statement date." + _AED_UNITS,
+                "statement date. ONE FILE MAY HOLD SEVERAL PEOPLE'S STATEMENTS (three "
+                "partners' net worth in one PDF): return one object per person in "
+                "`guarantors` - name as printed, estimated_net_worth_aed, total_assets_aed, "
+                "total_liabilities_aed and statement_date, each only where that person's "
+                "statement prints it - and fill the top-level fields from the FIRST "
+                "person only. Never add one person's figures to another's." + _AED_UNITS,
     "financials": "Extract from these audited financial statements and business writeup: "
                   "auditor name, the audit opinion as the report words it (Unqualified, "
                   "Qualified, Adverse, Disclaimer - and where it is qualified, keep the "
@@ -2360,6 +2365,13 @@ EXTRACTION_PROMPTS["bank_exposure"] += (
     "`utilization` rows, `beneficiary` carries the TOP 10 beneficiaries of that product by "
     "amount, joined with '; ', most significant first.")
 EXTRACTION_SCHEMAS["cmr"] = EXTRACTION_SCHEMAS["bank_exposure"]
+# Several people's net worth in ONE file (UAT, Nuwan, case 9581067: three
+# individuals in one PDF, two of them never identified). The scalars hold one
+# person only - first-wins - so every person gets a row of their own here.
+EXTRACTION_SCHEMAS["networth"]["properties"]["guarantors"] = {
+    "type": "array", "items": {"type": "object", "properties": {
+        "name": {}, "estimated_net_worth_aed": {}, "total_assets_aed": {},
+        "total_liabilities_aed": {}, "statement_date": {}}}}
 # DPD (LA header E8) is read off the CMR (bank, 22 Oct): the days-past-due figure the
 # monitoring report prints for the customer, 0 when it prints none.
 EXTRACTION_SCHEMAS["bank_exposure"]["properties"]["dpd"] = {}
@@ -3845,6 +3857,11 @@ CLASSIFY_DOC_HINTS = {
             "file named '<work item>-SS' / 'SS <work item>' holding the system screens "
             "for every party: if ANY picture is a bureau / RB5 / CBRB exposure print, the "
             "deck is cbrb even though other pictures are blacklist or FIRCO screens). "
+            "The bank files these RB5 / CBRB checks in its 'CBRB Checks' folder - the "
+            "file name then begins 'CBRB Checks(' - and a screenshot deck or a per-party "
+            "check print from that folder is this type even when its pictures are only "
+            "blacklist or FIRCO screens; a single-name ENC alert page from that folder is "
+            "`rb5`. "
             "Both are the CBRB record the credit file feeds from - SYSTEM prints "
             "from the bank's checks, not papers the customer prepared. NOT this: "
             "RAKBANK'S OWN exposure / customer monitoring prints (BBG Customer "
@@ -3852,13 +3869,15 @@ CLASSIFY_DOC_HINTS = {
             "`bank_exposure`), a "
             "customer- or RM-prepared SUMMARY workbook of other banks' facility limits "
             "(that is `other_bank_fol`), a "
-            "standalone OFAC / FIRCO alert page for ONE name (often an ENC########.pdf), "
+            "standalone OFAC / FIRCO alert page for ONE name (often an ENC########.pdf) "
+            "filed OUTSIDE the 'CBRB Checks' folder, "
             "and any dedupe pack piece - a plain LIST of party names under headings like "
             "BLACKLISTING / ALOC with no exposure figures, a movable-collateral (EMCR) "
             "search, a system-checks record - those are `screening`. The test: this type "
             "has borrowing FIGURES or the RB5 results GRID; names alone never qualify.",
     "networth": "Personal net worth statement of a guarantor / owner (assets minus "
-                "liabilities) - an INDIVIDUAL's personal position. A COMPANY schedule of "
+                "liabilities) - an INDIVIDUAL's personal position. One file may hold the "
+                "statements of SEVERAL people; it is still this type. A COMPANY schedule of "
                 "amounts owed by customers bucketed by days outstanding is "
                 "`receivables_ageing`, not this, even when it sits in the same batch as "
                 "net worth statements or names individuals as debtors.",
@@ -3892,7 +3911,10 @@ CLASSIFY_DOC_HINTS = {
                  "blacklist, ALOC - often with no typed text at all. Those are OUR systems, "
                  "but the document is the system-check evidence, not an exposure print, so "
                  "it is never `bank_exposure`. The bank's RB5/CBRB Checklist - "
-                 "the per-party grid with RB5 Exp Found columns - is `cbrb`, not this; an "
+                 "the per-party grid with RB5 Exp Found columns - is `cbrb`, not this, and "
+                 "so is every file in the bank's 'CBRB Checks' folder (the bank's RB5 checks: "
+                 "`cbrb`, or `rb5` for a single-name ENC alert page). A per-party AECB "
+                 "CHECKLIST grid recording each party's bureau result is this type. An "
                  "ALOC clearance email or ALOC check result is `aloc`; an EMCR registry "
                  "search result is `emcr`.",
     "aloc": "ALOC clearance - the Approved List of Companies check: the clearance email "
@@ -3926,9 +3948,14 @@ CLASSIFY_DOC_HINTS = {
                    "content is a table of tax periods with taxable amount / output VAT / "
                    "recoverable VAT columns, or a VAT 201 acknowledgement. A VAT PAYMENT "
                    "receipt for a quarter belongs here too. Judge by the period-and-tax "
-                   "table inside, not the filename.",
+                   "table inside, not the filename. An FTA / EmaraTax payment receipt or "
+                   "acknowledgement prints its TAX TYPE: when that says Corporate Tax "
+                   "(or the period is a financial YEAR rather than a quarter) it is "
+                   "`corporate_tax`, never this.",
     "corporate_tax": "UAE CORPORATE TAX registration or filing - CT TRN, taxable income, "
-                     "9% tax computation, CT payment receipt. VAT is a different tax: a "
+                     "9% tax computation, CT payment receipt (an FTA / EmaraTax payment "
+                     "receipt whose tax type reads Corporate Tax, for a financial-year "
+                     "period). VAT is a different tax: a "
                      "quarterly VAT 201 return is `vat_returns` and a VAT registration "
                      "certificate is `vat_certificate`, never this. Decide by which tax "
                      "the document is about, not by the word 'tax' in the title.",
@@ -4055,7 +4082,10 @@ CLASSIFY_DOC_HINTS = {
            "company's registered employees. Not a personal ID.",
     "aecb_consent": "Signed AECB consent form - the customer's authorisation for the "
                     "bank to pull their Al Etihad Credit Bureau report. A form with a "
-                    "signature, not the credit report itself.",
+                    "signature, not the credit report itself. An 'AECB CHECKLIST' - a "
+                    "grid recording each party's AECB pull or result - authorises "
+                    "nothing and is not this: it is the system-checks record "
+                    "`screening`.",
     "vat_certificate": "VAT registration certificate issued by the FTA - the TRN "
                        "certificate stating the registrant's name and VAT registration "
                        "details. Not a quarterly return (`vat_returns`) and not a "
@@ -4125,6 +4155,18 @@ def _classify_schema():
                                           "Customer No). Digits only, exactly as printed. Empty "
                                           "when the document does not state a CIF - never guess "
                                           "or derive one."},
+            # One file can be several parties' document: three partners' net worth
+            # statements in one PDF, one system-checks Word file with a block per
+            # party (UAT, Nuwan, case 9581067). subjectName names one of them; the
+            # checklist must see the others or it asks for papers already uploaded.
+            "coveredNames": {"type": "array", "items": {"type": "string"},
+                             "description": "Only when this ONE file holds separate "
+                                            "statements, checks or reports for SEVERAL "
+                                            "parties (a net worth pack for three partners, "
+                                            "a system-checks or RB5 deck with a block per "
+                                            "party): every party it covers, as printed, "
+                                            "subjectName included. Empty for a document "
+                                            "about one party."},
             "party": {"type": "string",
                       "enum": ["borrower", "coborrower", "guarantor", "corp_guarantor",
                                "related", "supplier", "customer", "shared", "unknown"],
@@ -4532,11 +4574,16 @@ def _commit_doc_types(doc_type, file_name=""):
     # VAT filings and corporate-tax packs often land with opaque export names
     # (QQDF...xlsx, acknowledgment.pdf) and get classified by cover pages as
     # generic financials/screening. Keep this conservative and filename-driven.
-    if _looks_like(file_name, r"vat\s*201|vat\s*return|taxable\s*suppl|fta"):
+    # 'fta' alone is not VAT: the FTA issues the corporate-tax receipts too, and a
+    # "FTA CT payment" file fed the VAT extractor as a quarter (UAT 27 Oct,
+    # Lalitha: corporate tax payment classified under VAT).
+    if _looks_like(file_name, r"vat\s*201|vat\s*return|taxable\s*suppl|fta") \
+            and (_looks_like(file_name, r"vat") or not _looks_like(
+                file_name, r"corporate[\s_-]*tax|(^|[^a-z])ct([^a-z]|$)")):
         out.append("vat_returns")
     # TRN removed from this rule: a TRN appears on VAT certificates too, and it
     # was pulling VAT registration papers into the corporate-tax slot.
-    if _looks_like(file_name, r"corporate\s*tax|\bct\b.*(return|filing|registration)"):
+    if _looks_like(file_name, r"corporate\s*tax|\bct\b.*(return|filing|registration|payment)"):
         out.append("corporate_tax")
     # Trade licences arrive under terse habits - 'ShjTl2026', 'CLIC TL 2026',
     # 'TL FULL SET' - and a scanned one gives content classification nothing to
@@ -4557,7 +4604,10 @@ def _commit_doc_types(doc_type, file_name=""):
         out.append("cbrb")
     # The STLI turnover / outstanding prints feed the facility-utilisation block
     # (bank, 22 Oct "Turnover Report"); their file names carry the report title.
-    if _looks_like(file_name, r"turnover\s*within|stli\s*turnover|turnover\s*report|stli\s*outstanding"):
+    # The type is "Outstanding / Turnover Report" since UAT (Mustufa, case
+    # 9306450), so an Outstanding Report print feeds its extractor too.
+    if _looks_like(file_name, r"turnover\s*within|stli\s*turnover|turnover\s*report|stli\s*outstanding"
+                              r"|outstanding\s*report|(^|[^a-z])os\s*report"):
         out.append("turnover_report")
     # The bank files ALOC clearances and EMCR searches separately (23 Oct); their
     # names say what they are even when the classifier read them as dedupe.
@@ -4930,16 +4980,30 @@ def _ent_tokens(name):
     if run:
         out.append(run)
     return [t for t in out if t not in ("llc", "fzco", "fze", "fzc", "fz", "ltd", "co",
-                                        "company", "general", "trading", "est", "the")]
+                                        "company", "general", "trading", "est", "the",
+                                        "and")]
 
 
 def _looks_corporate(name):
     return bool(_CORP_WORDS.search(str(name or "")))
 
 
+def _tok_same(x, y):
+    """One word, or its printed abbreviation: 'Ind' / 'Industries', 'Elec' /
+    'Electromechanical'. The short form has to be clearly SHORTER (two letters
+    or more) so a one-letter spelling variant between two sister names never
+    passes as an abbreviation. UAT 27 Oct, Lalitha: the borrower's own AECB,
+    printed under an abbreviated name, was filed as a related entity's."""
+    if x == y:
+        return True
+    s, l = (x, y) if len(x) <= len(y) else (y, x)
+    return 3 <= len(s) <= 5 and len(l) >= len(s) + 2 and l.startswith(s)
+
+
 def _same_entity(a, b):
     """Same company under two spellings (L.L.C / LLC, extra 'General Trading',
-    a branch suffix), never two sister companies that share a group word."""
+    a branch suffix, an abbreviated word), never two sister companies that
+    share a group word."""
     ta, tb = _ent_tokens(a), _ent_tokens(b)
     if not ta or not tb:
         return False
@@ -4948,7 +5012,133 @@ def _same_entity(a, b):
     sh, lo = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
     # the shorter name must be a prefix of the longer (a branch adds words at the
     # end; a sister company differs by a word in the middle)
-    return len(sh) >= 1 and lo[:len(sh)] == sh and (len(lo) - len(sh)) <= 3
+    return len(sh) >= 1 and all(_tok_same(x, y) for x, y in zip(sh, lo)) \
+        and (len(lo) - len(sh)) <= 3
+
+
+def _cif_key(c):
+    """A CIF as digits without leading zeros - documents print '0123456' and
+    '123456' for one customer."""
+    return re.sub(r"\D", "", str(c or "")).lstrip("0")
+
+
+def _roster_names(roster, key):
+    v = (roster or {}).get(key)
+    return [n.strip() for n in (v.split(";") if isinstance(v, str) else (v or []))
+            if str(n).strip()]
+
+
+_CIF_ONLY = re.compile(r"^\s*cif\s*[:#.-]?\s*\d{4,12}\s*$", re.IGNORECASE)
+
+
+def _declared_cifs(roster, key):
+    """{declared name: cif} for one roster key. The browser sends the CIFs the
+    RM attached to names as roster['cifs'] = {rosterKey: {name: cif}}; a bare
+    list of CIFs is accepted too (keyed by the CIF itself)."""
+    raw = (roster.get("cifs") or {}).get(key) if isinstance(roster.get("cifs"), dict) else None
+    if isinstance(raw, dict):
+        return {str(n): _cif_key(c) for n, c in raw.items() if len(_cif_key(c)) >= 4}
+    if isinstance(raw, (list, tuple)):
+        return {_cif_key(c): _cif_key(c) for c in raw if len(_cif_key(c)) >= 4}
+    return {}
+
+
+def _roster_cifs(roster):
+    """{cif: party} from a declared roster. The Declare step lets the RM name a
+    party by CIF alone ('CIF 1234567') or attach a CIF to a name; the browser
+    sends the attached ones as roster['cifs'] and the case CIF as
+    roster['caseCif']. A CIF typed as the name is read too."""
+    role = {"coBorrowerNames": "coborrower", "guarantorNames": "guarantor",
+            "corpGuarantorNames": "corp_guarantor", "relatedPartyNames": "related"}
+    out = {}
+    if not isinstance(roster, dict):
+        return out
+    for key, party in role.items():
+        found = list(_declared_cifs(roster, key).values())
+        found += [n for n in _roster_names(roster, key) if _CIF_ONLY.match(n)]
+        for c in found:
+            k = _cif_key(c)
+            if len(k) >= 4 and k not in out:
+                out[k] = party
+    k = _cif_key(roster.get("caseCif"))
+    if len(k) >= 4:
+        out.setdefault(k, "borrower")
+    return out
+
+
+def _roster_party(roster, subj, subj_cif, party):
+    """The party a classified document is tagged with, after the declared roster
+    has had its say. Pure, so it is testable without a model.
+
+    1. A CIF the document prints that the RM declared wins outright (UAT 27 Oct,
+       Lalitha, case 9316628: the co-borrower and personal guarantors were
+       declared by CIF, not by name, and their papers were not identified).
+    2. A company that is neither the declared borrower nor a declared co-borrower
+       is a related party's, whatever the model said - the one CMR in a real pack
+       was the sister company's. This needs a borrower declared BY NAME: with
+       none, or with one declared by CIF only, nothing can be shown NOT to be the
+       borrower, and the rule used to turn almost every borrower and co-borrower
+       document into a related entity's (UAT 27 Oct, Lalitha)."""
+    if not isinstance(roster, dict):
+        return party
+    by_cif = _roster_cifs(roster)
+    ck = _cif_key(subj_cif)
+    borrower = [n for n in _roster_names(roster, "borrower") if not _CIF_ONLY.match(n)]
+    # The borrower's own paper often prints a co-borrower's CIF too (a call
+    # report lists both): a subject that IS the declared borrower stays put.
+    own = bool(subj) and any(_same_entity(subj, n) for n in borrower)
+    if ck and ck in by_cif and not own:
+        hit = by_cif[ck]
+        # The case CIF printed on a PERSON's paper (a partner's screen run under
+        # the company CIF) does not make the person the borrower.
+        if hit != "borrower" or _looks_corporate(subj) or not subj:
+            return hit
+    if party not in ("borrower", "related") or not subj:
+        return party
+    if not borrower:
+        return party
+    cob = _roster_names(roster, "coBorrowerNames")
+    declared = borrower + [n for n in cob if not _CIF_ONLY.match(n)]
+    # A co-borrower declared by CIF alone may be this very company, and a
+    # document printing no CIF cannot say otherwise: leave the model's call.
+    if any(_CIF_ONLY.match(n) for n in cob) and not ck:
+        return party
+    if _looks_corporate(subj) and not any(_same_entity(subj, n) for n in declared):
+        cg = _roster_names(roster, "corpGuarantorNames")
+        return "corp_guarantor" if any(_same_entity(subj, n) for n in cg) else "related"
+    return party
+
+
+def _rb5_folder_type(dt, file_name):
+    """The bank's 'CBRB Checks' folder holds its RB5 checks, and the filename
+    rules here and in the browser already read it as cbrb (_commit_doc_types,
+    CLASSIFY_RULES' category fallback). Read cold, its pages are blacklist /
+    FIRCO screens, and the model kept typing them as dedupe: 'RB5 checks -
+    classified under Dedupe' (UAT 27 Oct, Lalitha); a re-run moved three
+    'CBRB Checks(...)' files - an SS deck and a party's check print - from
+    cbrb to screening. So a `screening` verdict on a file in that folder, or
+    on one named an RB5 / CBRB check, is the cbrb record; an ENC alert page
+    there is what the bank calls its RB5 check (tester feedback, 26 Oct) and
+    is typed `rb5` - _commit_doc_types still attaches it as screening, so the
+    dedupe remarks keep its FIRCO result. A system-checks, ALOC or EMCR name
+    inside the folder keeps its own type."""
+    if dt != "screening":
+        return dt
+    name = str(file_name or "")
+    inner = re.sub(r"^[^()]*\(\d{4}_\d\d_\d\d_\d\d_\d\d_\d\d\)\((.*)\)(\.[A-Za-z0-9]+)?$",
+                   r"\1", name)
+    m = re.match(r"^([^()]*)\(\d{4}_\d\d_\d\d_\d\d_\d\d_\d\d\)\(", name)
+    folder = m.group(1) if m else ""
+    in_folder = bool(re.search(r"cbrb\s*checks?", folder or name, re.IGNORECASE))
+    named = bool(re.search(r"(^|[^a-z0-9])(rb\s*5|cbrb)\s*(checks?|checklist)", inner, re.IGNORECASE))
+    if not (in_folder or named):
+        return dt
+    if re.search(r"system[\s_-]?checks?|systemcheck|systm[\s_-]?checks?|\baloc\b|\bemcr\b|dedupe",
+                 inner, re.IGNORECASE):
+        return dt
+    if re.search(r"(^|[^a-z0-9])enc\d{6,}", inner, re.IGNORECASE):
+        return "rb5"
+    return "cbrb"
 
 
 async def _classify_one(ctx, file_id, roster=None):
@@ -5088,7 +5278,15 @@ async def _classify_one(ctx, file_id, roster=None):
                            ("relatedPartyNames", "RELATED PARTY")):
             v = roster.get(key)
             names = [n.strip() for n in (v.split(";") if isinstance(v, str) else (v or [])) if str(n).strip()]
-            lines += [f"- {label}: {n}" for n in names]
+            # Parties declared by CIF (UAT 27 Oct, Lalitha, case 9316628): the
+            # model can only match those through the CIF the document prints.
+            dc = _declared_cifs(roster, key) if key != "borrower" else {}
+            if key == "borrower" and len(_cif_key(roster.get("caseCif"))) >= 4:
+                dc = {n: _cif_key(roster.get("caseCif")) for n in (names or [""])}
+            lines += [f"- {label}: {n}" + (f" (CIF {dc[n]})" if dc.get(n) else "")
+                      for n in names]
+            lines += [f"- {label}: the party with CIF {c}" for n, c in dc.items()
+                      if n not in names]
         if lines:
             roster_note = ("\nThe user DECLARED these parties on this renewal:\n"
                            + "\n".join(lines)
@@ -5110,6 +5308,9 @@ async def _classify_one(ctx, file_id, roster=None):
                              "and is never mapped onto the branch. A document that covers "
                              "the borrower TOGETHER with other group companies (a combined, "
                              "consolidated or group report) is the BORROWER's document. "
+                             "A party listed by CIF is matched by the CIF the "
+                             "document prints (leading zeros do not matter), never "
+                             "by guessing a name for it. "
                              "Only judge the role yourself "
                              "when the subject matches none of them."
                            + ("" if roster.get("borrower") else
@@ -5230,9 +5431,7 @@ async def _classify_one(ctx, file_id, roster=None):
     # folder is what the bank calls its RB5 check (tester feedback, 26 Oct); read
     # cold, the page is a generic screening print. It is typed RB5 and still
     # attached as screening at commit, so the dedupe remarks keep its result.
-    if dt == "screening" and re.search(r"cbrb\s*checks?", str((doc or {}).get("name") or ""), re.IGNORECASE) \
-            and re.search(r"(^|[^a-z0-9])enc\d{6,}", _inner, re.IGNORECASE):
-        dt = "rb5"
+    dt = _rb5_folder_type(dt, str((doc or {}).get("name") or ""))
     party = out.get("party") or ""
     # A document ABOUT a company that is not the declared borrower or a declared
     # co-borrower is a related party's, whatever the model called it. The one
@@ -5242,25 +5441,23 @@ async def _classify_one(ctx, file_id, roster=None):
     # A company the RM declared as a CORPORATE GUARANTOR gets that tag even when
     # the model said 'related' (a guarantor is a related party too, so the model
     # is not wrong - but the LA's corporate-guarantor cells read the finer tag).
+    # The rules live in _roster_party: a declared CIF the document prints wins,
+    # and the related-party rule only runs when a borrower was declared by name.
     subj = str(out.get("subjectName") or "").strip()
-    if party in ("borrower", "related") and subj and isinstance(roster, dict):
-        declared = []
-        for key in ("borrower", "coBorrowerNames"):
-            v = roster.get(key)
-            declared += [n.strip() for n in (v.split(";") if isinstance(v, str) else (v or []))
-                         if str(n).strip()]
-        if declared and _looks_corporate(subj) \
-                and not any(_same_entity(subj, n) for n in declared):
-            cg = roster.get("corpGuarantorNames")
-            cg = [n.strip() for n in (cg.split(";") if isinstance(cg, str) else (cg or [])) if str(n).strip()]
-            party = "corp_guarantor" if any(_same_entity(subj, n) for n in cg) else "related"
+    party = _roster_party(roster, subj, out.get("subjectCif"), party)
     # The CIF as the document prints it, digits only - the wizard opens the case
     # under this instead of minting a timestamp when the RM never named one.
     cif_digits = re.sub(r"\D", "", str(out.get("subjectCif") or ""))
     note = "; ".join(n for n in (prep_note, img_note, oversize_note) if n)
+    covered = []
+    for n in (out.get("coveredNames") or []) if isinstance(out.get("coveredNames"), list) else []:
+        n = str(n or "").strip()
+        if n and n.lower() not in {c.lower() for c in covered}:
+            covered.append(n[:120])
     return {"fileId": file_id, "docType": "" if dt == "unknown" else dt,
             "confidence": out.get("confidence"),
             "subjectName": (out.get("subjectName") or "").strip(),
+            **({"coveredNames": covered[:12]} if len(covered) > 1 else {}),
             "subjectCif": cif_digits if 4 <= len(cif_digits) <= 12 else "",
             "party": "" if party == "unknown" else party,
             **({"note": note[:300]} if note else {})}
