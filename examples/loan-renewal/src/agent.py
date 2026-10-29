@@ -1569,7 +1569,8 @@ EXTRACTION_PROMPTS = {
           "person's full name as printed, their role or designation if stated (owner, "
           "partner, manager, signatory), nationality, date of birth, age in years if the "
           "document states one, the id_type (passport, Emirates ID, visa) and id_number, "
-          "and the visa sponsor named on a residence visa, plus a mobile / phone number "
+          "and the visa sponsor named on a residence visa or on the Emirates ID's "
+          "employer / sponsor line (as `visa_sponsor`, verbatim), plus a mobile / phone number "
           "if any KYC form or application sheet in the pack states one for the person. "
           "Give the same person once, "
           "merging what the passport and the Emirates ID each say about them. Return the "
@@ -1823,6 +1824,11 @@ EXTRACTION_PROMPTS = {
             "Substandard, Doubtful, Loss or Unclassified. Return the word the report itself "
             "prints; a report whose facility rows all read Regular/Normal states Normal, "
             "and only a report that prints NO status wording anywhere leaves these null. "
+            "A multi-party print gives each party its OWN page (a borrower sheet, a "
+            "'CONSOLIDATED FACILITIES (Non Customer)' page for an individual): the "
+            "'Facility Classification' or 'Lowest F.Classification' printed on a party's "
+            "own page is that party's `classification` - return it on that party's "
+            "entities object, not only on the borrower's or the overall field. "
             "THE RB5 CHECKLIST FORM ('RB5 Checklist - COPS', a grid of Company Checks and "
             "Individual Checks with Blacklist Match / FIRCO / RB5 Exp Found columns): return "
             "ONE `entities` object for EVERY row that carries a name - each Trade License "
@@ -4567,6 +4573,11 @@ def _commit_doc_types(doc_type, file_name=""):
         out.append("screening")
     if _looks_like(file_name, r"\baloc\b"):
         out.append("aloc")
+    # The customer's own 'TOP 5 CUSTOMERS - LOCAL' / 'TOP 5 SUPPLIERS - OVERSEAS'
+    # lists read as invoices by content and the Top 5 blocks stayed blank with the
+    # lists in the pack (UAT 27 Oct, Nuwan 3p). The name says what they are.
+    if _looks_like(file_name, r"top\s*\d*\s*(customers?|suppliers?|buyers?|clients?)|buyers?\s*(and|&|/)?\s*suppliers?"):
+        out.append("buyer_supplier")
     if _looks_like(file_name, r"\bemcr\b"):
         out.append("emcr")
     seen, uniq = set(), []
