@@ -1113,7 +1113,12 @@ EXTRACTION_SCHEMAS = {
                 # cycle's, they are last cycle's approval as printed (UAT 27 Oct,
                 # Mustufa 1: B25:C25 had no other source).
                 "snapshot_approved_security_aed", "snapshot_approved_clean_exposure_aed",
-                "snapshot_current_expiry_date", "snapshot_pricing_current")},
+                "snapshot_current_expiry_date", "snapshot_pricing_current",
+                # The Total row of the prior LA's own two Banking Conduct blocks
+                # (CTO and Avg Balance, 12 and 06 months): the new LA shows them
+                # as "PY figures" under this year's tables (UAT 29 Oct, Brightway 5).
+                "conduct_12m_cto_aed", "conduct_12m_avg_balance_aed",
+                "conduct_6m_cto_aed", "conduct_6m_avg_balance_aed")},
             # The new LA's External Borrowings table carries last year's CBRB as a
             # single free-text cell per party - the template's own example is
             # "FL :6,052 / FO :5,968 / Banks :3 / Normal". That is the PRIOR LA's
@@ -1150,6 +1155,9 @@ EXTRACTION_SCHEMAS = {
             # so it is a manual cell in the template and is not asked for here.
             # `section` is the heading the condition sits under, so only the
             # PROPOSED LIMIT special covenants carry forward (UAT 26 Oct, Pradeep 19).
+            # A PY LA's filled-in 35% routing covenant was left out of its four
+            # (UAT 29 Oct, Brightway 7a) - most likely read as the prompt's placeholder
+            # example ("To route minimum ______"), so the prompt now tells them apart.
             "covenants": {"type": "array", "items": {"type": "object", "properties": {
                 "covenant": {}, "internal_or_external": {}, "section": {}}}},
             # The prior LA's Keyman details rows: the bank's own designation of
@@ -2190,8 +2198,12 @@ EXTRACTION_PROMPTS = {
                  "and `section` = the heading verbatim. Do NOT return General "
                  "Conditions, anything under an EXISTING LIMIT heading, the LA sheet's "
                  "own 'Existing Covenants / Conditions' block (that is the year "
-                 "before), or blank template lines such as 'NA' or 'To route minimum "
-                 "______ ...'. Where the document holds draft and Final versions of the "
+                 "before), or blank template lines such as 'NA' or a routing line whose "
+                 "figure is still a blank ('To route minimum ______ ...'). A routing "
+                 "covenant WITH its figure filled in ('To route minimum 35% of the annual "
+                 "credit turnover ...') is a real condition: return it. Return EVERY "
+                 "condition under both headings - the [External] list as fully as the "
+                 "[Internal] one. Where the document holds draft and Final versions of the "
                  "structure sheet, read the Final one. Do not return whether a covenant "
                  "was met - that is judged against this year's data, not stated here. "
                  "Return `keyman` as an array with one object per filled row of the "
@@ -2226,6 +2238,13 @@ EXTRACTION_PROMPTS = {
                  "`snapshot_pricing_current` (Pricing Current); null when the "
                  "document prints no such snapshot. They never replace the Proposed "
                  "figures asked for above. "
+                 "From the prior LA's 'BANKING CONDUCT 12 Months Performance' block "
+                 "return its Total row's CTO as `conduct_12m_cto_aed` and its Avg "
+                 "Balance as `conduct_12m_avg_balance_aed`; from the 'BANKING CONDUCT "
+                 "06 Months Performance' block, the same two as `conduct_6m_cto_aed` "
+                 "and `conduct_6m_avg_balance_aed`. Only the Total row as printed - "
+                 "never add the bank rows up; null when the block or its Total is "
+                 "blank. These blocks are headed \"[AED in '000]\". "
                  "If this document is not a prior LA or credit application for this "
                  "customer, return empty arrays." + _AED_UNITS,
     "vat_returns": "Extract from these filed UAE VAT returns (FTA form VAT 201). Return "
@@ -9266,6 +9285,22 @@ def read_prior_la_workbook(blob):
                 if k not in ("name", "_cell") and k not in prof[i]:
                     prof[i][k] = v
         out["party_profiles"] = prof; ev["party_profiles"] = prof[0]["_cell"]
+
+    # The Total row of each Banking Conduct block (CTO, Avg Balance): shown as "PY
+    # figures" under this year's tables (UAT 29 Oct, Brightway 5). The blocks are
+    # headed "[AED in '000]", scaled to dirhams like the Sales row. A block left
+    # empty still sums to 0 - that is no figure, so a zero total is not carried.
+    for months, pat in ((12, r"^BANKING CONDUCT\s*12\s*Months"), (6, r"^BANKING CONDUCT\s*0?6\s*Months")):
+        h = find(pat)
+        tot = find(r"^Total$", h[0] + 2, h[0] + 20) if h else None
+        if not tot:
+            continue
+        k1000 = 1000 if re.search(r"000", _pla_txt(grid.get(h))) else 1
+        for key, cpat in (("cto", r"^CTO$"), ("avg_balance", r"^Avg\.?\s*Balance$")):
+            col = find(cpat, h[0] + 1, h[0] + 2)
+            n = _pla_num(grid.get((tot[0], col[1]))) if col else None
+            if n:
+                put(f"conduct_{months}m_{key}_aed", n * k1000, addr(tot[0], col[1]))
 
     if not (out.get("la_reference_no") or out.get("approved_total_aed") or out.get("financial_highlights")):
         return None

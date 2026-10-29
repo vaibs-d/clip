@@ -1197,6 +1197,23 @@ SECTIONS = [
                  "(I151, I152) and the clean-exposure ratios read them. The "
                  "workbook keeps the template formula as written."),
 
+    # Last year's figures under this year's (UAT 29 Oct, Brightway 5): the spacer
+    # row 108 below the 12-month Total takes the prior LA's own 12M Total CTO and
+    # Avg Balance, labelled "PY figures". It sits outside SUM(B97:B106), so B107
+    # and every ratio reading it are unchanged. The 6-month block has no free row
+    # for the same: 127 holds the other-bank comment, and inserting a row would
+    # move every address below it - left for the bank to decide.
+    _fields("py_conduct", "Banking Conduct - PY figures", "R108:R108", [
+        _f("A108", "PY figures label", "text", "extract", "la_prior",
+           note="Reads 'PY figures' when the prior LA states either figure."),
+        _f("B108", "PY 12M Total - CTO", "money", "extract", "la_prior",
+           units="AED '000",
+           note="The prior LA's own 12-month conduct Total CTO, as printed."),
+        _f("C108", "PY 12M Total - Avg Balance", "money", "extract",
+           "la_prior", units="AED '000",
+           note="The prior LA's own 12-month conduct Total Avg Balance."),
+    ]),
+
     _table("banking_conduct_6m", "Banking Conduct - 06 Months Performance",
            "R109:R126", 110, 111, 125, [
                _col("A", "Bank Name", "text", "extract", "bank_statement",
