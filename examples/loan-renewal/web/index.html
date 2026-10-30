@@ -6709,6 +6709,12 @@ tbody tr:nth-child(even) td{background:#f7f7f7}
 .center{text-align:center}.num{text-align:right;white-space:nowrap}
 .adverse{color:#E4002B;font-weight:700}
 .cls{text-align:center;font-size:10px;color:#555;border-top:1px solid #d0d0d0;margin-top:18px;padding-top:7px;font-weight:700}
+.apband{background:#E4002B;color:#fff;font-weight:700;font-size:12px;padding:5px 8px;margin:16px 0 6px;letter-spacing:.3px}
+.apnote{color:#555;font-size:9.5px;font-style:italic;margin:-4px 0 10px}
+.apinfo td{font-size:10px}.apinfo .apk{background:#f4f4f4;font-weight:700;width:17%}
+.apcharts{display:flex;gap:14px}.apchart{flex:1;border:1px solid #d0d0d0;padding:6px}.apct{font-weight:700;font-size:10px;text-align:center;margin-bottom:4px}
+.apbox{border:1px solid #1a1a1a;padding:6px 10px;margin:12px 0}.apbt{font-weight:700;color:#E4002B;text-transform:uppercase;font-size:12px;margin-bottom:4px}
+table,.apchart,.apbox{page-break-inside:avoid}
 @page{size:A4 portrait;margin:1cm}`;
 function _dsVal(v){ return (v == null || v === '') ? 'Not available' : escapeHtml(String(v)); }
 function _dsAed(v){ return (v == null || v === '') ? 'Not available' : escapeHtml(_aed(v) || String(v)); }
@@ -7092,62 +7098,309 @@ function _dsStructHtml(ex){
     + `<h2>Conclusion</h2><p>${facs.length ? 'Proposed outer exposure of ' + escapeHtml(_aed(sumPr)) + ' against existing ' + escapeHtml(_aed(sumEx)) + ' (net change ' + escapeHtml(_aed(sumPr - sumEx)) + ').' : 'Not captured in the provided material.'}`
     + `${recon ? ' <span class="adverse">&#9888; Reconciliation check required - the sheet states a total of ' + escapeHtml(_aed(src.total_proposed_limit_aed)) + '.</span>' : ''}</p>`);
 }
-// Account Performance Summary - from the bank-statement / Perfios analysis.
-// Related-party and inter-account normalization lines are not separately
-// extracted, so those rows carry the honest token and the normalization note
-// states that net turnover could not be fully normalized (template rule).
-function _dsPerfHtml(ex){
-  const b = ex.bank_statement; if(!b) return null;
-  const months = Array.isArray(b.monthly_activity) ? b.monthly_activity : [];
-  const last6 = months.slice(-6);
-  const num = x => Number(String(x == null ? '' : x).replace(/[^0-9.\-]/g, ''));
-  const conduct = Array.isArray(b.conduct_by_bank) ? b.conduct_by_bank : [];
-  const c12 = conduct.find(c => num(c.months_covered) === 12);
-  const c6 = conduct.find(c => num(c.months_covered) === 6);
-  const row = (metric, v12, v6, rem) => `<tr><td>${metric}</td><td class="num">${v12}</td><td class="num">${v6}</td><td>${rem || ''}</td></tr>`;
-  const na = 'Not available';
-  const conductTbl = `<table><thead><tr><th style="width:38%">Metric</th><th style="width:18%">Latest 12 Months</th><th style="width:18%">Latest 6 Months</th><th style="width:26%">Remarks</th></tr></thead><tbody>`
-    + row('Gross credit turnover', c12 ? _dsAed(c12.credit_turnover_aed) : _dsAed(b.total_credits_aed), c6 ? _dsAed(c6.credit_turnover_aed) : na, '')
-    + row('Less: related-party credits, 100% fuzzy match', na, na, 'Not separately identifiable in the analysis')
-    + row('Less: related-party credits, below 100% fuzzy match', na, na, 'Not separately identifiable in the analysis')
-    + row('Less: inter-account credits', na, na, 'Not separately identifiable in the analysis')
-    + row('<strong>Net business credit turnover</strong>', na, na, 'Could not be fully normalized - see note')
-    + row('Average monthly net credit turnover', _dsAed(b.average_monthly_credits_aed), na, 'Gross basis as stated by the analysis')
-    + row('Average monthly balance', c12 ? _dsAed(c12.average_balance_aed) : _dsAed(b.average_closing_balance_aed), c6 ? _dsAed(c6.average_balance_aed) : na, '')
-    + row('Inward cheque returns, insufficient funds', c12 ? _dsVal(c12.inward_returns_count) : _dsVal(b.total_returned_cheques), c6 ? _dsVal(c6.inward_returns_count) : na, '')
-    + row('Direct Debit returns, insufficient funds', na, na, 'Not separately identifiable')
-    + row('Outward cheque returns, insufficient funds', c12 ? _dsVal(c12.outward_returns_count) : na, c6 ? _dsVal(c6.outward_returns_count) : na, '')
-    + `</tbody></table>`
-    + `<p style="color:#666;font-size:9px;font-style:italic">Normalization note: related-party and inter-account credit identifiers are not visible in the extracted analysis, so net business credit turnover could not be fully normalized.</p>`;
-  let momTbl = '', charts = '';
-  if(last6.length){
-    const hdr = last6.map(m => `<th>${_dsVal(m.month)}</th>`).join('');
-    momTbl = `<h2>Month-on-Month (Last ${last6.length} Months)</h2><table><thead><tr><th style="width:28%">Metric</th>${hdr}</tr></thead><tbody>`
-      + `<tr><td>Credit turnover</td>${last6.map(m => `<td class="num">${_dsAed(m.total_credits_aed)}</td>`).join('')}</tr>`
-      + `<tr><td>Closing balance</td>${last6.map(m => `<td class="num">${_dsAed(m.closing_balance_aed)}</td>`).join('')}</tr>`
-      + `</tbody></table>`;
-    const maxC = Math.max(...last6.map(m => Math.abs(num(m.total_credits_aed)) || 0), 1);
-    const bars = last6.map(m => {
-      const h = Math.round(Math.abs(num(m.total_credits_aed) || 0) / maxC * 82);
-      return `<div style="display:flex;flex-direction:column;justify-content:flex-end;align-items:center;width:15%;height:100%">`
-        + `<div style="width:58%;background:#E4002B;min-height:4px;height:${h}px"></div>`
-        + `<span style="font-size:7.5px;margin-top:3px;white-space:nowrap">${_dsVal(m.month)}</span></div>`;
-    }).join('');
-    charts = `<h2>Credit Turnover Trend</h2><div style="display:flex;align-items:flex-end;justify-content:space-around;height:105px;border-bottom:1px solid #c8c8c8;margin-bottom:8px">${bars}</div>`;
+// Account Performance Summary - the revised BBG Credit instructions (30 Oct): Section
+// A from the Perfios report only, Section B from the SAS only, never mixed. Both are
+// built from the figures read cell by cell off each workbook on extraction
+// (`_account_performance` on the bank_statement part - see read_account_performance
+// in agent.py), not from the model's merged bank_statement answer, which had no
+// related-party or inter-account rows and could not tell Perfios from SAS.
+function _apAed(v){
+  if(v == null || v === '' || isNaN(Number(v))) return 'Not available';
+  return 'AED ' + Number(v).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+function _apShort(v){
+  const n = Math.abs(Number(v) || 0);
+  return n >= 1e6 ? (Number(v) / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (Number(v) / 1e3).toFixed(1) + 'K' : String(Math.round(Number(v) || 0));
+}
+// 'YYYY-MM' -> 'MMM-YYYY', and month arithmetic on the same keys.
+function _apMon(k){ const [y, m] = String(k).split('-').map(Number); return MONTHS_TITLE[m - 1] + '-' + y; }
+function _apIdx(k){ const [y, m] = String(k).split('-').map(Number); return y * 12 + m - 1; }
+function _apKey(i){ return Math.floor(i / 12) + '-' + String(i % 12 + 1).padStart(2, '0'); }
+function _apAcct(v){ const s = String(v == null ? '' : v).replace(/[^0-9A-Za-z]/g, '').toUpperCase(); return s.length >= 10 ? s.slice(-10) : s; }
+function _apSum(xs){ return xs.reduce((a, x) => a + (Number(x) || 0), 0); }
+// Bars as a % of the highest value in the six-month series: red turnover, grey balance.
+function _apBars(title, months, vals, colour){
+  const max = Math.max(...vals.map(v => Math.abs(Number(v) || 0)), 1);
+  const bars = months.map((m, i) => {
+    const v = vals[i];
+    const h = v == null ? 0 : Math.round(Math.abs(Number(v) || 0) / max * 100);
+    return `<td style="vertical-align:bottom;text-align:center;border:0;padding:0 4px;height:120px;background:none">`
+      + `<div style="font-size:8px;margin-bottom:2px">${v == null ? 'N/A' : escapeHtml(_apShort(v))}</div>`
+      + `<div style="margin:0 auto;width:60%;background:${colour};height:${h}px;min-height:${v == null ? 0 : 2}px"></div></td>`;
+  }).join('');
+  const labels = months.map(m => `<td style="text-align:center;border:0;border-top:1px solid #c8c8c8;font-size:8px;padding:3px 0;background:none">${escapeHtml(_apMon(m))}</td>`).join('');
+  return `<div class="apchart"><div class="apct">${escapeHtml(title)}</div><table style="table-layout:fixed;margin:0"><tbody><tr>${bars}</tr><tr>${labels}</tr></tbody></table></div>`;
+}
+function _apConduct(rows){
+  return `<table><thead><tr><th style="width:34%">Metric</th><th style="width:19%">Latest 12 Months</th><th style="width:19%">Latest 6 Months</th><th style="width:28%">Remarks</th></tr></thead><tbody>`
+    + rows.map(r => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td>${r[3] || ''}</td></tr>`).join('')
+    + `</tbody></table>`;
+}
+// The bank_statement parts that carry read figures, and the Perfios / SAS files that
+// were extracted before the reader existed (named, so a gap is not called "not provided").
+function _apSources(){
+  const raw = (state && state.rawExtractions) || {};
+  const read = [], unread = {perfios: new Set(), sas: new Set()};
+  const base = f => String(f || '').split(/[\\/]/).pop().replace(/\.p\d+-\d+(?=\.[a-z0-9]+$|$)/i, '');
+  for(const k of Object.keys(raw)){
+    if(k.split('#part')[0] !== 'bank_statement') continue;
+    const p = raw[k]; if(!p || typeof p !== 'object') continue;
+    const ap = p._account_performance;
+    if(ap && (ap.source === 'perfios' || ap.source === 'sas')){ read.push({file: base(p._file), ap}); continue; }
+    const pg = String(p._pages || ''), nm = base(p._file);
+    if(/Index Page|Derived Analysis/.test(pg) || /perfios/i.test(nm)) unread.perfios.add(nm);
+    else if(/Summary, M-O-M/.test(pg) || /bank statement analysis|standard account statement|\bSAS\b/i.test(nm)) unread.sas.add(nm);
   }
-  const obs = [
-    b.number_of_months != null ? `Analysis covers ${escapeHtml(String(b.number_of_months))} months${b.period_from ? ' (' + escapeHtml(String(b.period_from)) + ' to ' + escapeHtml(String(b.period_to || '')) + ')' : ''}.` : null,
-    b.total_credits_aed != null ? `Total credits over the period: ${escapeHtml(_aed(b.total_credits_aed))}.` : null,
-    b.total_returned_cheques != null ? `Returned cheques recorded: ${escapeHtml(String(b.total_returned_cheques))}.` : null,
-    b.wps_sighted != null ? `WPS salary payments: ${escapeHtml(String(b.wps_sighted))}${b.wps_exchange_name ? ' via ' + escapeHtml(String(b.wps_exchange_name)) : ''}.` : null,
-  ].filter(Boolean);
-  return _dsDoc('ACCOUNT PERFORMANCE SUMMARY',
-    `<h2>Account Conduct Summary</h2>` + conductTbl + momTbl + charts
-    + `<h2>Key Observations</h2><ul>${obs.length ? obs.map(o => `<li>${o}</li>`).join('') : '<li>Not captured in the provided material.</li>'}</ul>`
-    + `<h2>Conclusion</h2><p>${b.average_monthly_credits_aed != null
-        ? 'Average monthly credits of ' + escapeHtml(_aed(b.average_monthly_credits_aed)) + ' over the analysed period'
-          + (b.total_returned_cheques != null ? ', with ' + escapeHtml(String(b.total_returned_cheques)) + ' returned cheque(s) recorded' : '') + '.'
-        : 'Not captured in the provided material.'}</p>`);
+  for(const r of read) unread[r.ap.source].delete(r.file);
+  return {read, unread};
+}
+// Every mapped Perfios account once: two Perfios reports on one pack often map the
+// same accounts, and summing both would double the turnover. Per account the block
+// with the most months of credits is kept (then the one whose report pairs
+// inter-account credits).
+function _apPerfiosAccounts(items){
+  const best = new Map();
+  for(const it of items){
+    for(const a of (it.ap.accounts || [])){
+      const key = _apAcct(a.account_no) || (String(a.bank || '') + '|' + String(a.holder || ''));
+      const score = [(a.months || []).filter(m => Number(m.gross) > 0).length, a.interaccount_sheet ? 1 : 0];
+      const cur = best.get(key);
+      if(!cur || score[0] > cur.score[0] || (score[0] === cur.score[0] && score[1] > cur.score[1]))
+        best.set(key, {a: {...a, _file: it.file}, score});
+    }
+  }
+  return [...best.values()].map(x => x.a);
+}
+function _apSectionA(items, unread, info){
+  const head = `<div class="apband">SECTION A – PERFIOS ANALYSIS (Derived Analysis)</div>`;
+  if(!items.length){
+    info.perfios = 'No';
+    return head + `<p>${unread.size
+      ? 'Perfios report provided (' + escapeHtml([...unread].join(', ')) + ') but its figures have not been read yet - re-read the file to fill this section.'
+      : 'Perfios report not provided - SAS analysis only.'}</p>`;
+  }
+  const accts = _apPerfiosAccounts(items);
+  const by = {};   // month -> consolidated figures, 'NA' as nothing (as Derived Analysis does)
+  const hasInter = accts.some(a => a.interaccount_sheet);
+  for(const a of accts) for(const m of (a.months || [])){
+    const t = by[m.month] || (by[m.month] = {gross: 0, r100: 0, rlt: 0, inter: 0, bal: 0, inC: 0, inA: 0, outC: 0, outA: 0, od: 0, mis: 0, excl: 0, pnet: 0});
+    t.gross += Number(m.gross) || 0; t.r100 += Number(m.related_100) || 0; t.rlt += Number(m.related_lt100) || 0;
+    t.inter += Number(m.interaccount) || 0; t.bal += Number(m.avg_balance) || 0;
+    t.inC += Number(m.inward_count) || 0; t.inA += Number(m.inward_amount) || 0;
+    t.outC += Number(m.outward_count) || 0; t.outA += Number(m.outward_amount) || 0;
+    t.od += Number(m.days_overdrawn) || 0; t.mis += /^y/i.test(String(m.balance_mismatch || '')) ? 1 : 0;
+    t.excl += Number(m.exclusions) || 0; t.pnet += Number(m.net_business_credits) || 0;
+    t.dup = (t.dup || 0) + (Number(m.interaccount_also_related) || 0);
+  }
+  const withData = Object.keys(by).filter(k => by[k].gross > 0).map(_apIdx);
+  if(!withData.length){ info.perfios = 'No'; return head + `<p>Perfios report provided, but it prints no credits for the mapped accounts.</p>`; }
+  const last = Math.max(...withData), first = Math.min(...withData);
+  const n12 = Math.min(12, last - first + 1);
+  const win = n => Array.from({length: n}, (_, i) => _apKey(last - n + 1 + i));
+  const w12 = win(n12), w6 = win(Math.min(6, n12));
+  const z = k => by[k] || {gross: 0, r100: 0, rlt: 0, inter: 0, bal: 0, inC: 0, inA: 0, outC: 0, outA: 0, od: 0, mis: 0, excl: 0, pnet: 0};
+  const tot = (w, f) => _apSum(w.map(k => z(k)[f]));
+  const net = w => tot(w, 'gross') - tot(w, 'r100') - tot(w, 'rlt') - (hasInter ? tot(w, 'inter') : 0);
+  const netM = k => z(k).gross - z(k).r100 - z(k).rlt - (hasInter ? z(k).inter : 0);
+  const avgBal = w => tot(w, 'bal') / w.length;
+  const ret = (w, c, a) => { const n = tot(w, c); return !n ? '0' : tot(w, a) ? `${n} (${_apAed(tot(w, a))})` : String(n); };
+  const short = accts.filter(a => (a.months || []).filter(m => w12.includes(m.month) && Number(m.gross) > 0).length < n12);
+  const lab12 = n12 < 12 ? ` (${n12} months available)` : '';
+  info.perfios = 'Yes';
+  info.perfiosAccts = accts.map(a => `${a.bank || 'Bank'} ${a.account_no || ''}`.trim());
+  info.perfiosPeriod = `${_apMon(w12[0])} to ${_apMon(w12[w12.length - 1])} (${n12} months)`;
+  info.currency.push(...accts.map(a => a.currency).filter(Boolean));
+  info.borrower = info.borrower || (accts.find(a => a.holder) || {}).holder;
+  const pctOf = (x, w) => tot(w, 'gross') ? (x / tot(w, 'gross') * 100).toFixed(2) + '% of gross' : '';
+  const rows = [
+    ['Gross credit turnover', _apAed(tot(w12, 'gross')), _apAed(tot(w6, 'gross')), `${accts.length} mapped account(s) consolidated${lab12}`],
+    ['Less: related-party credits 100% fuzzy match', _apAed(tot(w12, 'r100')), _apAed(tot(w6, 'r100')), pctOf(tot(w12, 'r100'), w12)],
+    ['Less: related-party credits below 100% fuzzy match', _apAed(tot(w12, 'rlt')), _apAed(tot(w6, 'rlt')), pctOf(tot(w12, 'rlt'), w12)],
+    ['Less: inter-account credits', hasInter ? _apAed(tot(w12, 'inter')) : 'Not available', hasInter ? _apAed(tot(w6, 'inter')) : 'Not available',
+      !hasInter ? 'Not separately identifiable in the Perfios report' : 'Perfios Interaccount Credits sheet'
+        + (tot(w12, 'dup') ? `, less ${_apAed(tot(w12, 'dup'))} it also lists as related-party credits (counted once, above)` : '')],
+    ['<strong>Net business credit turnover</strong>', `<strong>${_apAed(net(w12))}</strong>`, `<strong>${_apAed(net(w6))}</strong>`,
+      `Perfios' own Net Business credits (after its credit exclusions): ${_apAed(tot(w12, 'pnet'))}`],
+    ['Average monthly net credit turnover', _apAed(net(w12) / w12.length), _apAed(net(w6) / w6.length), `Net turnover / ${w12.length} and / ${w6.length} months`],
+    ['Average monthly balance', _apAed(avgBal(w12)), _apAed(avgBal(w6)),
+      short.length ? `${short.length} account(s) have fewer months of statement; those months count as nil, as in Perfios' Derived Analysis` : 'Average EOD balance without OD, all accounts'],
+    ['Inward cheque returns', ret(w12, 'inC', 'inA'), ret(w6, 'inC', 'inA'), tot(w12, 'inC') ? '<span class="adverse">Returns recorded</span>' : ''],
+    ['Direct Debit returns', 'Not available', 'Not available', 'Not separately identifiable in the Perfios report'],
+    ['Outward cheque returns', ret(w12, 'outC', 'outA'), ret(w6, 'outC', 'outA'), ''],
+    ['Other material conduct indicators', `Days overdrawn: ${tot(w12, 'od')}`, `Days overdrawn: ${tot(w6, 'od')}`,
+      tot(w12, 'mis') ? `<span class="adverse">Balance mismatch flagged in ${tot(w12, 'mis')} account-month(s)</span>` : 'No balance mismatch flagged'],
+  ];
+  const note = hasInter
+    ? 'Net business credit turnover = gross credits less related-party credits (100% and below-100% fuzzy match) and inter-account credits, as itemised by Perfios.'
+    : 'Inter-account credits are not itemised in this Perfios report, so net business credit turnover could not be fully normalized.';
+  const nm = w6.map(netM), bal = w6.map(k => z(k).bal);
+  const momRow = (label, vals) => `<tr><td>${label}</td>${vals.map(v => `<td class="num">${_apAed(v)}</td>`).join('')}</tr>`;
+  info.obs.push(`Perfios: net business credit turnover of ${_apAed(net(w12))} over ${n12} months (${_apAed(net(w12) / n12)} a month) after ${_apAed(tot(w12, 'gross') - net(w12))} of related-party${hasInter ? ' and inter-account' : ''} credits are deducted from gross credits of ${_apAed(tot(w12, 'gross'))}.`);
+  info.obs.push(`Perfios: ${tot(w12, 'inC')} inward and ${tot(w12, 'outC')} outward cheque return(s) over ${n12} months; Direct Debit returns are not separately identifiable.`);
+  info.concl.push(`Perfios shows net business credit turnover of ${_apAed(net(w12))} over ${n12} months with an average monthly balance of ${_apAed(avgBal(w12))}`);
+  return head
+    + `<h2>A1. Account Conduct Summary</h2>` + _apConduct(rows)
+    + `<p class="apnote">Normalization note: ${note}</p>`
+    + `<h2>A2. Month-on-Month (Latest ${w6.length} Months)</h2>`
+    + `<table><thead><tr><th style="width:28%">Metric (AED)</th>${w6.map(k => `<th>${_apMon(k)}</th>`).join('')}</tr></thead><tbody>`
+    + momRow('Net business credit turnover', nm) + momRow('Average balance', bal) + `</tbody></table>`
+    + `<h2>A3. Tabular Graph</h2><div class="apcharts">`
+    + _apBars('Net Business Credit Turnover (AED)', w6, nm, '#E4002B') + _apBars('Average Balance (AED)', w6, bal, '#9e9e9e') + `</div>`;
+}
+// SAS workbooks of one window (two '06M' files splitting the accounts between them)
+// read as one: accounts and months together, totals summed.
+function _apSasMerge(items){
+  if(!items.length) return null;
+  if(items.length === 1) return {...items[0].ap, files: [items[0].file]};
+  const seen = new Set(), accounts = [], mom = {};
+  for(const it of items){
+    for(const a of (it.ap.accounts || [])){
+      const k = _apAcct(a.account_no) || a.label; if(seen.has(k)) continue; seen.add(k); accounts.push(a);
+    }
+    for(const m of (it.ap.mom || [])){
+      const t = mom[m.month] || (mom[m.month] = {month: m.month, by_account: {}});
+      Object.assign(t.by_account, m.by_account || {});
+    }
+  }
+  const ms = Object.values(mom).map(m => ({...m,
+    total_turnover: _apSum(Object.values(m.by_account).map(v => v.turnover)),
+    total_avg_balance: _apSum(Object.values(m.by_account).map(v => v.avg_balance))}));
+  const breach = items.map(i => i.ap.policy_breach).filter(Boolean);
+  return {source: 'sas', window: items[0].ap.window, accounts, files: items.map(i => i.file),
+    total_turnover: _apSum(accounts.map(a => a.turnover)), total_avg_balance: _apSum(accounts.map(a => a.avg_balance)),
+    total_inward_returns: _apSum(items.map(i => i.ap.total_inward_returns)),
+    total_outward_returns_amount: _apSum(items.map(i => i.ap.total_outward_returns_amount)),
+    policy_breach: breach.find(b => /^y/i.test(b)) || breach[0] || null,
+    outward_return_ratio: null, mom: ms.sort((a, b) => a.month.localeCompare(b.month))};
+}
+// The six calendar months ending at the latest month the M-O-M sheet prints turnover for.
+function _apLast6(s){
+  const live = (s.mom || []).filter(m => Number(m.total_turnover) > 0).map(m => _apIdx(m.month));
+  if(!live.length) return [];
+  const last = Math.max(...live);
+  return Array.from({length: 6}, (_, i) => _apKey(last - 5 + i));
+}
+function _apSectionB(items, unread, info){
+  const head = `<div class="apband">SECTION B – SAS ANALYSIS (Standard Account Statement)</div>`;
+  const s12 = _apSasMerge(items.filter(i => i.ap.window === 12));
+  const s6 = _apSasMerge(items.filter(i => i.ap.window === 6));
+  if(!s12 && !s6){
+    info.sas = 'No';
+    return head + `<p>${unread.size
+      ? 'SAS provided (' + escapeHtml([...unread].join(', ')) + ') but its figures have not been read yet - re-read the file to fill this section.'
+      : 'SAS not provided - Perfios analysis only.'}</p>`;
+  }
+  // Only the 12M SAS: the 6M view is its latest six M-O-M months, per account.
+  let d6 = null;
+  if(s12 && !s6){
+    const w = _apLast6(s12);
+    const mm = w.map(k => (s12.mom || []).find(m => m.month === k));
+    if(w.length && mm.every(Boolean)){
+      const per = label => {
+        const t = mm.map(m => ((m.by_account || {})[label] || {}).turnover);
+        const b = mm.map(m => ((m.by_account || {})[label] || {}).avg_balance);
+        return {turnover: t.some(v => v == null) ? null : _apSum(t), avg_balance: b.some(v => v == null) ? null : _apSum(b) / 6};
+      };
+      d6 = {byLabel: Object.fromEntries((s12.accounts || []).map(a => [a.label, per(a.label)])),
+            total_turnover: _apSum(mm.map(m => m.total_turnover)), total_avg_balance: _apSum(mm.map(m => m.total_avg_balance)) / 6, months: w};
+    }
+  }
+  const v6 = (a, f) => s6 ? a[f] : (d6 && d6.byLabel[a.label] ? d6.byLabel[a.label][f] : null);
+  // B1: one row per account, 12M and 6M side by side, matched on the account number.
+  const rows = new Map();
+  for(const [tag, s] of [['12', s12], ['6', s6]]){
+    if(!s) continue;
+    for(const a of (s.accounts || [])){
+      const k = _apAcct(a.account_no) || a.label;
+      const r = rows.get(k) || {name: a.label, no: a.account_no, in12: false, in6: false};
+      if(tag === '12'){ r.ct12 = a.turnover; r.bal12 = a.avg_balance; r.in12 = true; if(!s6){ r.ct6 = v6(a, 'turnover'); r.bal6 = v6(a, 'avg_balance'); } }
+      else { r.ct6 = a.turnover; r.bal6 = a.avg_balance; r.in6 = true; }
+      rows.set(k, r);
+    }
+  }
+  const all = [...rows.values()];
+  const differ = s12 && s6 && all.some(r => r.in12 !== r.in6);
+  const t12 = s12 ? s12.total_turnover : null, t6 = s6 ? s6.total_turnover : d6 ? d6.total_turnover : null;
+  const b12 = s12 ? s12.total_avg_balance : null, b6 = s6 ? s6.total_avg_balance : d6 ? d6.total_avg_balance : null;
+  const b1 = `<table><thead><tr><th style="width:20%">Bank / Account</th><th style="width:22%">Account No.</th><th>Credit Turnover 12M</th><th>Credit Turnover 6M</th><th>Avg Balance 12M</th><th>Avg Balance 6M</th></tr></thead><tbody>`
+    + all.map(r => `<tr><td>${_dsVal(r.name)}</td><td class="center" style="word-break:break-all;font-size:9.5px">${_dsVal(r.no)}</td><td class="num">${s12 ? _apAed(r.ct12) : 'Not available'}</td>`
+      + `<td class="num">${_apAed(r.ct6)}</td><td class="num">${s12 ? _apAed(r.bal12) : 'Not available'}</td><td class="num">${_apAed(r.bal6)}</td></tr>`).join('')
+    + `<tr><td colspan="2"><strong>Total</strong></td><td class="num"><strong>${_apAed(t12)}</strong></td><td class="num"><strong>${_apAed(t6)}</strong></td>`
+    + `<td class="num"><strong>${_apAed(b12)}</strong></td><td class="num"><strong>${_apAed(b6)}</strong></td></tr></tbody></table>`;
+  const src6 = s6 ? '6M SAS' : d6 ? `latest six months of the 12M SAS M-O-M sheet (${_apMon(d6.months[0])} to ${_apMon(d6.months[5])})` : '';
+  const breach = (s12 && s12.policy_breach) || (s6 && s6.policy_breach) || null;
+  const ratio = s12 && s12.outward_return_ratio != null ? s12.outward_return_ratio : s6 ? s6.outward_return_ratio : null;
+  const remarks12 = [!s12 ? 'Only the 6M SAS is provided' : '', differ ? '<span class="adverse">The 6M and 12M SAS cover different accounts - see B1</span>' : ''].filter(Boolean).join('; ');
+  const ret = (s, f) => s ? (s[f] == null ? 'Not available' : f.includes('amount') ? _apAed(s[f]) : String(s[f])) : 'Not available';
+  const b2 = _apConduct([
+    ['Net credit turnover (after manual exclusions)', s12 ? _apAed(t12) : 'Not available', _apAed(t6), remarks12 || (s6 ? '' : '6M from ' + src6)],
+    ['Average monthly net credit turnover', s12 ? _apAed(t12 / 12) : 'Not available', t6 == null ? 'Not available' : _apAed(t6 / 6), 'Period total / months in the period'],
+    ['Average monthly balance', s12 ? _apAed(b12) : 'Not available', _apAed(b6), 'Total Average Balance as printed on the SAS Summary' + (d6 ? '; 6M is the mean of the six monthly totals' : '')],
+    ['Inward cheque returns (insufficient funds)', ret(s12, 'total_inward_returns'), s6 ? ret(s6, 'total_inward_returns') : 'Not available',
+      (Number(s12 && s12.total_inward_returns) || Number(s6 && s6.total_inward_returns)) ? '<span class="adverse">Returns recorded</span>' : 'Count'],
+    ['Outward cheque returns', ret(s12, 'total_outward_returns_amount'), s6 ? ret(s6, 'total_outward_returns_amount') : 'Not available',
+      'Amount' + (ratio ? `; ${(Number(ratio) * 100).toFixed(2)}% of turnover per the SAS Summary` : '')],
+    ['Policy breach', s12 ? _dsVal(s12.policy_breach) : 'Not available', s6 ? _dsVal(s6.policy_breach) : 'Not available',
+      /^y/i.test(String(breach || '')) ? '<span class="adverse">Breach of policy recorded on the SAS Summary</span>' : 'As stated on the SAS Summary'],
+  ]);
+  // B3/B4: the SAS covering the most accounts (normally the 6M), latest six months.
+  const mom = (s6 && (!s12 || (s6.accounts || []).length >= (s12.accounts || []).length)) ? s6 : s12;
+  const w = _apLast6(mom);
+  const mrow = k => (mom.mom || []).find(m => m.month === k) || {by_account: {}};
+  let b3 = '<p>Month-on-month figures are not printed on the SAS.</p>', b4 = '', momNote = '';
+  if(w.length){
+    const labels = (mom.accounts || []).map(a => a.label);
+    const cell = (k, l, f) => { const v = ((mrow(k).by_account || {})[l] || {})[f]; return v == null ? null : v; };
+    const gaps = new Set();
+    const totals = f => w.map(k => _apSum(labels.map(l => { const v = cell(k, l, f); if(v == null) gaps.add(l); return v; })));
+    const tN = totals('turnover'), tB = totals('avg_balance');
+    const block = (title, f, t) => `<tr><td colspan="7" style="background:#f0f0f0;font-weight:700">${title}</td></tr>`
+      + labels.map(l => `<tr><td>${escapeHtml(l)}</td>${w.map(k => `<td class="num">${_apAed(cell(k, l, f))}</td>`).join('')}</tr>`).join('')
+      + `<tr><td><strong>Total – All Banks</strong></td>${t.map(v => `<td class="num"><strong>${_apAed(v)}</strong></td>`).join('')}</tr>`;
+    momNote = `Source: ${mom === s6 ? '6M' : '12M'} SAS M-O-M sheet; months converted to MMM-YYYY.`
+      + (gaps.size ? ` Total – All Banks excludes months not available for ${escapeHtml([...gaps].join(', '))}.` : '');
+    b3 = `<table><thead><tr><th style="width:28%">Bank / Account (AED)</th>${w.map(k => `<th>${_apMon(k)}</th>`).join('')}</tr></thead><tbody>`
+      + block('Net credit turnover', 'turnover', tN) + block('Average balance', 'avg_balance', tB) + `</tbody></table><p class="apnote">${momNote}</p>`;
+    b4 = `<h2>B4. Tabular Graph (Total – All Banks)</h2><div class="apcharts">`
+      + _apBars('Net Credit Turnover – All Banks (AED)', w, tN, '#E4002B') + _apBars('Average Balance – All Banks (AED)', w, tB, '#9e9e9e') + `</div>`;
+  }
+  info.sas = s6 && s12 ? '6M & 12M' : s6 ? '6M' : '12M';
+  info.sasAccts = all.map(r => `${r.name}${r.no ? ' ' + r.no : ''}`);
+  info.sasPeriod = [s12 ? '12M SAS: 12 months' : '', s6 ? '6M SAS: 6 months' : ''].filter(Boolean).join('; ')
+    + (w.length ? ` (latest month ${_apMon(w[5])})` : '');
+  info.currency.push('AED');
+  info.borrower = info.borrower || (s12 || s6).company;
+  info.obs.push(`SAS: net credit turnover of ${s12 ? _apAed(t12) + ' over 12 months' : ''}${s12 && t6 != null ? ' and ' : ''}${t6 != null ? _apAed(t6) + ' over the latest 6 months' : ''}, net of the analyst's manual exclusions; total average balance ${_apAed(s12 ? b12 : b6)}.`);
+  info.obs.push(`SAS: ${ret(s12 || s6, 'total_inward_returns')} inward cheque return(s) for insufficient funds and outward cheque returns of ${ret(s12 || s6, 'total_outward_returns_amount')}; policy breach: ${escapeHtml(String(breach || 'Not available'))}.`);
+  if(differ) info.obs.push('The 6M and 12M SAS cover different accounts; B1 lists both.');
+  info.concl.push(`the SAS shows ${s12 ? _apAed(t12) + ' net credit turnover over 12 months' : _apAed(t6) + ' net credit turnover over 6 months'} with ${/^y/i.test(String(breach || '')) ? 'a breach of policy recorded' : 'no breach of policy recorded'}`);
+  return head + `<h2>B1. Account-wise Summary</h2>` + b1
+    + `<h2>B2. Account Conduct Summary</h2>` + b2
+    + `<p class="apnote">Note: SAS credit turnover is net of manual exclusions of non-business credits.${s6 ? '' : d6 ? ' 6M figures are taken from the ' + src6 + '.' : ''}</p>`
+    + `<h2>B3. Month-on-Month (Latest 6 Months – All Banks)</h2>` + b3 + b4;
+}
+function _dsPerfHtml(ex){
+  if(!ex.bank_statement) return null;
+  const {read, unread} = _apSources();
+  const info = {currency: [], obs: [], concl: [], borrower: caseName()};
+  const secA = _apSectionA(read.filter(r => r.ap.source === 'perfios'), unread.perfios, info);
+  const secB = _apSectionB(read.filter(r => r.ap.source === 'sas'), unread.sas, info);
+  const cur = [...new Set(info.currency)];
+  const kv = (k, v) => `<td class="apk">${k}</td><td>${v}</td>`;
+  const bar = `<table class="apinfo"><tbody>`
+    + `<tr>${kv('Borrower', _dsVal(info.borrower))}${kv('CIF', _dsVal(state && state.cif))}</tr>`
+    + `<tr>${kv('Accounts covered – Perfios', info.perfiosAccts ? escapeHtml(info.perfiosAccts.join('; ')) : 'Not available')}`
+    + `${kv('Accounts covered – SAS', info.sasAccts ? escapeHtml(info.sasAccts.join('; ')) : 'Not available')}</tr>`
+    + `<tr>${kv('Period – Perfios', _dsVal(info.perfiosPeriod))}${kv('Period – SAS', _dsVal(info.sasPeriod))}</tr>`
+    + `<tr>${kv('Sources available', `Perfios: ${info.perfios} &nbsp;|&nbsp; SAS: ${info.sas}`)}${kv('Currency', cur.length ? escapeHtml(cur.join(', ')) : 'Not available')}</tr>`
+    + `</tbody></table>`;
+  const obs = info.obs.slice(0, 5);
+  const concl = info.concl.length
+    ? 'Account conduct: ' + info.concl.join('; ') + '.'
+    : 'Not captured in the provided material.';
+  return _dsDoc('ACCOUNT PERFORMANCE SUMMARY', bar + secA + secB
+    + `<div class="apbox"><div class="apbt">Key Observations</div><ul>${obs.length ? obs.map(o => `<li>${o}</li>`).join('') : '<li>Not captured in the provided material.</li>'}</ul></div>`
+    + `<div class="apbox"><div class="apbt">Conclusion</div><p>${concl}</p></div>`);
 }
 // Supporting Documents Summary (bank, 23 Oct): the papers in the pack that no LA
 // cell reads - invoices, approval emails, insurance, ALOC / EMCR, KFS, tenancy,
@@ -7234,7 +7487,7 @@ const DOC_SUMMARIES = [
   {k: 'call', title: 'Call Report Summary', doc: 'call_report', build: _dsCallHtml},
   {k: 'vatct', title: 'VAT Returns & Corporate Tax Summary', doc: 'vat_returns', alt: 'corporate_tax', build: _dsVatCtHtml},
   {k: 'struct', title: 'Structure & Security Summary', doc: 'structure', alt: 'term_sheet', build: _dsStructHtml},
-  {k: 'perf', title: 'Account Performance Summary', doc: 'bank_statement', build: _dsPerfHtml},
+  {k: 'perf', title: 'Account Performance Summary', doc: 'bank_statement', from: 'Perfios report and SAS (Standard Account Statement)', build: _dsPerfHtml},
   {k: 'support', title: 'Supporting Documents Summary', any: true, from: 'invoices, approval emails, insurance, ALOC / EMCR and other supporting papers', build: _dsSupportHtml},
 ];
 function downloadDocSummary(key){

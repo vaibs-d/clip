@@ -9483,6 +9483,270 @@ def read_portfolio_la(blob, cif):
     return out
 
 
+def _ap_month(v):
+    """A month cell as 'YYYY-MM': a datetime, an Excel serial (a legacy .xls M-O-M
+    prints its months as plain numbers), 'Sep-25', 'Sep 2025' or '2025-09-01'.
+    None for anything else."""
+    from datetime import datetime, timedelta
+    if hasattr(v, "year") and hasattr(v, "month"):
+        return f"{v.year:04d}-{v.month:02d}"
+    if isinstance(v, (int, float)) and not isinstance(v, bool) and 20000 < v < 80000:
+        d = datetime(1899, 12, 30) + timedelta(days=float(v))
+        return f"{d.year:04d}-{d.month:02d}"
+    s = _pla_txt(v)
+    m = re.match(r"^(\d{4})-(\d{1,2})(?:-\d{1,2})?", s)
+    if m and 1 <= int(m.group(2)) <= 12:
+        return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}"
+    m = re.match(r"^([A-Za-z]{3})[a-z]*[\s\-'/.]*(\d{2}|\d{4})$", s)
+    mons = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+    if m and m.group(1).lower() in mons:
+        y = int(m.group(2))
+        return f"{y + 2000 if y < 100 else y:04d}-{mons.index(m.group(1).lower()) + 1:02d}"
+    return None
+
+
+def _ap_book(blob):
+    """Every row of every sheet: Perfios' Analysis sheet runs ~57 rows per mapped
+    account and its Interaccount Credits sheet one row per transaction, both well past
+    _xl_open's 800-row cap. Values only - a formula reads as its saved result."""
+    try:
+        if blob[:2] == b"PK":
+            return _xl_read_xlsx(blob, max_row=6000, max_col=20)
+        if blob[:4] == b"\xd0\xcf\x11\xe0":
+            return _xl_read_xls(blob, max_row=6000, max_col=20)
+    except Exception:
+        return None
+    return None
+
+
+def _ap_grid(ws):
+    grid = {}
+    for row in ws.iter_rows():
+        for c in row:
+            if c.value is not None and _pla_txt(c.value) != "":
+                grid[(c.row, c.column)] = c.value
+    return grid
+
+
+# Perfios 'Analysis' rows the summary reads, by the label Perfios prints in column B.
+_AP_PERFIOS_ROWS = {
+    "Total Amount of Credit Transactions (as per statement)": "gross",
+    "Total Amount of Credit Exclusions": "exclusions",
+    "Net Business credits": "net_business_credits",
+    "Related party credits (with 100% Fuzzy match)": "related_100",
+    "Related party credits (with <100% Fuzzy match)": "related_lt100",
+    "Average EOD Balance without OD": "avg_balance",
+    "Total No. of Inward Cheque Bounces": "inward_count",
+    "Total Amount of Inward Cheque Bounces": "inward_amount",
+    "Total No. of Outward Cheque Bounces": "outward_count",
+    "Total Amount of Outward Cheque Bounces": "outward_amount",
+    "Number of days account was overdrawn": "days_overdrawn",
+    "Amount Balance Mismatch Flag (Y/N)": "balance_mismatch",
+}
+
+
+def _ap_acct_key(v):
+    s = re.sub(r"[^0-9A-Za-z]", "", _pla_txt(v)).upper()
+    return s[-10:] if len(s) >= 10 else s
+
+
+def _ap_perfios(wb):
+    """Perfios' per-account month columns off its 'Analysis' sheet. Its 'Derived
+    Analysis' sheet is the consolidation the instructions name, but every cell there
+    is a formula over these blocks with no saved result (it reads 0 throughout in
+    every pack seen), so the blocks are read and the consolidation is redone by the
+    summary, the same way: month by month, 'NA' as nothing."""
+    g = _ap_grid(wb["Analysis"])
+    heads = sorted(r for (r, c), v in g.items() if c == 1 and _pla_txt(v) == "Monthwise Details")
+    accounts = []
+    for i, h in enumerate(heads):
+        top = heads[i - 1] if i else 0
+        meta = {}
+        for (r, c), v in g.items():
+            if top < r < h and c == 2:
+                k = {"Name of the Account Holder": "holder", "Name of the Bank": "bank",
+                     "Account Number": "account_no", "Currency": "currency"}.get(_pla_txt(v))
+                if k and g.get((r, 3)) is not None:
+                    meta[k] = _pla_txt(g[(r, 3)])
+        cols = {c: _ap_month(v) for (r, c), v in g.items() if r == h + 1 and c >= 3 and _ap_month(v)}
+        months = {m: {} for m in cols.values()}
+        r = h + 2
+        while _pla_txt(g.get((r, 2))):
+            key = _AP_PERFIOS_ROWS.get(_pla_txt(g[(r, 2)]))
+            if key:
+                for c, m in cols.items():
+                    v = g.get((r, c))
+                    if key == "balance_mismatch":
+                        months[m][key] = _pla_txt(v) or None
+                    else:
+                        months[m][key] = _pla_num(v)   # 'NA' -> None
+            r += 1
+        accounts.append({**meta, "months": [{"month": m, **months[m]} for m in sorted(months)],
+                         "_cell": f"Analysis!A{h}"})
+    # Credits between the mapped accounts, as Perfios pairs them on its own sheet.
+    if "Interaccount Credits" in wb.sheetnames:
+        ig = _ap_grid(wb["Interaccount Credits"])
+        hdr = next((r for (r, c), v in ig.items() if _pla_txt(v) == "Credit Amount"), None)
+        if hdr:
+            col = {(_pla_txt(v)): c for (r, c), v in ig.items() if r == hdr}
+            cd, ca, cr = col.get("Date"), col.get("Account No"), col.get("Credit Amount")
+            # A credit Perfios also lists as related-party for that account (its
+            # '<100% Fuzzy' or 'Self & Sister Concern' sheet, or a self / sister-concern
+            # credit exclusion) is already in a related-party row; deducting it again
+            # as inter-account would count it twice. Sheet N is the Nth account above.
+            related = set()
+            for s in wb.sheetnames:
+                sm = re.match(r"^(Related party Credit<100%Fuzzy|Self & Sister Concern Xns|Credit Exclusion)\s*(\d+)$", s)
+                if not sm or not (1 <= int(sm.group(2)) <= len(accounts)):
+                    continue
+                k0 = _ap_acct_key(accounts[int(sm.group(2)) - 1].get("account_no"))
+                sg = _ap_grid(wb[s])
+                sh = {_pla_txt(v): c for (r, c), v in sg.items() if r == 1}
+                c_d, c_a, c_c = sh.get("Date"), sh.get("Credit Amount"), sh.get("Category")
+                for r in sorted({r for (r, _) in sg if r > 1}):
+                    amt = _pla_num(sg.get((r, c_a)))
+                    if not amt or (sm.group(1) == "Credit Exclusion"
+                                   and not re.search(r"self|sister|related|promoter", _pla_txt(sg.get((r, c_c))), re.I)):
+                        continue
+                    related.add((k0, _pla_txt(sg.get((r, c_d)))[:10], round(amt, 2)))
+            sums, dup = {}, {}
+            for r in sorted({r for (r, _) in ig if r > hdr}):
+                amt = _pla_num(ig.get((r, cr)))
+                m = _ap_month(ig.get((r, cd)))
+                if amt and m:
+                    acct = _ap_acct_key(ig.get((r, ca)))
+                    seen = (acct, _pla_txt(ig.get((r, cd)))[:10], round(amt, 2)) in related
+                    tgt = dup if seen else sums
+                    tgt[(acct, m)] = tgt.get((acct, m), 0.0) + amt
+            for a in accounts:
+                k0 = _ap_acct_key(a.get("account_no"))
+                a["interaccount_sheet"] = True
+                for mo in a["months"]:
+                    mo["interaccount"] = round(sums.get((k0, mo["month"]), 0.0), 2)
+                    if dup.get((k0, mo["month"])):
+                        mo["interaccount_also_related"] = round(dup[(k0, mo["month"])], 2)
+    return {"source": "perfios", "accounts": accounts}
+
+
+def _ap_sas(wb, file_name):
+    """RAKBANK's Standard Account Statement / 'BANK STATEMENT ANALYSIS Format'
+    workbook: per-account totals off its Summary sheet, the months off its M-O-M
+    sheet and each account's number off its own sheet - all as the analyst's sheet
+    prints them; turnover there is already net of the analyst's exclusions."""
+    sname = next((s for s in wb.sheetnames if re.match(r"^Summary\b", s)), None)
+    mname = next((s for s in wb.sheetnames if re.match(r"^M-O-M\b", s)), None)
+    g = _ap_grid(wb[sname])
+    lab = lambda r, c: _pla_txt(g.get((r, c)))
+    head = {}
+    for (r, c), v in g.items():
+        t = _pla_txt(v)
+        if c == 1 and t in ("Turnover", "Average Balance", "Total Turnover", "Total Average Balance",
+                            "Name of the Company"):
+            head.setdefault(t, r)
+    r_to, r_ab = head.get("Turnover"), head.get("Average Balance")
+    r_tt, r_tab = head.get("Total Turnover"), head.get("Total Average Balance")
+    if not (r_to and r_ab and r_tt and r_tab):
+        return None
+
+    def table(r0, r1, cl, cv):
+        out = {}
+        for r in range(r0 + 1, r1):
+            name, val = lab(r, cl), g.get((r, cv))
+            if name and name not in ("Name of the Bank", "0") and not re.match(r"^(Bank\s?\d+)$", name):
+                out[name] = _pla_num(val)
+        return out
+
+    turnover = table(r_to + 2, r_tt, 1, 3)
+    avg_bal = table(r_ab + 2, r_tab, 1, 3)
+    inward = table(r_to + 2, r_tt, 6, 7)
+    outward = table(r_ab + 2, r_tab, 6, 7)
+    # Each account's own sheet names its bank label, account number and currency.
+    sheets = {}
+    for ws in wb.worksheets:
+        if ws.title in (sname, mname):
+            continue
+        sg = _ap_grid(ws)
+        row = {_pla_txt(v).rstrip(" :").strip(): r for (r, c), v in sg.items() if c == 1}
+        bank = _pla_txt(sg.get((row.get("Name of the Bank"), 3))) if row.get("Name of the Bank") else ""
+        if not bank or not _pla_txt(sg.get((row.get("Name of the Company"), 3)) if row.get("Name of the Company") else ""):
+            continue    # a blank template sheet
+        months = next((_pla_num(sg.get((r, c + 1))) for (r, c), v in sg.items()
+                       if _pla_txt(v) == "No of months to be analysed"), None)
+        sheets[bank] = {"account_no": _pla_txt(sg.get((row.get("Account No"), 3))).lstrip("`'") or None
+                        if row.get("Account No") else None,
+                        "currency": _pla_txt(sg.get((row.get("Currency"), 3))) or None
+                        if row.get("Currency") else None,
+                        "months_analysed": int(months) if months else None}
+    names = [n for n in turnover if n in sheets or turnover.get(n) or avg_bal.get(n)]
+    accounts = [{"label": n, **sheets.get(n, {}), "turnover": turnover.get(n),
+                 "avg_balance": avg_bal.get(n), "inward_returns": inward.get(n),
+                 "outward_returns_amount": outward.get(n)} for n in names]
+    # The window: '06M' / '12M' / '6 MONTHS' in the file name, else the sheets' own
+    # 'No of months to be analysed'.
+    m = re.search(r"(?<!\d)(0?6|12)\s*(?:M\b|M(?=[^a-z])|MONTHS?)", str(file_name or ""), re.I)
+    window = int(m.group(1)) if m else next((a["months_analysed"] for a in accounts
+                                             if a.get("months_analysed")), None)
+    breach = next((g.get((r, c + 1)) for (r, c), v in g.items()
+                   if r == r_tt and _pla_txt(v) == "Whether Breach of policy"), None)
+    out_ratio = next((g.get((r, c + 1)) for (r, c), v in g.items()
+                      if r == r_tab and _pla_txt(v) == "Whether Breach of policy"), None)
+    mom = []
+    if mname:
+        mg = _ap_grid(wb[mname])
+        hdrs = sorted(r for (r, c), v in mg.items() if c == 1 and _pla_txt(v) == "Month")
+        blocks = {}
+        for which, h in zip(("turnover", "avg_balance"), hdrs[:2]):
+            cols = {c: _pla_txt(v) for (r, c), v in mg.items() if r == h and c >= 2}
+            tot_col = next((c for c, t in cols.items() if re.search(r"- AED$|^Turnover|^Average Balance", t)), None)
+            r = h + 1
+            while _pla_txt(mg.get((r, 1))) and _pla_txt(mg.get((r, 1))) != "Total":
+                mo = _ap_month(mg.get((r, 1)))
+                if mo:
+                    b = blocks.setdefault(mo, {"month": mo, "by_account": {}})
+                    for c, t in cols.items():
+                        if c == tot_col:
+                            b["total_" + which] = _pla_num(mg.get((r, c)))
+                        elif t in names:
+                            b["by_account"].setdefault(t, {})[which] = _pla_num(mg.get((r, c)))
+                r += 1
+        # Every month row as printed; unused template rows (0 or #DIV/0! throughout,
+        # dated a year early or in 2018) fall outside the six months the summary takes,
+        # which end at the latest month with turnover.
+        mom = [b for _, b in sorted(blocks.items())]
+    return {"source": "sas", "window": window, "company": lab(head.get("Name of the Company") or 2, 3) or None,
+            "accounts": accounts,
+            "total_turnover": _pla_num(g.get((r_tt, 3))), "total_avg_balance": _pla_num(g.get((r_tab, 3))),
+            "total_inward_returns": _pla_num(g.get((r_tt, 7))),
+            "total_outward_returns_amount": _pla_num(g.get((r_tab, 7))),
+            "policy_breach": _pla_txt(breach) or None,
+            "outward_return_ratio": _pla_num(out_ratio), "mom": mom}
+
+
+def read_account_performance(blob, file_name=""):
+    """The figures the Account Performance Summary is built from, read cell by cell
+    from a Perfios workbook (sheets 'Index Page' + 'Analysis') or a RAKBANK SAS
+    workbook (sheets 'Summary' + 'M-O-M', '(Locked)' or not, .xlsx or legacy .xls).
+    None for any other workbook - a bank's own statement export carries neither.
+
+    The revised Account Performance instructions (30 Oct) keep Perfios and SAS
+    apart, net Perfios turnover through explicit related-party and inter-account
+    rows, and take SAS figures as the analyst's sheet prints them. The model's
+    bank_statement answer merges the two and never carried those rows, so these are
+    read here and kept on the part as `account_performance`."""
+    wb = _ap_book(blob)
+    if wb is None:
+        return None
+    names = set(wb.sheetnames)
+    try:
+        if "Analysis" in names and "Index Page" in names:
+            return _ap_perfios(wb)
+        if any(re.match(r"^Summary\b", s) for s in names) and any(re.match(r"^M-O-M\b", s) for s in names):
+            return _ap_sas(wb, file_name)
+    except Exception:
+        return None
+    return None
+
+
 def _pla_day(v):
     """A date as an LA prints it ("30-Sep-26", "9/30/26", "2026-09-30") as a date,
     or None. Day-first unless the day-first reading is impossible."""
@@ -9940,6 +10204,16 @@ async def _extract_unit_impl(ctx, job):
                 data["previous_la_reference_no"] = was
             data.update(pf)
             data["_evidence"] = {**(data.get("_evidence") or {}), **pev}
+    # A Perfios or SAS workbook's own figures for the Account Performance Summary,
+    # read once per workbook: on the unit holding its Analysis / Summary sheet, or
+    # on the single unit of a legacy .xls (see read_account_performance).
+    sheets = p.get("sheets") or []
+    if p["docType"] == "bank_statement" and raw.get("bytes") and (
+            ("Analysis" in sheets or any(re.match(r"^Summary\b", str(s)) for s in sheets))
+            or (not sheets and p["pages"][0] == 1)):
+        ap = read_account_performance(raw["bytes"], p.get("fileName") or "")
+        if ap:
+            data["_account_performance"] = ap
     note = "; ".join(n for n in (scan_note, gate_note) if n)
     await ctx.tools.call("case.save_extraction",
                          {"caseId": p["caseId"],
