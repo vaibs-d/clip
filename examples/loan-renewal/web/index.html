@@ -274,16 +274,20 @@ aside .foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;
 .fdgwrap{overflow:auto;max-height:480px;margin-top:6px;border:1px solid var(--line);border-radius:8px}
 .fdg{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}
 .fdg th,.fdg td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:5px 8px}
-.fdg thead th{position:sticky;top:0;z-index:2;background:var(--surface);min-width:112px;max-width:170px;text-align:center;vertical-align:bottom;font-weight:600}
-.fdg thead .fdgr{display:block;font-size:10.5px;font-weight:600;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase}
-.fdg thead .fdgn{display:block;color:var(--ink);overflow-wrap:anywhere}
+.fdg thead th{position:sticky;top:0;z-index:2;background:var(--red);color:#fff;min-width:112px;max-width:170px;text-align:center;vertical-align:bottom;font-weight:600}
+.fdg thead .fdgr{display:block;font-size:10.5px;font-weight:600;color:#fff;letter-spacing:.04em;text-transform:uppercase}
+.fdg thead .fdgn{display:block;color:#fff;overflow-wrap:anywhere}
 .fdg .fdgdoc{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;font-weight:400;min-width:230px;color:var(--ink)}
-.fdg thead .fdgdoc{z-index:3;text-align:left;color:var(--ink-3);font-size:11px}
+.fdg thead .fdgdoc{z-index:3;text-align:left;background:var(--red);color:#fff;font-size:11px}
+.fdg .fdgc{font-variant-numeric:tabular-nums;color:var(--ink-3);min-width:84px}
+.fdg thead .fdgc{min-width:96px;font-size:11px}
+.fdg tr.fdgt th,.fdg tr.fdgt td{position:sticky;bottom:0;background:var(--red-bg);font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.fdg tr.fdgt th{left:0;z-index:2}
 .fdg tr.fdgh th{position:sticky;left:0;background:var(--inset);text-align:left;font-size:11px;font-weight:600;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase}
 .fdg td{text-align:center;height:28px}
 .fdg td.have{background:color-mix(in srgb,var(--pos) 24%,transparent);color:var(--pos);font-weight:700}
 .fdg td.miss{background:color-mix(in srgb,var(--red) 24%,transparent)}
-.fdg td.case{color:var(--ink-3);font-size:11px}
+.fdg td.incase{color:var(--ink-3);font-size:11px}
 .fdgkey{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:12px;color:var(--ink-3);font-weight:400;margin-top:4px}
 .fdgkey i{display:inline-block;width:12px;height:12px;border:1px solid var(--line);border-radius:3px;margin-right:5px;vertical-align:-2px}
 .fdgkey i.have{background:color-mix(in srgb,var(--pos) 24%,transparent)}.fdgkey i.miss{background:color-mix(in srgb,var(--red) 24%,transparent)}
@@ -11329,48 +11333,82 @@ function _fileRow(f, rows){
   const same = rows.filter(r => r.k === p);
   return same.length === 1 ? same[0] : null;
 }
-// Document availability by party (UAT Nov, Pradeep): parties across, document types
-// down. Green with a tick when the document is there, red when a required one is
-// missing, no colour when a blank is not required. One row per document type in the
-// reader's terms; the Trade Licence and personal IDs stay apart here even though the
-// pipeline gates them as one 'id' slot, and a co-borrower's financials sit on the
+// Document availability by party (UAT Nov, Pradeep; rows and labels from the bank's
+// CLIP_Document_Availability_Template): parties across, document types down. Green
+// with a tick when the document is there, red when a required one is missing, no
+// colour when a blank is not required. A co-borrower's financials sit on the one
 // Financials row under that co-borrower's own column.
 const DOC_GRID_GROUPS = [
-  ['Entity / Legal', ['trade_licence', 'mol', 'wps', 'tenancy_contract', 'photographs', 'call_report', 'proof_of_staff', 'vat_certificate', 'insurance']],
-  ['Identity and net worth', ['id', 'networth']],
-  ['Credit bureau and bank checks', ['aecb', 'aecb_consent', 'cbrb', 'rb5', 'screening', 'aloc', 'emcr', 'cmr', 'bank_exposure', 'avg_balance_report', 'turnover_report', 'system_snapshot']],
-  ['Financials and banking', ['financials', 'spread', 'rating', 'bank_statement', 'vat_returns', 'corporate_tax', 'receivables_ageing', 'stock_statement', 'order_book', 'buyer_supplier', 'invoice']],
-  ['Facility and approvals', ['term_sheet', 'other_bank_fol', 'reference_report', 'credit_memo', 'correspondence', 'kfs', 'title_deed', 'valuation']],
+  ['Entity / Legal', [['trade_licence', 'Trade Licence / MOA'], ['mol', 'MOL & MOL Status'], ['wps', 'WPS Report (Salary Proofs & Payments)'],
+    ['tenancy_contract', 'Ejari / Tenancy Contract'], ['photographs', 'Photographs of Premises'], ['call_report', 'Call Report / Site Visit Report'],
+    ['kfs', 'Key Fact Statement (KFS)'], ['account_opening', 'Account Opening Application (Barcode)'],
+    ['customer_consent', 'Customer Consent Form'], ['fts_statement', 'FTS Statement']]],
+  ['Financial', [['spread', 'Financial Spread / MRA'], ['rating', 'MRA - Credit Rating'], ['financials', 'Audited Financial Statements'],
+    ['bank_statement', 'Bank Statements / Perfios Analysis'], ['corporate_tax', 'Corporate Tax Returns'], ['vat_returns', 'VAT Returns'],
+    ['vat_certificate', 'VAT Registration Certificate'], ['invoice', 'Invoices']]],
+  ['Checks & Reports', [['screening', 'Dedupe / System Checks'], ['aecb_consent', 'AECB Consent Form'], ['aecb', 'AECB Credit Report'],
+    ['cbrb', 'CBRB Checklist'], ['rb5', 'RB5 Report'], ['aloc', 'ALOC Clearance'], ['cmr', 'BBG Customer Monitoring Report (CMR)'],
+    ['bank_exposure', 'RAKBANK Exposure Reports']]],
+  ['Individual / Structure', [['networth', 'Personal Net Worth Statement'], ['term_sheet', 'Proposed Structure and Security Sheet']]],
 ];
-const DOC_GRID_ALIAS = {financials_coborrower: 'financials', corporate_tax_coborrower: 'corporate_tax'};
+// The personal IDs share the Trade Licence row: the pipeline gates both as one 'id'
+// slot, and the bank's example ticks that row for its guarantors.
+const DOC_GRID_ALIAS = {financials_coborrower: 'financials', corporate_tax_coborrower: 'corporate_tax', id: 'trade_licence'};
+// Three template rows are no type of CLIP's: an RM names them as custom categories,
+// or the iBPS folder in the file name says what they are. An FTS statement is still a
+// bank statement too, so it keeps that row as well.
 function _docGridTypes(f){
   const types = new Set();
   for(const t of commitDocTypes(f.key, f.name)){
-    // The 'id' slot: an ID typed as such is a personal ID; anything else that
-    // landed in it (a licence, by its type or its name) is the Trade Licence.
-    if(t === 'id') types.add(f.key === 'id' ? 'id' : 'trade_licence');
+    const custom = isCustomDocKey(t) ? t.slice(CUSTOM_DOC_PREFIX.length).toLowerCase() : '';
+    if(/barcode|account_?opening/.test(custom)) types.add('account_opening');
+    else if(/consent/.test(custom)) types.add('customer_consent');
+    else if(/(^|_)fts(_|$)/.test(custom)) types.add('fts_statement');
     else types.add(DOC_GRID_ALIAS[t] || t);
   }
+  const cat = _docCategory(f.name);
+  if(/^fts[_ ]*statement/i.test(cat)) types.add('fts_statement');
+  if(/^fts[_ ]*consent/i.test(cat)) types.add('customer_consent');
   return types;
+}
+// A case reopened in a browser without its saved session gets its files back with no
+// party or subject; the extraction parts of the same file still carry both.
+function _docGridFiles(){
+  const seen = {}, raw = (state && state.rawExtractions) || {};
+  for(const k of Object.keys(raw)){
+    const p = raw[k];
+    if(p && p._fileId && !seen[p._fileId] && (p._party || p._subject)) seen[p._fileId] = p;
+  }
+  return flow.files.filter(f => f.key).map(f => {
+    const p = seen[f.fileId];
+    return p && !(f.party && f.subject)
+      ? Object.assign({}, f, {party: f.party || p._party || '', subject: f.subject || p._subject || ''}) : f;
+  });
 }
 function _docGridModel(){
   const declared = _declaredRows();
   const scoped = _clsScopeFiles();
-  const noRoster = !declared.length;
+  // Every case has a borrower, declared by name or not: its column always exists and
+  // is judged against the required set.
+  if(!declared.some(r => r.k === 'borrower')){
+    const nm = (typeof caseName === 'function' && caseName()) || '';
+    declared.unshift({role: 'Borrower', k: 'borrower', name: nm, key: _nameKey(nm), id: 'borrower|'});
+  }
   const cols = declared.map(r => ({id: r.id, party: r.k, role: r.role, name: r.name, declared: true, files: []}));
   const extra = {};
-  const tagged = flow.files.filter(f => f.key);
+  const tagged = _docGridFiles();
   for(const f of tagged){
     const r = _fileRow(f, declared);
     let c = r ? cols.find(x => x.id === r.id) : null;
+    const party = f.party || guessParty(f.name, f.key);
+    // One borrower per case, however a document spells its name ('L.L.C', 'LLC SO').
+    if(!c && party === 'borrower') c = cols.find(x => x.party === 'borrower');
     if(!c){
-      const party = f.party || guessParty(f.name, f.key);
       const sub = String(f.subject || '').trim();
       const fp = FLOW_PARTIES.find(p => p.k === party);
       const gk = party + '|' + _nameKey(party === 'shared' ? '' : sub);
       c = extra[gk] || (extra[gk] = {id: gk, party, role: party === 'shared' ? 'Whole case' : (fp ? fp.t : party),
-        name: party === 'shared' ? '' : sub || (noRoster && party === 'borrower' && typeof caseName === 'function' ? caseName() : ''),
-        declared: noRoster && party !== 'shared', files: []});
+        name: party === 'shared' ? '' : sub, declared: false, files: []});
     }
     c.files.push(f);
     // A multi-party file counts for every party it covers (UAT 27 Oct, Nuwan).
@@ -11381,37 +11419,44 @@ function _docGridModel(){
   }
   const order = ['borrower', 'coborrower', 'guarantor', 'corp_guarantor', 'related', 'supplier', 'customer', 'shared'];
   const all = cols.concat(Object.values(extra).sort((a, b) => order.indexOf(a.party) - order.indexOf(b.party)));
-  if(noRoster && !all.some(c => c.party === 'borrower'))
-    all.unshift({id: 'borrower|', party: 'borrower', role: 'Borrower', name: typeof caseName === 'function' ? caseName() : '', declared: true, files: []});
   const shown = all.filter(c => !scoped.on
     || (c.party === scoped.party && (!scoped.who || _nameKey(c.name) === _nameKey(scoped.who))));
   const wholeCase = new Set(all.filter(c => c.party === 'shared').flatMap(c => c.files.flatMap(f => [..._docGridTypes(f)])));
   const anywhere = new Set(tagged.flatMap(f => [..._docGridTypes(f)]));
+  // A file tagged to a role but matching no declared name (unreadable, or spelled
+  // differently): it may be any of theirs, so none of them is called missing for it.
+  const unnamed = {};
+  for(const c of all) if(!c.declared && c.party !== 'shared')
+    for(const f of c.files) for(const t of _docGridTypes(f)) (unnamed[c.party] = unnamed[c.party] || new Set()).add(t);
   for(const c of shown){
     c.byType = {};
     for(const f of c.files) for(const t of _docGridTypes(f)) (c.byType[t] = c.byType[t] || []).push(f.name);
-    // The 'id' gate is met by either paper; asked for on the Trade Licence row.
-    c.req = new Set(c.declared ? _partyReqKeys(c.party).map(k => DOC_GRID_ALIAS[k] || k).map(k => k === 'id' ? 'trade_licence' : k) : []);
+    c.req = new Set(c.declared ? _partyReqKeys(c.party).map(k => DOC_GRID_ALIAS[k] || k) : []);
   }
-  const listed = new Set(DOC_GRID_GROUPS.flatMap(g => g[1]));
-  const others = [...new Set(laDocKeys().map(k => k === 'trade_licence' ? k : pipeDocType(k)).map(k => DOC_GRID_ALIAS[k] || k)
-      .concat([...anywhere])
-      .filter(k => !listed.has(k) && (k !== 'additional' || anywhere.has(k))))];
-  const groups = DOC_GRID_GROUPS.concat(others.length ? [['Other', others]] : []);
+  const listed = new Set(DOC_GRID_GROUPS.flatMap(g => g[1].map(r => r[0])));
+  // Everything the template does not list: a row only when a party holds it or owes it.
+  const others = [...new Set(laDocKeys().map(k => DOC_GRID_ALIAS[pipeDocType(k)] || pipeDocType(k))
+      .concat([...anywhere]).filter(k => !listed.has(k)))]
+    .filter(k => anywhere.has(k) || shown.some(c => c.req.has(k)));
+  const groups = DOC_GRID_GROUPS.concat(others.length ? [['Other documents', others.map(k => [k, gateLabel(k)])]] : []);
   let missing = 0;
-  const label = k => k === 'trade_licence' || k === 'id' ? docLabel(k) : gateLabel(k);
-  const out = groups.map(([title, keys]) => ({title, rows: keys.map(k => ({key: k, label: label(k), cells: shown.map(c => {
-    const names = c.byType[k];
-    if(names) return {state: 'have', names};
-    if(!c.req.has(k)) return {state: ''};
-    if(k === 'trade_licence' && c.byType.id) return {state: ''};
-    // Case-wide papers: one CBRB or system-checks file covers every party, and a
-    // whole-case document meets the borrower's gate (UAT 27 Oct, Nuwan).
-    if(wholeCase.has(k) || ((k === 'cbrb' || k === 'screening') && c.party !== 'borrower' && anywhere.has(k))) return {state: 'case'};
-    missing++;
-    return {state: 'miss'};
-  })}))}));
-  return {cols: shown, groups: out, missing};
+  const out = groups.map(([title, rows]) => ({title, rows: rows.map(([k, label]) => {
+    const cells = shown.map(c => {
+      const names = c.byType[k];
+      if(names) return {state: 'have', names};
+      if(!c.req.has(k)) return {state: ''};
+      // Case-wide papers: one CBRB or system-checks file covers every party, and a
+      // whole-case document meets the borrower's gate (UAT 27 Oct, Nuwan).
+      if(wholeCase.has(k) || (unnamed[c.party] && unnamed[c.party].has(k))
+         || ((k === 'cbrb' || k === 'screening') && c.party !== 'borrower' && anywhere.has(k))) return {state: 'case'};
+      missing++;
+      return {state: 'miss'};
+    });
+    return {key: k, label, cells, count: cells.filter(x => x.state === 'have').length};
+  })}));
+  const rowsAll = out.flatMap(g => g.rows);
+  const totals = shown.map((_, i) => rowsAll.filter(r => r.cells[i].state === 'have').length);
+  return {cols: shown, groups: out, missing, totals, total: totals.reduce((a, n) => a + n, 0)};
 }
 function _partiesTableHtml(){
   if(!flow) return '';
@@ -11419,19 +11464,20 @@ function _partiesTableHtml(){
   if(!m.cols.length) return '';
   const cell = (c, r, col) => {
     const who = (col.name || col.role) + ', ' + r.label;
-    if(c.state === 'have') return `<td class="have" title="${escAttr(c.names.join('\n'))}" aria-label="${escAttr(who + ': available')}">&#10003;</td>`;
+    if(c.state === 'have') return `<td class="have" title="${escAttr(c.names.join('\n'))}" aria-label="${escAttr(who + ': available')}">&#10004;</td>`;
     if(c.state === 'miss') return `<td class="miss" title="Required for this party, not in the pack yet" aria-label="${escAttr(who + ': required, missing')}"></td>`;
-    if(c.state === 'case') return `<td class="case" title="Not tagged to this party. The case holds this document; check that it covers this party." aria-label="${escAttr(who + ': check the case document')}">in case</td>`;
+    if(c.state === 'case') return `<td class="incase" title="Not tagged to this party. The case holds this document; check that it covers this party." aria-label="${escAttr(who + ': check the case document')}">in case</td>`;
     return `<td aria-label="${escAttr(who + ': not required')}"></td>`;
   };
   const head = m.cols.map(c => `<th scope="col"><span class="fdgr">${escapeHtml(c.declared ? c.role : c.role + (c.party === 'shared' ? '' : ' - not declared'))}</span>`
     + (c.name ? `<span class="fdgn">${escapeHtml(c.name)}</span>` : '') + `</th>`).join('');
-  const body = m.groups.map(g => `<tr class="fdgh"><th colspan="${m.cols.length + 1}" scope="colgroup">${escapeHtml(g.title)}</th></tr>`
-    + g.rows.map(r => `<tr><th scope="row" class="fdgdoc">${escapeHtml(r.label)}</th>${r.cells.map((c, i) => cell(c, r, m.cols[i])).join('')}</tr>`).join('')).join('');
+  const body = m.groups.map(g => `<tr class="fdgh"><th colspan="${m.cols.length + 2}" scope="colgroup">${escapeHtml(g.title)}</th></tr>`
+    + g.rows.map(r => `<tr><th scope="row" class="fdgdoc">${escapeHtml(r.label)}</th>${r.cells.map((c, i) => cell(c, r, m.cols[i])).join('')}<td class="fdgc">${r.count}</td></tr>`).join('')).join('')
+    + `<tr class="fdgt"><th scope="row" class="fdgdoc">Total documents available</th>${m.totals.map(n => `<td>${n}</td>`).join('')}<td>${m.total}</td></tr>`;
   return `<div class="fparties"><div class="fcph">Document availability by party`
     + (m.missing ? ` <span style="color:var(--red)">(${m.missing} required document${m.missing === 1 ? '' : 's'} missing)</span>` : '')
     + `</div><div class="fdgkey"><span><i class="have"></i>Available</span><span><i class="miss"></i>Required, missing</span><span><i></i>Blank: not required</span></div>
-    <div class="fdgwrap"><table class="fdg"><thead><tr><th class="fdgdoc" scope="col">Document</th>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;
+    <div class="fdgwrap"><table class="fdg"><thead><tr><th class="fdgdoc" scope="col">Parties &rarr;<br>Documents available &darr;</th>${head}<th scope="col" class="fdgc"><span class="fdgn">No. of parties with document</span></th></tr></thead><tbody>${body}</tbody></table></div></div>`;
 }
 // Content-based classification. Each file is stored WITHOUT firing the upload
 // workflow first (uploadForClassify), so a wrong guess never attaches anything

@@ -60,11 +60,11 @@ assert.strictEqual(cellOf(m, 'aecb', 'coborrower').state, 'miss');           // 
 assert.strictEqual(cellOf(m, 'photographs', 'coborrower').state, '');        // blank, not required: no colour
 assert.strictEqual(cellOf(m, 'networth', 'guarantor').state, 'have');
 assert.strictEqual(cellOf(m, 'aecb', 'guarantor').state, 'miss');
-// Licence and personal ID are separate rows, and an ID meets the same gate.
+// Personal IDs share the Trade Licence row, as in the bank's example.
 assert.strictEqual(cellOf(m, 'trade_licence', 'borrower').state, 'have');
-assert.strictEqual(cellOf(m, 'id', 'borrower').state, '');
 assert.strictEqual(cellOf(m, 'trade_licence', 'coborrower').state, 'miss');
-assert.strictEqual(cellOf(m, 'id', 'guarantor').state, 'have');
+assert.strictEqual(cellOf(m, 'trade_licence', 'guarantor').state, 'have');
+assert.ok(!m.groups.flatMap(g => g.rows).some(r => r.key === 'id'));
 // A co-borrower's financials sit on the one Financials row, in its own column.
 assert.strictEqual(cellOf(m, 'financials', 'coborrower').state, 'have');
 assert.ok(!m.groups.flatMap(g => g.rows).some(r => r.key === 'financials_coborrower'));
@@ -81,11 +81,34 @@ assert.ok(/Document availability by party/.test(h) && /class="have"/.test(h) && 
 f.files.push(file('x.pdf', 'aecb', 'related', '<img src=x>'));
 assert.ok(T._partiesTableHtml().indexOf('<img') < 0);
 f.files.pop();
-// Entity / Legal opens the grid in the order of the bank's template.
-assert.deepStrictEqual(Array.from(m.groups[0].rows.slice(0, 6), r => r.key), ['trade_licence', 'mol', 'wps', 'tenancy_contract', 'photographs', 'call_report']);
-// Every type the classifier can pick has a row.
-const keys = new Set(m.groups.flatMap(g => g.rows.map(r => r.key)));
-for(const k of ['kfs', 'title_deed', 'bank_statement', 'term_sheet', 'reference_report', 'invoice']) assert.ok(keys.has(k), k);
+// The bank's template, row for row and in its order.
+const TEMPLATE = {'Entity / Legal': ['Trade Licence / MOA', 'MOL & MOL Status', 'WPS Report (Salary Proofs & Payments)', 'Ejari / Tenancy Contract', 'Photographs of Premises', 'Call Report / Site Visit Report', 'Key Fact Statement (KFS)', 'Account Opening Application (Barcode)', 'Customer Consent Form', 'FTS Statement'],
+  'Financial': ['Financial Spread / MRA', 'MRA - Credit Rating', 'Audited Financial Statements', 'Bank Statements / Perfios Analysis', 'Corporate Tax Returns', 'VAT Returns', 'VAT Registration Certificate', 'Invoices'],
+  'Checks & Reports': ['Dedupe / System Checks', 'AECB Consent Form', 'AECB Credit Report', 'CBRB Checklist', 'RB5 Report', 'ALOC Clearance', 'BBG Customer Monitoring Report (CMR)', 'RAKBANK Exposure Reports'],
+  'Individual / Structure': ['Personal Net Worth Statement', 'Proposed Structure and Security Sheet']};
+for(const title in TEMPLATE) assert.deepStrictEqual(Array.from(m.groups.find(g => g.title === title).rows, r => r.label), TEMPLATE[title]);
+// A type the template does not list gets a row only when someone holds it or owes it.
+const otherRows = m.groups.find(g => g.title === 'Other documents').rows.map(r => r.key);
+assert.ok(otherRows.includes('credit_memo') && otherRows.includes('reference_report'));
+assert.ok(!otherRows.includes('title_deed'));
+// The count column and the totals row.
+assert.strictEqual(m.groups.flatMap(g => g.rows).find(r => r.key === 'aecb').count, 2);
+assert.strictEqual(m.total, m.totals.reduce((a, n) => a + n, 0));
+assert.strictEqual(m.totals[m.cols.findIndex(c => c.party === 'guarantor')], 2);
+assert.ok(/Total documents available/.test(h) && /No\. of parties with document/.test(h));
+// Rows CLIP holds as custom categories, or as the iBPS folder in the file name.
+f = pack();
+f.files = [file('b.pdf', 'custom__barcode', 'borrower', 'Alpha Trading LLC'),
+  file('c.pdf', 'custom__customer_consent_form_for_release_of_statement', 'borrower', 'Alpha Trading LLC'),
+  file('FTS_Statement(2026_09_30_15_57_54)(AE17 ARAB AED.pdf).pdf', 'bank_statement', 'borrower', 'Alpha Trading LLC'),
+  file('m.pdf', 'custom__mortgage', 'borrower', 'Alpha Trading LLC')];
+T.flow = f;
+m = T._docGridModel();
+assert.strictEqual(cellOf(m, 'account_opening', 'borrower').state, 'have');
+assert.strictEqual(cellOf(m, 'customer_consent', 'borrower').state, 'have');
+assert.strictEqual(cellOf(m, 'fts_statement', 'borrower').state, 'have');
+assert.strictEqual(cellOf(m, 'bank_statement', 'borrower').state, 'have');
+assert.strictEqual(cellOf(m, 'custom__mortgage', 'borrower').state, 'have');
 // No declared parties: one borrower column, still judged against the required set.
 f = pack(); f.declaredName = ''; f.intake = {}; f.files = [file('a.pdf', 'aecb', 'borrower', '')];
 T.flow = f;
@@ -93,6 +116,26 @@ m = T._docGridModel();
 assert.strictEqual(m.cols[0].party, 'borrower');
 assert.strictEqual(cellOf(m, 'aecb', 'borrower').state, 'have');
 assert.strictEqual(cellOf(m, 'cmr', 'borrower').state, 'miss');
+
+// Reopened without the saved session: files have no party or subject, the parts do.
+f = pack(); f.declaredName = ''; f.intake = {guarantorNames: 'Sam Lee; Ann Roe'};
+f.files = [file('tl.pdf', 'trade_licence', '', '', {fileId: 'f1'}), file('a1.pdf', 'aecb', '', '', {fileId: 'f2'}),
+  file('n.pdf', 'networth', '', '', {fileId: 'f3'}), file('a2.pdf', 'aecb', 'guarantor', '')];
+T.flow = f;
+T.state = {caseId: 'LA-1', cif: '1', extractions: {}, rawExtractions: {
+  'id#part0': {_fileId: 'f1', _party: 'borrower', _subject: 'Alpha'}, 'aecb#part0': {_fileId: 'f2', _party: 'guarantor', _subject: 'Sam Lee'},
+  'networth#part0': {_fileId: 'f3', _party: 'guarantor', _subject: 'Ann Roe'}}};
+m = T._docGridModel();
+assert.strictEqual(m.cols[0].role, 'Borrower');
+const gc = name => m.cols.findIndex(c => c.name === name);
+const rowOf = k => m.groups.flatMap(g => g.rows).find(r => r.key === k);
+assert.strictEqual(rowOf('trade_licence').cells[0].state, 'have');
+assert.strictEqual(rowOf('aecb').cells[gc('Sam Lee')].state, 'have');
+assert.strictEqual(rowOf('networth').cells[gc('Ann Roe')].state, 'have');
+// A guarantor AECB with no readable name: Ann Roe is not called missing for it.
+assert.strictEqual(rowOf('aecb').cells[gc('Ann Roe')].state, 'case');
+assert.strictEqual(rowOf('networth').cells[gc('Sam Lee')].state, 'miss');
+T.state = {caseId: 'LA-1', cif: '1', extractions: {}, rawExtractions: {}};
 
 // --- upload failures say why
 assert.ok(/open in another program/.test(T._uploadWhy({name: 'NotReadableError', message: 'x'})));
