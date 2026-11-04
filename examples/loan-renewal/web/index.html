@@ -8524,6 +8524,37 @@ function pipeDocType(k){ return LA_TO_PIPELINE[k] || k; }
 // (UAT 27 Oct, Nuwan, case 9581067: "documents reflecting 'to be uploaded' even
 // though they are already uploaded"). Keep in step with _commit_doc_types; the
 // server's own gate (case.received) is the truth this mirrors.
+// What the case actually holds for one uploaded file: its extraction parts, found by
+// the original name because a split file's chunks carry their own file ids. A case
+// reopened without its saved session lists a file under one type only (an audited
+// statement or a Structure sheet came back as 'spread' alone, UAT Nov), so the parts
+// are what says it is also the financials or the structure sheet. A type picked by
+// hand on this screen wins: those parts are from before the change.
+const _partsMemo = new WeakMap();
+function _storedParts(f){
+  const raw = state && state.rawExtractions;
+  if(!raw || typeof raw !== 'object' || !f || !f.name) return null;
+  let m = _partsMemo.get(raw);
+  if(!m || m.n !== Object.keys(raw).length){
+    m = {n: Object.keys(raw).length, by: {}};
+    for(const k of Object.keys(raw)){
+      const p = raw[k];
+      if(!p || !p._file) continue;
+      const nm = String(p._file).replace(/\.p\d+-\d+(?=\.[a-z0-9]+$|$)/i, '');
+      const e = m.by[nm] || (m.by[nm] = {types: new Set(), party: '', subject: ''});
+      e.types.add(k.split('#')[0]);
+      if(!e.party && p._party) e.party = p._party;
+      if(!e.subject && p._subject) e.subject = p._subject;
+    }
+    _partsMemo.set(raw, m);
+  }
+  return m.by[f.name] || null;
+}
+function _storedTypes(f){
+  if(!f || f.src === 'human' || f.was) return [];
+  const e = _storedParts(f);
+  return e ? [...e.types].map(pipeDocType) : [];
+}
 function commitDocTypes(key, name){
   const k = pipeDocType(key);
   if(!k || isCustomDocKey(k)) return k ? [k] : [];
@@ -11095,7 +11126,7 @@ function renderCoverage(){
   // present" over a case the pipeline is still waiting on, which is how a stalled
   // case gets mistaken for a slow one.
   const req = scoped.on ? _partyReqKeys(scoped.party) : requiredKeysFor(currentProduct());
-  const have = new Set(files.filter(f => f.key).flatMap(f => commitDocTypes(f.key, f.name)));
+  const have = new Set(files.filter(f => f.key).flatMap(f => commitDocTypes(f.key, f.name).concat(_storedTypes(f))));
   const tick = '<svg viewBox="0 0 24 24" stroke="currentColor"><path d="M20 6 9 17l-5-5"/></svg>';
   const cross = '<svg viewBox="0 0 24 24" stroke="currentColor"><path d="M12 8v5M12 16h.01"/><circle cx="12" cy="12" r="9"/></svg>';
   // One chip per LABEL: two document keys can share a label (the structure
@@ -11359,7 +11390,7 @@ const DOC_GRID_ALIAS = {financials_coborrower: 'financials', corporate_tax_cobor
 // bank statement too, so it keeps that row as well.
 function _docGridTypes(f){
   const types = new Set();
-  for(const t of commitDocTypes(f.key, f.name)){
+  for(const t of new Set(commitDocTypes(f.key, f.name).concat(_storedTypes(f)))){
     const custom = isCustomDocKey(t) ? t.slice(CUSTOM_DOC_PREFIX.length).toLowerCase() : '';
     if(/barcode|account_?opening/.test(custom)) types.add('account_opening');
     else if(/consent/.test(custom)) types.add('customer_consent');
@@ -11374,15 +11405,9 @@ function _docGridTypes(f){
 // A case reopened in a browser without its saved session gets its files back with no
 // party or subject; the extraction parts of the same file still carry both.
 function _docGridFiles(){
-  const seen = {}, raw = (state && state.rawExtractions) || {};
-  for(const k of Object.keys(raw)){
-    const p = raw[k];
-    if(p && p._fileId && !seen[p._fileId] && (p._party || p._subject)) seen[p._fileId] = p;
-  }
   return flow.files.filter(f => f.key).map(f => {
-    const p = seen[f.fileId];
-    return p && !(f.party && f.subject)
-      ? Object.assign({}, f, {party: f.party || p._party || '', subject: f.subject || p._subject || ''}) : f;
+    const p = !(f.party && f.subject) && _storedParts(f);
+    return p ? Object.assign({}, f, {party: f.party || p.party, subject: f.subject || p.subject}) : f;
   });
 }
 function _docGridModel(){

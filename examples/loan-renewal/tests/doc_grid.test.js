@@ -123,8 +123,8 @@ f.files = [file('tl.pdf', 'trade_licence', '', '', {fileId: 'f1'}), file('a1.pdf
   file('n.pdf', 'networth', '', '', {fileId: 'f3'}), file('a2.pdf', 'aecb', 'guarantor', '')];
 T.flow = f;
 T.state = {caseId: 'LA-1', cif: '1', extractions: {}, rawExtractions: {
-  'id#part0': {_fileId: 'f1', _party: 'borrower', _subject: 'Alpha'}, 'aecb#part0': {_fileId: 'f2', _party: 'guarantor', _subject: 'Sam Lee'},
-  'networth#part0': {_fileId: 'f3', _party: 'guarantor', _subject: 'Ann Roe'}}};
+  'id#part0': {_file: 'tl.pdf', _fileId: 'f1', _party: 'borrower', _subject: 'Alpha'}, 'aecb#part0': {_file: 'a1.pdf', _fileId: 'f2', _party: 'guarantor', _subject: 'Sam Lee'},
+  'networth#part0': {_file: 'n.pdf', _fileId: 'f3', _party: 'guarantor', _subject: 'Ann Roe'}}};
 m = T._docGridModel();
 assert.strictEqual(m.cols[0].role, 'Borrower');
 const gc = name => m.cols.findIndex(c => c.name === name);
@@ -135,6 +135,23 @@ assert.strictEqual(rowOf('networth').cells[gc('Ann Roe')].state, 'have');
 // A guarantor AECB with no readable name: Ann Roe is not called missing for it.
 assert.strictEqual(rowOf('aecb').cells[gc('Ann Roe')].state, 'case');
 assert.strictEqual(rowOf('networth').cells[gc('Sam Lee')].state, 'miss');
+// Reopened: the tray lists a file under one type, its split parts say what it also is
+// (real case: an audited statement and a Structure sheet came back as 'spread' alone).
+f = pack(); f.intake = {}; f.declaredName = 'Alpha Trading LLC';
+f.files = [file('AUDITED.pdf', 'spread', '', '', {fileId: 'orig1'}), file('Structure.xlsx', 'spread', '', '', {fileId: 'orig2'}),
+  file('Retyped.pdf', 'aecb', '', '', {fileId: 'orig3', src: 'human'})];
+T.flow = f;
+T.state = {caseId: 'LA-1', cif: '1', extractions: {}, rawExtractions: {
+  'financials#part3': {_file: 'AUDITED.p1-25.pdf', _fileId: 'chunk1', _party: 'borrower', _subject: 'Alpha Trading LLC'},
+  'spread#part4': {_file: 'AUDITED.p1-25.pdf', _fileId: 'chunk1'},
+  'structure#part1': {_file: 'Structure.xlsx', _fileId: 'orig2', _party: 'borrower'}, 'term_sheet#part1': {_file: 'Structure.xlsx', _fileId: 'orig2'},
+  'financials#part9': {_file: 'Retyped.pdf', _fileId: 'orig3'}}};
+m = T._docGridModel();
+assert.strictEqual(cellOf(m, 'financials', 'borrower').state, 'have');
+assert.ok(cellOf(m, 'financials', 'borrower').names.indexOf('AUDITED.pdf') >= 0);
+assert.strictEqual(cellOf(m, 'term_sheet', 'borrower').state, 'have');
+// A type picked by hand wins: old parts of a retyped file do not tick its old row.
+assert.ok(cellOf(m, 'financials', 'borrower').names.indexOf('Retyped.pdf') < 0);
 T.state = {caseId: 'LA-1', cif: '1', extractions: {}, rawExtractions: {}};
 
 // --- upload failures say why
