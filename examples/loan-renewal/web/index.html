@@ -270,6 +270,28 @@ aside .foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;
 .work-grid{position:relative;flex:1;min-height:0;display:flex}
 /* Parties table on the Classify step (declared roster vs documents tagged to each). */
 .fparties{margin:6px 0 10px}
+/* Document availability by party (bank request, UAT Nov): parties across, types down. */
+.fdgwrap{overflow:auto;max-height:480px;margin-top:6px;border:1px solid var(--line);border-radius:8px}
+.fdg{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}
+.fdg th,.fdg td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:5px 8px}
+.fdg thead th{position:sticky;top:0;z-index:2;background:var(--surface);min-width:112px;max-width:170px;text-align:center;vertical-align:bottom;font-weight:600}
+.fdg thead .fdgr{display:block;font-size:10.5px;font-weight:600;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase}
+.fdg thead .fdgn{display:block;color:var(--ink);overflow-wrap:anywhere}
+.fdg .fdgdoc{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;font-weight:400;min-width:230px;color:var(--ink)}
+.fdg thead .fdgdoc{z-index:3;text-align:left;color:var(--ink-3);font-size:11px}
+.fdg tr.fdgh th{position:sticky;left:0;background:var(--inset);text-align:left;font-size:11px;font-weight:600;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase}
+.fdg td{text-align:center;height:28px}
+.fdg td.have{background:color-mix(in srgb,var(--pos) 24%,transparent);color:var(--pos);font-weight:700}
+.fdg td.miss{background:color-mix(in srgb,var(--red) 24%,transparent)}
+.fdg td.case{color:var(--ink-3);font-size:11px}
+.fdgkey{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:12px;color:var(--ink-3);font-weight:400;margin-top:4px}
+.fdgkey i{display:inline-block;width:12px;height:12px;border:1px solid var(--line);border-radius:3px;margin-right:5px;vertical-align:-2px}
+.fdgkey i.have{background:color-mix(in srgb,var(--pos) 24%,transparent)}.fdgkey i.miss{background:color-mix(in srgb,var(--red) 24%,transparent)}
+/* Files CLIP could not take, and why: stays until the next add, never a passing toast. */
+.fissues{margin:8px 0;padding:8px 12px;border:1px solid var(--red);background:var(--red-bg);border-radius:8px;font-size:12.5px;color:var(--ink)}
+.fissues b{display:block;margin-bottom:3px}
+.fissues div{overflow-wrap:anywhere;margin-top:2px}
+.fissues .why{color:var(--ink-2)}
 .fptable{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
 .fptable th{text-align:left;font-weight:600;color:var(--ink-3);font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:4px 8px;border-bottom:1px solid var(--line)}
 .fptable td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -2080,7 +2102,7 @@ h1,h2,h3,.xt,.sect b{letter-spacing:-.011em}
   <div class="view" id="view"></div>
 </div>
 
-<input type="file" id="filePick" accept=".pdf,.csv,.txt,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.gif,.webp,.tif,.tiff,.msg" style="display:none">
+<input type="file" id="filePick" style="display:none">
 <input type="file" id="zipPick" accept=".zip,application/zip" style="display:none">
 
 <!-- The cited page, with the figure boxed on it. Lives outside the view so it
@@ -4143,6 +4165,7 @@ function workspaceHtml(){
             <span>PDF, DOCX, XLSX, CSV, a ZIP of the lot - or whole folders; subfolders are walked and every file inside is picked up.</span>
             <span class="fdor">or click to browse files · <a href="#" onclick="event.stopPropagation();event.preventDefault();flowPickFolder()">pick a folder</a></span>
           </div>
+          <div id="fIssues" role="alert"></div>
           <div class="fcov" id="fNeed"></div>
           <div class="ftray" id="fTray"></div>
           <div class="flowfoot">
@@ -7814,8 +7837,9 @@ function renderDocs(){
     row.addEventListener('dragleave', () => row.classList.remove('dragover'));
     row.addEventListener('drop', e => {
       e.preventDefault(); row.classList.remove('dragover');
-      const f = e.dataTransfer.files && e.dataTransfer.files[0];
-      if(f) uploadFile(d.key, f);
+      const fs = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+      if(!fs.length) say('agent', 'Nothing was added: that drop held no files. Save Outlook attachments to a folder first.');
+      (async () => { for(const f of fs) await uploadFile(d.key, f); })();
     });
     $('docRows').appendChild(row);
   }
@@ -7843,8 +7867,12 @@ function pickFile(key){
   inp.click();
 }
 async function uploadFile(key, file){
-  const buf = await file.arrayBuffer();
-  await postDoc(key, file.name, buf, file.type || 'application/octet-stream');
+  try{
+    const buf = await file.arrayBuffer();
+    await postDoc(key, file.name, buf, file.type || 'application/octet-stream');
+  }catch(err){
+    say('agent', `**${file.name}** was not uploaded: ${_uploadWhy(err)}`);
+  }
 }
 // ---- bulk ZIP upload: one archive -> auto-classify each file by name -------
 // Filename -> docType rules, most specific first. A file that matches nothing
@@ -8156,6 +8184,7 @@ async function uploadForClassify(name, buf, ctype, defer){
     const pre = await apiJsonReq('/files/presign', {method:'POST',
       headers:{'content-type':'application/json'},
       body: JSON.stringify({name, contentType: ctype, tags: {cif: tagCif}})});
+    if(!pre.uploadUrl) throw new Error(_apiRefusal(pre));
     // The direct-to-S3 PUT and the confirm were the only unguarded calls in
     // the whole upload path: one network flap and the file silently never
     // existed. Same retry discipline as every API call - and the PUT's status
@@ -8175,7 +8204,15 @@ async function uploadForClassify(name, buf, ctype, defer){
   }
   const q = `name=${encodeURIComponent(name)}&tag.cif=${tagCif}&event=false`;
   const out = await apiJsonReq(`/files?${q}`, {method:'POST', headers:{'content-type': ctype}, body: buf});
-  return (out.file || {}).id;
+  const id = (out.file || {}).id;
+  // apiJsonReq hands back a 4xx body as ordinary JSON, so a refused file used to
+  // come back as "no id" and leave the row unassigned with no reason.
+  if(!id) throw new Error(_apiRefusal(out));
+  return id;
+}
+function _apiRefusal(o){
+  const d = (o && (o.detail || o.error)) || {};
+  return (typeof d === 'string' ? d : d.message) || 'the server did not store the file.';
 }
 // Ask the agent to classify one stored file by its content (LLM). Returns
 // {docType, confidence}; docType is '' when the model is unsure. The request
@@ -9965,7 +10002,8 @@ function flowInit(){
     dz.ondragleave = () => dz.classList.remove('hot');
     dz.ondrop = async e => {
       e.preventDefault(); dz.classList.remove('hot');
-      flowAddFiles(await dropFiles(e.dataTransfer));
+      const got = await dropFiles(e.dataTransfer);
+      flowAddFiles(got, got.failed);
     };
   }
 }
@@ -9977,6 +10015,15 @@ function _syncTabsH(){
   document.documentElement.style.setProperty('--tabs-h', Math.max(0, t.offsetHeight - pad) + 'px');
 }
 window.addEventListener('resize', () => { try{ _syncTabsH(); }catch(e){} });
+// A file dropped outside an upload area would otherwise replace this page with the
+// file, losing the session's staged documents, or do nothing at all.
+const _isFileDrag = e => !!(e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') >= 0);
+window.addEventListener('dragover', e => { if(_isFileDrag(e)) e.preventDefault(); });
+window.addEventListener('drop', e => {
+  if(!_isFileDrag(e) || e.defaultPrevented) return;
+  e.preventDefault();
+  say('agent', 'That file was not added. Drop files on the upload area of the Upload step.');
+});
 function renderFlowRail(){
   const rail = $('flowRail'); if(!rail || !flow) return;
   requestAnimationFrame(() => { try{ _syncTabsH(); const on = rail.querySelector('.frs.on'); if(on && rail.scrollWidth > rail.clientWidth) on.scrollIntoView({block:'nearest', inline:'nearest'}); }catch(e){} });
@@ -10191,9 +10238,11 @@ async function dropFiles(dt){
   const entries = items.map(it => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
   if(!entries.length) return Array.from(dt.files || []);   // no entry API - plain files
   const out = [];
+  out.failed = [];
   async function walk(entry){
     if(entry.isFile){
-      try{ out.push(await new Promise((res, rej) => entry.file(res, rej))); }catch(_){}
+      try{ out.push(await new Promise((res, rej) => entry.file(res, rej))); }
+      catch(err){ out.failed.push({name: entry.name, why: _uploadWhy(err)}); }
       return;
     }
     if(!entry.isDirectory) return;
@@ -10243,15 +10292,43 @@ function flowSetCif(v){
 }
 
 /* ---- step 1: intake ---- */
-async function flowAddFiles(fileList){
-  if(!fileList.length || !flow) return;
+// Why a file could not be taken, in words an analyst can act on. UAT Nov (Lalitha):
+// a file that failed left no message, and the only sign was the file count.
+function _uploadWhy(err){
+  const name = String((err && err.name) || ''), msg = String((err && err.message) || err || '');
+  if(/NotReadable|NotFound|Security|NoModificationAllowed/.test(name))
+    return 'the browser could not read it. It may be open in another program, still syncing from OneDrive, in a path that is too long, or blocked by a security policy. Close it or copy it to a local folder, then add it again.';
+  if(msg === 'unauthorized') return 'your session has ended. Sign in again, then add the file again.';
+  if(/HTTP 413|too large/i.test(msg)) return 'it is larger than the upload limit.';
+  if(/failed to fetch|network|HTTP 5\d\d|HTTP 429/i.test(msg)) return 'the connection to CLIP failed (' + msg + '). Try it again; if it keeps failing, your network may be blocking the upload.';
+  return msg || 'the upload failed for an unknown reason.';
+}
+function _showIntakeIssues(list){
+  const box = $('fIssues'); if(!box) return;
+  box.innerHTML = list.length
+    ? `<div class="fissues"><b>${list.length} file${list.length === 1 ? ' was' : 's were'} not added</b>`
+      + list.map(x => `<div>${escapeHtml(x.name)}: <span class="why">${escapeHtml(x.why)}</span></div>`).join('') + `</div>`
+    : '';
+}
+async function flowAddFiles(fileList, failed){
+  if(!flow) return;
   const note = $('intakeNote');
+  const issues = (failed || []).slice();
+  if(!fileList.length && !issues.length)
+    issues.push({name: 'That drop', why: 'it held no files CLIP can read. Outlook attachments and files inside a zip preview must be saved to a folder first.'});
   // A folder walk sweeps in the OS's own litter - hidden files, Thumbs.db,
-  // desktop.ini - and zero-byte placeholders nothing can extract from.
-  fileList = fileList.filter(f =>
-    f.size > 0 && !/^(\.|~\$)/.test(f.name)
-    && !/^(thumbs\.db|desktop\.ini|\.ds_store)$/i.test(f.name));
-  if(!fileList.length) return;
+  // desktop.ini. Those go quietly; a file someone meant to add never does.
+  fileList = fileList.filter(f => {
+    if(/^\./.test(f.name) || /^(thumbs\.db|desktop\.ini|\.ds_store)$/i.test(f.name)) return false;
+    if(/^~\$/.test(f.name)){ issues.push({name: f.name, why: 'this is a temporary file Office creates while a document is open. Add the document itself.'}); return false; }
+    if(!(f.size > 0)){ issues.push({name: f.name, why: 'the file is empty (0 bytes). It may not have finished downloading or syncing.'}); return false; }
+    return true;
+  });
+  let added = 0;
+  const push = (n, buf, size) => {
+    if(flowPushFile(n, buf, size)) added++;
+    else issues.push({name: n, why: 'this file is already in the list.'});
+  };
   for(const f of fileList){
     const isZip = /\.zip$/i.test(f.name);
     if(isZip){
@@ -10262,23 +10339,28 @@ async function flowAddFiles(fileList){
       if(note) note.textContent = `Reading ${f.name}...`;
       try{
         const entries = await unzipEntries(await f.arrayBuffer());
-        for(const e of entries) flowPushFile(e.name, e.bytes.buffer, e.bytes.byteLength);
+        for(const e of entries) push(e.name, e.bytes.buffer, e.bytes.byteLength);
       }catch(err){
-        if(note) note.textContent = 'Could not read ' + f.name + ': ' + (err.message || err);
+        issues.push({name: f.name, why: _uploadWhy(err)});
       }
     }else{
-      flowPushFile(f.name, await f.arrayBuffer(), f.size);
+      try{ push(f.name, await f.arrayBuffer(), f.size); }
+      catch(err){ issues.push({name: f.name, why: _uploadWhy(err)}); }
     }
   }
-  if(note) note.textContent = 'Add the pack in one go - the agent works out what each file is in the next step.';
+  if(note) note.textContent = added
+    ? `Added ${added} file${added === 1 ? '' : 's'}. The agent works out what each file is in the next step.`
+    : 'Add the pack in one go - the agent works out what each file is in the next step.';
+  _showIntakeIssues(issues);
   renderTray();
 }
 function flowPushFile(name, buf, size){
-  if(flow.files.some(x => x.name === name && x.size === size)) return;   // same file twice
+  if(flow.files.some(x => x.name === name && x.size === size)) return false;   // same file twice
   // nameKey feeds the intake coverage hint ONLY. Classification itself is the
   // AI's, from content - a folder prefix in a filename is not a decision.
   flow.files.push({name, buf, size, key: '', nameKey: laClassifyByName(name), src: '',
                    fileId: null, conf: null, party: '', subject: ''});
+  return true;
 }
 function flowDropFile(i){ flow.files.splice(i, 1); flowSave(); renderTray(); if(flow.step === 'classify') renderClassify(); }
 // The upload step's own checklist: which required documents the staged files
@@ -10454,6 +10536,7 @@ function renderClassify(){
       `<option value="${p.k}"${(sel || 'borrower') === p.k ? ' selected' : ''}>${p.t}</option>`).join('');
   const srcBadge = f => {
     if(f.src === 'work') return '<span class="fsrc work">reading...</span>';
+    if(f.uploadErr) return `<span class="fsrc review" title="${escAttr(f.uploadErr)}">upload failed</span>`;
     if(!f.key) return flow.aiRun && !flow.aiBusy
       ? '<span class="fsrc review" title="The AI could not place this file - pick its type by hand">needs manual review</span>'
       : '<span class="fsrc none">unassigned</span>';
@@ -10499,6 +10582,7 @@ function renderClassify(){
       <span class="fsz">${fmtKb(f.size)}</span>
       ${srcBadge(f)}
       ${verBadge(i)}
+      ${f.uploadErr ? `<button class="quiet" onclick="flowRetryUpload(${i})">Retry upload</button>` : ''}
       ${f.was ? `<span class="fchg" title="Type changed by hand on this screen">was ${escapeHtml(f.was)}</span>` : ''}
       ${!f.key && f.aiCatchAll ? `<span class="fchg need" title="The classifier found no defined type for this paper. Pick one, or create a custom category so it is named by what it is.">name this document</span>` : ''}
       <select onchange="flowSetType(${i}, this.value)">${opts(f.key)}</select>
@@ -10573,14 +10657,17 @@ function renderClassify(){
   const shown = all.filter(x => x.rows.length || (!filtering && x.declared));
   renderClsPartySel(all);
   renderClsTypeSel();
-  tray.innerHTML = !shown.length
+  const failedUp = flow.files.filter(f => f.uploadErr);
+  tray.innerHTML = (failedUp.length ? `<div class="fissues"><b>${failedUp.length} file${failedUp.length === 1 ? '' : 's'} did not upload, so CLIP has not read ${failedUp.length === 1 ? 'it' : 'them'}</b>`
+      + failedUp.map(f => `<div>${escapeHtml(f.name)}: <span class="why">${escapeHtml(f.uploadErr)}</span></div>`).join('') + `</div>` : '')
+    + (!shown.length
     ? `<div class="emptytab">${filtering ? 'Nothing matches these filters.' : ''}</div>`
     : shown.map(x =>
         `<div class="fgrp" data-p="${escAttr(x.party)}"><span class="fgp">${escapeHtml(x.role)}</span>`
         + (x.who ? `<span class="fgw">${escapeHtml(x.who)}</span>` : `<span class="fgw dim">name not read</span>`)
         + (x.declared ? '' : `<span class="fgund" title="Not among the parties declared on the Declare step">not declared</span>`)
         + `<span class="fgn tnum">${x.rows.length}${x.rows.length !== x.n ? ' of ' + x.n : ''} file${x.n === 1 ? '' : 's'}</span></div>`
-        + (x.rows.length ? x.rows.join('') : `<div class="fgempty">No document tagged to this party yet.</div>`)).join('');
+        + (x.rows.length ? x.rows.join('') : `<div class="fgempty">No document tagged to this party yet.</div>`)).join(''));
   renderCoverage();
 }
 // The parties a renewal pack's documents can belong to. Row 59 of the LA is the
@@ -11242,58 +11329,109 @@ function _fileRow(f, rows){
   const same = rows.filter(r => r.k === p);
   return same.length === 1 ? same[0] : null;
 }
+// Document availability by party (UAT Nov, Pradeep): parties across, document types
+// down. Green with a tick when the document is there, red when a required one is
+// missing, no colour when a blank is not required. One row per document type in the
+// reader's terms; the Trade Licence and personal IDs stay apart here even though the
+// pipeline gates them as one 'id' slot, and a co-borrower's financials sit on the
+// Financials row under that co-borrower's own column.
+const DOC_GRID_GROUPS = [
+  ['Entity / Legal', ['trade_licence', 'mol', 'wps', 'tenancy_contract', 'photographs', 'call_report', 'proof_of_staff', 'vat_certificate', 'insurance']],
+  ['Identity and net worth', ['id', 'networth']],
+  ['Credit bureau and bank checks', ['aecb', 'aecb_consent', 'cbrb', 'rb5', 'screening', 'aloc', 'emcr', 'cmr', 'bank_exposure', 'avg_balance_report', 'turnover_report', 'system_snapshot']],
+  ['Financials and banking', ['financials', 'spread', 'rating', 'bank_statement', 'vat_returns', 'corporate_tax', 'receivables_ageing', 'stock_statement', 'order_book', 'buyer_supplier', 'invoice']],
+  ['Facility and approvals', ['term_sheet', 'other_bank_fol', 'reference_report', 'credit_memo', 'correspondence', 'kfs', 'title_deed', 'valuation']],
+];
+const DOC_GRID_ALIAS = {financials_coborrower: 'financials', corporate_tax_coborrower: 'corporate_tax'};
+function _docGridTypes(f){
+  const types = new Set();
+  for(const t of commitDocTypes(f.key, f.name)){
+    // The 'id' slot: an ID typed as such is a personal ID; anything else that
+    // landed in it (a licence, by its type or its name) is the Trade Licence.
+    if(t === 'id') types.add(f.key === 'id' ? 'id' : 'trade_licence');
+    else types.add(DOC_GRID_ALIAS[t] || t);
+  }
+  return types;
+}
+function _docGridModel(){
+  const declared = _declaredRows();
+  const scoped = _clsScopeFiles();
+  const noRoster = !declared.length;
+  const cols = declared.map(r => ({id: r.id, party: r.k, role: r.role, name: r.name, declared: true, files: []}));
+  const extra = {};
+  const tagged = flow.files.filter(f => f.key);
+  for(const f of tagged){
+    const r = _fileRow(f, declared);
+    let c = r ? cols.find(x => x.id === r.id) : null;
+    if(!c){
+      const party = f.party || guessParty(f.name, f.key);
+      const sub = String(f.subject || '').trim();
+      const fp = FLOW_PARTIES.find(p => p.k === party);
+      const gk = party + '|' + _nameKey(party === 'shared' ? '' : sub);
+      c = extra[gk] || (extra[gk] = {id: gk, party, role: party === 'shared' ? 'Whole case' : (fp ? fp.t : party),
+        name: party === 'shared' ? '' : sub || (noRoster && party === 'borrower' && typeof caseName === 'function' ? caseName() : ''),
+        declared: noRoster && party !== 'shared', files: []});
+    }
+    c.files.push(f);
+    // A multi-party file counts for every party it covers (UAT 27 Oct, Nuwan).
+    if(Array.isArray(f.covers)) for(const n of f.covers){
+      const o = _fileRow({subject: n}, declared), oc = o && cols.find(x => x.id === o.id);
+      if(oc && oc !== c && oc.files.indexOf(f) < 0) oc.files.push(f);
+    }
+  }
+  const order = ['borrower', 'coborrower', 'guarantor', 'corp_guarantor', 'related', 'supplier', 'customer', 'shared'];
+  const all = cols.concat(Object.values(extra).sort((a, b) => order.indexOf(a.party) - order.indexOf(b.party)));
+  if(noRoster && !all.some(c => c.party === 'borrower'))
+    all.unshift({id: 'borrower|', party: 'borrower', role: 'Borrower', name: typeof caseName === 'function' ? caseName() : '', declared: true, files: []});
+  const shown = all.filter(c => !scoped.on
+    || (c.party === scoped.party && (!scoped.who || _nameKey(c.name) === _nameKey(scoped.who))));
+  const wholeCase = new Set(all.filter(c => c.party === 'shared').flatMap(c => c.files.flatMap(f => [..._docGridTypes(f)])));
+  const anywhere = new Set(tagged.flatMap(f => [..._docGridTypes(f)]));
+  for(const c of shown){
+    c.byType = {};
+    for(const f of c.files) for(const t of _docGridTypes(f)) (c.byType[t] = c.byType[t] || []).push(f.name);
+    // The 'id' gate is met by either paper; asked for on the Trade Licence row.
+    c.req = new Set(c.declared ? _partyReqKeys(c.party).map(k => DOC_GRID_ALIAS[k] || k).map(k => k === 'id' ? 'trade_licence' : k) : []);
+  }
+  const listed = new Set(DOC_GRID_GROUPS.flatMap(g => g[1]));
+  const others = [...new Set(laDocKeys().map(k => k === 'trade_licence' ? k : pipeDocType(k)).map(k => DOC_GRID_ALIAS[k] || k)
+      .concat([...anywhere])
+      .filter(k => !listed.has(k) && (k !== 'additional' || anywhere.has(k))))];
+  const groups = DOC_GRID_GROUPS.concat(others.length ? [['Other', others]] : []);
+  let missing = 0;
+  const label = k => k === 'trade_licence' || k === 'id' ? docLabel(k) : gateLabel(k);
+  const out = groups.map(([title, keys]) => ({title, rows: keys.map(k => ({key: k, label: label(k), cells: shown.map(c => {
+    const names = c.byType[k];
+    if(names) return {state: 'have', names};
+    if(!c.req.has(k)) return {state: ''};
+    if(k === 'trade_licence' && c.byType.id) return {state: ''};
+    // Case-wide papers: one CBRB or system-checks file covers every party, and a
+    // whole-case document meets the borrower's gate (UAT 27 Oct, Nuwan).
+    if(wholeCase.has(k) || ((k === 'cbrb' || k === 'screening') && c.party !== 'borrower' && anywhere.has(k))) return {state: 'case'};
+    missing++;
+    return {state: 'miss'};
+  })}))}));
+  return {cols: shown, groups: out, missing};
+}
 function _partiesTableHtml(){
   if(!flow) return '';
-  const rows = _declaredRows();
-  if(!rows.length) return '';
-  const tagged = flow.files.filter(f => f.key);
-  const keyOf = v => _nameKey(v || '');
-  // A file counts for its subject's row and for every other party it covers -
-  // a net worth PDF holding three people's statements, one system-checks Word
-  // file with a block per party (UAT 27 Oct, Nuwan, case 9581067: two of three
-  // net worths and a corporate guarantor's dedupe read as never uploaded).
-  const covers = (f, r) => Array.isArray(f.covers)
-    && f.covers.some(n => _fileRow({subject: n}, rows) === r);
-  const forRow = r => {
-    const mine = tagged.filter(f => _fileRow(f, rows) === r || covers(f, r));
-    const types = [...new Set(mine.flatMap(f => commitDocTypes(f.key, f.name)))];
-    return {n: mine.length, types};
+  const m = _docGridModel();
+  if(!m.cols.length) return '';
+  const cell = (c, r, col) => {
+    const who = (col.name || col.role) + ', ' + r.label;
+    if(c.state === 'have') return `<td class="have" title="${escAttr(c.names.join('\n'))}" aria-label="${escAttr(who + ': available')}">&#10003;</td>`;
+    if(c.state === 'miss') return `<td class="miss" title="Required for this party, not in the pack yet" aria-label="${escAttr(who + ': required, missing')}"></td>`;
+    if(c.state === 'case') return `<td class="case" title="Not tagged to this party. The case holds this document; check that it covers this party." aria-label="${escAttr(who + ': check the case document')}">in case</td>`;
+    return `<td aria-label="${escAttr(who + ': not required')}"></td>`;
   };
-  const scoped = _clsScopeFiles();
-  const shown = rows.filter(r => !scoped.on
-    || (r.k === scoped.party && (!scoped.who || keyOf(r.name) === keyOf(scoped.who))));
-  let gaps = 0;
-  // The CBRB checklist is usually one document for the whole case; whether it
-  // lists a related entity is only known once it is extracted (the Report step
-  // checks that by content). Here, before extraction, a related party with no
-  // CBRB of its own is asked to be confirmed against the case's checklist rather
-  // than declared missing outright.
-  // The dedupe / system-checks record is the same kind of case-wide paper: one
-  // Word file with a block per party (UAT 27 Oct, Nuwan: "Dedupes for Corporate
-  // Guarantor identified as not uploaded. However, all system checks are in one
-  // word file").
-  const caseHas = new Set(tagged.flatMap(f => commitDocTypes(f.key, f.name)));
-  const body = shown.map(r => {
-    const d = forRow(r);
-    const want = _partyReqKeys(r.k).filter(k => d.types.indexOf(k) < 0);
-    const confirm = want.filter(k => (k === 'cbrb' || k === 'screening') && r.k !== 'borrower' && caseHas.has(k));
-    for(const k of confirm) want.splice(want.indexOf(k), 1);
-    gaps += want.length;
-    return `<tr class="${d.n ? '' : 'none'}">
-      <td class="fprole">${escapeHtml(r.role)}</td>
-      <td class="fpname">${escapeHtml(r.name)}</td>
-      <td class="fpdocs">${d.n ? `${d.n} document${d.n === 1 ? '' : 's'}` : '<span class="fpmiss">no document tagged</span>'}</td>
-      <td class="fptypes">${d.types.map(t => `<span class="chip">${escapeHtml(gateLabel(t))}</span>`).join('')}
-        ${want.length ? `<span class="fpwant" title="Required for this party, not in the pack yet">missing: ${want.map(gateLabel).map(escapeHtml).join(', ')}</span>` : ''}
-        ${confirm.map(k => `<span class="fpwant" style="color:var(--ink-3)" title="No ${escapeHtml(gateLabel(k))} tagged to this party - the case's own ${escapeHtml(gateLabel(k))} must cover it; the Report step verifies this from its content.">${escapeHtml(gateLabel(k))}: confirm the case's file covers this party</span>`).join('')}</td>
-    </tr>`;
-  }).join('');
-  if(!shown.length) return '';
-  return `<div class="fparties"><div class="fcph">Parties on this case - as declared, with the documents tagged to each`
-    + (gaps ? ` <span style="color:var(--warn)">(${gaps} required document${gaps === 1 ? '' : 's'} missing)</span>` : '')
-    + `</div>
-    <table class="fptable"><thead><tr><th>Party</th><th>Name</th><th>Documents</th><th>Types in the pack</th></tr></thead>
-    <tbody>${body}</tbody></table></div>`;
+  const head = m.cols.map(c => `<th scope="col"><span class="fdgr">${escapeHtml(c.declared ? c.role : c.role + (c.party === 'shared' ? '' : ' - not declared'))}</span>`
+    + (c.name ? `<span class="fdgn">${escapeHtml(c.name)}</span>` : '') + `</th>`).join('');
+  const body = m.groups.map(g => `<tr class="fdgh"><th colspan="${m.cols.length + 1}" scope="colgroup">${escapeHtml(g.title)}</th></tr>`
+    + g.rows.map(r => `<tr><th scope="row" class="fdgdoc">${escapeHtml(r.label)}</th>${r.cells.map((c, i) => cell(c, r, m.cols[i])).join('')}</tr>`).join('')).join('');
+  return `<div class="fparties"><div class="fcph">Document availability by party`
+    + (m.missing ? ` <span style="color:var(--red)">(${m.missing} required document${m.missing === 1 ? '' : 's'} missing)</span>` : '')
+    + `</div><div class="fdgkey"><span><i class="have"></i>Available</span><span><i class="miss"></i>Required, missing</span><span><i></i>Blank: not required</span></div>
+    <div class="fdgwrap"><table class="fdg"><thead><tr><th class="fdgdoc" scope="col">Document</th>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;
 }
 // Content-based classification. Each file is stored WITHOUT firing the upload
 // workflow first (uploadForClassify), so a wrong guess never attaches anything
@@ -11621,6 +11759,20 @@ async function flowRetryUntyped(){
   }));
   return todo.filter(f => f.key).length;
 }
+function _flowStore(f){
+  if(!f.buf) throw new Error('the file is no longer held by this browser window. Remove it and add it again.');
+  return uploadForClassify(f.name, f.buf, ctypeFor(f.name), !flow.declaredCif);
+}
+// One row's upload again, without re-reading the rest of the pack.
+async function flowRetryUpload(i){
+  const f = flow && flow.files[i]; if(!f) return;
+  f.uploadErr = ''; f.src = 'work'; renderClassify();
+  try{
+    f.fileId = await _flowStore(f);
+    _applyClsVerdict(f, (await classifyQueue(f.fileId)) || await classifyAwait(f.fileId, false));
+  }catch(err){ f.src = ''; if(!f.fileId) f.uploadErr = _uploadWhy(err); }
+  flowSave(); renderClassify(); renderCoverage();
+}
 async function flowRunAi(resume){
   if(!flow || flow.aiBusy) return;
   flow.aiBusy = true;
@@ -11665,10 +11817,11 @@ async function flowRunAi(resume){
           // No declared CIF: stage the file without opening a case, so the case
           // opens at approval under the CIF the classified pack states, not under
           // a minted placeholder.
-          if(!f.fileId) f.fileId = await uploadForClassify(f.name, f.buf, ctypeFor(f.name), !flow.declaredCif);
+          f.uploadErr = '';
+          if(!f.fileId) f.fileId = await _flowStore(f);
           const ans = await classifyQueue(f.fileId);
           if(ans) inline.set(f.fileId, ans);
-        }catch(err){ f.src = ''; }
+        }catch(err){ f.src = ''; if(!f.fileId) f.uploadErr = _uploadWhy(err); }
         flow.aiQueued = (flow.aiQueued || 0) + 1;
         ready.push(f);
         flowSave();
