@@ -2680,6 +2680,10 @@ _SCHEMA = [
     # write, so megabytes of page text there slow every memory read and let
     # concurrent writers overwrite each other.
     "CREATE TABLE IF NOT EXISTS la_cache (k TEXT PRIMARY KEY, v TEXT NOT NULL)",
+    # Who deleted which case, and the marker that stops its queued jobs. Kept apart
+    # from _CASE_TABLES so the delete does not remove its own record.
+    "CREATE TABLE IF NOT EXISTS la_deleted_cases (case_id TEXT PRIMARY KEY, "
+    "deleted_by TEXT, deleted_at TEXT)",
     """CREATE TABLE IF NOT EXISTS la_renewals (case_id TEXT PRIMARY KEY, cif TEXT NOT NULL,
        product TEXT, status TEXT, final_report TEXT, data_summary TEXT, updated_at TEXT)""",
     """CREATE TABLE IF NOT EXISTS la_cases (case_id TEXT PRIMARY KEY, cif TEXT NOT NULL,
@@ -3036,6 +3040,8 @@ async def _ensure_case_rows(case_id, cif, product, cycle):
     if not _exec("SELECT 1 FROM la_cases WHERE case_id = %s", (case_id,), fetch=True):
         _exec("INSERT INTO la_cases (case_id, cif, cycle, active, created_at) "
               "VALUES (%s, %s, %s, 1, %s)", (case_id, cif, cycle, now))
+        # A CIF can be renewed again after its case was deleted.
+        _exec("DELETE FROM la_deleted_cases WHERE case_id = %s", (case_id,), fetch=False)
     # This case is the active cycle; every other cycle for the CIF steps aside.
     _exec("UPDATE la_cases SET active = 0 WHERE cif = %s AND case_id != %s", (cif, case_id))
     _exec("UPDATE la_cases SET active = 1 WHERE case_id = %s", (case_id,))
@@ -8115,22 +8121,44 @@ _CASE_TABLES = (
 )
 
 
+def _case_deleted(case_id):
+    """True once a case has been deleted, so a job already queued for it stops there
+    instead of writing to the case or raising a new approval. A failed read counts as
+    not deleted: the job then runs as it always did."""
+    try:
+        return bool(_exec("SELECT 1 FROM la_deleted_cases WHERE case_id = %s",
+                          (case_id,), fetch=True))
+    except Exception:
+        return False
+
+
 async def handle_cases_delete(ctx, event):
     """Delete one or more renewal cases and everything scoped to them.
 
-    Takes {"caseIds": [...]} (or a single "caseId"). For each case_id it deletes the
-    row from every case-scoped table in _CASE_TABLES. The customer master (la_archive)
-    and the uploaded files are left in place, so a case deleted here can be reopened by
-    starting a fresh renewal for the same CIF. Returns the ids removed and a per-id row
-    count so the caller can confirm what actually existed.
+    Takes {"caseIds": [...]} (or a single "caseId"), and "by" for the record. For each
+    case_id it deletes the row from every case-scoped table in _CASE_TABLES. The customer
+    master (la_archive) and the uploaded files are left in place, so a case deleted here
+    can be reopened by starting a fresh renewal for the same CIF. An approved case is the
+    bank's record of a decision and is refused. Returns the ids removed, the ids refused
+    and a per-id row count so the caller can confirm what actually existed.
     """
     payload = event.payload or {}
     ids = payload.get("caseIds")
     if not ids and payload.get("caseId"):
         ids = [payload["caseId"]]
     ids = [str(i).strip() for i in (ids or []) if str(i).strip()]
-    removed = {}
+    removed, refused = {}, []
+    now = datetime.now(timezone.utc).isoformat()
     for case_id in ids:
+        if _exec("SELECT 1 FROM la_renewals WHERE case_id = %s AND status = 'submitted' "
+                 "AND final_report IS NOT NULL AND final_report <> ''", (case_id,), fetch=True):
+            refused.append(case_id)
+            continue
+        cif_row = _exec("SELECT cif FROM la_cases WHERE case_id = %s", (case_id,), fetch=True)
+        _exec("INSERT INTO la_deleted_cases (case_id, deleted_by, deleted_at) VALUES (%s, %s, %s) "
+              "ON CONFLICT (case_id) DO UPDATE SET deleted_by = EXCLUDED.deleted_by, "
+              "deleted_at = EXCLUDED.deleted_at",
+              (case_id, str(payload.get("by") or ""), now), fetch=False)
         rows = 0
         for table in _CASE_TABLES:
             try:
@@ -8147,7 +8175,12 @@ async def handle_cases_delete(ctx, event):
                 continue
             rows += 1
         removed[case_id] = rows
-    return {"deleted": list(removed.keys()), "count": len(removed)}
+        # The live record would otherwise keep offering this case for its CIF.
+        if cif_row:
+            live = await ctx.memory.get(f"case:{cif_row[0][0]}", scope="agent") or {}
+            if live.get("caseId") == case_id:
+                await ctx.memory.set(f"case:{cif_row[0][0]}", {}, scope="agent")
+    return {"deleted": list(removed.keys()), "refused": refused, "count": len(removed)}
 
 
 async def handle_case_declare(ctx, event):
@@ -8577,6 +8610,8 @@ async def extraction_watchdog(ctx, job):
     and does nothing at all for the overwhelmingly common healthy case."""
     p = job.payload
     case_id, cif = p["caseId"], p["cif"]
+    if _case_deleted(case_id):
+        return {"caseId": case_id, "skipped": "case deleted"}
     rows = _exec("SELECT COUNT(*) FROM la_extractions WHERE case_id = %s",
                  (case_id,), fetch=True)
     if rows and rows[0][0] > 0:
@@ -8604,9 +8639,11 @@ async def plan_extraction(ctx, job):
     """Split oversized PDFs into page-range chunk files, then fan out ONE job
     group over every unit (small doc = one unit; long doc = many chunk units).
     Compose fires exactly once when every unit succeeds."""
+    p = job.payload
+    if _case_deleted(p.get("caseId")):
+        return {"caseId": p.get("caseId"), "skipped": "case deleted"}
     from rya.documents import split_pdf
 
-    p = job.payload
     units = []
     for doc_type in p["received"]:
         # `part` numbers the extraction slots of one docType and is what
@@ -8869,6 +8906,8 @@ async def extract_unit(ctx, job):
     is a fact about the chunk, recorded on the case like any other unreadable
     document, and the group completes so the other 300 units' work composes."""
     p = job.payload
+    if _case_deleted(p.get("caseId")):
+        return {"caseId": p.get("caseId"), "skipped": "case deleted"}
     try:
         return await _extract_unit_impl(ctx, job)
     except Exception as e:
@@ -10749,6 +10788,8 @@ def _file_stamp(fname):
 @agent.job("compose_report")
 async def compose_report(ctx, job):
     p = job.payload
+    if _case_deleted(p.get("caseId")):
+        return {"caseId": p.get("caseId"), "skipped": "case deleted"}
     # Debounce. Every upload's extraction group fires this on completion, so a
     # 43-file pack queued 40 full composes - each a long compose-route call ending
     # in its own approval request - and they held every worker while the case's

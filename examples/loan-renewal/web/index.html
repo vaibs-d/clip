@@ -200,6 +200,9 @@ aside .foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;
 .lrow:first-child{border-top:none}
 .lrow:hover{background:var(--inset)}
 .lrow .chev{transition:transform .15s var(--ease)}
+.lrow .rowdel{flex:none;display:flex;padding:5px;border:none;background:none;border-radius:6px;color:var(--ink-4);cursor:pointer}
+.lrow .rowdel:hover,.lrow .rowdel:focus-visible{color:var(--red);background:var(--line)}
+.lrow .rowdel .ic{width:16px;height:16px}
 .lrow:hover .chev{transform:translateX(2px);color:var(--ink-2)}
 .lrow .cid{font-size:14px;font-weight:600;color:var(--ink);width:110px;flex:none}
 .lrow .cust{flex:1;min-width:150px}
@@ -3452,7 +3455,7 @@ async function refreshCases(){
   }
   return prev;   // an empty we do not trust - keep the last good list rather than blank the screen
 }
-function caseRowsHtml(cases){
+function caseRowsHtml(cases, {canDelete = false} = {}){
   return cases.map(c => {
     // Rows can arrive from sessionStorage, written by a build of this page that
     // predates whichever fields the row template reads. Those come back undefined
@@ -3473,6 +3476,8 @@ function caseRowsHtml(cases){
           <span>${rel(c.updated)}</span></span>
         <span class="snext">${STATUS_NEXT[c.status] || ''}</span>
         <span class="badge ${STATUS_BADGE[c.status]}">${STATUS_LABEL[c.status]||c.status}</span>
+        ${canDelete && c.status !== 'submitted' ? `<button class="rowdel" title="Delete this case" aria-label="Delete case ${escAttr(c.caseId)}"
+          onclick="event.stopPropagation();deleteCase('${escAttr(c.caseId)}')"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></button>` : ''}
         <span class="chev"><svg class="ic" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
       </div>`;
   }).join('');
@@ -3857,7 +3862,36 @@ function _caseListHtml(cases){
   const list = filteredCases(cases);
   if(!list.length) return `<div class="listempty">${caseQuery || caseFilter
     ? 'Nothing matches - clear the search or filter.' : 'No cases yet - start one with New renewal.'}</div>`;
-  return caseRowsHtml(list);
+  return caseRowsHtml(list, {canDelete: true});
+}
+// The case goes first: an approved case is refused there, and its approvals are then left
+// alone. Only this case's own approvals are rejected, by caseId, so another cycle of the
+// same CIF keeps its own.
+async function deleteCase(caseId){
+  const c = (loadCasesCache() || []).find(x => x.caseId === caseId) || {};
+  const ok = await confirmAction({title: `Delete ${caseId}?`,
+    body: `${c.customer || 'This case'}: its analysis, extractions, edits and reports are removed for good, and any pending approval for it is rejected. This cannot be undone. Uploaded files stay in storage.`,
+    confirmLabel: 'Delete case', danger: true});
+  if(!ok) return;
+  try{
+    const r = await apiFetch('/agents/loan-renewal/events', {method: 'POST',
+      headers: {'content-type': 'application/json'},
+      body: JSON.stringify({type: 'cases.delete', payload: {caseIds: [caseId], by: (auth && auth.email) || ''}})});
+    const out = ((await runResult((await r.json()).runId)) || {}).output || {};
+    if((out.refused || []).includes(caseId)) throw new Error('an approved case cannot be deleted');
+    if(!(out.deleted || []).includes(caseId)) throw new Error('the server did not confirm it');
+    const pend = await pendingApprovals(0);
+    const mine = pend.filter(a => (((a.action || {}).input || {}).caseId) === caseId);
+    const res = await Promise.allSettled(mine.map(a => apiFetch(`/approvals/${a.id}/reject`, {method: 'POST'})));
+    try{ localStorage.removeItem('lr.flow.' + caseId); }catch(e){}
+    saveCasesCache((loadCasesCache() || []).filter(x => x.caseId !== caseId));
+    _redrawCaseList();
+    pendingApprovals(0).then(refreshBadge).catch(() => {});
+    const missed = res.filter(x => x.status === 'rejected').length;
+    stepToast(escapeHtml(missed ? `${caseId} deleted, but ${missed} approval(s) could not be rejected - reject them in Approvals` : `${caseId} deleted`));
+  }catch(e){
+    stepToast(escapeHtml(`Could not delete ${caseId}: ${e.message}`));
+  }
 }
 function _redrawCaseList(){
   const cases = loadCasesCache() || [];
