@@ -453,6 +453,7 @@ LISTS = {
                          "DAA01-DISTRESSED RESTRUCTURE",
                          "DAB01-DISTRESSED RESTRUCTURE UTP"],
     "real_estate_code": [
+        "N/A",
         "Completed Plots (for investment) - 211",
         "Completed Villa - 212",
         "Completed Residential building - 213",
@@ -2841,45 +2842,36 @@ SECTIONS = [
     _fields("sicr_checklist",
             "SICR Checklist - Significant Increase in Credit Risk (Wholesale)",
             "R9:R29", [
-        _f("D11", "1. 3 or more deferrals of instalments due in a rolling "
-                  "24-month period (any individual facility)", "enum",
+        _f("D11", "1. Any individual credit facility, subject to 3 or more deferrals of instalments due in a rolling 24-month period", "enum",
            "manual", "manual", enum="y_n"),
         _f("E11", "1. Comments if Yes", "prose", "manual", "manual"),
-        _f("D12", "2. 3 or more deferrals of consecutive instalments "
-                  "(DPD counter from original due date of first deferred "
-                  "instalment)", "enum", "manual", "manual", enum="y_n"),
+        _f("D12", "2. Obligor has 3 or more deferrals of consecutive instalments, then the days-past-due counter commences from the original due date of the first deferred instalment.", "enum", "manual", "manual", enum="y_n"),
         _f("E12", "2. Comments if Yes", "prose", "manual", "manual"),
-        _f("D13", "3. Days Past Due: repayments more than 30 days past due",
+        _f("D13", "3. Days Past Due: Credit facilities with repayments more than 30 days past due must be identified as deteriorating assets",
            "enum", "manual", "manual", enum="y_n",
            note="The instances are in the past_dues table; whether any "
                 "crosses 30 DPD is read there."),
         _f("E13", "3. Comments if Yes", "prose", "manual", "manual"),
-        _f("D15", "4. Deterioration of financial performance (revenues, "
-                  "margins, working capital, covenant breaches, liquidity)",
+        _f("D15", "4. Deterioration of financial performance, including but not limited to, actual or expected decline in revenues or margins, increase in operating risks, deficiencies in working capital, breaching/deterioration of quantitative Credit facility covenants and/or rising liquidity risks.",
            "enum", "manual", "manual", enum="y_n",
            note="Judged against financial_highlights and existing_covenants."),
         _f("E15", "4. Comments if Yes", "prose", "manual", "manual"),
-        _f("D16", "5. Deterioration in value / quality / income-producing "
-                  "ability of assets, leverage increase or negative equity",
+        _f("D16", "5. Deterioration in the value, quality or income-producing ability of the obligor's assets, increase in balance sheet leverage and/or negative equity. Deterioration in the ability of the obligor to utilize its assets, for instance caused by the loss or damage of these assets.",
            "enum", "manual", "manual", enum="y_n"),
         _f("E16", "5. Comments if Yes", "prose", "manual", "manual"),
-        _f("D17", "6. Deterioration in competitive position / disruption with "
-                  "clients, suppliers or sector", "enum", "manual", "manual",
+        _f("D17", "6. Deterioration in the competitive position of the obligor. Disruption in the position of the obligor vis-a-vis its clients and/or suppliers. Disruption in the business and/or economic conditions, in particular, bankruptcy of a counterparty, economic difficulty in the sector in which the obligor operates, particularly when taking into account the obligor's position in that sector.", "enum", "manual", "manual",
            enum="y_n"),
         _f("E17", "6. Comments if Yes", "prose", "manual", "manual"),
-        _f("D18", "7. Ineffective governance, sudden management or scope "
-                  "changes affecting ability to meet obligations", "enum",
+        _f("D18", "7. Ineffective governance, sudden management changes, sudden change in the scope of business or organizational structure (such as the discontinuance of a segment of the business) that can result in a significant change in the obligor’s ability to meet its obligations", "enum",
            "manual", "manual", enum="y_n"),
         _f("E18", "7. Comments if Yes", "prose", "manual", "manual"),
-        _f("D19", "8. Downgrade in publicly available information (rating "
-                  "agencies / credit bureau)", "enum", "manual", "manual",
+        _f("D19", "8. Downgrade of the credit facility in publically available information from external parties, such as rating agencies and/or a credit bureau.", "enum", "manual", "manual",
            enum="y_n",
            note="The AECB score and CBRB classification are extracted into "
                 "pre_screening and external_borrowings; a downgrade against "
                 "last year's is the analyst's comparison."),
         _f("E19", "8. Comments if Yes", "prose", "manual", "manual"),
-        _f("D20", "9. Unavailable / inadequate financial information or "
-                  "financial statements", "enum", "manual", "manual",
+        _f("D20", "9. Unavailable/inadequate financial information and/or financial statements", "enum", "manual", "manual",
            enum="y_n"),
         _f("E20", "9. Comments if Yes", "prose", "manual", "manual"),
         _f("D21", "10. Qualified report by external auditors", "enum",
@@ -2896,22 +2888,18 @@ SECTIONS = [
         _f("D24", "13. Loss of key staff critical to the organization",
            "enum", "manual", "manual", enum="y_n"),
         _f("E24", "13. Comments if Yes", "prose", "manual", "manual"),
-        _f("D25", "14. Increase in operational risk / fraudulent activities "
-                  "material to repayment", "enum", "manual", "manual",
+        _f("D25", "14. Increase in operational risk and higher occurrence of fraudulent activities which are material to impact repayment of facilities", "enum", "manual", "manual",
            enum="y_n"),
         _f("E25", "14. Comments if Yes", "prose", "manual", "manual"),
-        _f("D26", "15. Continued delay and non-cooperation in providing key "
-                  "documentation", "enum", "manual", "manual", enum="y_n"),
+        _f("D26", "15. Continued delay and non-cooperation by the obligor in providing key relevant documentation", "enum", "manual", "manual", enum="y_n"),
         _f("E26", "15. Comments if Yes", "prose", "manual", "manual"),
-        _f("D27", "16. Any other evidence full repayment without realizing "
-                  "collateral is unlikely", "enum", "manual", "manual",
+        _f("D27", "16. Any other evidence that full repayment of interest and principal without realization of collateral is unlikely", "enum", "manual", "manual",
            enum="y_n"),
         _f("E27", "16. Comments if Yes", "prose", "manual", "manual"),
-        _f("D28", "17. Majority owning parent showing stress (SICR or worse)",
+        _f("D28", "17. Where the majority owning parent is showing stress such as SICR or worse, then there is a risk of diversion of funds from the obligor, who should also be considered as subject to SICR.",
            "enum", "manual", "manual", enum="y_n"),
         _f("E28", "17. Comments if Yes", "prose", "manual", "manual"),
-        _f("D29", "18. Economic environment: macro / geopolitical / "
-                  "environmental / operating risk implications", "enum",
+        _f("D29", "18. Economic Environment: Analyze and document the relation between macroeconomic conditions and obligors’ credit risk drivers for the purpose of SICR assessment. Include implications of a material geopolitical, environmental and operating risks", "enum",
            "manual", "manual", enum="y_n"),
         _f("E29", "18. Comments if Yes", "prose", "manual", "manual"),
     ],
@@ -2927,100 +2915,77 @@ SECTIONS = [
             "UTP Checklist - Unlikeliness to Pay",
             "R7:R34", [
         # General indicators, rows 8-17.
-        _f("D8", "a. Account-specific provision made due to significant "
-                 "decline in creditworthiness since origination", "enum",
+        _f("D8", "a. The LFI makes an account-specific provision due to a significant decline in credit worthiness of the Obligor, subsequent to the origination of the Credit Facility.", "enum",
            "manual", "manual", enum="y_n"),
         _f("E8", "a. Comments", "prose", "manual", "manual"),
-        _f("D9", "b. Interest and/or fee past due more than 90 days", "enum",
+        _f("D9", "b. The Interest and/or fee relating to the Credit Facility is Past Due more than 90 days.", "enum",
            "manual", "manual", enum="y_n",
            note="DPD instances are in the past_dues table."),
         _f("E9", "b. Comments", "prose", "manual", "manual"),
-        _f("D10", "c. Part of facility sold at an economic loss exceeding 30%",
+        _f("D10", "c. The bank sells part of a Credit Facility at an economic loss exceeding 30% of the amount which is the greater of the current outstanding balance and the net present value of the Credit Facility.",
            "enum", "manual", "manual", enum="y_n"),
         _f("E10", "c. Comments", "prose", "manual", "manual"),
-        _f("D11", "d. Bankruptcy filed by bank, or obligor insolvent / in "
-                  "voluntary liquidation / placed into bankruptcy", "enum",
+        _f("D11", "d. The bank has filed for the Obligor’s bankruptcy or a similar order with respect to the Obligor’s obligation to the bank. Alternatively, the Obligor has become insolvent, has sought voluntary liquidation, or has been placed into bankruptcy by any other party", "enum",
            "manual", "manual", enum="y_n"),
         _f("E11", "d. Comments", "prose", "manual", "manual"),
-        _f("D12", "e. Obligor classified as defaulted by another bank "
-                  "(move to Stage 3 after 30 days)", "enum", "manual",
+        _f("D12", "e. The Obligor is classified as defaulted by another bank. In this case, move to Stage 3 after 30 days (to give time to see if there are any reporting errors)", "enum", "manual",
            "manual", enum="y_n",
            note="Other-bank classifications are extracted into "
                 "external_borrowings from the CBRB."),
         _f("E12", "e. Comments", "prose", "manual", "manual"),
-        _f("D13", "f. Evidence obligor is capable but unwilling to meet "
-                  "contractual obligations", "enum", "manual", "manual",
+        _f("D13", "f. There is evidence that the Obligor is capable but unwilling to meet its contractual credit obligations", "enum", "manual", "manual",
            enum="y_n"),
         _f("E13", "f. Comments", "prose", "manual", "manual"),
-        _f("D14", "g. Bank has to liquidate collateral due to decline in "
-                  "creditworthiness", "enum", "manual", "manual", enum="y_n"),
+        _f("D14", "g. The bank has to liquidate collateral due to a decline in the Obligor’s credit worthiness", "enum", "manual", "manual", enum="y_n"),
         _f("E14", "g. Comments", "prose", "manual", "manual"),
-        _f("D15", "h. Obligor in default grade by approved credit rating "
-                  "agencies", "enum", "manual", "manual", enum="y_n"),
+        _f("D15", "h. The Obligor is classified in the default grade by approved credit rating agencies included in the Capital Adequacy Regulations", "enum", "manual", "manual", enum="y_n"),
         _f("E15", "h. Comments", "prose", "manual", "manual"),
-        _f("D16", "i. Material concessions granted in a restructuring "
-                  "(bullet repayment, significant grace periods, payment "
-                  "holidays, low initial repayment)", "enum", "manual",
+        _f("D16", "i. Material concessions to the Credit Facility’s original contractual obligations have been granted formally in writing, or informally, in the context of a restructuring, including but not limited to a bullet Repayment, significant grace periods, payment holidays or low Repayment at the beginning of the Repayment schedule [This point is not applicable for FIGP product for which Sr. no. (h) of the subsequent table would be applicable instead of above].", "enum", "manual",
            "manual", enum="y_n"),
         _f("E16", "i. Comments", "prose", "manual", "manual"),
-        _f("D17", "j. An owner has left the UAE without clear rationale for "
-                  "more than 6 months (no POA / other shareholders in "
-                  "country)", "enum", "manual", "manual", enum="y_n"),
+        _f("D17", "j. For Wholesale Obligors based in the UAE, one of the owners of the company has left the UAE without a clear rationale, for a period greater than 6 months. Unless a Power of Attorney (POA) is held by another person or other shareholders who are in the country.", "enum", "manual", "manual", enum="y_n"),
         _f("E17", "j. Comments", "prose", "manual", "manual"),
 
         # Additional criteria for Wholesale obligors, rows 21-34.
-        _f("D21", "a. Significant deterioration in financial performance "
-                  "leading to financial difficulty", "enum", "manual",
+        _f("D21", "a. A significant deterioration in financial performance of the Obligor leading to financial difficulty,", "enum", "manual",
            "manual", enum="y_n"),
         _f("E21", "a. Comments", "prose", "manual", "manual"),
-        _f("D22", "b. High likelihood of bankruptcy or material financial "
-                  "reorganisation", "enum", "manual", "manual", enum="y_n"),
+        _f("D22", "b. A high likelihood that the Obligor will enter bankruptcy or other material financial reorganisation,", "enum", "manual", "manual", enum="y_n"),
         _f("E22", "b. Comments", "prose", "manual", "manual"),
-        _f("D23", "c. Crisis in the obligor's sector", "enum", "manual",
+        _f("D23", "c. Crisis in the Obligor’s sector,", "enum", "manual",
            "manual", enum="y_n"),
         _f("E23", "c. Comments", "prose", "manual", "manual"),
-        _f("D24", "d. Breach of a material covenant in the facility "
-                  "structure", "enum", "manual", "manual", enum="y_n",
+        _f("D24", "d. A breach of a material covenant included in the Credit Facility structure,", "enum", "manual", "manual", enum="y_n",
            note="Judged against the Met column of existing_covenants."),
         _f("E24", "d. Comments", "prose", "manual", "manual"),
-        _f("D25", "e. Repeated restructurings granted due to financial "
-                  "difficulties", "enum", "manual", "manual", enum="y_n"),
+        _f("D25", "e. Repeated restructurings granted to the Obligor due to financial difficulties faced by the Obligor,", "enum", "manual", "manual", enum="y_n"),
         _f("E25", "e. Comments", "prose", "manual", "manual"),
-        _f("D26", "f. Sources of income to repay no longer existent or "
-                  "distressed", "enum", "manual", "manual", enum="y_n"),
+        _f("D26", "f. The Obligor’s sources of income to repay the Obligor’s Credit Facility are no longer existent or are distressed,", "enum", "manual", "manual", enum="y_n"),
         _f("E26", "f. Comments", "prose", "manual", "manual"),
-        _f("D27", "g. Significant deterioration in quality of operating "
-                  "assets / ability to generate sufficient cash flows",
+        _f("D27", "g. A significant deterioration in the quality of Obligor’s operating assets leading to an inability to operate these assets efficiently. For asset-based Lending, this should include the ability of the assets to generate sufficient cash flows,",
            "enum", "manual", "manual", enum="y_n"),
         _f("E27", "g. Comments", "prose", "manual", "manual"),
-        _f("D28", "h. Significant deterioration in collateral value "
-                  "(LTV > 100%, rental coverage < 1x for FIGP, past dues "
-                  "over 60 days for more than 6 months - all 3 to be met)",
+        _f("D28", "h. A significant deterioration in the value of collateral, • LTV > 100%, • Rental coverage falling below 1x (for FIGP customers) • past dues remaining over 60 days for more than 6 months All 3 conditions to be met for considering under UTP.",
            "enum", "manual", "manual", enum="y_n"),
         _f("E28", "h. Comments", "prose", "manual", "manual"),
-        _f("D29", "i. Pending litigations or regulatory changes with "
-                  "material negative consequences", "enum", "manual",
+        _f("D29", "i. Pending litigations or regulatory changes resulting in material negative consequences,", "enum", "manual",
            "manual", enum="y_n"),
         _f("E29", "i. Comments", "prose", "manual", "manual"),
-        _f("D30", "j. Default of a subsidiary for which the obligor "
-                  "provides a guarantee", "enum", "manual", "manual",
+        _f("D30", "j. The Default of a Subsidiary for which the Obligor provides a guarantee,", "enum", "manual", "manual",
            enum="y_n"),
         _f("E30", "j. Comments", "prose", "manual", "manual"),
-        _f("D31", "k. Loss of key staff to the obligor's organisation",
+        _f("D31", "k. A loss of key staff to the Obligor’s organisation,",
            "enum", "manual", "manual", enum="y_n"),
         _f("E31", "k. Comments", "prose", "manual", "manual"),
-        _f("D32", "l. Breach of major terms and conditions / practice of "
-                  "non-payment on due dates", "enum", "manual", "manual",
+        _f("D32", "l. Breach of major terms and conditions of the Facility and/or practice of non-payment on due dates,", "enum", "manual", "manual",
            enum="y_n"),
         _f("E32", "l. Comments", "prose", "manual", "manual"),
-        _f("D33", "m. Material overdraft constantly at or above limits with "
-                  "limited and irregular inflows", "enum", "manual",
+        _f("D33", "m. For Wholesale Obligors, maintaining a material overdraft constantly up to or above limits with limited and irregular inflows, or", "enum", "manual",
            "manual", enum="y_n",
            note="Utilization against limits is in facility_utilization; "
                 "'constantly up to or above' is the reviewer's reading of it."),
         _f("E33", "m. Comments", "prose", "manual", "manual"),
-        _f("D34", "n. Other circumstances / external factors affecting "
-                  "ability to repay", "enum", "manual", "manual", enum="y_n"),
+        _f("D34", "n. Other circumstances and external factor that would affect the Obligor’s ability to repay.", "enum", "manual", "manual", enum="y_n"),
         _f("E34", "n. Comments", "prose", "manual", "manual"),
     ],
             sheet=SHEET_UTP,

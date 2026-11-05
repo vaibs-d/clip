@@ -804,6 +804,9 @@ EXTRACTION_SCHEMAS = {
     "cbrb": {
         "type": "object",
         "properties": {
+            # An ENC (FIRCO / OFAC) print filed in the CBRB pack: its printed status,
+            # which the LA's RB5 remarks report per party (UAT Nov, LA-9007889).
+            "ofac_status_description": {},
             "entities": {"type": "array", "items": {"type": "object", "properties": {
                 "name": {}, "relationship": {}, "funded_limit_aed": {},
                 "funded_outstanding_aed": {}, "non_funded_limit_aed": {},
@@ -1847,7 +1850,9 @@ EXTRACTION_PROMPTS = {
               "rates one entity, leave it null rather than repeating the obligor's grade, "
               "because the two are different figures and the LA has a separate cell for each."
               + _AED_UNITS,
-    "cbrb": "Extract from this CBRB / bank-borrowings report: FIRST, always return "
+    "cbrb": "If this is an ENC / FIRCO / OFAC screening print, also return "
+                 "`ofac_status_description` exactly as printed (e.g. 'No Hit'). "
+                 "Extract from this CBRB / bank-borrowings report: FIRST, always return "
             "`subject_name` - the person or entity this report was pulled FOR (from the "
             "report header, enquiry line or certificate body) - and `report_date`, the date "
             "the report was generated. These two fields must be filled even when the report "

@@ -122,8 +122,8 @@ const eb = [183, 184, 185].map(r => [cell('external_borrowings!A' + r), cell('ex
 assert.deepStrictEqual(eb.map(x => x[1]), ['Borrower', 'Signatory', 'Co-borrower'], JSON.stringify(eb));
 // VAT block is the borrower's; the co-borrower's quarters go in the VAT comment.
 assert.strictEqual(cell('vat!F148'), 8400000);
-const c164 = cell('vat_variance!A164');
-assert.ok(/Co-borrower Clearspot Enviromental Cleaning LLC VAT sales: 01\/11\/2025 - 31\/01\/2026 AED 3,400,000; 01\/02\/2026 - 30\/04\/2026 AED 2,100,000\./.test(c164), c164);
+// Comments are the RM's (UAT Nov, LA-9007889 item 23): nothing composed into A164.
+assert.ok(!cell('vat_variance!A164'));
 // "7%/ 9%" is two margins, not 79%.
 assert.ok(!cell('financial_highlights!C87'));
 

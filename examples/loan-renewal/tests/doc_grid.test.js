@@ -27,7 +27,7 @@ ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
 vm.createContext(ctx);
 vm.runInContext(script + `
 ;globalThis.__t = {get flow(){return flow}, set flow(v){flow=v}, set state(v){state=v}, _docGridModel, _partiesTableHtml, flowAddFiles,
-  dropFiles, _uploadWhy, _apiRefusal, uploadForClassify, setApi(f){ apiJsonReq = f; }};`, ctx, {filename: 'index.js'});
+  applyExtractions, get raw(){return state.rawExtractions}, get lists(){return LA_LISTS}, dropFiles, _uploadWhy, _apiRefusal, uploadForClassify, setApi(f){ apiJsonReq = f; }};`, ctx, {filename: 'index.js'});
 const T = ctx.__t;
 const boxes = {};
 T.state = {caseId: 'LA-1', cif: '1', extractions: {}, rawExtractions: {}};
@@ -83,7 +83,7 @@ assert.ok(T._partiesTableHtml().indexOf('<img') < 0);
 f.files.pop();
 // The bank's template, row for row and in its order.
 const TEMPLATE = {'Entity / Legal': ['Trade Licence / MOA', 'MOL & MOL Status', 'WPS Report (Salary Proofs & Payments)', 'Ejari / Tenancy Contract', 'Photographs of Premises', 'Call Report / Site Visit Report', 'Key Fact Statement (KFS)', 'Account Opening Application (Barcode)', 'Customer Consent Form', 'FTS Statement'],
-  'Financial': ['Financial Spread / MRA', 'MRA - Credit Rating', 'Audited Financial Statements', 'Bank Statements / Perfios Analysis', 'Corporate Tax Returns', 'VAT Returns', 'VAT Registration Certificate', 'Invoices'],
+  'Financial': ['Financial Spread / MRA', 'MRA - Credit Rating', 'Audited Financial Statements', 'Bank Statements / Perfios Analysis', 'Corporate Tax Returns', 'VAT Returns', 'VAT Registration Certificate', 'Invoices', 'Receivables Ageing', 'Inventory Ageing', 'Insurance'],
   'Checks & Reports': ['Dedupe / System Checks', 'AECB Consent Form', 'AECB Credit Report', 'CBRB Checklist', 'RB5 Report', 'ALOC Clearance', 'BBG Customer Monitoring Report (CMR)', 'RAKBANK Exposure Reports'],
   'Individual / Structure': ['Personal Net Worth Statement', 'Proposed Structure and Security Sheet']};
 for(const title in TEMPLATE) assert.deepStrictEqual(Array.from(m.groups.find(g => g.title === title).rows, r => r.label), TEMPLATE[title]);
@@ -152,6 +152,48 @@ assert.ok(cellOf(m, 'financials', 'borrower').names.indexOf('AUDITED.pdf') >= 0)
 assert.strictEqual(cellOf(m, 'term_sheet', 'borrower').state, 'have');
 // A type picked by hand wins: old parts of a retyped file do not tick its old row.
 assert.ok(cellOf(m, 'financials', 'borrower').names.indexOf('Retyped.pdf') < 0);
+T.state = {caseId: 'LA-1', cif: '1', extractions: {}, rawExtractions: {}};
+
+// CMR and Exposure Reports are required wherever a CIF exists (UAT Nov, Pradeep).
+f = pack(); f.declaredCif = '9007889'; f.declaredName = 'Alpha Trading LLC';
+f.intake = {coBorrowerNames: 'Beta Foods LLC; CIF 9094029; Gamma LLC', guarantorNames: 'Sam Lee', corpGuarantorNames: 'Delta Corp', partyCifs: {deltacorp: '777888'}};
+f.files = [file('alpha cmr.pdf', 'cmr', 'borrower', 'Alpha Trading LLC'),
+  file('beta exposure.pdf', 'bank_exposure', 'coborrower', 'Beta Foods LLC')];
+T.flow = f;
+T.state = {caseId: 'LA-9007889', cif: '9007889', extractions: {}, rawExtractions: {
+  'cmr#part0': {_file: 'alpha cmr.pdf', cif: 9007889}, 'bank_exposure#part0': {_file: 'beta exposure.pdf', cif: '09094029'}}};
+m = T._docGridModel();
+const atCol = (k, name) => m.groups.flatMap(g => g.rows).find(r => r.key === k).cells[m.cols.findIndex(c => c.name === name)].state;
+assert.strictEqual(atCol('cmr', 'Alpha Trading LLC'), 'have');
+assert.strictEqual(atCol('bank_exposure', 'Alpha Trading LLC'), 'miss');   // the borrower always has a CIF
+assert.strictEqual(atCol('bank_exposure', 'Beta Foods LLC'), 'have');      // its CIF is on its own report...
+assert.strictEqual(atCol('cmr', 'Beta Foods LLC'), 'miss');                // ...so its CMR is owed
+assert.strictEqual(atCol('bank_exposure', 'CIF 9094029'), 'have');         // declared twice: found by the CIF printed
+assert.strictEqual(atCol('cmr', 'CIF 9094029'), 'miss');
+assert.strictEqual(atCol('cmr', 'Delta Corp'), 'miss');                    // a CIF declared against the name
+assert.strictEqual(atCol('cmr', 'Gamma LLC'), '');                         // no CIF known: not owed
+assert.strictEqual(atCol('bank_exposure', 'Sam Lee'), '');
+// One party declared twice: a licence filed under the name is not owed by the CIF column.
+f.files.push(file('beta tl.pdf', 'trade_licence', 'coborrower', 'Beta Foods LLC'));
+T.raw['id#part0'] = {_file: 'beta tl.pdf'};
+m = T._docGridModel();
+assert.strictEqual(atCol('trade_licence', 'Beta Foods LLC'), 'have');
+assert.strictEqual(atCol('trade_licence', 'CIF 9094029'), 'case');
+assert.strictEqual(atCol('aecb', 'CIF 9094029'), 'miss');                  // held by neither: still owed
+assert.strictEqual(atCol('financials', 'Beta Foods LLC'), 'miss');
+f.intake.laType = 'nonfinancial';                                          // non-financial: nobody owes audited financials
+m = T._docGridModel();
+assert.strictEqual(atCol('financials', 'Beta Foods LLC'), '');
+// The % of the bank's wildcard search is not part of a name, in the Dedupe remarks or anywhere.
+T.state = {caseId: 'LA-1', cif: '1', extractions: {}, rawExtractions: {}};
+T.flow = pack();
+T.applyExtractions({'screening#part0': {_subject: '%AI %Noor', parties: [{name: '%AI %Noor %Elect.% Ware %Tr.% LLC', blacklist: 'N'}, {name: 'Techno% Plus %Tech.%Sole% Proprietorship'}, {name: 'Plain LLC'}]},
+  'aecb#part0': {parties: [{name: '100% Owner LLC'}]}});
+assert.deepStrictEqual(Array.from(T.raw['screening#part0'].parties, x => x.name), ['AI Noor Elect. Ware Tr. LLC', 'Techno Max Tech. Sole Proprietorship', 'Plain LLC']);
+assert.strictEqual(T.raw['screening#part0']._subject, 'AI Noor');
+assert.strictEqual(T.raw['aecb#part0'].parties[0].name, '100% Owner LLC');  // other documents are untouched
+// N/A heads the Real Estate Code list.
+assert.strictEqual(T.lists.real_estate_code[0], 'N/A');
 T.state = {caseId: 'LA-1', cif: '1', extractions: {}, rawExtractions: {}};
 
 // --- upload failures say why
