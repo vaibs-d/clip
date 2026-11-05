@@ -418,7 +418,7 @@ LISTS = {
                          "Vishal Shah"], key=str.casefold),
     # The designation dropdowns beside the names, verbatim from the template's
     # own validations: K4:K5, K6 (same list, "& Head" without "-TWC") and K8.
-    # K9:K10 carry no list in the template.
+    # K9:K10 carry no list in the template; approving_authority below is theirs.
     "rm_designation": ["Relationship Manager", "Relationship Officer",
                        "Associate Vice President", "Vice President",
                        "Executive Vice President & Head-TWC",
@@ -429,6 +429,12 @@ LISTS = {
                        "Managing Director"],
     "credit_designation": ["Assistant Manager", "Credit Analyst",
                            "Sr. Credit Analyst"],
+    # K9:K10, from the template's List Sheet column AD (headed APPROVING AUTHORITY).
+    # No validation in the template links the two, so this use is ours and is on
+    # the UAT tracker for the bank to confirm. The output file stays free text.
+    "approving_authority": ["Executive Vice President & Head", "Vice President",
+                            "Associate Vice President", "Asst. Manager", "CCO",
+                            "CEO", "MCC", "BCC", "Chairman"],
     "ifrs_stage": ["NA", "Stage1", "Stage2", "Stage3"],
     "distress": ["NA", "Distress", "Non-Distress"],
     "yes_no": ["Yes", "No"],
@@ -721,12 +727,14 @@ SECTIONS = [
         # K8:K10, the designation of the appraiser / supporter / approver
         # beside the J8:J10 labels (UAT 29 Oct, Brightway: "The K8-K10 section is
         # to be added to the CLIP Platform"). The template's only list here is
-        # K8's; K9 and K10 are free text in the template, so they are here too.
+        # K8's; K9 and K10 are free text in the template, and offer the List
+        # Sheet's Approving Authority values here.
         _f("K8", "Designation (Appraised By)", "enum", "manual", "manual",
            enum="credit_designation"),
-        _f("K9", "Designation (Supported By)", "text", "manual", "manual"),
-        _f("K10", "Designation (Approving Authority)", "text", "manual",
-           "manual"),
+        _f("K9", "Designation (Supported By)", "enum", "manual", "manual",
+           enum="approving_authority"),
+        _f("K10", "Designation (Approving Authority)", "enum", "manual",
+           "manual", enum="approving_authority"),
         _f("L8", "Appraised By", "enum", "manual", "manual",
            enum="appraised_by"),
         _f("L9", "Supported By", "enum", "manual", "manual",

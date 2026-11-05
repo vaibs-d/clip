@@ -56,6 +56,7 @@ def test_k_cells_are_on_the_platform():
     assert h["K4"]["enum"] == "rm_designation" and h["K6"]["enum"] == "vp_designation"
     assert LA.LISTS["credit_designation"] == ["Assistant Manager", "Credit Analyst", "Sr. Credit Analyst"]
     assert "Executive Vice President & Head" in LA.LISTS["vp_designation"]
+    assert h["K9"]["enum"] == "approving_authority" == h["K10"]["enum"]
 
 
 def test_name_rosters_are_sorted():

@@ -36,6 +36,17 @@ const cell = a => ({it: hdr.it.find(i => i.a === a), addr: a});
 // K4:K6 and K8:K10 are on the platform.
 ['K4', 'K5', 'K6', 'K8', 'K9', 'K10'].forEach(a => assert.ok(hdr.it.find(i => i.a === a), a));
 
+// K9 / K10 offer the List Sheet's Approving Authority values, and a value typed before
+// they had a list stays on offer so saving the dropdown cannot blank it.
+['K9', 'K10'].forEach(a => {
+  assert.strictEqual(T.laListFor(hdr, cell(a)).length, 9, a);
+  assert.ok(T.laListFor(hdr, cell(a)).includes('Chairman'), a);
+  answers['header!' + a] = 'Head of Credit';
+  assert.strictEqual(T.laListFor(hdr, cell(a))[0], 'Head of Credit', a);
+  assert.strictEqual(T.laListFor(hdr, cell(a)).length, 10, a);
+  delete answers['header!' + a];
+});
+
 // B8 / C8 / D8: NA offered only while A8 is not Yes.
 ['B8', 'C8', 'D8'].forEach(a => assert.ok(T.laListFor(hdr, cell(a)).includes('NA'), a));
 answers['header!A8'] = 'Yes';
