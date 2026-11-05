@@ -17782,8 +17782,11 @@ function _knownFact(sec, cell){
       // Every party screened gets a line (UAT Nov, items 28-29: only the one whose print
       // was read as RB5 was commented). An adverse answer is reported, never hidden, and
       // a print not read says so: nothing here claims a clear screen it did not see.
+      // 'Pending' is an alert the bank has not cleared (FFFPEN, often with list details on
+      // the print). It is neither a clear screen nor a finding: only the print can say.
       const line = r => r.st == null ? r.nm + ' - ENC status not read, please check the print'
         : /^\s*no\s*hit\s*$/i.test(String(r.st)) ? r.nm + ' - NIL Adverse Findings'
+        : /pending/i.test(String(r.st)) ? r.nm + ' - ENC status Pending, not cleared: review the alert on the print'
         : r.nm + ' - ADVERSE: ' + String(r.st).trim();
       return {v: 'As per CBRB Reports Dated ' + date + ':\n\n' + rows.map(line).join('\n'),
               from: 'screening', field: 'firco', cite,

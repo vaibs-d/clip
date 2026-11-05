@@ -111,13 +111,16 @@ for(const k of ['vat_variance!A164', 'banking_conduct_comments!A127', 'pre_scree
 
 // Items 28-29: every party screened gets a line; a hit is reported; unread says so.
 const enc = (n, nm, st) => ({['cbrb#part' + n]: Object.assign({_file: `CBRB Checks(2026_10_06_10_00_00)(ENC17869617196${n}.pdf).pdf`, subject_name: nm}, st ? {ofac_status_description: st} : {})});
-load({borrowerName: 'ALPHA TRADING LLC'}, Object.assign({}, enc(1, 'Clear Co', 'No Hit'), enc(2, 'Hit Co', 'Hit - review'), enc(3, 'Unread Co')));
+load({borrowerName: 'ALPHA TRADING LLC'}, Object.assign({}, enc(1, 'Clear Co', 'No Hit'), enc(2, 'Hit Co', 'Hit - review'), enc(3, 'Unread Co'), enc(4, 'Pending Co', 'Pending')));
 const rb5 = cell('pre_screening!C236');
 assert.ok(/06\/10\/2026/.test(rb5));
 assert.ok(/Clear Co - NIL Adverse Findings/.test(rb5));
 assert.ok(/Hit Co - ADVERSE: Hit - review/.test(rb5));
 assert.ok(/Unread Co - ENC status not read/.test(rb5));
 assert.ok(!/Unread Co - NIL/.test(rb5));
+// Pending is an uncleared alert: neither clear nor a finding.
+assert.ok(/Pending Co - ENC status Pending, not cleared: review the alert on the print/.test(rb5));
+assert.ok(!/Pending Co - (NIL|ADVERSE)/.test(rb5));
 
 // Item 12: a CIF on the bank's report, spelled its way, reaches a guarantor.
 load({borrowerName: 'ALPHA TRADING LLC', guarantorNames: 'Mr.Sayed Mohammed Jowuhcoli Nbusonb; Ann Roe'},
