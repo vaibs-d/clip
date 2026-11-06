@@ -145,3 +145,22 @@ console.log('uat_repeatable rows ok');
   assert.ok(!run(`laWorkbookValues().overflow.find(t => t.r1 === 91)`));
 }
 console.log('uat_repeatable highlights ok');
+
+// Cheque returns: one account's 0 does not blank another's, one cheque is one row, the SAS list leads.
+{
+  load({borrowerName: 'ALPHA LLC'}, {'structure#part0': {customer_name: 'ALPHA LLC', _file: 's.xlsx', _party: 'borrower'},
+    'bank_statement#part0': {_file: 'Report.xlsx', conduct_by_bank: [{bank: 'RAK', inward_returns_count: 0}], inward_return_detail: []},
+    'bank_statement#part1': {_file: 'Perfios.xlsx', conduct_by_bank: [{bank: 'RAK', inward_returns_count: 9}],
+      inward_return_detail: [{instrument_type: 'Cheque', return_date: '2026-01-31', cheque_number: '001488', amount_aed: 48222}, {instrument_type: 'Cheque', return_date: '2026-05-05', cheque_number: '777', amount_aed: 10}]},
+    'bank_statement#part2': {_file: 'SAS- 12 months.xls', conduct_by_bank: [{bank: 'RAK', inward_returns_count: 2}],
+      inward_return_detail: [{instrument_type: 'Cheque', return_date: '31/01/26', cheque_number: '001488', amount_aed: 48222}, {instrument_type: 'Cheque', return_date: '24/03/26', cheque_number: '001515', amount_aed: 86625}, {instrument_type: 'Cheque', return_date: '2026-03-24', cheque_number: '1515', amount_aed: 86625}]},
+  });
+  assert.strictEqual(cell('inward_return_detail!A132'), 'Cheque');
+  assert.strictEqual(cell('inward_return_detail!C133'), '001515');
+  assert.ok(!cell('inward_return_detail!A134'));
+  run(`state.extractions.bank_statement.inward_return_detail = []; cvInvalidate();`);
+  assert.strictEqual(cell('inward_return_detail!A132'), 'NIL');
+}
+// A group code equal to the CIF is no group, however the zeros print.
+assert.strictEqual(run(`(() => { state.cif = '0950446'; return _xf('950446', 'group_or_na', null, {}); })()`), 'NA');
+console.log('uat_repeatable returns ok');

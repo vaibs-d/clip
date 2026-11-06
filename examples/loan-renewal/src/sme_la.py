@@ -207,8 +207,8 @@ LA_PRODUCT_TYPES = ["FIGP", "CREI", "POS", "TWC", "ABF", "TERM LOAN",
 DOC_LABELS = {
     "bank_statement": "Bank Statements / Perfios Analysis",
     "financials": "Audited Financial Statements",
-    "spread": "Financial Spread / MRA",
-    "cbrb": "CBRB Checklist",
+    "spread": "Financial Spread / CLR",
+    "cbrb": "RB5 Checklist",
     "aecb": "AECB Credit Report",
     "rb5": "RB5 Report",
     # The print-out of the bank's own systems. Labelled separately from
@@ -232,7 +232,7 @@ DOC_LABELS = {
     # key, and a reviewer told to upload a "term_sheet" has been told nothing.
     "term_sheet": "Facility Term Sheet / Sanction Letter",
     "structure": "Proposed Structure and Security",
-    "rating": "MRA - Credit Rating",
+    "rating": "CLR - Credit Rating",
     "receivables_ageing": "Customer Ageing",
     "stock_statement": "Stock / Inventory Statement",
     "screening": "Dedupe / System Checks",

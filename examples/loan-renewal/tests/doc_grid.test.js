@@ -83,8 +83,8 @@ assert.ok(T._partiesTableHtml().indexOf('<img') < 0);
 f.files.pop();
 // The bank's template, row for row and in its order.
 const TEMPLATE = {'Entity / Legal': ['Trade Licence / MOA', 'MOL & MOL Status', 'WPS Report (Salary Proofs & Payments)', 'Ejari / Tenancy Contract', 'Photographs of Premises', 'Call Report / Site Visit Report', 'Key Fact Statement (KFS)', 'Account Opening Application (Barcode)', 'Customer Consent Form', 'FTS Statement'],
-  'Financial': ['Financial Spread / MRA', 'MRA - Credit Rating', 'Audited Financial Statements', 'Bank Statements / Perfios Analysis', 'Corporate Tax Returns', 'VAT Returns', 'VAT Registration Certificate', 'Invoices', 'Receivables Ageing', 'Inventory Ageing', 'Insurance'],
-  'Checks & Reports': ['Dedupe / System Checks', 'AECB Consent Form', 'AECB Credit Report', 'CBRB Checklist', 'RB5 Report', 'ALOC Clearance', 'BBG Customer Monitoring Report (CMR)', 'RAKBANK Exposure Reports'],
+  'Financial': ['Financial Spread / CLR', 'CLR - Credit Rating', 'Audited Financial Statements', 'Bank Statements / Perfios Analysis', 'Corporate Tax Returns', 'VAT Returns', 'VAT Registration Certificate', 'Invoices', 'Receivables Ageing', 'Inventory Ageing', 'Insurance'],
+  'Checks & Reports': ['Dedupe / System Checks', 'AECB Consent Form', 'AECB Credit Report', 'RB5 Checklist', 'RB5 Report', 'ALOC Clearance', 'BBG Customer Monitoring Report (CMR)', 'RAKBANK Exposure Reports'],
   'Individual / Structure': ['Personal Net Worth Statement', 'Proposed Structure and Security Sheet']};
 for(const title in TEMPLATE) assert.deepStrictEqual(Array.from(m.groups.find(g => g.title === title).rows, r => r.label), TEMPLATE[title]);
 // A type the template does not list gets a row only when someone holds it or owes it.
