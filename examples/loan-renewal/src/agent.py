@@ -10108,7 +10108,8 @@ async def _extract_unit_impl(ctx, job):
                                  {"caseId": p["caseId"], "docType": "reference_report",
                                   "part": p["part"], "data": hit["data"]})
             return {"docType": p["docType"], "part": p["part"], "pages": hit.get("pages") or pages,
-                    "extracted": len(hit["data"]), "memo": True}
+                    "extracted": len(hit["data"]), "memo": True,
+                    "memoV": hit.get("v"), "codeV": _read_memo_version()}
         if hit and isinstance(hit.get("data"), dict):
             await ctx.tools.call("case.save_extraction",
                                  {"caseId": p["caseId"],
