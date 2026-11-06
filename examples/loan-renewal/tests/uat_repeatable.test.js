@@ -430,3 +430,32 @@ console.log('uat_repeatable return dates ok');
 assert.strictEqual(run(`_xf('WST-HARDWARE&BUILDRS MATERIALS', 'sector_code', {}, {})`), 'WST-HARDWARE&BUILDRS MATERIALS');
 assert.strictEqual(run(`_xf('Trading in steel and hardware', 'sector_code', {}, {})`), 'WST-BASIC METAL PRODS.INCL.ALU');
 console.log('uat_repeatable sector code ok');
+
+// One blank analysis format reading "false" does not answer for the statements (Tecbuild c25).
+{
+  const parts = {'bank_statement#part4': {_file: 'BANK STATEMENT ANALYSIS Format - 12M.xlsx', recurring_debits_present: false},
+    'bank_statement#part9': {_file: 'PERFIOS.xlsx', recurring_debits_present: true}};
+  load({borrowerName: 'ALPHA CONTRACTING LLC'}, parts);
+  assert.strictEqual(cell('account_conduct!H307'), 'Yes');
+  load({borrowerName: 'ALPHA CONTRACTING LLC'}, {'bank_statement#part4': parts['bank_statement#part4']});
+  assert.strictEqual(cell('account_conduct!H307'), 'No');
+  load({borrowerName: 'ALPHA CONTRACTING LLC'}, {'bank_statement#part4': parts['bank_statement#part4'],
+    'bank_statement#part9': {_file: 'PERSONAL.pdf', _party: 'guarantor', recurring_debits_present: true}});
+  assert.strictEqual(cell('account_conduct!H307'), 'No');   // a guarantor's own loan is not the borrower's conduct
+}
+console.log('uat_repeatable recurring debits ok');
+
+// A name search's other customers are not this case's blacklist hits; its own parties stay.
+{
+  load({borrowerName: 'TECBUILD CONTRACTING - L L C', coBorrowerNames: 'TECBUILD GENERAL TRADING LLC', guarantorNames: 'Otbufomb Mewbodoloh'},
+    {'screening#part1': {_file: 'ENC1.pdf', _subject: 'AHMED SAIF OFMBOGMU', parties: [{name: 'AHMED SAIF OFMBOGMU', blacklist: 'name-match alerts only'}]},
+     'screening#part7': {_file: 'HD.docx', _subject: 'TECBUILD CONTRACTING - L L C', parties: [
+       {name: 'TECBUILD CONTRACTING LLC', blacklist: 'N'}, {name: 'MEWBODOLOH OTBUFOMB', blacklist: 'N'},
+       {name: 'PINNACLE MEDICAL SERVICES L.L.C.', blacklist: 'Y (External, Court Order)'},
+       {name: 'TECBUILD MEDICAL SERVICES', blacklist: 'Y'}]}});
+  const t = cell('pre_screening!C238');
+  assert.ok(!/PIONEER/.test(t), t);
+  assert.ok(/TECBUILD CONTRACTING/.test(t) && /AHMED SAIF/.test(t) && /MEWBODOLOH/.test(t), t);
+  assert.ok(/TECBUILD MEDICAL/.test(t), t);    // shares the group's name: kept, an RM can rule it out
+}
+console.log('uat_repeatable screening parties ok');

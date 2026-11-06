@@ -9175,7 +9175,7 @@ const LA_CELL_MAP = {
   // sentence in both boxes, which reads as two checks passing when one was run.
   'pre_screening!C238':       {doc:'screening', arr:'parties', dedupe:{path:'name'},
                                where:{path:'blacklist', re:'\\S'},
-                               list:{sep:'\n', tmpl:[
+                               list:{sep:'\n', caseParties:true, tmpl:[
                                 {p:'name'}, {l:'Blacklist', p:'blacklist'},
                                 {l:'Firco', p:'firco'},
                                 {l:'Finacle (CRM)', p:'finacle_crm'},
@@ -18728,6 +18728,19 @@ function _knownFact(sec, cell){
               cite: _cite('bank_exposure', 'related_parties'),
               note: "Related CIFs: the borrower's exposure report's related parties, plus each guarantor's / related entity's own CIF."};
     }
+    // Recurring debits: one blank analysis format reading "false" answered for the whole
+    // pack while the statements listed 25 recurring groups (Tecbuild c25). Any statement of
+    // the borrowing entities that shows them is a yes.
+    case 'account_conduct!H307': {
+      const raw = (state && state.rawExtractions) || {};
+      for(const k of Object.keys(raw)){
+        const p = raw[k] || {};
+        if(!/^bank_statement#/.test(k) || p.recurring_debits_present !== true || ['guarantor', 'related'].includes(p._party)) continue;
+        return {v: 'Yes', from: 'bank_statement', field: 'recurring_debits_present', raw: true,
+                cite: {chunk: k, file: p._file, fileId: p._fileId || null, pages: p._pages || null}};
+      }
+      return null;
+    }
     // Avg Cash Margin: the Fixed Deposit/Margin/DSRA line of the borrowing entities' CMRs
     // (UAT 6 Nov, Nuwan E29). A related party's deposit is no margin on this facility.
     case 'facility_snapshot!E29': {
@@ -19097,6 +19110,9 @@ function _machineValue(sec, cell){
             return true;
           });
         }
+        // caseParties: a name search returns other customers too, and a court-order row
+        // against one of them read as this case's blacklist hit (Tecbuild c25, Pinnacle Medical).
+        if(list.caseParties) rows = rows.filter(el => _isCaseParty(_dig(el, 'name')));
         // A docType now carries every uploaded copy of the paper, so a prose list
         // that prints one block per row prints each party once per copy unless the
         // copies are collapsed the same way the tables collapse them.
@@ -22482,6 +22498,38 @@ function _mergeOrder(exts){
 // '%AI %Noor %Elect.% Ware %Tr.% LLC'. The % is the search syntax, not the party's
 // name: without this it reached the LA's Dedupe remarks, and two wildcard spellings of
 // one name counted as two parties (UAT Nov, Pradeep, LA-9007889).
+// Is this name one of the case's own parties: declared on intake, or named by one of the
+// pack's documents as its subject, owner or related party. Words any company can carry
+// don't count as a match. Nothing known yet keeps the name.
+const _PARTY_GENERIC = new Set(['trading', 'general', 'services', 'service', 'medical', 'group', 'company', 'co', 'contracting',
+  'enterprises', 'industries', 'industry', 'technologies', 'solutions', 'fzc', 'fzco', 'fze', 'fz', 'sole', 'proprietorship', 'branch', 'and', 'international']);
+function _caseParties(){
+  const it = (typeof flow !== 'undefined' && flow && flow.intake) || {};
+  const out = [caseName()];
+  for(const f of ['borrowerName', 'coBorrowerNames', 'guarantorNames', 'relatedPartyNames', 'corpGuarantorNames'])
+    out.push(...String(it[f] || '').split(/[;\n]/));
+  const raw = (state && state.rawExtractions) || {};
+  for(const k of Object.keys(raw)){
+    const p = raw[k] || {};
+    out.push(p._subject, p.customer_name, p.entity_name);
+    for(const f of ['shareholders', 'related_parties', 'entities', 'partners', 'owners'])
+      if(Array.isArray(p[f])) for(const x of p[f]) if(x) out.push(typeof x === 'string' ? x : x.name);
+    if(!/^screening#/.test(k) && Array.isArray(p.parties)) for(const x of p.parties) if(x) out.push(x.name);
+  }
+  return out.map(n => String(n || '').trim()).filter(Boolean);
+}
+function _isCaseParty(name){
+  const known = _caseParties();
+  if(!known.length) return true;
+  const k = _nameKey(name), own = _nameTokens(name).filter(t => !_PARTY_GENERIC.has(t));
+  return known.some(n => {
+    const nk = _nameKey(n);
+    if(nk && k && (nk === k || nk.indexOf(k) === 0 || k.indexOf(nk) === 0)) return true;
+    const other = new Set(_nameTokens(n).filter(t => !_PARTY_GENERIC.has(t)));
+    const shared = own.filter(t => other.has(t)).length;
+    return shared >= 2 || (shared === 1 && (own.length === 1 || other.size === 1));
+  });
+}
 function _cleanScreeningNames(key, part){
   if(String(key).split('#')[0] !== 'screening') return part;
   const clean = v => typeof v === 'string' && v.indexOf('%') >= 0 ? v.replace(/%/g, ' ').replace(/\s+/g, ' ').trim() : v;
