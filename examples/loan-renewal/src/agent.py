@@ -5567,6 +5567,24 @@ def _named_party(party, name, subj, subj_cif, roster):
     return named, (keep[0] if keep else "")
 
 
+def _memo_claim(key, value, force=False):
+    """The answer for this key: the first one stored wins, and whoever arrives second
+    takes it. A pack can read the same bytes twice at once (a file attached under two
+    slots), and the later read used to overwrite the stored one after the first had
+    gone on the case, so run 1 kept one answer and every later run another (UAT 6 Nov:
+    run 2 and 3 matched, run 1 did not). `force` is the RM's Retry, a new answer."""
+    if force:
+        _memo_put(key, value)
+        return value
+    try:
+        _exec("INSERT INTO la_read_memo (memo_key, data, created_at) VALUES (%s, %s, %s) "
+              "ON CONFLICT (memo_key) DO NOTHING",
+              (key, json.dumps(value, default=str), datetime.now(timezone.utc).isoformat()))
+    except Exception as e:
+        print(f"la_read_memo claim failed: {type(e).__name__}: {e}"[:300], flush=True)
+    return _memo_get(key) or value
+
+
 async def _classify_one(ctx, file_id, roster=None):
     """One file's type and party. A file already read with the same bytes, name and
     declared roster answers from the memo, so re-running a pack cannot change its
@@ -5582,7 +5600,7 @@ async def _classify_one(ctx, file_id, roster=None):
             return {**hit, "fileId": file_id}
     out = await _classify_read(ctx, file_id, doc, roster)
     if key and out.get("docType"):
-        _memo_put(key, out)
+        return {**_memo_claim(key, out), "fileId": file_id}
     return out
 
 
@@ -10027,6 +10045,23 @@ def _is_current_cycle_la(prior):
     return d.isdigit() and int(d) >= datetime.now(timezone.utc).year
 
 
+async def _save_reference_prior(ctx, p, pages, prior):
+    """A reference report's reading as the prior LA, in the part slot of the same number.
+    Prior LA units number their parts from 0 too, and whichever finished last held the
+    slot, so a banking date or a covenant list changed between runs of one pack. A real
+    prior LA unit always takes the slot (it saves unconditionally); this only fills an
+    empty one."""
+    slot = f"la_prior#part{p['part']}"
+    rows = _exec("SELECT 1 FROM la_extractions WHERE case_id = %s AND doc_type = %s",
+                 (p["caseId"], slot), fetch=True)
+    if rows:
+        return
+    await ctx.tools.call("case.save_extraction",
+                         {"caseId": p["caseId"], "docType": slot,
+                          "data": {"_pages": pages, "_file": p.get("fileName"),
+                                   "_fileId": p.get("fileId"), "_page0": p["pages"][0], **prior}})
+
+
 async def _extract_unit_impl(ctx, job):
     """Extract one unit (a whole small doc, or one chunk of a long one).
     Two-pass per chunk: a cheap relevance gate first, deep extraction only
@@ -10067,11 +10102,7 @@ async def _extract_unit_impl(ctx, job):
         hit = None if p.get("fresh") else _memo_get(memo_key)
         # A reference report is read twice, and its second reading is the prior LA.
         if hit and p["docType"] == "reference_report" and isinstance(hit.get("data"), dict):
-            await ctx.tools.call("case.save_extraction",
-                                 {"caseId": p["caseId"], "docType": f"la_prior#part{p['part']}",
-                                  "data": {"_pages": hit.get("pages") or pages, "_file": p.get("fileName"),
-                                           "_fileId": p.get("fileId"), "_page0": p["pages"][0],
-                                           **(hit.get("prior") or {})}})
+            await _save_reference_prior(ctx, p, hit.get("pages") or pages, hit.get("prior") or {})
             await ctx.tools.call("case.save_extraction",
                                  {"caseId": p["caseId"], "docType": "reference_report",
                                   "part": p["part"], "data": hit["data"]})
@@ -10348,12 +10379,6 @@ async def _extract_unit_impl(ctx, job):
             schema=EXTRACTION_SCHEMAS["la_prior"],
         )
         reference_prior = prior.json
-        await ctx.tools.call("case.save_extraction",
-                             {"caseId": p["caseId"],
-                              "docType": f"la_prior#part{p['part']}",
-                              "data": {"_pages": pages, "_file": p.get("fileName"),
-                                       "_fileId": p.get("fileId"),
-                                       "_page0": p["pages"][0], **prior.json}})
     else:
         data = {}
         if _is_custom_doc_type(p["docType"]):
@@ -10486,8 +10511,14 @@ async def _extract_unit_impl(ctx, job):
             data["_account_performance"] = ap
     note = "; ".join(n for n in (scan_note, gate_note) if n)
     if memo_key:
-        _memo_put(memo_key, {"data": data, "note": note, "pages": pages,
-                             **({"prior": reference_prior} if p["docType"] == "reference_report" else {})})
+        kept = _memo_claim(memo_key, {"data": data, "note": note, "pages": pages,
+                                      **({"prior": reference_prior} if p["docType"] == "reference_report" else {})},
+                           force=bool(p.get("fresh")))
+        data, note, pages = kept["data"], kept.get("note") or "", kept.get("pages") or pages
+        if p["docType"] == "reference_report":
+            reference_prior = kept.get("prior") or reference_prior
+    if p["docType"] == "reference_report":
+        await _save_reference_prior(ctx, p, pages, reference_prior)
     await ctx.tools.call("case.save_extraction",
                          {"caseId": p["caseId"],
                           "docType": f"{p['docType']}#part{p['part']}",

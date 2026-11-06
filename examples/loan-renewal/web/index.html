@@ -15178,7 +15178,8 @@ function _cycleYear(){
 function _pyCovenantRows(arr){
   let rows = arr.filter(el => {
     const t = String(_dig(el, 'covenant') || '').trim();
-    return t && !/^(na|n\/a|nil|none|-+)$/i.test(t) && !/_{3,}/.test(t);
+    // A line number read off the sheet's Sr. column is not a covenant.
+    return t && !/^(na|n\/a|nil|none|-+)$/i.test(t) && !/_{3,}/.test(t) && !/^\W*\d*\W*$/.test(t);
   });
   const sect = el => String(_dig(el, 'section') || '');
   const prop = rows.filter(el => /proposed/i.test(sect(el)) && !/existing/i.test(sect(el)));

@@ -278,3 +278,7 @@ load({borrowerName: 'NOVA LLC'}, {'structure#part0': {customer_name: 'NOVA LLC',
 assert.strictEqual(cell('banking_conduct_comments!A128'), 'Comment - Perfios related_FCU Indicators: Interest Credit Transactions - Y, count 12');
 assert.ok(/SARA ONE - ENC match found \(status Pending\): OFAC: S ONE/.test(cell('pre_screening!C236')), cell('pre_screening!C236'));
 console.log('uat_repeatable real run ok');
+
+// A covenant row holding only a line number is not a covenant.
+assert.strictEqual(run(`_pyCovenantRows([{covenant: 1}, {covenant: '2.'}, {covenant: 'To route 35% of turnover'}]).length`), 1);
+console.log('uat_repeatable covenants ok');
