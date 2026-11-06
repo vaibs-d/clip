@@ -18396,10 +18396,34 @@ function _knownFact(sec, cell){
         const secS = LA_SECTIONS.find(s => s.k === 'facility_snapshot');
         const g25 = secCells(secS).find(c => c.addr === 'G25');
         const prop = g25 ? n(cellValue(secS, g25).v) : NaN;
+        // A flat renewal also proposes what last year approved, and there the prior LA's
+        // approved column is right: the snapshot only answers when it is what this
+        // structure calls existing.
+        const fac = _latestRows(_dig(_exDoc(ex, 'structure'), 'facilities'));
+        const existing = (Array.isArray(fac) ? fac : []).reduce((s, f) => s + (f && !_isInnerLimit(f) && isFinite(n(f.existing_limit_aed)) ? n(f.existing_limit_aed) : 0), 0);
+        const snapTotal = n(lp.snapshot_approved_security_aed) + n(lp.snapshot_approved_clean_exposure_aed);
         if(isFinite(sn) && sn > 0 && isFinite(prop) && Math.abs(n(lp.approved_clean_exposure_aed) - prop) < 1000
-           && Math.abs(n(lp.snapshot_approved_clean_exposure_aed) - prop) >= 1000)
+           && Math.abs(n(lp.snapshot_approved_clean_exposure_aed) - prop) >= 1000 && existing > 0 && Math.abs(snapTotal - existing) < 1000)
           return {v: sn, from: 'la_prior', field: cell.addr === 'B25' ? 'snapshot_approved_security_aed' : 'snapshot_approved_clean_exposure_aed',
                   raw: sn, note: 'Last cycle\'s approval as that LA prints it in its Facility Snapshot: its own approved column repeats this proposal.'};
+      }
+      // The prior LA is read in several parts that can disagree: on Tecbuild one part summed
+      // two limits into a clean of 1,000,000, another read the 1,500,000 printed. The part
+      // whose security and clean add up to what this structure calls existing is the one.
+      {
+        const n = x => parseFloat(String(x == null ? '' : x).replace(/,/g, ''));
+        const fac = _latestRows(_dig(_exDoc(ex, 'structure'), 'facilities'));
+        const existing = (Array.isArray(fac) ? fac : []).reduce((s, f) => s + (f && !_isInnerLimit(f) && isFinite(n(f.existing_limit_aed)) ? n(f.existing_limit_aed) : 0), 0);
+        const raw = (state && state.rawExtractions) || {};
+        const reads = Object.keys(raw).filter(k => k.split('#part')[0] === 'la_prior')
+          .filter(k => isFinite(n(raw[k].approved_security_aed)) && isFinite(n(raw[k].approved_clean_exposure_aed)));
+        const sums = new Set(reads.map(k => n(raw[k].approved_security_aed) + n(raw[k].approved_clean_exposure_aed)));
+        const hit = existing > 0 && sums.size > 1 ? reads.find(k => Math.abs(n(raw[k].approved_security_aed) + n(raw[k].approved_clean_exposure_aed) - existing) < 1000) : null;
+        if(hit){
+          const f = cell.addr === 'B25' ? 'approved_security_aed' : 'approved_clean_exposure_aed';
+          return {v: n(raw[hit][f]), from: 'la_prior', field: f, raw: raw[hit][f], cite: {chunk: hit, file: raw[hit]._file, fileId: raw[hit]._fileId || null, pages: raw[hit]._pages || null},
+                  note: 'The prior LA read whose security and clean add up to the existing limits on the structure sheet.'};
+        }
       }
       if(py != null && py !== '') return null;   // PY LA leads (bank, 22 Oct)
       {

@@ -243,3 +243,29 @@ console.log('uat_repeatable leftovers ok');
   assert.strictEqual(cell('banking_conduct_12m!H97'), null);
 }
 console.log('uat_repeatable summaries ok');
+
+// Approved exposure: a flat renewal keeps the prior LA's approval; only this cycle's own LA gives way to its snapshot.
+{
+  const lp = (appr, snap) => ({_file: 'LA.xlsx', _pages: 'sheet LA', approved_security_aed: appr[0], approved_clean_exposure_aed: appr[1],
+    snapshot_approved_security_aed: snap[0], snapshot_approved_clean_exposure_aed: snap[1]});
+  const st = (ex, prop) => ({customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower', facilities: [{limit_no: '1', name: 'Short Term Loan', existing_limit_aed: ex, proposed_limit_aed: prop}],
+    security_items: [{security_type: 'Cash Margin', value_aed: 500000, fsv_aed: 500000}]});
+  load({borrowerName: 'NOVA LLC'}, {'structure#part0': st(2000000, 2000000), 'la_prior#part0': lp([500000, 1500000], [500000, 1000000])});
+  run(`flow.edits['facility_snapshot!G25'] = {value: 1500000}; cvInvalidate();`);
+  assert.strictEqual(cell('facility_snapshot!C25'), 1500000);
+  load({borrowerName: 'NOVA LLC'}, {'structure#part0': st(2917376, 4065914), 'la_prior#part0': lp([760000, 3305914], [455000, 2462376])});
+  run(`flow.edits['facility_snapshot!G25'] = {value: 3305914}; cvInvalidate();`);
+  assert.strictEqual(cell('facility_snapshot!C25'), 2462376);
+  assert.strictEqual(cell('facility_snapshot!B25'), 455000);
+}
+console.log('uat_repeatable approved ok');
+
+// Prior LA parts that disagree on approved exposure: the one adding up to the existing limits.
+{
+  load({borrowerName: 'NOVA LLC'}, {'structure#part0': {customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower', facilities: [{limit_no: '1', name: 'Short Term Loan', existing_limit_aed: 1000000, proposed_limit_aed: 2000000}, {limit_no: '2', name: 'Letter of Guarantee', existing_limit_aed: 1000000, proposed_limit_aed: 0}]},
+    'la_prior#part0': {_file: 'LA.xlsx', _pages: 'sheet LAF', approved_security_aed: 500000, approved_clean_exposure_aed: 1000000},
+    'la_prior#part7': {_file: 'LA.xlsx', _pages: 'sheet Note', approved_security_aed: 500000, approved_clean_exposure_aed: 1500000}});
+  assert.strictEqual(cell('facility_snapshot!C25'), 1500000);
+  assert.strictEqual(cell('facility_snapshot!B25'), 500000);
+}
+console.log('uat_repeatable prior parts ok');

@@ -5525,7 +5525,8 @@ def _memo_get(key):
     try:
         rows = _exec("SELECT data FROM la_read_memo WHERE memo_key = %s", (key,), fetch=True)
         return json.loads(rows[0][0]) if rows else None
-    except Exception:
+    except Exception as e:
+        print(f"la_read_memo read failed: {type(e).__name__}: {e}"[:300], flush=True)
         return None     # no memo is a slower read, never a failed one
 
 
@@ -5534,8 +5535,8 @@ def _memo_put(key, value):
         _exec("INSERT INTO la_read_memo (memo_key, data, created_at) VALUES (%s, %s, %s) "
               "ON CONFLICT (memo_key) DO UPDATE SET data = EXCLUDED.data",
               (key, json.dumps(value, default=str), datetime.now(timezone.utc).isoformat()))
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"la_read_memo write failed: {type(e).__name__}: {e}"[:300], flush=True)
 
 
 def _filename_party(name):
@@ -10059,7 +10060,9 @@ async def _extract_unit_impl(ctx, job):
     if raw.get("bytes") and p["docType"] != "reference_report" and not _is_custom_doc_type(p["docType"]):
         memo_key = _read_memo_key("extract", raw["bytes"], docType=p["docType"], pages=p["pages"],
                                   sheets=p.get("sheets"), rows=p.get("rows"),
-                                  party=p.get("party"), subject=p.get("subject"),
+                                  party=p.get("party"),
+                                  # A spelling of the same subject is not a new question.
+                                  subject=" ".join(_ent_tokens(p.get("subject"))),
                                   fileName=p.get("fileName"))
         hit = None if p.get("fresh") else _memo_get(memo_key)
         if hit and isinstance(hit.get("data"), dict):
