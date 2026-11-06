@@ -9059,6 +9059,8 @@ const LA_CELL_MAP = {
                                 {l:'Bounced cheques', p:'bounced_cheques'},
                                 {l:'Worst delinquency', p:'worst_delinquency_bucket'},
                                 {l:'Adverse indicators', p:'adverse_indicators'},
+                                {l:'Bounced cheques detail', p:'bounced_cheque_details'},
+                                {l:'Court case detail', p:'court_case_details'},
                                 {l:'Report dated', p:'report_date'}]}},
   // RB5 is a screen run inside the bank, not a document anyone uploads, so there is
   // no rb5 extractor to read - where a pack records the result at all it is on the
@@ -9592,7 +9594,7 @@ const LA_TABLE_MAP = {
                 joinOn:{rowPath:'name', elPath:'name', exact:true}, xf:'relationship_partner'},
                {path:'shareholding_pct', xf:'partner_if_share'}],
         E:{path:'shareholding_pct', xf:'percent_0_1'},
-            F:{path:'signatory_cmr'},
+            F:{path:'signatory_cmr'}, I:{path:'change_12m'},
             // Signatory follows the ROLE the documents state (manager / authorised
             // signatory = Yes, a plain shareholder = No) - the analysts mark a 51%
             // partner who does not manage as No. The licence's own flag is last.
@@ -9874,13 +9876,19 @@ const LA_TABLE_MAP = {
   // INWARD cheque / direct-debit returns only. The extractor has put outward
   // transfer reversals (OTD) here - 41 cells on a real pack where the analyst wrote
   // NIL - so anything outward, a transfer or a reversal is filtered out of the table.
-  inward_return_detail: {doc:'bank_statement', arr:'inward_return_detail',
+  inward_return_detail: {srcs: [
+    {doc:'bank_statement', arr:'inward_return_detail',
     unlessAnyRow:{doc:'bank_statement', arr:'conduct_by_bank', path:'inward_returns_count', eq:0},
     filter:{path:'instrument_type', notMatch:'outward|transfer|\\botd\\b|reversal|refund|charge'},
     dedupe:{path:['cheque_number','return_date','amount_aed']},
     cols:{A:{path:'instrument_type'}, B:{path:'return_date', xf:'excel_date'},
           C:{path:'cheque_number'}, D:{path:'amount_aed'},
           F:{path:'clearance_date', xf:'excel_date'}, H:{path:'eod_available_balance_aed'}}},
+    // Direct debit returns the BBG CMR prints (UAT 6 Nov, Nuwan A132).
+    {doc:'bank_exposure', arr:'direct_debit_returns', dedupe:{path:['reference_no','return_date','amount_aed']},
+    cols:{A:{path:'instrument_type'}, B:{path:'return_date', xf:'excel_date'},
+          C:{path:'reference_no'}, D:{path:'amount_aed'}, F:{path:'clearance_date', xf:'excel_date'}}},
+  ]},
   // The loan itself comes from the other bank's offer letter; column H alone comes
   // from our statement, because only the statement proves the instalments are
   // actually being paid and from when. H is therefore JOINED on the bank name
@@ -12160,10 +12168,74 @@ async function flowApproveDocs(){
 /* ---- step 3: build ---- */
 // Every declared cell address in a section. Field sections give one cell per
 // declaration; table sections give one per column per row of their row range.
+// Tables that list as many rows as the case has, the workbook adding rows to hold
+// them (UAT 29 Oct, Pradeep 286; Nov, multi-borrower: "the platform auto-inserts rows
+// based on the number of borrowers / documents"). The rest are fixed ladders.
+const _GROWING_TABLES = new Set(['ownership', 'banking_conduct_12m', 'banking_conduct_6m', 'inward_return_detail',
+  'external_borrowings', 'other_bank_facilities', 'other_bank_term_loans', 'past_dues',
+  'structure_proposed', 'related_party_details', 'keyman', 'guarantors']);
+// Financial Highlights with several borrowers (bank answer, Nov, item 19): the
+// template's ladder stays the borrower's, each co-borrower repeats the layout under
+// it, and one more block adds them up. Rows of {A, B, C, note}. From each party's
+// corporate tax filings, the source the ladder itself leads with.
+function _fhBlocks(){
+  const raw = (state && state.rawExtractions) || {};
+  const years = {}, parties = [];
+  for(const k of Object.keys(raw)){
+    const d = k.split('#part')[0], p = raw[k] || {};
+    if(d !== 'corporate_tax' && d !== 'corporate_tax_coborrower') continue;
+    const party = d === 'corporate_tax_coborrower' ? 'coborrower' : String(p._party || 'borrower');
+    if(party !== 'borrower' && party !== 'coborrower') continue;
+    const yr = _periodYear(p.tax_period), sales = Number(p.sales_aed), np = Number(p.net_profit_aed);
+    if(!yr || !isFinite(sales) || !sales || !isFinite(np) || p.sales_aed === '' || p.sales_aed == null) continue;
+    const who = party === 'borrower' ? '' : String(p._subject || p.legal_entity_name || p.company_name || 'Co-borrower').trim();
+    (years[party + '|' + who] = years[party + '|' + who] || {})[yr] = {sales, np};
+    if(party === 'coborrower' && !parties.includes(who)) parties.push(who);
+  }
+  if(!parties.length) return [];
+  const line = (yr, x, note) => ({A: "FYE'" + yr, B: Math.round(x.sales / 1000), C: Math.round(x.np / x.sales * 10000) / 10000, note});
+  const rows = [], total = {};
+  const add = (yr, x) => { const t = total[yr] = total[yr] || {sales: 0, np: 0}; t.sales += x.sales; t.np += x.np; };
+  Object.entries(years['borrower|'] || {}).forEach(([y, x]) => add(y, x));
+  for(const who of parties){
+    rows.push({A: 'Co-borrower: ' + who});
+    Object.keys(years['coborrower|' + who]).sort().forEach(y => {
+      const x = years['coborrower|' + who][y];
+      add(y, x);
+      rows.push(line(y, x, 'Sales and net profit margin per ' + who + "'s " + y + ' corporate tax filing.'));
+    });
+  }
+  rows.push({A: 'Group total (Borrower + Co-borrower)'});
+  Object.keys(total).sort().forEach(y => rows.push(line(y, total[y], 'Sum of every borrower\'s ' + y + ' corporate tax filing; margin on the summed figures.')));
+  return rows;
+}
+let _secR1Busy = false;
+function _secR1(sec){
+  if(sec.k === 'financial_highlights'){
+    if(_secR1Busy || typeof state === 'undefined' || !state) return sec.r1;
+    _secR1Busy = true;
+    try{ return sec.r1 + _fhBlocks().length; }catch(e){ return sec.r1; }
+    finally{ _secR1Busy = false; }
+  }
+  if(_secR1Busy || !_GROWING_TABLES.has(sec.k) || typeof LA_TABLE_MAP === 'undefined') return sec.r1;
+  const tab = LA_TABLE_MAP[sec.k];
+  if(!tab || typeof state === 'undefined' || !state || !state.extractions) return sec.r1;
+  _secR1Busy = true;
+  try{
+    let n = 0;
+    for(const src of (tab.srcs || [tab])){
+      const rows = _tabRows(src, state.extractions);
+      if(Array.isArray(rows) && rows.length > n) n = rows.length;
+    }
+    return Math.max(sec.r1, sec.r0 + n - 1);
+  }catch(e){ return sec.r1; }
+  finally{ _secR1Busy = false; }
+}
 function secCells(sec){
   const out = [];
   if(sec.sh === 'f'){ for(const it of sec.it) out.push({it, addr: it.a}); return out; }
-  for(let r = sec.r0; r <= sec.r1; r++)
+  const last = _secR1(sec);
+  for(let r = sec.r0; r <= last; r++)
     for(const it of sec.it) out.push({it, addr: it.a + r, row: r});
   return out;
 }
@@ -12322,7 +12394,7 @@ function renderReadiness(){
 // the filler reports them as having no home rather than this function silently
 // deciding they do not count.
 function laWorkbookValues(){
-  const values = {}, byKind = {};
+  const values = {}, byKind = {}, overflow = {};
   let held = 0;
   for(const sec of LA_SECTIONS){
     const sheet = sec.s || 'LA';
@@ -12339,16 +12411,24 @@ function laWorkbookValues(){
       if(typeof cv.v === 'string' && /^#(REF!?|N\/A|VALUE!?|DIV\/0!?|NAME\??|NUM!?|NULL!?)/i.test(cv.v.trim())) continue;
       held++;
       byKind[c.it.kd] = (byKind[c.it.kd] || 0) + 1;
+      // Past the template's last row: an address here would land on the next section.
+      if(sec.sh === 't' && c.row > sec.r1){
+        const t = overflow[sec.k] = overflow[sec.k] || {sheet, r1: sec.r1, rows: {},
+          // Its last row is a labelled step of a ladder: the added rows go under it.
+          below: sec.k === 'financial_highlights'};
+        (t.rows[c.row] = t.rows[c.row] || {})[c.it.a] = cv.v;
+        continue;
+      }
       (values[sheet] = values[sheet] || {})[c.addr] = cv.v;
     }
   }
-  return {values, held, byKind,
+  return {values, overflow: Object.values(overflow), held, byKind,
           sheets: Object.keys(values).map(s => s + ' ' + Object.keys(values[s]).length)};
 }
 async function downloadLaWorkbook(){
   const btn = $('revXlsx'), note = $('repNote') || $('revNote');
   const said = m => { if(note) note.textContent = m; };
-  const {values, held} = laWorkbookValues();
+  const {values, overflow, held} = laWorkbookValues();
   if(!held){ said('Nothing to write yet - no cell holds a value.'); return; }
   if(btn){ btn.disabled = true; btn.textContent = 'Filling...'; }
   try{
@@ -12356,7 +12436,7 @@ async function downloadLaWorkbook(){
       headers: {'content-type': 'application/json'},
       body: JSON.stringify({type: 'la.workbook', payload: {
         caseId: state.caseId, cif: state.cif,
-        customerName: caseName(), values}})});
+        customerName: caseName(), values, overflow}})});
     const {runId} = await r.json();
     // The fill is a turn a worker runs; read once immediately it is still
     // `running` with no output and the button said "could not be filled" on a
@@ -13710,7 +13790,7 @@ function renderReportStage(){
    every cell is live - dropdown cells are real dropdowns, everything else edits
    in place through the same gated putEdit path as the rest of the app. ---- */
 let laSheetTab = 'LA';
-const _RM_COMMENT_CELLS = new Set(['banking_conduct_comments!A127', 'banking_conduct_comments!A128', 'vat_variance!A164',
+const _RM_COMMENT_CELLS = new Set(['banking_conduct_comments!A127', 'vat_variance!A164',
   'projects_orders!D179', 'pre_screening!F240', 'pre_screening!F241', 'past_dues_remarks!G245']);
 function _xlDisp(sec, cell, v){
   if(v == null || v === '') return '';
@@ -14104,7 +14184,7 @@ function _xlTotalRow(sec){
 function _xlTableSection(sec){
   const colArr = sec.it.map(it => it.a);
   const active = [];
-  for(let r = sec.r0; r <= sec.r1; r++) if(_rowActive(sec, r)) active.push(r);
+  for(let r = sec.r0, last = _secR1(sec); r <= last; r++) if(_rowActive(sec, r)) active.push(r);
   if(!active.length) active.push(sec.r0);
   const head = `<tr><th class="xg"></th>${colArr.map(l => `<th class="xh">${l}</th>`).join('')}</tr>`
     + `<tr><th class="xg tnum">${sec.hdr || ''}</th>${sec.it.map(it =>
@@ -14288,7 +14368,13 @@ function cellValue(sec, cell){
 function _cellValueRaw(sec, cell){
   const key = sec.k + '!' + cell.addr;
   const edit = flow && flow.edits[key];
-  const base = _machineValue(sec, cell);
+  let base = null;
+  if(sec.k === 'financial_highlights' && cell.row > sec.r1){
+    const r = _fhBlocks()[cell.row - sec.r1 - 1] || {};
+    const a = cell.it.a;
+    base = {v: r[a] == null ? null : r[a], from: a === 'A' ? 'formula' : 'corporate_tax', note: r.note || ''};
+    if(a === 'D') base = {v: null};
+  }else base = _machineValue(sec, cell);
   // The CMR is merged into the bank_exposure slot (same systems, same field set), so
   // every figure read off it used to name "RAKBANK Exposure Reports" as its source -
   // a CMR-sourced cell looked like an exposure-report read. The citation still knows
@@ -14301,7 +14387,7 @@ function _cellValueRaw(sec, cell){
   // recorded as an entered value with the analyst named as its source. A cell
   // the pipeline already agrees on keeps its extraction citation.
   const cal = _caseCalibration();
-  if(cal && (sec.s || 'LA') === 'LA'
+  if(cal && (sec.s || 'LA') === 'LA' && !(cell.row > sec.r1)
      && Object.prototype.hasOwnProperty.call(cal.cells, cell.addr)){
     const cv = cal.cells[cell.addr];
     // null retires the cell: the memo leaves it blank where a raw read filled it.
@@ -14769,8 +14855,15 @@ function _ownersTidy(arr){
     const h = cmr && Array.isArray(cmr.shareholders) ? cmr.shareholders.find(x => x && first(x.name) === first(el.name)) : null;
     if(!h) return el;
     const out = Object.assign({}, el);
-    if(!isFinite(parseFloat(out.shareholding_pct)) && isFinite(parseFloat(h.share_pct))) out.shareholding_pct = h.share_pct;
+    // Only where no paper in the pack states a share for this company: a licence's
+    // figure stands, and differs from the CMR's when the holding has changed.
+    const stated = (byEnt[ek(el.entity_name)] || []).some(x => isFinite(parseFloat(x.shareholding_pct)));
+    if(!stated && isFinite(parseFloat(h.share_pct))) out.shareholding_pct = h.share_pct;
     if(typeof h.auth_signatory === 'boolean') out.signatory_cmr = h.auth_signatory ? 'Yes' : 'No';
+    // The bank's method is a comparison: the CMR's recorded holding against the
+    // current papers (UAT 4 Nov, Nuwan 7ii). A share that differs is a change.
+    const was = parseFloat(h.share_pct), now = parseFloat(out.shareholding_pct);
+    if(isFinite(was) && isFinite(now)) out.change_12m = Math.abs(was - now) < 0.5 ? 'No' : 'Yes';
     return out;
   });
 }
@@ -17407,6 +17500,9 @@ function _coPartyFact(k, col, row, ex){
     for(const r of (Array.isArray(rows) ? rows : [])){
       if(!r || !same(r.cif, r.name)) continue;
       const v = r[f];
+      // A prior LA's 'NA' is no answer: the CMR behind it may hold the date (UAT 6 Nov, H60).
+      // It ends the search too: another part's model read of that table can sit a column out.
+      if(v != null && /^(na|n\/a)$/i.test(String(v).trim())) return null;
       if(v == null || String(v).trim() === '') continue;
       return {v: XF[col] ? _xf(v, XF[col], null, ex) : v, from: 'la_prior', field: 'party_profiles[].' + f, raw: v,
               cite: _rowCite(r, {doc: 'la_prior', arr: 'party_profiles'}),
@@ -17431,7 +17527,17 @@ function _coPartyFact(k, col, row, ex){
     return null;
   };
   // Industry and sector: the CMR first (bank, 22 Oct), as on row 66.
-  return (k === 'industry' && (col === 'C' || col === 'E')) ? (fromCmr() || fromPy()) : (fromPy() || fromCmr());
+  if(k === 'industry' && (col === 'C' || col === 'E')) return fromCmr() || fromPy();
+  const found = fromPy() || fromCmr();
+  if(found || k !== 'industry' || col !== 'L') return found;
+  // A new co-borrower has no prior-LA line: its licence's establishment date, as
+  // row 66 reads for the borrower (UAT 6 Nov, Nuwan L67).
+  for(const e of (_dig(_exDoc(ex, 'trade_licence'), 'entities') || [])){
+    if(e && e.date_of_establishment && same('', e.name))
+      return {v: _xf(e.date_of_establishment, 'excel_date', null, ex), from: 'trade_licence', field: 'entities[].date_of_establishment',
+              raw: e.date_of_establishment, note: 'This co-borrower\'s licence establishment date.'};
+  }
+  return null;
 }
 // Each co-borrower's last four VAT quarters, oldest first, one line per party:
 // "<party> VAT sales: <period> AED n; ...; last 4 quarters AED n". Rows are the
@@ -18016,8 +18122,78 @@ function _knownFact(sec, cell){
         }
       }
       if(!n) return null;
+      // A printed total stands unless it is only the auto loans and cards.
+      const printed = parseFloat(String(_dig(_exDoc(ex, 'bank_exposure'), 'total_outstanding_aed')).replace(/,/g, ''));
+      const limitUsed = parseFloat(String(_dig(_exDoc(ex, 'bank_exposure'), 'limit_utilization_aed')).replace(/,/g, ''));
+      if(!(isFinite(printed) && printed) && isFinite(limitUsed) && limitUsed) return null;
+      if(isFinite(printed) && printed){
+        const onlyRetail = Object.keys(raw).some(k => {
+          const p = raw[k] || {};
+          if(k.split('#part')[0] !== 'bank_exposure' || parseFloat(p.total_outstanding_aed) !== printed) return false;
+          const loans = (Array.isArray(p.loans) ? p.loans : []).filter(l => l && /auto|vehicle|card/i.test(String(l.product || '')));
+          return loans.length && Math.abs(loans.reduce((s, l) => s + Math.abs(parseFloat(l.outstanding_aed) || 0), 0) - printed) < 1;
+        });
+        if(!onlyRetail) return null;
+      }
       return {v: Math.round(sum * 100) / 100, from: 'bank_exposure', field: 'accounts[].outstanding_aed', cite,
               note: 'Working capital and term lines on the borrower\'s exposure report; auto loans and cards excluded.'};
+    }
+    // Any holder whose share differs from the CMR's record (see _ownersTidy).
+    case 'facility_snapshot!K29': {
+      const rows = _tabRows(LA_TABLE_MAP.ownership, ex);
+      const seen = (Array.isArray(rows) ? rows : []).map(r => r && r.change_12m).filter(Boolean);
+      if(!seen.length) return null;
+      return {v: seen.includes('Yes') ? 'Yes' : 'No', from: 'cmr', field: 'shareholders',
+              note: 'The CMR\'s recorded shareholding compared with the current licence / MOA.'};
+    }
+    // Court cases as the borrower's AECB report flags them (UAT 4 Nov, Nuwan 5).
+    case 'facility_snapshot!L29': {
+      const raw = (state && state.rawExtractions) || {};
+      const own = Object.keys(raw).filter(k => k.split('#part')[0] === 'aecb' && String(raw[k]._party || '') === 'borrower').map(k => raw[k]);
+      if(!own.length) return null;
+      const hit = own.some(p => /court|legal\s*case|litigation/i.test(JSON.stringify(
+        [p.adverse_indicators, (Array.isArray(p.parties) ? p.parties : []).filter(x => x && /borrower/i.test(String(x.role || '')) && !/co-?borrower/i.test(String(x.role || ''))).map(x => x.adverse_indicators)])));
+      return {v: hit ? 'Yes' : 'No', from: 'aecb', field: 'adverse_indicators', note: 'Court case flag on the borrower\'s AECB report.'};
+    }
+    // The borrower's bank count on the CBRB row (UAT 6 Nov, Nuwan E49).
+    case 'exposure_summary!E49': {
+      const sec2 = LA_SECTIONS.find(s => s.k === 'external_borrowings');
+      const c = sec2 && secCells(sec2).find(x => x.addr === 'K183');
+      const n = c ? parseFloat(cellValue(sec2, c).v) : NaN;
+      if(!isFinite(n)) return null;
+      return {v: n, from: 'cbrb', field: 'number_of_banks', note: 'No. of Banks on the borrower\'s CBRB row (K183).'};
+    }
+    // Which auto loans and cards the group exposure is (UAT 4 Nov, Nuwan 6iii; 6 Nov, C45).
+    case 'exposure_summary!C45': {
+      const raw = (state && state.rawExtractions) || {};
+      const lines = [];
+      for(const k of Object.keys(raw)){
+        if(!/^(cmr|bank_exposure)#/.test(k)) continue;
+        const p = raw[k] || {};
+        for(const a of (Array.isArray(p.loans) ? p.loans : []).concat(Array.isArray(p.accounts) ? p.accounts : [])){
+          const label = String((a && (a.product || a.facility_type || a.account_type)) || '');
+          const no = a && (a.agreement_number || a.account_number);
+          const kind = /auto|vehicle/i.test(label) ? 'Auto loan' : /card/i.test(label) ? 'Credit card' : '';
+          if(!kind || !no) continue;
+          const line = kind + ' ' + no + (p.customer_name ? ' - ' + p.customer_name : '');
+          if(!lines.some(x => x.indexOf(kind + ' ' + no) === 0)) lines.push(line);
+        }
+      }
+      if(!lines.length) return null;
+      return {v: lines.join('\n'), from: 'bank_exposure', field: 'loans[].agreement_number', note: 'Auto loan agreements and card accounts on the CMR and exposure reports.'};
+    }
+    // The label stays, as the template prints it, with what Perfios raised after it.
+    case 'banking_conduct_comments!A128': {
+      const raw = (state && state.rawExtractions) || {};
+      const said = [];
+      for(const k of Object.keys(raw)){
+        if(k.split('#part')[0] !== 'bank_statement') continue;
+        const t = String((raw[k] || {}).fcu_indicators || '').trim();
+        if(t && !said.includes(t)) said.push(t);
+      }
+      if(!said.length) return null;
+      return {v: 'Comment - Perfios related_FCU Indicators: ' + said.join('; '), from: 'bank_statement', field: 'fcu_indicators',
+              note: 'FCU indicators as the Perfios report prints them. For the RM to comment on.'};
     }
     case 'corporate_tax!A144': case 'corporate_tax_coborrower!A154': {
       const c = ((state && state.citations) || {})[sec.k + '.sales_aed'];
@@ -18291,12 +18467,6 @@ function _knownFact(sec, cell){
       // table), and the corporate tax filing only when neither states that year
       // (bank, 22 Oct order). So this resolves ONLY on a pack where the others
       // carry no FY'25 row; otherwise the cell map and the table take it.
-      // The year's corporate tax filing leads, as it does for FY'23 and FY'24 (UAT
-      // 26 Oct, Pradeep 13; 6 Nov, Nuwan C89).
-      {
-        const ct = _ctHighlight(cell, '2025', state);
-        if(ct) return ct;
-      }
       const hasYr = (doc, arr) => {
         const a = _dig(_exDoc(ex, doc), arr);
         // A full-year FY'25 row only: last cycle's "YTD (Jan-Jul-2025)" or "Projected
@@ -18651,12 +18821,9 @@ function _machineValue(sec, cell){
   }
   return {v: null, from: null};
 }
-// The Related Party Details band has seven template rows; a group with more
-// related entities used to lose the rest silently (UAT 29 Oct, Brightway 7c: 13
-// declared). Rows are never inserted - every address below would move - so the
-// band's last row names the entities that did not fit, for the RM to add.
+// A table not in _GROWING_TABLES that holds more than its rows says so on its last row.
 function _bandOverflowNote(sec, cell, tab, arr, hit){
-  if(sec.k !== 'related_party_details' || cell.row !== sec.r1 || !cell.it || cell.it.a !== 'A'
+  if(_GROWING_TABLES.has(sec.k) || sec.k !== 'related_party_details' || cell.row !== sec.r1 || !cell.it || cell.it.a !== 'A'
      || !Array.isArray(arr) || arr.length <= sec.r1 - sec.r0 + 1) return hit;
   const nameCol = tab.cols && tab.cols.A;
   const rest = arr.slice(sec.r1 - sec.r0 + 1)
@@ -18733,6 +18900,7 @@ function _fxHit(ref, sh){
   if(!_addrIndexSh){
     _addrIndexSh = {};
     for(const sec of LA_SECTIONS) for(const c of secCells(sec)){
+      if(c.row > sec.r1) continue;   // an added row's number belongs to the next section
       const k = (sec.s || 'LA') + '!' + c.addr;
       if(!_addrIndexSh[k]) _addrIndexSh[k] = {sec, cell: c};
     }
@@ -18748,7 +18916,7 @@ function _fxTrTotal(ref, sh){
   const it = sec && sec.it.find(i => i.a === m[1] && (i.ty === 'money' || i.ty === 'number'));
   if(!it) return null;
   let sum = 0, saw = false;
-  for(let r = sec.r0; r <= sec.r1; r++){
+  for(let r = sec.r0, last = _secR1(sec); r <= last; r++){
     const v = cellValue(sec, {it, addr: it.a + r, row: r}).v;
     const n = typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(/,/g, ''));
     if(isFinite(n)){ sum += n; saw = true; }
@@ -19175,7 +19343,7 @@ function addrIndex(){
   if(_addrIndex) return _addrIndex;
   _addrIndex = {};
   for(const sec of LA_SECTIONS) for(const c of secCells(sec))
-    if(!_addrIndex[c.addr]) _addrIndex[c.addr] = {sec, cell: c};
+    if(!_addrIndex[c.addr] && !(c.row > sec.r1)) _addrIndex[c.addr] = {sec, cell: c};
   return _addrIndex;
 }
 // The leading boundary matters: without it the "G10" inside a name like LOG10
@@ -19873,7 +20041,7 @@ function secTableGrid(sec){
     + `<div class="thk" title="${escAttr(t)}">${it.a} \u00b7 ${escapeHtml(src)}</div></th>`;
   }).join('')}</tr>`;
   let body = '';
-  for(let r = sec.r0; r <= sec.r1; r++){
+  for(let r = sec.r0, last = _secR1(sec); r <= last; r++){
     body += `<tr><td class="rown">${r}</td>` + cols.map(it => {
       const cell = {it, addr: it.a + r, row: r};
       const val = cellValue(sec, cell);

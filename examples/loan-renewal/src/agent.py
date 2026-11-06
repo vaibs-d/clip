@@ -449,7 +449,8 @@ EXTRACTION_SCHEMAS = {
                 # report (default, write-off, arrangement, irregular, suspended,
                 # settlement, deceased, left-country, NDDSF, NLS, restructured,
                 # court case). Text labels only, so nothing here trips the gate.
-                "adverse_indicators": {"type": "array", "items": {}}}}},
+                "adverse_indicators": {"type": "array", "items": {}},
+                "bounced_cheque_details": {}, "court_case_details": {}}}},
             # Adverse indicators / red flags for the WHOLE obligor group - the
             # "highlight the risk" section the credit team reads first. One object
             # per flag so the report can list party + type + detail.
@@ -750,6 +751,9 @@ EXTRACTION_SCHEMAS = {
             # is the count of distinct reference numbers for that facility type
             # (a reading-level count, same footing as cbrb's
             # number_of_other_banks), never a sum of amounts.
+            "direct_debit_returns": {"type": "array", "items": {"type": "object", "properties": {
+                "instrument_type": {}, "reference_no": {}, "return_date": {},
+                "amount_aed": {}, "clearance_date": {}}}},
             "past_due_instances": {"type": "array", "items": {"type": "object", "properties": {
                 "facility_type": {}, "instances_count": {}, "reference_no": {},
                 "amount_aed": {}, "due_on": {}, "settled_on": {},
@@ -1077,7 +1081,7 @@ EXTRACTION_SCHEMAS = {
                 # payments are visible as WPS and whether recurring debits run.
                 "od_limit_aed", "average_utilization_aed",
                 "average_cash_margin_aed", "wps_sighted", "wps_exchange_name",
-                "recurring_debits_present", "recurring_debits_details")},
+                "recurring_debits_present", "recurring_debits_details", "fcu_indicators")},
             "_evidence": {"type": "object"}, "_quotes": {"type": "object"}, "_conf": {"type": "object"},
             "_scale_note": {"type": "string"},   # see _AED_UNITS
         },
@@ -1546,6 +1550,9 @@ EXTRACTION_PROMPTS = {
             "rather than dropping the party. Also return the top-level credit_score, total "
             "outstanding liabilities, monthly obligations, active facilities, defaults, "
             "bounced cheques and worst delinquency bucket for the PRIMARY borrower. "
+            "For each party, where the report prints them: `bounced_cheque_details` states each "
+            "returned cheque's date, amount and reason, and `court_case_details` each case's "
+            "number, type, amount and status, as printed, in one line; null where none. "
             "ADVERSE INDICATORS / RED FLAGS: return `adverse_indicators` as an array with ONE "
             "OBJECT PER flag found anywhere in the report, each with `type` (one of: Default, "
             "Write-off, Arrangement, Irregular status, Suspended account, Settlement, Deceased, "
@@ -1830,6 +1837,10 @@ EXTRACTION_PROMPTS = {
                      "`consolidated_peak_utilization_pct` and "
                      "`consolidated_current_utilization_pct` (same percentage-number "
                      "convention), never by averaging the per-product blocks. "
+                     "DIRECT DEBIT RETURNS: where the CMR prints returned direct debits, return "
+                     "`direct_debit_returns`, one object per line, with `instrument_type` "
+                     "('Direct Debit Return'), `reference_no`, `return_date`, `amount_aed` and "
+                     "`clearance_date` as printed; an empty array where none is printed. "
                      "PAST DUES: where the CMR prints past-due reference lines, return "
                      "`past_due_instances` as one object PER REFERENCE LINE with "
                      "`facility_type` (identified from the CMR reference number's "
@@ -2147,6 +2158,9 @@ EXTRACTION_PROMPTS = {
                  "payments are visible as WPS transfers (`wps_sighted` true/false) and if not, "
                  "the exchange house used; and whether recurring debits run in the review "
                  "period (`recurring_debits_present` true/false) with a short description. "
+                 "On a Perfios report, `fcu_indicators` lists the fraud-control (FCU) indicators "
+                 "it raises, with each one's count or amount as printed, in one line; null where "
+                 "the document has no such section. "
                  "Only return figures explicitly "
                  "shown or directly totalled from the statement; never estimate. Leave a "
                  "returns count or amount null when the pack does not report it - do NOT put "
@@ -3688,8 +3702,23 @@ async def la_workbook(input: dict) -> dict:
             have = str(moved.get("A153") or "").strip() or "Comment on Corporate Tax (if any):"
             moved["A153"] = have + "\n" + line
         values = {**values, "LA": moved}
+    # Rows past a table's last: numbered on from it in the section map, so they are
+    # numbered on from wherever this template has that row. Other sheets' tables stay.
+    overflow = {}
+    for t in input.get("overflow") or []:
+        if not isinstance(t, dict) or t.get("sheet") != "LA" or not t.get("rows"):
+            continue
+        a = "A%d" % int(t["r1"])
+        at = _la.translate_la_addr(a, layout) if layout and layout != _la.TEMPLATE_LAYOUT else a
+        if not at:
+            unmapped.append(a)
+            continue
+        r1 = int(re.sub(r"\D", "", at))
+        overflow.setdefault("LA", []).append(
+            {"r1": r1, "below": bool(t.get("below")),
+             "rows": {r1 + int(r) - int(t["r1"]): row for r, row in t["rows"].items()}})
     try:
-        out, report = _wb.fill_template(tpl_bytes, values, blank=blank,
+        out, report = _wb.fill_template(tpl_bytes, values, blank=blank, overflow=overflow,
                                         anchors=_la.LAYOUTS[layout or _la.TEMPLATE_LAYOUT]["anchors"],
                                         layout=layout or _la.TEMPLATE_LAYOUT,
                                         percent=percent, lists=lists,

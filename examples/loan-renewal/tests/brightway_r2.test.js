@@ -90,10 +90,11 @@ const names = ['Rel One LLC', 'Rel Two LLC', 'Rel Three LLC', 'Rel Four LLC', 'R
                'Rel Six LLC', 'Rel Seven LLC', 'Rel Eight LLC', 'Rel Nine LLC'];
 load({relatedPartyNames: names.join('; ')}, {'structure#part0': struct});
 for(let i = 0; i < 7; i++) assert.strictEqual(cell('related_party_details!A' + (298 + i)), names[i]);
-ctx.__ref = 'related_party_details!A304';
-const note = run(`(() => { const sec = LA_SECTIONS.find(x => x.k === 'related_party_details');
-  const c = secCells(sec).find(x => x.addr === 'A304'); return cellValue(sec, c).note || ''; })()`);
-assert.ok(/2 more related entities/.test(note) && /Rel Eight LLC; Rel Nine LLC/.test(note), note);
+// More than the template's seven rows: they run on, for the workbook to add rows.
+assert.strictEqual(cell('related_party_details!A305'), 'Rel Eight LLC');
+assert.strictEqual(cell('related_party_details!A306'), 'Rel Nine LLC');
+const rpOver = run(`laWorkbookValues().overflow.find(t => t.r1 === 304)`);
+assert.deepStrictEqual(Object.keys(rpOver.rows), ['305', '306']);
 // Seven or fewer: no note.
 load({relatedPartyNames: names.slice(0, 7).join('; ')}, {'structure#part0': struct});
 const note2 = run(`(() => { const sec = LA_SECTIONS.find(x => x.k === 'related_party_details');

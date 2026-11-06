@@ -104,3 +104,44 @@ assert.ok(run(`_condLock('additional_info_ntb!F280')`));
 run(`flow.edits['facility_snapshot!G25'] = {value: 5000000}; cvInvalidate();`);
 assert.ok(!run(`_condLock('additional_info_ntb!F280')`));
 console.log('uat_repeatable ok');
+
+// More rows than the template holds: on screen and sent as overflow, not over the next section.
+{
+  const many = ['ADAM', 'BASIL', 'CAREEM', 'DAWOOD', 'EHSAN', 'FARID', 'GHAZI', 'HAMZA', 'IDRIS', 'JAMAL', 'KHALID', 'LUTFI']
+    .map(n => ({name: n + ' WALKER', entity_name: 'BIG CO LLC', shareholding_pct: 100 / 12}));
+  load({borrowerName: 'BIG CO LLC'}, {'structure#part0': {customer_name: 'BIG CO LLC', _file: 's.xlsx', _party: 'borrower'},
+    'trade_licence#part0': {_file: 'tl.pdf', _fileId: 'tl', _party: 'borrower', partners: many}});
+  const out = run(`laWorkbookValues()`);
+  assert.ok(!out.values.LA['A85'], 'row 85 belongs to the next section');
+  const t = out.overflow.find(x => x.r1 === 84);
+  assert.ok(t && t.sheet === 'LA', JSON.stringify(out.overflow));
+  assert.strictEqual(Object.keys(t.rows).length, 12 - 8);
+  assert.ok(/LUTFI/i.test(t.rows['88'].A), JSON.stringify(t.rows));
+  // Fixed ladders stay fixed.
+  assert.strictEqual(run(`_secR1(LA_SECTIONS.find(s => s.k === 'group_exposure'))`), 43);
+}
+console.log('uat_repeatable rows ok');
+
+// Financial Highlights: the ladder is the borrower's; each co-borrower repeats it, then a group total.
+{
+  load({borrowerName: 'ALPHA CONTRACTING LLC', structure: 'joint', coBorrowerNames: 'ALPHA GENERAL TRADING LLC'}, {
+    'structure#part0': {customer_name: 'ALPHA CONTRACTING LLC', _file: 's.xlsx', _party: 'borrower'},
+    'corporate_tax#part0': {_file: 'ct25.pdf', _party: 'borrower', tax_period: 'Dec-2025', sales_aed: 2000000, net_profit_aed: 40000},
+    'corporate_tax#part1': {_file: 'co25.pdf', _party: 'coborrower', _subject: 'ALPHA GENERAL TRADING LLC', tax_period: 'Dec-2025', sales_aed: 1000000, net_profit_aed: 50000},
+  });
+  assert.strictEqual(cell('financial_highlights!B89'), 2000);
+  const out = run(`laWorkbookValues().overflow.find(t => t.r1 === 91)`);
+  assert.strictEqual(out.below, true);
+  const rows = Object.keys(out.rows).sort((a, b) => a - b).map(r => out.rows[r]);
+  assert.strictEqual(rows[0].A, 'Co-borrower: ALPHA GENERAL TRADING LLC');
+  assert.deepStrictEqual([rows[1].A, rows[1].B, rows[1].C], ["FYE'2025", 1000, 0.05]);
+  assert.strictEqual(rows[2].A, 'Group total (Borrower + Co-borrower)');
+  assert.deepStrictEqual([rows[3].B, rows[3].C], [3000, 0.03]);
+  // An added row's number is not the next section's cell: the 12M total still reads its own rows.
+  assert.ok(!run(`addrIndex()['B92'] && addrIndex()['B92'].sec.k === 'financial_highlights'`));
+  // A single borrower: nothing added.
+  load({borrowerName: 'ALPHA CONTRACTING LLC'}, {'structure#part0': {customer_name: 'ALPHA CONTRACTING LLC', _file: 's.xlsx', _party: 'borrower'},
+    'corporate_tax#part0': {_file: 'ct25.pdf', _party: 'borrower', tax_period: 'Dec-2025', sales_aed: 2000000, net_profit_aed: 40000}});
+  assert.ok(!run(`laWorkbookValues().overflow.find(t => t.r1 === 91)`));
+}
+console.log('uat_repeatable highlights ok');

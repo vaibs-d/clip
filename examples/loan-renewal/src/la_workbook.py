@@ -420,6 +420,120 @@ class Workbook(object):
         self._parts[part] = xml.encode('utf-8')
         return True
 
+    def insert_rows(self, sheet, inserts):
+        """Add blank rows to a sheet: inserts is [(after_row, count)], in the sheet's
+        current numbering. Every reference follows as Excel's own Insert would move it:
+        rows, merges, dropdowns, conditional formats, links, page breaks, this sheet's
+        formulas, other sheets' formulas that name it, and defined names. A new row
+        copies the row above it: its styles, its merges, and its formulas pointed at
+        itself. A range that ends below the insert grows, so a table's total keeps
+        summing every row. Stored results are dropped; the file recalculates on open."""
+        part = self._sheets.get(sheet)
+        inserts = sorted((a, c) for a, c in inserts if c > 0)
+        if not part or not inserts:
+            return
+        rowmap = row_map(inserts)
+        counts = dict(inserts)
+        fx = lambda t, here, rm=rowmap: shift_formula(t, sheet, here, rm)
+
+        def tagged(xml, here):
+            # Formula text in cells, dropdowns and conditional formats.
+            return re.sub(r'(<(f|formula|formula1|formula2)\b[^>]*>)([^<]*)(</\2>)',
+                          lambda m: m.group(1) + fx(m.group(3), here) + m.group(4), xml)
+
+        def span(ref, widen=True):
+            # One A1 range with its end pulled past rows added directly under it.
+            a, _, b = ref.partition(':')
+            ra, rb = _ONE.match(a), _ONE.match(b or a)
+            end = rowmap(int(rb.group(2))) + (counts.get(int(rb.group(2)), 0) if widen else 0)
+            start = rowmap(int(ra.group(2)))
+            first = ra.group(1) + str(start)
+            last = rb.group(1) + str(end)
+            return first if (not b and first == last) else first + ':' + last
+
+        xml = self._parts[part].decode('utf-8', 'replace')
+        # Merges first: those on a copied row are copied with it.
+        def merges(m):
+            refs = re.findall(r'<mergeCell ref="([^"]+)"\s*/>', m.group(0))
+            out = []
+            for ref in refs:
+                a, _, b = ref.partition(':')
+                ra, rb = _ONE.match(a), _ONE.match(b)
+                out.append(a[:len(ra.group(1))] + str(rowmap(int(ra.group(2)))) + ':'
+                           + b[:len(rb.group(1))] + str(rowmap(int(rb.group(2)))))
+                r = int(ra.group(2))
+                if r == int(rb.group(2)) and r in counts:
+                    for i in range(1, counts[r] + 1):
+                        n = rowmap(r) + i
+                        out.append(ra.group(1) + str(n) + ':' + rb.group(1) + str(n))
+            return ('<mergeCells count="%d">' % len(out)
+                    + ''.join('<mergeCell ref="%s"/>' % x for x in out) + '</mergeCells>')
+        xml = re.sub(r'<mergeCells\b[^>]*>.*?</mergeCells>', merges, xml, flags=re.S)
+        xml = re.sub(r'(<(?:dataValidation|conditionalFormatting)\b[^>]*?\bsqref=")([^"]+)(")',
+                     lambda m: m.group(1) + ' '.join(span(x) for x in m.group(2).split()) + m.group(3), xml)
+        xml = re.sub(r'(<hyperlink\b[^>]*?\bref=")([^"]+)(")',
+                     lambda m: m.group(1) + span(m.group(2), False) + m.group(3), xml)
+        xml = re.sub(r'(<selection\b[^>]*?\b(?:activeCell|sqref)=")([^"]+)(")',
+                     lambda m: m.group(1) + ' '.join(span(x, False) for x in m.group(2).split()) + m.group(3), xml)
+        xml = re.sub(r'(<dimension ref=")([^"]+)(")',
+                     lambda m: m.group(1) + span(m.group(2), False) + m.group(3), xml)
+        xml = re.sub(r'(<brk\b[^>]*?\bid=")(\d+)(")',
+                     lambda m: m.group(1) + str(rowmap(int(m.group(2)))) + m.group(3), xml)
+        # Dropdowns and conditional formats; cell formulas are moved with their rows.
+        xml = re.sub(r'(<(formula|formula1|formula2)\b[^>]*>)([^<]*)(</\2>)',
+                     lambda m: m.group(1) + fx(m.group(3), True) + m.group(4), xml)
+
+        def moved(attrs, inner, old, new, rm):
+            attrs = re.sub(r'\br="\d+"', 'r="%d"' % new, attrs, count=1)
+            attrs = re.sub(r'\s+spans="[^"]*"', '', attrs)
+            if inner is None:
+                return '<row%s/>' % attrs
+            def cell(m):
+                ca = re.sub(r'\br="([A-Z]+)\d+"', lambda c: 'r="%s%d"' % (c.group(1), new), m.group(1), count=1)
+                ci = m.group(2)
+                if ci is None:
+                    return '<c%s/>' % ca
+                f = re.search(r'<f\b[^>]*>[^<]*</f>|<f\b[^>]*/>', ci)
+                if f:
+                    ft = re.sub(r'>([^<]*)</f>', lambda t: '>' + fx(t.group(1), True, rm) + '</f>', f.group(0))
+                    ca = re.sub(r'\s+t="[^"]*"', '', ca)
+                    return '<c%s>%s</c>' % (ca, ft)
+                return '<c%s>%s</c>' % (ca, ci)
+            return '<row%s>%s</row>' % (attrs, re.sub(r'<c\b([^>]*?)(?:/>|>(.*?)</c>)', cell, inner, flags=re.S))
+
+        def blank_copy(attrs, inner, old, new):
+            def only_style(m):
+                if m.group(2) and '<f' in m.group(2):
+                    return m.group(0)
+                return '<c%s/>' % re.sub(r'\s+t="[^"]*"', '', m.group(1))
+            kept = re.sub(r'<c\b([^>]*?)(?:/>|>(.*?)</c>)', only_style, inner or '', flags=re.S)
+            rm = lambda r: new if r == old else rowmap(r)
+            return moved(attrs, kept, old, new, rm)
+
+        out, pos = [], 0
+        for m in re.finditer(r'<row\b([^>]*?)(?:/>|>(.*?)</row>)', xml, re.S):
+            rn = re.search(r'\br="(\d+)"', m.group(1))
+            if not rn:
+                continue
+            old = int(rn.group(1))
+            out.append(xml[pos:m.start()])
+            pos = m.end()
+            new = rowmap(old)
+            out.append(moved(m.group(1), m.group(2), old, new, rowmap))
+            for i in range(1, counts.get(old, 0) + 1):
+                out.append(blank_copy(m.group(1), m.group(2), old, new + i))
+        out.append(xml[pos:])
+        self._parts[part] = ''.join(out).encode('utf-8')
+        # The other sheets' formulas, and the workbook's defined names.
+        for name, other in self._sheets.items():
+            if other != part:
+                self._parts[other] = tagged(self._parts[other].decode('utf-8', 'replace'), False).encode('utf-8')
+        wb = 'xl/workbook.xml'
+        self._merge_cache = {}
+        self._parts[wb] = re.sub(r'(<definedName\b[^>]*>)([^<]*)(</definedName>)',
+                                 lambda m: m.group(1) + fx(m.group(2), False) + m.group(3),
+                                 self._parts[wb].decode('utf-8', 'replace')).encode('utf-8')
+
     def _fill_sheet(self, part, cells, allow_formula, grow=False):
         xml = self._parts[part].decode('utf-8', 'replace')
         swallowed = self._merges(part)
@@ -751,6 +865,39 @@ class Workbook(object):
         return buf.getvalue()
 
 
+_REF = re.compile(r"(?<![A-Za-z0-9_.$'!])((?:'(?:[^']|'')+'|[A-Za-z_][A-Za-z0-9_.]*)!)?"
+                  r"(\$?[A-Z]{1,3}\$?[0-9]+)(:\$?[A-Z]{1,3}\$?[0-9]+)?(?![A-Za-z0-9_(!.])")
+_ONE = re.compile(r'^(\$?[A-Z]{1,3}\$?)([0-9]+)$')
+
+
+def _map_cell(ref, rowmap):
+    m = _ONE.match(ref)
+    return m.group(1) + str(rowmap(int(m.group(2))))
+
+
+def shift_formula(text, target, here, rowmap):
+    """A formula's references to sheet `target` after its rows moved. `here` says
+    whether an unqualified reference means that sheet. String literals are left
+    alone, and so is anything naming another sheet."""
+    def one(m):
+        pre = m.group(1)
+        if pre:
+            if pre[:-1].strip("'").replace("''", "'") != target:
+                return m.group(0)
+        elif not here:
+            return m.group(0)
+        tail = ':' + _map_cell(m.group(3)[1:], rowmap) if m.group(3) else ''
+        return (pre or '') + _map_cell(m.group(2), rowmap) + tail
+    parts = re.split(r'("(?:[^"]|"")*")', text)
+    return ''.join(p if i % 2 else _REF.sub(one, p) for i, p in enumerate(parts))
+
+
+def row_map(inserts):
+    """Where an old row lands once `count` rows are added after each `after`."""
+    ins = sorted(inserts)
+    return lambda r: r + sum(c for a, c in ins if r > a)
+
+
 def _fmt_num(n):
     """Shortest faithful decimal. Excel stores 26 not 26.0, and a whole number
     written with a trailing .0 shows up in a text-formatted cell as '26.0'."""
@@ -779,7 +926,7 @@ class LayoutMismatch(ValueError):
 def fill_template(template_bytes, values, allow_overwrite_formula=False,
                   highlight=True, blank=None, anchors=None, layout=None,
                   percent=None, lists=None, grow_sheets=None, list_columns=None,
-                  overwrite=None):
+                  overwrite=None, overflow=None):
     """One-shot: template bytes plus {sheet: {addr: value}} -> (bytes, report).
     highlight paints every cell this writer fills so the reviewer can see what
     was populated versus what the template already carried. blank names cells
@@ -789,7 +936,12 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
     the template already has. A lists entry may instead be a formula string; any
     {name} in it is replaced by the range list_columns stored for that name
     (list_columns: {name: (sheet, column, [items])}). A formula naming a column
-    that could not be stored is skipped, never written half-resolved."""
+    that could not be stored is skipped, never written half-resolved.
+    overflow adds rows to tables that hold more than the template has room for:
+    {sheet: [{'r1': last template row, 'rows': {extra row number: {col: value}}}]},
+    the extra rows numbered on from r1. They go in above r1, so the table's total
+    keeps its range, or under it with 'below': True where r1 is a labelled row that
+    must stay in place; everything else in these arguments is moved to match."""
     wb = Workbook(template_bytes)
     # Layout first. A template from another LA release accepts every write and
     # puts each value in the wrong row, so nothing is written unless every anchor
@@ -798,6 +950,44 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
         bad = wb.check_layout(anchors)
         if bad:
             raise LayoutMismatch(bad, layout)
+    grown = {}
+    for sheet, tables in (overflow or {}).items():
+        if sheet not in wb.sheet_names():
+            continue
+        tables = [t for t in tables if t.get('rows')]
+        ins = [(t['r1'] if t.get('below') else t['r1'] - 1, max(int(r) for r in t['rows']) - t['r1'])
+               for t in tables]
+        if not ins:
+            continue
+        wb.insert_rows(sheet, ins)
+        move = row_map(ins)
+        lasts = {t['r1']: t for t in tables if not t.get('below')}
+
+        def place(addr, move=move, lasts=lasts):
+            # A table's rows run on contiguously: its old last row is the first new one.
+            col, row = split_addr(addr)
+            return '%s%d' % (col, move(row - 1) + 1 if row in lasts else move(row))
+        vals = {place(a): v for a, v in ((values or {}).get(sheet) or {}).items()}
+        pct = set((percent or {}).get(sheet) or ())
+        new_pct = {place(a) for a in pct}
+        for t in tables:
+            base = move(t['r1']) if t.get('below') else move(t['r1'] - 1) + 1
+            for r, row in t['rows'].items():
+                at = base + int(r) - t['r1']
+                for col, v in row.items():
+                    vals['%s%d' % (col, at)] = v
+                    if '%s%d' % (col, t['r1']) in pct:
+                        new_pct.add('%s%d' % (col, at))
+        values = {**values, sheet: vals}
+        if percent and sheet in percent:
+            percent = {**percent, sheet: sorted(new_pct)}
+        if blank and sheet in blank:
+            blank = {**blank, sheet: [place(a) for a in blank[sheet]]}
+        if overwrite and sheet in overwrite:
+            overwrite = {**overwrite, sheet: [place(a) for a in overwrite[sheet] if a]}
+        if lists and sheet in lists:
+            lists = {**lists, sheet: {place(a): v for a, v in lists[sheet].items()}}
+        grown[sheet] = sum(c for _, c in ins)
     if blank:
         pruned = {}
         for sheet, addrs in blank.items():
@@ -810,6 +1000,7 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
     rep = wb.fill(values, allow_overwrite_formula=allow_overwrite_formula, overwrite=overwrite,
                   highlight=highlight, percent=percent, grow_sheets=grow_sheets)
     rep['blanked'] = cleared
+    rep['rowsAdded'] = grown
     ranges = {}
     for name, (lsheet, lcol, litems) in (list_columns or {}).items():
         rng = wb.add_list_column(lsheet, lcol, litems)
