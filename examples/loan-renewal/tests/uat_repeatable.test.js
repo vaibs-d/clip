@@ -305,3 +305,38 @@ for(const s of ['ALPHA CONTRACTING L. L. C', 'ALPHA CONTRACTING L.L.C.', 'ALPHA 
   assert.ok(!cell('profile!A61'), cell('profile!A61'));
 }
 console.log('uat_repeatable one party ok');
+
+// Total O/s: a printed total that is only the auto loans gives way to the working capital
+// and term lines, even when the read left each auto loan's own balance out.
+{
+  const cer = (acc, loans, total) => ({cif: '1234567', customer_name: 'NOVA LLC', _file: 'c.pdf', _party: 'borrower',
+    accounts: acc, loans, total_outstanding_aed: total});
+  const auto = os => ({product: 'AUTO CREDIT APPROVED', amount_aed: 78930, outstanding_aed: os});
+  const twc = {account_type: 'TRADEFINANCE', facility_type: 'SHORT TERM LOAN AGAINST INVOICE', outstanding_aed: -331929.77};
+  const it = {borrowerName: 'NOVA LLC'}, st = {'structure#part0': {customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower'}};
+  const g29 = bank => { load(it, {...st, ...bank}); run(`state.cif = '1234567'; if(typeof cvInvalidate === 'function') cvInvalidate();`); return cell('facility_snapshot!G29'); };
+  assert.strictEqual(g29({'bank_exposure#part0': cer([], [auto(null), auto(null)], 100626.8), 'bank_exposure#part1': cer([twc], [auto(52792.94)], null)}), 331929.77);
+  assert.strictEqual(g29({'bank_exposure#part0': cer([], [auto(50313.4), auto(50313.4)], 100626.8), 'bank_exposure#part1': cer([twc], [], null)}), 331929.77);
+  // A total with more behind it than the auto loans stands.
+  assert.strictEqual(g29({'bank_exposure#part0': cer([], [auto(50000)], 500000), 'bank_exposure#part1': cer([twc], [], null)}), 500000);
+  // A report listing a working capital line of its own keeps its printed total.
+  assert.strictEqual(g29({'bank_exposure#part0': cer([twc], [auto(null)], 400000)}), 400000);
+}
+console.log('uat_repeatable total os ok');
+
+// A return the CMR calls a direct debit is one, whatever the summary sheet lists it as.
+{
+  const bs = rows => ({_file: 'analysis.xlsx', inward_return_detail: rows});
+  load({borrowerName: 'NOVA LLC'}, {'structure#part0': {customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower'},
+    'bank_statement#part0': bs([{instrument_type: 'Cheque', return_date: '2025-12-05', amount_aed: 2300},
+                                {instrument_type: 'Cheque', return_date: '2026-08-01', amount_aed: 33600},
+                                {instrument_type: 'Cheque', return_date: '2026-03-01', amount_aed: 900, cheque_number: '000123'}]),
+    'bank_exposure#part0': {_file: 'CMR.pdf', direct_debit_returns: [{instrument_type: 'Direct Debit Return', amount_aed: 2300},
+                                                                     {instrument_type: 'Direct Debit Return', amount_aed: 900}]}});
+  const rows = {};
+  for(const r of [132, 133, 134]) rows[cell('inward_return_detail!D' + r)] = cell('inward_return_detail!A' + r);
+  assert.strictEqual(rows[2300], 'Direct Debit Return');
+  assert.strictEqual(rows[33600], 'Cheque');
+  assert.strictEqual(rows[900], 'Cheque');
+}
+console.log('uat_repeatable direct debit ok');

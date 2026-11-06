@@ -15385,6 +15385,19 @@ function _tabRowsRaw(tab, ex){
   // file the count in the conduct table comes from, so its list is the one that matches.
   if(tab.returnRows && Array.isArray(arr)){
     const amt = x => Math.round(parseFloat(String(x && x.amount_aed).replace(/,/g, '')) || 0);
+    // A return the CMR or a statement prints as a direct debit is one, though a summary
+    // sheet lists it among the cheques (UAT 6 Nov, Nuwan A132). A numbered cheque stays one.
+    {
+      const raw = (state && state.rawExtractions) || {}, dd = {};
+      const isDd = x => x && /direct\s*debit/i.test(String(x.instrument_type || ''));
+      for(const k of Object.keys(raw).sort((a, b) => /^(cmr|bank_exposure)/.test(b) - /^(cmr|bank_exposure)/.test(a))){
+        const p = raw[k] || {};
+        for(const x of [].concat(p.direct_debit_returns || [], p.inward_return_detail || []))
+          if(isDd(x) && amt(x) && !dd[amt(x)]) dd[amt(x)] = x.instrument_type;
+      }
+      arr = arr.map(x => (x && typeof x === 'object' && !x.cheque_number && !isDd(x) && dd[amt(x)])
+        ? Object.assign({}, x, {instrument_type: dd[amt(x)]}) : x);
+    }
     const sas = arr.filter(x => x && /(^|[^a-z])sas([^a-z]|$)/i.test(String(x._file || '')));
     const rows = sas.length ? sas : arr;
     const seen = new Set(), numbered = new Set(rows.filter(x => x && x.cheque_number).map(amt));
@@ -18519,7 +18532,17 @@ function _knownFact(sec, cell){
           const p = raw[k] || {};
           if(k.split('#part')[0] !== 'bank_exposure' || parseFloat(p.total_outstanding_aed) !== printed) return false;
           const loans = (Array.isArray(p.loans) ? p.loans : []).filter(l => l && /auto|vehicle|card/i.test(String(l.product || '')));
-          return loans.length && Math.abs(loans.reduce((s, l) => s + Math.abs(parseFloat(l.outstanding_aed) || 0), 0) - printed) < 1;
+          if(!loans.length) return false;
+          // A read can leave the loans' own balances out (UAT 6 Nov, Tecbuild: the total
+          // printed but each auto loan blank). A report listing nothing else with a
+          // balance still has only those loans behind its total.
+          const os = x => parseFloat(String(x && x.outstanding_aed).replace(/,/g, ''));
+          if(loans.some(l => !isFinite(os(l))))
+            return !(Array.isArray(p.loans) ? p.loans : []).concat(Array.isArray(p.accounts) ? p.accounts : []).some(a => {
+              const label = String((a && (a.facility_type || a.product || a.account_type)) || '');
+              return isFinite(os(a)) && os(a) && !/auto|vehicle|credit\s*card|\bcard\b|current\s*account|charge/i.test(label);
+            });
+          return Math.abs(loans.reduce((s, l) => s + Math.abs(os(l) || 0), 0) - printed) < 1;
         });
         if(!onlyRetail) return null;
       }
