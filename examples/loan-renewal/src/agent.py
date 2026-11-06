@@ -5961,20 +5961,6 @@ async def handle_classify_commit(ctx, event):
             if _attach_file(case, dt, file_id):
                 attached += 1
                 fresh.add(file_id)
-        # Last year's approval email carries last year's LA workbook as an
-        # attachment (bank, 23 Oct). Whatever the email was typed as, the file is
-        # also read as the prior-year LA when such a workbook is inside it.
-        fl = str(file_name or "").lower()
-        if fl.endswith((".msg", ".xlsx", ".xlsm")) and doc_type not in ("la_prior", "reference_report"):
-            try:
-                content = await ctx.files.read(file_id)
-                blob = content.get("bytes") if isinstance(content, dict) else content
-                if blob and _prior_la_from_file(blob, file_name):
-                    if _attach_file(case, "la_prior", file_id):
-                        attached += 1
-                        fresh.add(file_id)
-            except Exception:
-                pass
     result = await _finalize_case(ctx, cif, case, fresh_ids=fresh)
     result["attached"] = attached
     return result
@@ -9221,12 +9207,10 @@ def read_prior_la_workbook(blob):
     """Last year's LA from its workbook bytes, or None when the workbook is not an
     LA. Returns the la_prior extraction shape plus `shareholders`,
     `group_exposure`, `financial_projections` and an `_evidence` locator per field."""
-    try:
-        import io
-        import openpyxl
-        wb = openpyxl.load_workbook(io.BytesIO(blob), data_only=True, read_only=False,
-                                    keep_vba=False)
-    except Exception:
+    # _xl_open, not openpyxl directly: the runtime image has no openpyxl, so this
+    # reader returned None on every live workbook and the model read them instead.
+    wb = _xl_open(blob)
+    if wb is None:
         return None
     ws = None
     for name in _PRIOR_LA_SHEETS:
@@ -9247,8 +9231,7 @@ def read_prior_la_workbook(blob):
     sheet = ws.title
 
     def addr(r, c):
-        from openpyxl.utils import get_column_letter
-        return f"{sheet}!{get_column_letter(c)}{r}"
+        return f"{sheet}!{_xl_col_letter(c)}{r}"
 
     def find(pat, r0=1, r1=10 ** 6):
         rx = re.compile(pat, re.I)
@@ -10046,6 +10029,46 @@ def _is_current_cycle_la(prior):
     return d.isdigit() and int(d) >= datetime.now(timezone.utc).year
 
 
+_PRIOR_EXACT_FIELDS = ("approved_total_aed", "approved_security_aed", "approved_clean_exposure_aed",
+                       "current_expiry_date")
+
+
+def _prior_exact_figures(blob, file_name, cif):
+    """Last year's facility figures as the prior LA workbook's cells print them, with the
+    sheet they came from. None when the workbook has no layout we can read them from."""
+    if not str(file_name or "").lower().endswith((".msg", ".xlsx", ".xlsm")):
+        return None
+    # A workbook this cannot follow keeps the model's read; it must not fail the unit.
+    try:
+        found = _prior_la_from_file(blob, file_name)
+        got, sheet = (found[1], found[1].get("_sheet")) if found else (read_portfolio_la(blob, cif), "Portfolio")
+    except Exception:
+        return None
+    if not got:
+        return None
+    figures = {k: got[k] for k in _PRIOR_EXACT_FIELDS if got.get(k) is not None}
+    if not figures:
+        return None
+    ev = got.get("_evidence") or {}
+    return {"sheet": sheet, "figures": figures, "evidence": {k: ev[k] for k in figures if k in ev}}
+
+
+def _overlay_prior_exact(data, exact, sheets):
+    """The exact figures over the model's read of one part of the prior LA. A workbook is
+    read in many parts and a part can misread them (UAT 6 Nov, Tecbuild: 1,000,000 security
+    and 1,000,000 clean against 500,000 and 1,500,000 printed, adding up to the same
+    total, so nothing could tell them apart). The part holding the sheet takes them all;
+    any other part only has what it read replaced. Everything else stays the model's."""
+    if not exact:
+        return
+    own = not sheets or exact["sheet"] in sheets
+    for k, v in exact["figures"].items():
+        if own or data.get(k) is not None:
+            data[k] = v
+            if k in exact["evidence"]:
+                data["_evidence"] = {**(data.get("_evidence") or {}), k: exact["evidence"][k]}
+
+
 async def _save_reference_prior(ctx, p, pages, prior):
     """A reference report's reading as the prior LA, in the part slot of the same number.
     Prior LA units number their parts from 0 too, and whichever finished last held the
@@ -10076,20 +10099,6 @@ async def _extract_unit_impl(ctx, job):
     # report unchanged.
     raw = await ctx.files.as_document(p["fileId"])
     pages = f"p{p['pages'][0]}-{p['pages'][1]}"
-    # Last year's LA as a workbook - on its own or attached to last year's approval
-    # email - is read cell by cell, exactly, with no model call.
-    if p["docType"] == "la_prior" and raw.get("bytes"):
-        found = _prior_la_from_file(raw["bytes"], p.get("fileName") or raw.get("name") or "")
-        if found:
-            att, prior = found
-            src = p.get("fileName") or ""
-            label = src if att == src else f"{src} / {str(att).split('/')[-1].strip()}"
-            await ctx.tools.call("case.save_extraction",
-                                 {"caseId": p["caseId"], "docType": f"la_prior#part{p['part']}",
-                                  "data": {"_pages": f"sheet {prior.get('_sheet', 'LA')}", "_file": label,
-                                           "_fileId": p.get("fileId"), "_page0": 1, **prior}})
-            return {"docType": "la_prior", "part": p["part"], "pages": pages,
-                    "extracted": len([k for k in prior if not k.startswith('_')]), "workbook": True}
     # The same bytes asked the same question answer as they did before: a re-run of
     # a pack gives the same LA, and costs no model calls (see _read_memo_key).
     memo_key = None
@@ -10502,6 +10511,10 @@ async def _extract_unit_impl(ctx, job):
                 data["previous_la_reference_no"] = was
             data.update(pf)
             data["_evidence"] = {**(data.get("_evidence") or {}), **pev}
+    # Last year's facility figures, from the workbook's own cells on every part of it.
+    if p["docType"] == "la_prior" and raw.get("bytes"):
+        _overlay_prior_exact(data, _prior_exact_figures(raw["bytes"], p.get("fileName") or raw.get("name") or "",
+                                                        p.get("cif")), p.get("sheets"))
     # A Perfios or SAS workbook's own figures for the Account Performance Summary,
     # read once per workbook: on the unit holding its Analysis / Summary sheet, or
     # on the single unit of a legacy .xls (see read_account_performance).

@@ -28,7 +28,7 @@ def _agent(*names):
     return ns
 
 
-A = _agent("_pla_txt", "_pla_num", "_pla_date", "_PRIOR_LA_SHEETS", "read_prior_la_workbook",
+A = _agent("_pla_txt", "_pla_num", "_pla_date", "_PRIOR_LA_SHEETS", "read_prior_la_workbook", "_xl_open",
            "_XlCell", "_XlSheet", "_XlBook", "_xl_col_letter")
 
 

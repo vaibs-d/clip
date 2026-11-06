@@ -70,8 +70,8 @@ def _prior_la():
 
 def test_prior_la_reader_returns_a_row_per_party():
     _fake_openpyxl(_prior_la())
-    ns = _agent_funcs("read_prior_la_workbook", "_pla_txt", "_pla_num", "_pla_date")
-    out = ns["read_prior_la_workbook"](b"")
+    ns = _agent_funcs("read_prior_la_workbook", "_pla_txt", "_pla_num", "_pla_date", "_xl_open", "_xl_col_letter")
+    out = ns["read_prior_la_workbook"](b"PK")
     rows = out["party_profiles"]
     assert [r["name"] for r in rows] == ["ALPHA TRADING LLC", "BETA MOTORS FZCO"]
     co = rows[1]

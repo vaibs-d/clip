@@ -30,7 +30,7 @@ def _agent(*names):
 
 
 A = _agent("_pla_txt", "_pla_num", "_pla_date", "_pla_day", "_is_current_cycle_la",
-           "_fix_la_prior_cbrb", "_PRIOR_LA_SHEETS", "read_prior_la_workbook",
+           "_fix_la_prior_cbrb", "_PRIOR_LA_SHEETS", "read_prior_la_workbook", "_xl_open",
            "_XlCell", "_XlSheet", "_XlBook", "_xl_col_letter")
 
 
