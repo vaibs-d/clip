@@ -10057,7 +10057,7 @@ async def _extract_unit_impl(ctx, job):
     # The same bytes asked the same question answer as they did before: a re-run of
     # a pack gives the same LA, and costs no model calls (see _read_memo_key).
     memo_key = None
-    if raw.get("bytes") and p["docType"] != "reference_report" and not _is_custom_doc_type(p["docType"]):
+    if raw.get("bytes") and not _is_custom_doc_type(p["docType"]):
         memo_key = _read_memo_key("extract", raw["bytes"], docType=p["docType"], pages=p["pages"],
                                   sheets=p.get("sheets"), rows=p.get("rows"),
                                   party=p.get("party"),
@@ -10065,6 +10065,18 @@ async def _extract_unit_impl(ctx, job):
                                   subject=" ".join(_ent_tokens(p.get("subject"))),
                                   fileName=p.get("fileName"))
         hit = None if p.get("fresh") else _memo_get(memo_key)
+        # A reference report is read twice, and its second reading is the prior LA.
+        if hit and p["docType"] == "reference_report" and isinstance(hit.get("data"), dict):
+            await ctx.tools.call("case.save_extraction",
+                                 {"caseId": p["caseId"], "docType": f"la_prior#part{p['part']}",
+                                  "data": {"_pages": hit.get("pages") or pages, "_file": p.get("fileName"),
+                                           "_fileId": p.get("fileId"), "_page0": p["pages"][0],
+                                           **(hit.get("prior") or {})}})
+            await ctx.tools.call("case.save_extraction",
+                                 {"caseId": p["caseId"], "docType": "reference_report",
+                                  "part": p["part"], "data": hit["data"]})
+            return {"docType": p["docType"], "part": p["part"], "pages": hit.get("pages") or pages,
+                    "extracted": len(hit["data"]), "memo": True}
         if hit and isinstance(hit.get("data"), dict):
             await ctx.tools.call("case.save_extraction",
                                  {"caseId": p["caseId"],
@@ -10335,6 +10347,7 @@ async def _extract_unit_impl(ctx, job):
             input={"docType": "la_prior", "pages": pages}, documents=docs,
             schema=EXTRACTION_SCHEMAS["la_prior"],
         )
+        reference_prior = prior.json
         await ctx.tools.call("case.save_extraction",
                              {"caseId": p["caseId"],
                               "docType": f"la_prior#part{p['part']}",
@@ -10473,7 +10486,8 @@ async def _extract_unit_impl(ctx, job):
             data["_account_performance"] = ap
     note = "; ".join(n for n in (scan_note, gate_note) if n)
     if memo_key:
-        _memo_put(memo_key, {"data": data, "note": note, "pages": pages})
+        _memo_put(memo_key, {"data": data, "note": note, "pages": pages,
+                             **({"prior": reference_prior} if p["docType"] == "reference_report" else {})})
     await ctx.tools.call("case.save_extraction",
                          {"caseId": p["caseId"],
                           "docType": f"{p['docType']}#part{p['part']}",

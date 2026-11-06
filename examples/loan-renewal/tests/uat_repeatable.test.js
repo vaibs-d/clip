@@ -269,3 +269,12 @@ console.log('uat_repeatable approved ok');
   assert.strictEqual(cell('facility_snapshot!B25'), 500000);
 }
 console.log('uat_repeatable prior parts ok');
+
+// A real run's FCU indicators reach A128 under its label; a status of No Records Found leaves the ENC lines to speak.
+load({borrowerName: 'NOVA LLC'}, {'structure#part0': {customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower'},
+  'bank_statement#part0': {_file: 'PERFIOS.xlsx', fcu_indicators: 'Interest Credit Transactions - Y, count 12'},
+  'screening#part0': {_file: 's.docx', rb5_checks_status: 'No Records Found', parties: []},
+  'cbrb#part0': {_file: 'CBRB Checks(2026_10_09_20_16_31)(ENC1786961729751.pdf).pdf', subject_name: 'SARA ONE', ofac_status_description: 'Pending', ofac_match_details: 'OFAC: S ONE'}});
+assert.strictEqual(cell('banking_conduct_comments!A128'), 'Comment - Perfios related_FCU Indicators: Interest Credit Transactions - Y, count 12');
+assert.ok(/SARA ONE - ENC match found \(status Pending\): OFAC: S ONE/.test(cell('pre_screening!C236')), cell('pre_screening!C236'));
+console.log('uat_repeatable real run ok');

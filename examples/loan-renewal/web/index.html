@@ -17965,6 +17965,19 @@ function _knownFact(sec, cell){
               cite: _cite('vat_returns', 'quarters'),
               note: 'Co-borrower VAT sales (the bank\'s sales definition, as for column F) quarter by quarter from its own returns; the block above is the borrower\'s.'};
   }
+  // The FCU comment keeps the template's label, with what Perfios raised after it.
+  if(key === 'banking_conduct_comments!A128'){
+    const raw = (state && state.rawExtractions) || {};
+    const said = [];
+    for(const k of Object.keys(raw)){
+      if(k.split('#part')[0] !== 'bank_statement') continue;
+      const t = String((raw[k] || {}).fcu_indicators || '').trim();
+      if(t && !said.includes(t)) said.push(t);
+    }
+    if(said.length)
+      return {v: KNOWN_STATIC[key] + ' ' + said.join('; '), from: 'bank_statement', field: 'fcu_indicators',
+              note: 'FCU indicators as the Perfios report prints them. For the RM to comment on.'};
+  }
   if(KNOWN_STATIC[key] != null)
     return {v: KNOWN_STATIC[key], from: 'formula', field: 'template.static'};
   // Structure Proposed Limit #: the limit number the structure sheet prints
@@ -18249,7 +18262,8 @@ function _knownFact(sec, cell){
       // A checklist's bare YES / NA says the check was run, not what it found (UAT 3 Nov,
       // Mustufa 7): the ENC screens below state the finding.
       if(ps.some(p => p && p.rb5_exp != null && String(p.rb5_exp).trim() && !/^(yes|no|na|n\/a|done)$/i.test(String(p.rb5_exp).trim()))
-         || (scr.rb5_checks_status != null && String(scr.rb5_checks_status).trim())) return null;
+         || (scr.rb5_checks_status != null && String(scr.rb5_checks_status).trim()
+             && !/^(no\s*records?(\s*found)?|yes|no|na|n\/a|done)$/i.test(String(scr.rb5_checks_status).trim()))) return null;
       const raw = (state && state.rawExtractions) || {};
       const rows = [], seen = new Set();
       let dk = '', date = '', cite = null;
@@ -18530,19 +18544,6 @@ function _knownFact(sec, cell){
       }
       if(!lines.length) return null;
       return {v: lines.join('\n'), from: 'bank_exposure', field: 'loans[].agreement_number', note: 'Auto loan agreements and card accounts on the CMR and exposure reports.'};
-    }
-    // The label stays, as the template prints it, with what Perfios raised after it.
-    case 'banking_conduct_comments!A128': {
-      const raw = (state && state.rawExtractions) || {};
-      const said = [];
-      for(const k of Object.keys(raw)){
-        if(k.split('#part')[0] !== 'bank_statement') continue;
-        const t = String((raw[k] || {}).fcu_indicators || '').trim();
-        if(t && !said.includes(t)) said.push(t);
-      }
-      if(!said.length) return null;
-      return {v: 'Comment - Perfios related_FCU Indicators: ' + said.join('; '), from: 'bank_statement', field: 'fcu_indicators',
-              note: 'FCU indicators as the Perfios report prints them. For the RM to comment on.'};
     }
     case 'corporate_tax!A144': case 'corporate_tax_coborrower!A154': {
       const c = ((state && state.citations) || {})[sec.k + '.sales_aed'];
