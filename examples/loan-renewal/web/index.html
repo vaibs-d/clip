@@ -18172,6 +18172,10 @@ function _knownFact(sec, cell){
               cite: r.cite || _cite('bank_exposure', r.field), note: r.note};
     }
   }
+  if(sec.k === 'group_exposure' && row >= 34 && row <= 43 && ['D','H','J','K','L'].indexOf(col) >= 0){
+    const s = _groupRowSum(sec, cell);
+    if(s) return s;
+  }
   if(sec.k === 'group_exposure' && row >= 36 && row <= 43
       && ['D','H','J','K','L'].indexOf(col) >= 0)
     return {v:0, from:'formula', field:'template.default_zero'};
@@ -19703,6 +19707,22 @@ function _rowActive(sec, row){
     if(cv.v != null && cv.v !== '') return true;
   }
   return false;
+}
+// A Group Exposure row's own formula as Excel works it: a blank input counts as 0, so an
+// auto loan with nothing in the related columns still reaches the totals. Left at 0 here,
+// the screen read Group Exposure 2,000 where the download calculates 2,306 (UAT 6 Nov,
+// Tecbuild). Null when the row holds nothing, which keeps its assumed zero.
+function _groupRowSum(sec, cell){
+  const refs = String(cell.it.fx || '').match(/[A-Z](?=\{row\})/g) || [];
+  let sum = 0, any = false;
+  for(const col of refs){
+    const c = secCells(sec).find(x => x.addr === col + cell.row);
+    const n = c ? parseFloat(String((cellValue(sec, c) || {}).v).replace(/,/g, '')) : NaN;
+    if(isFinite(n) && n){ sum += n; any = true; }
+  }
+  if(!any) return null;
+  const fx = cell.it.fx.replace(/\{row\}/g, cell.row);
+  return {v: Math.round(sum * 1e6) / 1e6, from: 'formula', derived: true, note: cell.it.n, inputs: [], fx, field: 'formula'};
 }
 // Evaluate a derive cell's own template formula from grounded inputs. Returns the
 // same shape as an extracted value (with from:'formula' and the inputs that fed it)
