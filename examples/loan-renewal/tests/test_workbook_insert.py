@@ -97,3 +97,26 @@ def test_overflow_below_keeps_the_labelled_row():
                               overflow={"LA": [{"r1": 90, "below": True, "rows": {91: {"A": "Co"}, 92: {"A": "Total"}}}]})
     la = _load(out)["LA"]
     assert [la["A90"].value, la["A91"].value, la["A92"].value] == ["YTD", "Co", "Total"]
+
+
+def test_two_tables_and_a_row_under_a_total():
+    try:
+        import openpyxl  # noqa
+    except ImportError:
+        return
+    raw = open(TPL, "rb").read()
+    out, rep = wb.fill_template(raw, {"LA": {"A125": "last"}}, overflow={"LA": [
+        {"r1": 125, "rows": {126: {"A": "extra"}}},
+        {"r1": 126, "below": True, "plain": True, "rows": {127: {"A": "PY figures", "B": 5}}}]})
+    la = _load(out)["LA"]
+    assert rep["rowsAdded"] == {"LA": 2}
+    assert la["A125"].value == "last" and la["A126"].value == "extra"
+    assert la["A128"].value == "PY figures" and la["B128"].value == 5
+    assert la["C128"].value is None
+    assert la["B127"].value == "=SUM(B111:B126)"
+
+
+def test_nil_on_an_added_row():
+    import sme_la as L
+    assert L.nil_totals_of_row({"D": "Nil", "E": "Nil", "F": "Nil", "G": "Nil"}) == {"H": "Nil", "I": "Nil"}
+    assert L.nil_totals_of_row({"D": 100, "F": "Nil", "E": 5, "G": 6}) == {"H": 100}

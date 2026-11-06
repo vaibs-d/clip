@@ -200,3 +200,23 @@ assert.strictEqual(cell('header!B21'), 'No');
 assert.strictEqual(cell('header!E21'), 'Yes');
 assert.strictEqual(cell('header!H21'), 'No');
 console.log('uat_repeatable party names ok');
+
+// Names read back on themselves, the KYC summary's one line per person, the 6-month PY row, fee rows.
+assert.strictEqual(run(`_cleanPersonName('Gobgaaw Abdul Bodiig Gigah Abdul Bodiig Gigah')`), 'Gobgaaw Abdul Bodiig Gigah');
+assert.strictEqual(run(`_cleanPersonName('Mohammed Ahmed Mohammed Ali')`), 'Mohammed Ahmed Mohammed Ali');
+{
+  const ppl = run(`JSON.stringify(_kycPeople([{name: 'PUTUHWOM PUCOSOH', role: 'PARTNER', id_number: '784'}, {name: 'Putuhwom Pucosoh', role: 'Partner', nationality: 'India'}, {name: 'Laajimb Jenbusoloddof', role: 'Partner|Manager'}, {name: 'LAAJIMB JENBUSOLODDOF VBULOGGOFI', nationality: 'India'}]))`);
+  const p = JSON.parse(ppl);
+  assert.strictEqual(p.length, 2, ppl);
+  assert.strictEqual(p[0].nationality, 'India');
+  assert.strictEqual(p[0].id_number, '784');
+  load({borrowerName: 'NOVA LLC'}, {'structure#part0': {customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower',
+      facilities: [{limit_no: '1', name: 'Short Term Loan', proposed_limit_aed: 1000000}, {limit_no: '2', name: 'Term Financing (One-off)', purpose: 'For Construction of Warehouses cum offices', proposed_limit_aed: 500000}]},
+    'la_prior#part0': {_file: 'LA.xlsx', _pages: 'sheet LA', conduct_6m_cto_aed: 2500000, conduct_6m_avg_balance_aed: 40000}});
+  const t = run(`laWorkbookValues().overflow.find(t => t.r1 === 126)`);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(t.rows['127'])), {A: 'PY figures', B: 2500, C: 40});
+  assert.strictEqual(t.below, true);
+  assert.strictEqual(cell('crops!D337'), 1000000);
+  assert.strictEqual(cell('crops!D338'), 500000);
+}
+console.log('uat_repeatable leftovers ok');

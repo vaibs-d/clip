@@ -3717,8 +3717,10 @@ async def la_workbook(input: dict) -> dict:
             continue
         r1 = int(re.sub(r"\D", "", at))
         overflow.setdefault("LA", []).append(
-            {"r1": r1, "below": bool(t.get("below")),
-             "rows": {r1 + int(r) - int(t["r1"]): row for r, row in t["rows"].items()}})
+            {"r1": r1, "below": bool(t.get("below")), "plain": bool(t.get("plain")),
+             "rows": {r1 + int(r) - int(t["r1"]):
+                      ({**row, **_la.nil_totals_of_row(row)} if int(t["r1"]) == 192 else row)
+                      for r, row in t["rows"].items()}})
     try:
         out, report = _wb.fill_template(tpl_bytes, values, blank=blank, overflow=overflow,
                                         anchors=_la.LAYOUTS[layout or _la.TEMPLATE_LAYOUT]["anchors"],

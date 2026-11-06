@@ -6969,6 +6969,20 @@ function _dsRb5Html(ex){
 }
 // KYC Summary - from the identity pack and trade licence(s). Expiry validated
 // against today's date, per the KYC prompt.
+function _kycPeople(rows){
+  const key = n => String(n || '').toLowerCase().split(/[^a-z]+/).filter(x => x.length > 1).slice(0, 2).join(' ');
+  const out = [], at = {};
+  for(const p of rows){
+    if(!p || !key(p.name)) continue;
+    const k = key(p.name);
+    if(at[k] == null){ at[k] = out.length; out.push(Object.assign({}, p, {name: _cleanPersonName(p.name)})); continue; }
+    const o = out[at[k]];
+    for(const f of Object.keys(p)) if(f.charAt(0) !== '_' && (o[f] == null || o[f] === '') && p[f] != null && p[f] !== '') o[f] = p[f];
+    if(String(p.name).length > String(o.name).length && !/\d/.test(p.name)) o.name = _cleanPersonName(p.name);
+    if(p.role && o.role && String(o.role).toLowerCase().indexOf(String(p.role).toLowerCase()) < 0 && String(p.role).toLowerCase().indexOf(String(o.role).toLowerCase()) >= 0) o.role = p.role;
+  }
+  return out;
+}
 function _dsKycHtml(ex){
   const idd = ex.id, tl = ex.trade_licence;
   if(!idd && !tl) return null;
@@ -6985,7 +6999,9 @@ function _dsKycHtml(ex){
     + `<td class="center"${expCls(e.license_expiry_date)}>${_dsVal(e.license_expiry_date)}</td>`
     + `<td>${_dsVal(e.activity_detail || e.legal_form)}</td></tr>`).join('')
     : `<tr><td colspan="6">Not captured in the provided material.</td></tr>`;
-  const inds = (idd && Array.isArray(idd.individuals)) ? idd.individuals : [];
+  // One line per person, whichever papers named them (UAT 4 Nov, Lalitha, CIF 9183124):
+  // the licence, the MOA and the ID each printed a row, with different gaps.
+  const inds = _kycPeople((idd && Array.isArray(idd.individuals)) ? idd.individuals : []);
   const indRows = inds.length ? inds.map(p =>
     `<tr><td>${_dsVal(p.name)}</td><td>${_dsVal(p.role)}</td><td class="center">${_dsVal(p.nationality)}</td>`
     + `<td class="center">${_dsVal(p.id_type)}</td><td class="center">${_dsVal(p.id_number)}</td>`
@@ -11530,7 +11546,15 @@ function _nameSkeleton(n){
     .map(t => t.replace(/[AEIOU]/g, '')).filter(Boolean);
 }
 function _docGridModel(){
-  const declared = _declaredRows();
+  // A party named and also declared by its CIF is one column.
+  const declared = (rows => rows.filter(r => {
+    const m = /^\s*CIF\s*(\d{5,})\s*$/i.exec(r.name || '');
+    if(!m) return true;
+    const printed = _cifName(m[1]);
+    if(!printed) return true;
+    return !rows.some(o => o !== r && o.k === r.k && (_nameKey(o.name) === _nameKey(printed)
+      || _coNameNear(o.name, printed) || _samePerson(o.name, printed)));
+  }))(_declaredRows());
   const scoped = _clsScopeFiles();
   // Every case has a borrower, declared by name or not: its column always exists and
   // is judged against the required set.
@@ -12425,6 +12449,16 @@ function laWorkbookValues(){
       }
       (values[sheet] = values[sheet] || {})[c.addr] = cv.v;
     }
+  }
+  // 'PY figures' under the 6-month total as row 108 has it under the 12-month: the
+  // template has no row for it (UAT 29 Oct, Pradeep 127).
+  const lp = (state && state.extractions && _exDoc(state.extractions, 'la_prior')) || {};
+  const k6 = x => { const n = parseFloat(String(x == null ? '' : x).replace(/,/g, '')); return isFinite(n) ? Math.round(n / 1000) : null; };
+  if(k6(lp.conduct_6m_cto_aed) != null || k6(lp.conduct_6m_avg_balance_aed) != null){
+    const row = {A: 'PY figures'};
+    if(k6(lp.conduct_6m_cto_aed) != null) row.B = k6(lp.conduct_6m_cto_aed);
+    if(k6(lp.conduct_6m_avg_balance_aed) != null) row.C = k6(lp.conduct_6m_avg_balance_aed);
+    overflow.py6m = {sheet: 'LA', r1: 126, below: true, plain: true, rows: {127: row}};
   }
   return {values, overflow: Object.values(overflow), held, byKind,
           sheets: Object.keys(values).map(s => s + ' ' + Object.keys(values[s]).length)};
@@ -14374,6 +14408,18 @@ function cellValue(sec, cell){
 // One party under two printings: every distinctive word of the shorter name is in the
 // longer ('Almadar Rest Equip & Supplies Tr' / 'AlMakaan Rest. Equip. Supplies Tr LLC SP
 // (AR)'). One shared word is a group name, not a party ('Corvix' / 'Corvix United').
+// A name read off a licence that repeats itself: "A B C C B" (a word twice running) or
+// "A B C B C" (a run printed twice). Other repeats are real names and stay.
+function _cleanPersonName(s){
+  let w = String(s || '').trim().split(/\s+/);
+  if(w.some((x, i) => i && x.toLowerCase() === w[i - 1].toLowerCase()))
+    return w.filter((x, i) => w.findIndex(y => y.toLowerCase() === x.toLowerCase()) === i).join(' ');
+  for(let n = Math.floor(w.length / 2); n >= 2; n--)
+    for(let i = 0; i + 2 * n <= w.length; i++)
+      if(w.slice(i, i + n).join(' ').toLowerCase() === w.slice(i + n, i + 2 * n).join(' ').toLowerCase())
+        return w.slice(0, i + n).concat(w.slice(i + 2 * n)).join(' ');
+  return w.join(' ');
+}
 function _samePerson(a, b){
   const STOP = /^(llc|llp|fz|fzc|fzco|fze|dmcc|sp|est|trading|general|co|company|sole|proprietorship|the|and|of|mr|mrs|ms)$/;
   const t = s => String(s || '').toLowerCase().split(/[^a-z0-9]+/).filter(x => x.length > 1 && !STOP.test(x));
@@ -14419,6 +14465,54 @@ function _cellValueRaw(sec, cell){
     const isBorrower = /^borrower$/i.test(String(cellValue(sec, {it: itC, addr: 'C' + cell.row, row: cell.row}).v || ''));
     if(hit && a !== b && (branch || (!isBorrower && !_coNameNear(String(who || ''), String(hit.entity_name || '')) && !_samePerson(who, hit.entity_name))))
       base = {v: null};
+  }
+  // A CMR date printed dd-mm-yyyy, in the LA's format like the rest of the column.
+  if(sec.k === 'profile' && cell.it.a === 'H' && base && typeof base.v === 'string'){
+    const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(base.v.trim());
+    if(m && +m[2] >= 1 && +m[2] <= 12) base = Object.assign({}, base, {v: +m[1] + '-' + MONTHS_TITLE[+m[2] - 1] + '-' + m[3].slice(2)});
+  }
+  if(sec.k === 'external_borrowings' && base && base.v != null){
+    // A prior LA with no CBRB for the party prints NA or dashes: nothing to carry.
+    if(cell.it.a === 'L' && /^(-\s*0|FL\s*:\s*NA\b.*)$/i.test(String(base.v).trim())) base = {v: null};
+    if(cell.it.a === 'A' && !_CORP_RE.test(String(base.v))) base = Object.assign({}, base, {v: _cleanPersonName(base.v)});
+  }
+  // A party with exposure and no classification on its row: its own CBRB print states
+  // one (UAT 26 Oct, Pradeep 18).
+  if(sec.k === 'external_borrowings' && cell.it.a === 'J' && !(base && base.v)){
+    const itD = sec.it.find(i => i.a === 'D'), itA = sec.it.find(i => i.a === 'A');
+    if(parseFloat(cellValue(sec, {it: itD, addr: 'D' + cell.row, row: cell.row}).v) > 0){
+      const who = cellValue(sec, {it: itA, addr: 'A' + cell.row, row: cell.row}).v;
+      const raw = (state && state.rawExtractions) || {};
+      for(const k of Object.keys(raw)){
+        const p = raw[k] || {};
+        if(k.split('#part')[0] !== 'cbrb' || !p.cbrb_classification) continue;
+        const subj = p.subject_name || p._subject;
+        if(subj && (_nameKey(subj) === _nameKey(who || '') || _samePerson(subj, who))){
+          base = {v: p.cbrb_classification, from: 'cbrb', field: 'cbrb_classification', note: 'Classification on this party\'s own CBRB print.'};
+          break;
+        }
+      }
+    }
+  }
+  // A YTD line that is the last financial year again is no YTD (a Dec year end).
+  if(sec.k === 'financial_highlights' && cell.row === 90 && (cell.it.a === 'B' || cell.it.a === 'C') && base && base.v != null){
+    const y = sec.it.find(i => i.a === cell.it.a);
+    if(String(cellValue(sec, {it: y, addr: cell.it.a + '89', row: 89}).v) === String(base.v)) base = {v: null};
+  }
+  // Security on another bank's facility: a letter stating only "25% cash margin" states
+  // the figure (UAT 2 Nov, Mustufa 11).
+  if(sec.k === 'other_bank_facilities' && cell.it.a === 'G' && !(base && base.v != null && base.v !== '')){
+    const itA = sec.it.find(i => i.a === 'A'), itE = sec.it.find(i => i.a === 'E');
+    const bank = cellValue(sec, {it: itA, addr: 'A' + cell.row, row: cell.row}).v;
+    const lim = parseFloat(cellValue(sec, {it: itE, addr: 'E' + cell.row, row: cell.row}).v);
+    const rows = _dig(_exDoc(state.extractions, 'other_bank_fol'), 'facilities');
+    const f = (Array.isArray(rows) ? rows : []).find(x => x && !/sub[\s-]*limit/i.test(String(x.facility_type || ''))
+      && String(_xf(x.bank_name, 'bank_short', x, state.extractions)) === String(bank) && /(\d+(?:\.\d+)?)\s*%\s*cash\s*margin/i.test(String(x.security_description || '')));
+    if(f && isFinite(lim) && lim > 0){
+      const pct = parseFloat(/(\d+(?:\.\d+)?)\s*%\s*cash\s*margin/i.exec(f.security_description)[1]);
+      base = {v: Math.round(lim * pct / 100), from: 'other_bank_fol', field: 'facilities[].security_description',
+              note: pct + '% cash margin on the facility letter, on the limit.'};
+    }
   }
   // A statement analysis can count returns and print no amount: with one account
   // showing returns, its amount is the listed cheques' total, in AED '000 like the
@@ -16406,11 +16500,7 @@ function _xf(v, xf, row, ex){
       t = t.replace(/\s+/g, ' ').trim();
       // A licence's "OTBUFOMB GENBEDONNUF MEWBODOLOH MEWBODOLOH GENBEDONNUF" reads the
       // name and then its parts back; only a word printed twice running marks that.
-      {
-        const w = t.split(' ');
-        if(w.some((x, i) => i && x.toLowerCase() === w[i - 1].toLowerCase()))
-          t = w.filter((x, i) => w.findIndex(y => y.toLowerCase() === x.toLowerCase()) === i).join(' ');
-      }
+      t = _cleanPersonName(t);
       const hm = t.match(/^(mr|mrs|ms|miss|dr)\.?\s+/i);
       let hon = '', rest = t;
       if(hm){ hon = hm[1][0].toUpperCase() + hm[1].slice(1).toLowerCase() + ' '; rest = t.slice(hm[0].length); }
@@ -17195,6 +17285,7 @@ function _twcLimits(ex){
     if(!isFinite(n)) continue;
     // A term loan proposed in the structure pays the fee too (UAT 2 Nov, Ruwani 2).
     const termLoan = _ladderRow(nm, f.purpose) === 37;
+    if(_ladderRow(nm, f.purpose) === 35){ left.push(nm + ' ' + _aed(n)); continue; }
     if((!termLoan && _LADDER_RULES.some(([, re]) => re.test(nm))) || _NOT_TWC_RE.test(nm)){ left.push(nm + ' ' + _aed(n)); continue; }
     sum += n; any = true; names.push(nm + ' ' + _aed(n));
   }
@@ -17524,7 +17615,7 @@ function _cmrPastDueNil(){
     const lines = [].concat(Array.isArray(p.accounts) ? p.accounts : [], Array.isArray(p.loans) ? p.loans : []);
     if(lines.some(l => l && /past\s*due/i.test([l.account_type, l.facility_type, l.status, l.product, l.remarks].join(' '))
                        && [l.balance_aed, l.outstanding_aed].some(x => x != null && Number(x) !== 0 && !/past\s*dues?\s*0(\.0+)?\b/i.test(String(l.remarks || ''))))) return null;
-    if(k.split('#part')[0] === 'cmr' && Number(p.dpd) === 0 && Array.isArray(p.past_due_instances) && !hit)
+    if(k.split('#part')[0] === 'cmr' && p.dpd != null && Number(p.dpd) === 0 && !hit)
       hit = {cite: {chunk: k, file: p._file, fileId: p._fileId || null, pages: p._pages || null},
              note: 'The borrower\'s BBG CMR (' + String(p._file || '').split(/[\\/]/).pop() + ') prints no past-due instance and DPD 0.'};
   }
@@ -18689,6 +18780,20 @@ function _knownFact(sec, cell){
     // backed line and the standalone loans (business / RAK Finance, term, CREL...)
     // are not TWC and carry no TWC fee: the sheet's own printed fee is charged on
     // the working-capital lines alone (UAT 27 Oct, Lalitha 23, Nuwan 3q).
+    // The CREL row of the fee table: real-estate lines by name or purpose (UAT 3 Nov,
+    // Nuwan 5: TWC 13.5 Mn and CREL 10.0 Mn not separated).
+    case 'crops!D338': {
+      const fac = _latestRows(_dig(_exDoc(ex, 'structure'), 'facilities'));
+      let sum = 0, names = [];
+      for(const f of (Array.isArray(fac) ? fac : [])){
+        if(!f || _isInnerLimit(f)) continue;
+        const n = parseFloat(String(f.proposed_limit_aed == null ? '' : f.proposed_limit_aed).replace(/[^0-9.\-]/g, ''));
+        if(isFinite(n) && n > 0 && _ladderRow(String(f.name || ''), f.purpose) === 35){ sum += n; names.push(f.name); }
+      }
+      if(!sum) return null;
+      return {v: sum, from: 'structure', field: 'facilities[].proposed_limit_aed', cite: _cite('structure', 'facilities'),
+              note: 'Real-estate lines on the structure sheet (' + names.join('; ') + '). Please confirm this is new or an enhancement.'};
+    }
     case 'crops!D337': {
       const t = _twcLimits(ex);
       if(!t) return null;

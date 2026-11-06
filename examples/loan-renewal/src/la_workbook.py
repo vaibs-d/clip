@@ -534,6 +534,24 @@ class Workbook(object):
                                  lambda m: m.group(1) + fx(m.group(2), False) + m.group(3),
                                  self._parts[wb].decode('utf-8', 'replace')).encode('utf-8')
 
+    def strip_formulas(self, sheet, rows):
+        """Empty every formula cell on these rows, keeping its style."""
+        part = self._sheets.get(sheet)
+        if not part:
+            return
+        xml = self._parts[part].decode('utf-8', 'replace')
+        wanted = set(rows)
+
+        def row(m):
+            rn = re.search(r'\br="(\d+)"', m.group(1))
+            if not rn or int(rn.group(1)) not in wanted or not m.group(2):
+                return m.group(0)
+            inner = re.sub(r'<c\b([^>]*?)>(.*?)</c>',
+                           lambda c: '<c%s/>' % re.sub(r'\s+t="[^"]*"', '', c.group(1)) if '<f' in c.group(2) else c.group(0),
+                           m.group(2), flags=re.S)
+            return '<row%s>%s</row>' % (m.group(1), inner)
+        self._parts[part] = re.sub(r'<row\b([^>]*?)(?:/>|>(.*?)</row>)', row, xml, flags=re.S).encode('utf-8')
+
     def _fill_sheet(self, part, cells, allow_formula, grow=False):
         xml = self._parts[part].decode('utf-8', 'replace')
         swallowed = self._merges(part)
@@ -941,7 +959,9 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
     {sheet: [{'r1': last template row, 'rows': {extra row number: {col: value}}}]},
     the extra rows numbered on from r1. They go in above r1, so the table's total
     keeps its range, or under it with 'below': True where r1 is a labelled row that
-    must stay in place; everything else in these arguments is moved to match."""
+    must stay in place; everything else in these arguments is moved to match. A row
+    added under a total takes 'plain': True, keeping the styles and not its formulas.
+    A value sent for an added row replaces the formula that row copied."""
     wb = Workbook(template_bytes)
     # Layout first. A template from another LA release accepts every write and
     # puts each value in the wrong row, so nothing is written unless every anchor
@@ -988,6 +1008,14 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
         if lists and sheet in lists:
             lists = {**lists, sheet: {place(a): v for a, v in lists[sheet].items()}}
         grown[sheet] = sum(c for _, c in ins)
+        # What is written to an added row wins over the formula it copied.
+        added = ['%s%d' % (col, (move(t['r1']) if t.get('below') else move(t['r1'] - 1) + 1) + int(r) - t['r1'])
+                 for t in tables for r, row in t['rows'].items() for col in row]
+        overwrite = {**(overwrite or {}), sheet: list((overwrite or {}).get(sheet) or []) + added}
+        for t in tables:
+            if t.get('plain'):
+                base = move(t['r1'])
+                wb.strip_formulas(sheet, [base + int(r) - t['r1'] for r in t['rows']])
     if blank:
         pruned = {}
         for sheet, addrs in blank.items():

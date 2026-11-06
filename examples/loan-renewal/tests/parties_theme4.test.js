@@ -50,7 +50,7 @@ const cifPack = {
   'cmr#part0': {_file: 'BBG Borrower.pdf', _fileId: 'c0', _party: 'borrower', _subject: 'ALPHA ENTERPRISES FZC', cif: 1000001,
                 customer_name: 'ALPHA ENTERPRISES FZC', industry: 'SER - SERVICES', sector: 'SERVICES-CUMPUTER&IT INDUSTRY'},
   'cmr#part1': {_file: 'BBG CoBorrower.pdf', _fileId: 'c1', _party: 'coborrower', _subject: 'ALPHA TECHNOLOGIES LLC', cif: 2000002,
-                customer_name: 'ALPHA TECHNOLOGIES LLC', industry: 'TRADE - TRADE', sector: 'RT-AUTOMOTIVE', cif_opened_date: '04-04-2019'},
+                customer_name: 'ALPHA TECHNOLOGIES LLC', industry: 'TRADE - TRADE', sector: 'RT-AUTOMOTIVE', cif_opened_date: '4-Apr-19'},
   'trade_licence#part0': lic('Service License FZC.pdf', 'borrower', 'ALPHA ENTERPRISES (FZC)',
     {name: 'ALPHA ENTERPRISES (FZC)', legal_form: 'Free Zone Co. with Limited Liability', emirate: 'Sharjah', license_expiry_date: '08/12/2026'},
     [{name: 'Person One', entity_name: 'ALPHA ENTERPRISES (FZC)', shareholding_pct: 50, relationship_type: 'partner'},
@@ -77,7 +77,7 @@ assert.strictEqual(cell('exposure_summary!C53'), 'Borrower: 9; Co-Borrower: 46')
 assert.strictEqual(cell('profile!D59'), 'FZCO');
 assert.strictEqual(cell('profile!D60'), 'LLC');
 // The co-borrower row reads its own CMR: relation since, industry, sector.
-assert.strictEqual(cell('profile!H60'), '04-04-2019');
+assert.strictEqual(cell('profile!H60'), '4-Apr-19');
 assert.strictEqual(cell('industry!C67'), 'TRADE - TRADE');
 assert.strictEqual(cell('industry!E67'), 'RT-AUTOMOTIVE');
 // Ownership is split per company, each under a heading row that carries the name only.

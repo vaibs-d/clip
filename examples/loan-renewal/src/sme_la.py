@@ -3232,6 +3232,12 @@ def sections_by_source(source):
     return out
 
 
+def nil_totals_of_row(row):
+    """{H, I} for one External Borrowings row given as {col: value}: see nil_row_totals."""
+    vals = {"%s183" % c: v for c, v in (row or {}).items()}
+    return {k[0]: v for k, v in nil_row_totals(vals).items()}
+
+
 def nil_row_totals(la_values):
     """{addr: total} for the External Borrowings rows where a 'Nil' would break the
     template's =D+F and =E+G. Both inputs 'Nil' stays 'Nil' (bank, 23 Oct); a figure
