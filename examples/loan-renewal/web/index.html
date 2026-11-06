@@ -18728,6 +18728,25 @@ function _knownFact(sec, cell){
               cite: _cite('bank_exposure', 'related_parties'),
               note: "Related CIFs: the borrower's exposure report's related parties, plus each guarantor's / related entity's own CIF."};
     }
+    // Avg Cash Margin: the Fixed Deposit/Margin/DSRA line of the borrowing entities' CMRs
+    // (UAT 6 Nov, Nuwan E29). A related party's deposit is no margin on this facility.
+    case 'facility_snapshot!E29': {
+      const raw = (state && state.rawExtractions) || {};
+      const seen = new Set();
+      let sum = 0, cite = null;
+      for(const k of Object.keys(raw)){
+        const p = raw[k] || {}, n = parseFloat(p.cmr_cash_margin_aed);
+        if(!/^(cmr|bank_exposure)#/.test(k) || !['borrower', 'coborrower'].includes(p._party) || !n) continue;
+        const key = String(p.cif || p._file || k) + '|' + n;
+        if(seen.has(key)) continue;
+        seen.add(key);
+        sum += n;
+        cite = cite || {chunk: k, file: p._file, fileId: p._fileId || null, pages: p._pages || null};
+      }
+      if(!sum) return null;
+      return {v: Math.round(sum * 100) / 100, from: 'cmr', field: 'cmr_cash_margin_aed', raw: sum, cite,
+              note: 'Fixed Deposit/Margin/DSRA as the CMR prints it.'};
+    }
     case 'facility_snapshot!D29': {
       // Avg Credit Bal (last 6 Months - all Banks): the average balance of every bank
       // account over the last six months as the 6-month SAS prints it, "which should

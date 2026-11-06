@@ -396,6 +396,19 @@ console.log('uat_repeatable closed cards ok');
 }
 console.log('uat_repeatable group totals ok');
 
+// Avg Cash Margin from the borrowing entities' CMRs only, each report once.
+{
+  const cmr = (party, cif, n) => ({_file: cif + '.pdf', _party: party, cif, customer_name: cif, cmr_cash_margin_aed: n});
+  const st = {'structure#part0': {customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower'}};
+  const e29 = x => { load({borrowerName: 'NOVA LLC'}, {...st, ...x}); return cell('facility_snapshot!E29'); };
+  assert.strictEqual(e29({'cmr#part0': cmr('borrower', '1', 82982.45), 'cmr#part1': cmr('coborrower', '2', 0)}), 82982.45);
+  assert.strictEqual(e29({'cmr#part0': cmr('borrower', '1', 100), 'cmr#part1': cmr('coborrower', '2', 50)}), 150);
+  assert.strictEqual(e29({'cmr#part0': cmr('borrower', '1', 100), 'cmr#part1': cmr('borrower', '1', 100)}), 100);
+  assert.strictEqual(e29({'cmr#part0': cmr('related', '3', 900)}), null);
+  assert.strictEqual(e29({'cmr#part0': cmr('borrower', '1', 0)}), null);
+}
+console.log('uat_repeatable cash margin ok');
+
 // A return read only to the month takes its day from Perfios' list of returns.
 {
   load({borrowerName: 'NOVA LLC'}, {'structure#part0': {customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower'},
