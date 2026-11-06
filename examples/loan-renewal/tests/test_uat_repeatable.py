@@ -136,3 +136,30 @@ def test_the_live_read_code_is_reached_by_the_fingerprint():
             assert _fp(source + f'\n{name}["__probe__"] = "x"\n') != base, name
         else:
             assert _fp(source + f"\ndef {name}(*a):\n    return None\n") != base, name
+
+
+# ---- two lines of a BBG CMR, read from its text ------------------------------------
+
+def _cmr(text):
+    tree = ast.parse(open(os.path.join(SRC, "agent.py"), encoding="utf8").read())
+    keep = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "_cmr_exact_fields"]
+    ns = {"re": re}
+    exec(compile(ast.Module(keep, []), "agent", "exec"), ns)
+    return ns["_cmr_exact_fields"](text)
+
+
+def test_cmr_sector_and_margin_are_read_as_printed():
+    got = _cmr("Industry Subsegment: CONSTN-GEN CONTRACTORS-\nCOMMERC\nCIF Opened Date: 21-09-2011\n"
+               "Fixed Deposit/Margin/DSRA: 82,982.45 Outward Cheque Return")
+    assert got == {"sector": "CONSTN-GEN CONTRACTORS-COMMERC", "cmr_cash_margin_aed": 82982.45}
+
+
+def test_cmr_keeps_a_spaced_dash_and_a_zero_margin():
+    got = _cmr("Industry Subsegment: SERVICES - BUSINESS CIF Opened Date: 1\nFixed Deposit/Margin/DSRA: 0.00")
+    assert got == {"sector": "SERVICES - BUSINESS", "cmr_cash_margin_aed": 0.0}
+
+
+def test_cmr_blank_or_other_documents_say_nothing():
+    assert _cmr("Industry Subsegment:  CIF Opened Date: 1") == {}
+    assert _cmr("Customer Exposure Report for: 9814593") == {}
+    assert _cmr("") == {} and _cmr(None) == {}

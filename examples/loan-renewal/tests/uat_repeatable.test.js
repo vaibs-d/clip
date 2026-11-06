@@ -395,3 +395,25 @@ console.log('uat_repeatable closed cards ok');
   assert.strictEqual(Number(cell('exposure_summary!B49')), B);
 }
 console.log('uat_repeatable group totals ok');
+
+// A return read only to the month takes its day from Perfios' list of returns.
+{
+  load({borrowerName: 'NOVA LLC'}, {'structure#part0': {customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower'},
+    'bank_statement#part0': {_file: 'PERFIOS.xlsx', inward_return_detail: [
+      {instrument_type: 'Cheque', return_date: 'Aug 2026', amount_aed: 33600},
+      {instrument_type: 'Cheque', return_date: 'Mar 2026', amount_aed: 700},
+      {instrument_type: 'Cheque', return_date: '2026-02-09', amount_aed: 900}],
+      _account_performance: {source: 'perfios', accounts: [{inward_returns_detail: [
+        {date: '2026-08-03', amount: 33600, reason: 'Technical'}, {date: '2026-02-11', amount: 900, reason: 'Non-Technical'}]}]}}});
+  const rows = {};
+  for(const r of [132, 133, 134]) rows[cell('inward_return_detail!D' + r)] = cell('inward_return_detail!B' + r);
+  assert.strictEqual(rows[33600], '3-Aug-26');
+  assert.strictEqual(rows[900], '9-Feb-26');        // a full date already read stays
+  assert.strictEqual(rows[700], '1-Mar-26');        // no exact date known: as before
+}
+console.log('uat_repeatable return dates ok');
+
+// A sector code as the CMR prints it is not reworded; licence wording still is.
+assert.strictEqual(run(`_xf('WST-HARDWARE&BUILDRS MATERIALS', 'sector_code', {}, {})`), 'WST-HARDWARE&BUILDRS MATERIALS');
+assert.strictEqual(run(`_xf('Trading in steel and hardware', 'sector_code', {}, {})`), 'WST-BASIC METAL PRODS.INCL.ALU');
+console.log('uat_repeatable sector code ok');

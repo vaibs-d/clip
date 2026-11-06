@@ -15416,6 +15416,15 @@ function _tabRowsRaw(tab, ex){
       }
       arr = arr.map(x => (x && typeof x === 'object' && !x.cheque_number && !isDd(x) && dd[amt(x)])
         ? Object.assign({}, x, {instrument_type: dd[amt(x)]}) : x);
+      // A read that gives only the month takes the day from Perfios' own list of returns.
+      // Left as 'Aug 2026' it printed as 1-Aug-26 (UAT 6 Nov, Tecbuild A133: returned 3-Aug-26).
+      const day = {};
+      for(const k of Object.keys(raw))
+        for(const a of ((raw[k] || {})._account_performance || {}).accounts || [])
+          for(const r of a.inward_returns_detail || [])
+            if(!day[amt({amount_aed: r.amount})]) day[amt({amount_aed: r.amount})] = r.date;
+      arr = arr.map(x => (x && typeof x === 'object' && day[amt(x)] && /^[a-z]{3,9}\.?\s+\d{4}$/i.test(String(x.return_date || '').trim()))
+        ? Object.assign({}, x, {return_date: day[amt(x)]}) : x);
     }
     const sas = arr.filter(x => x && /(^|[^a-z])sas([^a-z]|$)/i.test(String(x._file || '')));
     const rows = sas.length ? sas : arr;
@@ -16517,6 +16526,8 @@ function _xf(v, xf, row, ex){
       return s ? 'TRADE - TRADE' : s;
     }
     case 'sector_code': {
+      // A code the CMR prints stands as printed: this reading is for licence wording.
+      if(/^(WST|RT|MFG|CONSTN|SERVICES|TSC)\s*-/.test(s)) return s;
       const t = s.toLowerCase();
       // The sector code's prefix states the BUSINESS MODEL (MFG vs WST), not the
       // commodity: a metal FABRICATOR is MFG-FABRICATED METAL PROD., a metal

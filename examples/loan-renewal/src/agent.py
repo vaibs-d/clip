@@ -9857,6 +9857,11 @@ def _ap_perfios(wb):
         col = {_pla_txt(v): c for (r, c), v in sg.items() if r == hdr}
         by_month = {mo["month"]: mo for mo in a["months"]}
         for r in sorted({r for (r, _) in sg if r > hdr}):
+            # Every return with its own date: the Analysis sheet only gives the month.
+            when, amt = _pla_date(sg.get((r, col.get("Date")))), _pla_num(sg.get((r, col.get("Amount"))))
+            if when and amt:
+                a.setdefault("inward_returns_detail", []).append(
+                    {"date": when, "amount": abs(amt), "reason": _pla_txt(sg.get((r, col.get("Reason"))))})
             mo = by_month.get(_ap_month(sg.get((r, col.get("Date")))))
             if not mo or not re.search(r"non[\s-]*technical", _pla_txt(sg.get((r, col.get("Reason")))), re.I) \
                     or not re.search(r"cheque", _pla_txt(sg.get((r, col.get("Category")))), re.I) \
@@ -10072,6 +10077,37 @@ def _is_current_cycle_la(prior):
         return int(m.group(1)) >= datetime.now(timezone.utc).year
     d = str(prior.get("la_date") or "")[:4]
     return d.isdigit() and int(d) >= datetime.now(timezone.utc).year
+
+
+def _cmr_exact_fields(text):
+    """Two lines a BBG CMR prints in fixed labels, read from its text. The model read
+    the sector blank on most packs, or as the segment (UAT 6 Nov, Tecbuild E66; Al Noor:
+    'SME' for WST-ELECTRICAL GOODS), and never returned the margin line."""
+    out = {}
+    m = re.search(r"Industry\s*Subsegment\s*:\s*(.*?)\s*(?:CIF\s*Opened\s*Date|Trade\s*License)", text or "", re.S)
+    if m:
+        # A long value wraps in the print: 'CONTRACTORS-' then 'COMMERC' on the next line.
+        sector = re.sub(r"(?<=\S)-\s+(?=\S)", "-", re.sub(r"\s+", " ", m.group(1)).strip())
+        if sector:
+            out["sector"] = sector
+    m = re.search(r"Fixed\s*Deposit\s*/\s*Margin\s*/\s*DSRA\s*:\s*([\d,]+(?:\.\d+)?)", text or "")
+    if m:
+        out["cmr_cash_margin_aed"] = float(m.group(1).replace(",", ""))
+    return out
+
+
+def _cmr_text(blob):
+    """A CMR's text, from the PDF or Word file it came as. Empty when it has none."""
+    try:
+        if blob[:4] == b"%PDF":
+            import io
+            from pypdf import PdfReader
+            return "\n".join((pg.extract_text() or "") for pg in PdfReader(io.BytesIO(blob)).pages[:8])
+        if blob[:2] == b"PK":
+            return _docx_text(blob) or ""
+    except Exception:
+        pass
+    return ""
 
 
 _PRIOR_EXACT_FIELDS = ("approved_total_aed", "approved_security_aed", "approved_clean_exposure_aed",
@@ -10556,6 +10592,8 @@ async def _extract_unit_impl(ctx, job):
                 data["previous_la_reference_no"] = was
             data.update(pf)
             data["_evidence"] = {**(data.get("_evidence") or {}), **pev}
+    if p["docType"] in ("cmr", "bank_exposure") and raw.get("bytes"):
+        data.update(_cmr_exact_fields(_cmr_text(raw["bytes"])))
     # Last year's facility figures, from the workbook's own cells on every part of it.
     if p["docType"] == "la_prior" and raw.get("bytes"):
         _overlay_prior_exact(data, _prior_exact_figures(raw["bytes"], p.get("fileName") or raw.get("name") or "",
