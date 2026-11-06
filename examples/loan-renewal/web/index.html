@@ -6883,7 +6883,7 @@ function _dsCmrHtml(ex){
   const head = `<table><tbody>`
     + `<tr><td style="background:#F4F4F4;font-weight:700;width:18%">Customer Name</td><td style="width:32%">${_dsVal(b.customer_name)}</td>`
     + `<td style="background:#F4F4F4;font-weight:700;width:18%">CIF No.</td><td>${_dsVal(b.cif)}</td></tr>`
-    + `<tr><td style="background:#F4F4F4;font-weight:700">Group Name</td><td>${_dsVal(b.group_name)}</td>`
+    + `<tr><td style="background:#F4F4F4;font-weight:700">Group Name</td><td>${_dsVal(_xf(b.group_name, 'group_or_na', b, ex))}</td>`
     + `<td style="background:#F4F4F4;font-weight:700">Segment</td><td>${_dsVal(b.segment)}</td></tr>`
     + `<tr><td style="background:#F4F4F4;font-weight:700">Industry</td><td>${_dsVal(b.industry)}</td>`
     + `<td style="background:#F4F4F4;font-weight:700">Credit Grade</td><td>${_dsVal(b.credit_grade)}</td></tr>`
@@ -6945,16 +6945,49 @@ function _dsClrHtml(ex){
         : 'Not captured in the provided material.'}</p>`);
 }
 // RB5 Review Summary - from the screening pack's per-party system-check grid.
+// One line per party, whichever read printed it (UAT 4 Nov, Lalitha, CIF 9183124: "31
+// parties", most of them repeats reading Not available). Each answer the reads state is
+// kept, an adverse one first, and the party's ENC screen supplies Firco.
+function _rb5Parties(rows){
+  // A screen capture cuts a long name off ('COCO CRAFT CHOCOL'): the start of one name.
+  const cut = (a, b) => { const x = _nameKey(a), y = _nameKey(b), s = x.length < y.length ? x : y, l = s === x ? y : x; return s.length >= 8 && l.indexOf(s) === 0; };
+  const same = (a, b) => _nameKey(a) === _nameKey(b) || _coNameNear(a, b) || _samePerson(a, b) || cut(a, b);
+  const isBad = v => /yes|match|hit|found|pending/i.test(String(v || '')) && !/^\s*yes\s*$/i.test(String(v || ''))
+    && !/no match|not found|no hit|no data|no record/i.test(String(v || ''));
+  const out = [];
+  const add = p => {
+    if(!p || !String(p.name || '').trim()) return;
+    let o = out.find(x => same(x.name, p.name));
+    if(!o){ o = Object.assign({}, p, {name: _CORP_RE.test(String(p.name)) ? p.name : _cleanPersonName(p.name)}); out.push(o); return; }
+    for(const f of Object.keys(p)){
+      if(f.charAt(0) === '_' || f === 'name' || p[f] == null || p[f] === '') continue;
+      if(o[f] == null || o[f] === '' || (isBad(p[f]) && !isBad(o[f]))) o[f] = p[f];
+    }
+  };
+  rows.forEach(add);
+  const raw = (state && state.rawExtractions) || {};
+  for(const k of Object.keys(raw)){
+    const p = raw[k] || {};
+    const st = p.ofac_status_description || p.firco_status;
+    const who = p.subject_name || p._subject;
+    if(k.split('#part')[0] === 'cbrb' && st && who) add({name: who, firco: st});
+  }
+  return out;
+}
 function _dsRb5Html(ex){
   const s = ex.screening; if(!s) return null;
-  const ps = Array.isArray(s.parties) ? s.parties : [];
+  const ps = _rb5Parties(Array.isArray(s.parties) ? s.parties : []);
+  // A checklist's bare YES says the check was run (UAT 3 Nov, Mustufa 7-8); "No Data
+  // Found" is a clear answer.
+  const isBad = v => /yes|match|hit|found|pending/i.test(String(v || '')) && !/^\s*yes\s*$/i.test(String(v || ''))
+    && !/no match|not found|no hit|no data|no record/i.test(String(v || ''));
   const mark = v => {
     if(v == null || v === '') return 'Not available';
-    const bad = /yes|match|hit|found/i.test(String(v)) && !/no match|not found|no hit/i.test(String(v));
-    return bad ? `<span class="adverse">${escapeHtml(String(v))}</span>` : escapeHtml(String(v));
+    if(/^\s*yes\s*$/i.test(String(v))) return 'Checked';
+    return isBad(v) ? `<span class="adverse">${escapeHtml(String(v))}</span>` : escapeHtml(String(v));
   };
   const rows = ps.length ? ps.map(p => {
-    const adverse = [p.blacklist, p.firco].some(v => /yes|match|hit|found/i.test(String(v || '')) && !/no match|not found|no hit/i.test(String(v || '')));
+    const adverse = [p.blacklist, p.firco].some(isBad);
     return `<tr><td>${_dsVal(p.name)}${p.party_type ? ' (' + escapeHtml(String(p.party_type)) + ')' : ''}</td>`
       + `<td class="center">${mark(p.blacklist)}</td><td class="center">${mark(p.firco)}</td>`
       + `<td class="center">${mark(p.rb5_exp)}</td><td class="center">Not available</td>`
@@ -7073,11 +7106,43 @@ function _dsVatQuarters(ex){
     return Array.isArray(rows) ? rows : raw;
   }catch(e){ return raw; }
 }
+// Each corporate tax filing that states its sales, the borrower's newest first, then
+// each co-borrower's. One per party and year.
+function _ctFilings(){
+  const raw = (state && state.rawExtractions) || {};
+  const seen = new Set(), out = [];
+  for(const k of Object.keys(raw)){
+    const d = k.split('#part')[0], p = raw[k] || {};
+    if(d !== 'corporate_tax' && d !== 'corporate_tax_coborrower') continue;
+    const party = d === 'corporate_tax_coborrower' ? 'coborrower' : String(p._party || 'borrower');
+    if((party !== 'borrower' && party !== 'coborrower') || p.sales_aed == null || p.sales_aed === '') continue;
+    const yr = _periodYear(p.tax_period) || 0, key = party + '|' + _nameKey(p._subject || '') + '|' + yr;
+    if(seen.has(key)) continue;
+    seen.add(key);
+    out.push(Object.assign({}, p, {yr, co: party === 'coborrower', who: party === 'coborrower' ? String(p._subject || 'Co-borrower') : ''}));
+  }
+  return out.sort((a, b) => (a.co ? 1 : 0) - (b.co ? 1 : 0) || b.yr - a.yr);
+}
 function _dsVatCtHtml(ex){
-  const v = ex.vat_returns, ct = ex.corporate_tax;
+  const v = ex.vat_returns;
+  let ct = ex.corporate_tax;
   if(!v && !ct) return null;
+  let ctHtml = '', ctFirst = null;
   const row = (l, val) => `<tr><td style="background:#F4F4F4;font-weight:700;width:31%">${l}</td><td>${_dsVal(val)}</td></tr>`;
-  const ctTbl = `<h2>A. Corporate Tax Details</h2><table><tbody>`
+  // One column per filing, each with its own figures: the merged view printed one
+  // filing's period over another's sales (UAT 26 Oct, Pradeep 22).
+  const filings = _ctFilings();
+  if(filings.length){
+    const hd = filings.map(f => `<th>${escapeHtml(String(f.tax_period || ''))}${f.who ? '<br>' + escapeHtml(f.who) : ''}</th>`).join('');
+    const line = (l, get) => `<tr><td style="background:#F4F4F4;font-weight:700;width:31%">${l}</td>${filings.map(f => `<td>${_dsVal(get(f))}</td>`).join('')}</tr>`;
+    const amt = n => f => f[n] != null && f[n] !== '' ? _aed(f[n]) : null;
+    ctFirst = filings[0];
+    ctHtml = `<h2>A. Corporate Tax Details</h2><table><thead><tr><th>Corporate Tax Period</th>${hd}</tr></thead><tbody>`
+      + line('TRN', f => f.trn) + line('Operating Revenue / Sales', amt('sales_aed')) + line('Net Profit / (Loss)', amt('net_profit_aed'))
+      + line('EBITDA', amt('ebitda_aed')) + line('Taxable Income', amt('taxable_income_aed')) + line('Corporate Tax Paid / Payable', amt('tax_paid_aed'))
+      + `</tbody></table>`;
+  }
+  const ctTbl = ctHtml || `<h2>A. Corporate Tax Details</h2><table><tbody>`
     + row('Corporate Tax Period', ct && ct.tax_period) + row('TRN', ct && ct.trn)
     + row('Operating Revenue / Sales', ct && ct.sales_aed != null ? _aed(ct.sales_aed) : null)
     + row('Net Profit / (Loss)', ct && ct.net_profit_aed != null ? _aed(ct.net_profit_aed) : null)
@@ -7085,6 +7150,7 @@ function _dsVatCtHtml(ex){
     + row('Taxable Income', ct && ct.taxable_income_aed != null ? _aed(ct.taxable_income_aed) : null)
     + row('Corporate Tax Paid / Payable', ct && ct.tax_paid_aed != null ? _aed(ct.tax_paid_aed) : null)
     + `</tbody></table>`;
+  if(ctFirst) ct = ctFirst;
   const qs = v ? _dsVatQuarters(ex) : [];
   const num = x => Number(String(x == null ? '' : x).replace(/[^0-9.\-]/g, ''));
   const haveSales = qs.filter(q => !isNaN(num(q.sales_aed)) && q.sales_aed != null && q.sales_aed !== '');
@@ -7269,12 +7335,17 @@ function _apSectionA(items, unread, info){
   }
   const accts = _apPerfiosAccounts(items);
   const by = {};   // month -> consolidated figures, 'NA' as nothing (as Derived Analysis does)
+  let nonTechRead = false;
   const hasInter = accts.some(a => a.interaccount_sheet);
   for(const a of accts) for(const m of (a.months || [])){
     const t = by[m.month] || (by[m.month] = {gross: 0, r100: 0, rlt: 0, inter: 0, bal: 0, inC: 0, inA: 0, outC: 0, outA: 0, od: 0, mis: 0, excl: 0, pnet: 0});
     t.gross += Number(m.gross) || 0; t.r100 += Number(m.related_100) || 0; t.rlt += Number(m.related_lt100) || 0;
     t.inter += Number(m.interaccount) || 0; t.bal += Number(m.avg_balance) || 0;
-    t.inC += Number(m.inward_count) || 0; t.inA += Number(m.inward_amount) || 0;
+    // Only cheques returned for lack of funds, where the Perfios workbook was read for
+    // its reasons; an older read has the monthly total of every bounce.
+    t.inC += (a.inward_nontech_read ? Number(m.inward_nontech_count) : Number(m.inward_count)) || 0;
+    t.inA += (a.inward_nontech_read ? Number(m.inward_nontech_amount) : Number(m.inward_amount)) || 0;
+    if(a.inward_nontech_read) nonTechRead = true;
     t.outC += Number(m.outward_count) || 0; t.outA += Number(m.outward_amount) || 0;
     t.od += Number(m.days_overdrawn) || 0; t.mis += /^y/i.test(String(m.balance_mismatch || '')) ? 1 : 0;
     t.excl += Number(m.exclusions) || 0; t.pnet += Number(m.net_business_credits) || 0;
@@ -7312,7 +7383,7 @@ function _apSectionA(items, unread, info){
     ['Average monthly net credit turnover', _apAed(net(w12) / w12.length), _apAed(net(w6) / w6.length), `Net turnover / ${w12.length} and / ${w6.length} months`],
     ['Average monthly balance', _apAed(avgBal(w12)), _apAed(avgBal(w6)),
       short.length ? `${short.length} account(s) have fewer months of statement; those months count as nil, as in Perfios' Derived Analysis` : 'Average EOD balance without OD, all accounts'],
-    ['Inward cheque returns', ret(w12, 'inC', 'inA'), ret(w6, 'inC', 'inA'), tot(w12, 'inC') ? '<span class="adverse">Returns recorded</span>' : ''],
+    [nonTechRead ? 'Inward cheque returns (insufficient funds)' : 'Inward cheque returns', ret(w12, 'inC', 'inA'), ret(w6, 'inC', 'inA'), tot(w12, 'inC') ? '<span class="adverse">Returns recorded</span>' : ''],
     ['Direct Debit returns', 'Not available', 'Not available', 'Not separately identifiable in the Perfios report'],
     ['Outward cheque returns', ret(w12, 'outC', 'outA'), ret(w6, 'outC', 'outA'), ''],
     ['Other material conduct indicators', `Days overdrawn: ${tot(w12, 'od')}`, `Days overdrawn: ${tot(w6, 'od')}`,
@@ -14513,6 +14584,13 @@ function _cellValueRaw(sec, cell){
       base = {v: Math.round(lim * pct / 100), from: 'other_bank_fol', field: 'facilities[].security_description',
               note: pct + '% cash margin on the facility letter, on the limit.'};
     }
+  }
+  // Outward returns with an amount and no count in the print: 0 would state none were
+  // returned (UAT 2 Nov, Mustufa 5, CIF 0950446: 0 beside AED 231K).
+  if((sec.k === 'banking_conduct_12m' || sec.k === 'banking_conduct_6m') && cell.it.a === 'H' && base && Number(base.v) === 0){
+    const itI = sec.it.find(i => i.a === 'I');
+    if(parseFloat(cellValue(sec, {it: itI, addr: 'I' + cell.row, row: cell.row}).v) > 0)
+      base = {v: null, note: 'The analysis prints the outward return amount but no count: for the RM.'};
   }
   // A statement analysis can count returns and print no amount: with one account
   // showing returns, its amount is the listed cheques' total, in AED '000 like the

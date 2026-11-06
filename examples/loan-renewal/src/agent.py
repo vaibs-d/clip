@@ -9792,6 +9792,30 @@ def _ap_perfios(wb):
             r += 1
         accounts.append({**meta, "months": [{"month": m, **months[m]} for m in sorted(months)],
                          "_cell": f"Analysis!A{h}"})
+    # Returned cheques for lack of funds, not every bounce: Perfios' monthly count also
+    # holds technical returns and returned transfers (UAT 4 Nov, Lalitha: "only cheque
+    # returns due to insufficient funds"). Its sheet N is the Nth account above, and an
+    # account with no bounce has no sheet.
+    for i, a in enumerate(accounts):
+        a["inward_nontech_read"] = True
+        name = f"Bounced Inward Analysis{i + 1}"
+        if name not in wb.sheetnames:
+            continue
+        sg = _ap_grid(wb[name])
+        hdr = next((r for (r, c), v in sg.items() if _pla_txt(v) == "Reason"), None)
+        if not hdr:
+            a["inward_nontech_read"] = False
+            continue
+        col = {_pla_txt(v): c for (r, c), v in sg.items() if r == hdr}
+        by_month = {mo["month"]: mo for mo in a["months"]}
+        for r in sorted({r for (r, _) in sg if r > hdr}):
+            mo = by_month.get(_ap_month(sg.get((r, col.get("Date")))))
+            if not mo or not re.search(r"non[\s-]*technical", _pla_txt(sg.get((r, col.get("Reason")))), re.I) \
+                    or not re.search(r"cheque", _pla_txt(sg.get((r, col.get("Category")))), re.I) \
+                    or re.search(r"charge", _pla_txt(sg.get((r, col.get("Category")))), re.I):
+                continue
+            mo["inward_nontech_count"] = mo.get("inward_nontech_count", 0) + 1
+            mo["inward_nontech_amount"] = round(mo.get("inward_nontech_amount", 0) + abs(_pla_num(sg.get((r, col.get("Amount")))) or 0), 2)
     # Credits between the mapped accounts, as Perfios pairs them on its own sheet.
     if "Interaccount Credits" in wb.sheetnames:
         ig = _ap_grid(wb["Interaccount Credits"])

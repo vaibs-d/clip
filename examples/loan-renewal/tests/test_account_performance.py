@@ -170,3 +170,23 @@ if __name__ == "__main__":
         if k.startswith("test_"):
             fn()
             print("ok", k)
+
+
+def test_perfios_inward_returns_for_lack_of_funds_only():
+    """Bounced Inward Analysis N, for account N: non-technical cheques, not a charge or a
+    returned transfer. LA-9329494's '4 bounces' were four AED 25 charges (UAT 4 Nov, Lalitha)."""
+    head = {(1, 2): "Date", (1, 5): "Amount", (1, 6): "Category", (1, 8): "Reason"}
+    def row(r, m, amt, cat, why):
+        return {(r, 2): m, (r, 5): amt, (r, 6): cat, (r, 8): why}
+    sheet = {**head, **row(2, datetime(2026, 8, 3), -5000, "Bounced I/W Cheque", "Non-Technical"),
+             **row(3, datetime(2026, 8, 9), -25, "Bounced I/W Cheque Charges", "Non-Technical"),
+             **row(4, datetime(2026, 8, 12), -900, "Bounced I/W Cheque", "Technical"),
+             **row(5, datetime(2026, 7, 2), 130, "Bounced I/W Payment", "Non-Technical")}
+    out = _read({**PERFIOS, "Bounced Inward Analysis1": sheet})
+    a = out["accounts"][0]
+    assert a["inward_nontech_read"] is True
+    aug = next(m for m in a["months"] if "08" in str(m["month"]))
+    assert aug["inward_nontech_count"] == 1 and aug["inward_nontech_amount"] == 5000
+    assert not next(m for m in a["months"] if "07" in str(m["month"])).get("inward_nontech_count")
+    assert out["accounts"][1]["inward_nontech_read"] is True
+

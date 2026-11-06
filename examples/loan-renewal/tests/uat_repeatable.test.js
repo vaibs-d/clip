@@ -220,3 +220,26 @@ assert.strictEqual(run(`_cleanPersonName('Mohammed Ahmed Mohammed Ali')`), 'Moha
   assert.strictEqual(cell('crops!D338'), 500000);
 }
 console.log('uat_repeatable leftovers ok');
+
+// Summaries: one RB5 line per party with what each read stated; each tax filing with its own figures.
+{
+  load({borrowerName: 'NOVA LLC'}, {'structure#part0': {customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower'},
+    'screening#part0': {_file: 'a.docx', parties: [{name: 'SARA AHMED ONE', party_type: 'individual'}, {name: 'NOVA LLC', blacklist: 'YES'}]},
+    'screening#part1': {_file: 'b.docx', parties: [{name: 'Sara Ahmed One', blacklist: 'N'}, {name: 'NOVA L.L.C', blacklist: 'No Data Found'}]},
+    'cbrb#part0': {_file: 'CBRB Checks(2026_10_09_20_16_31)(ENC1786961729751.pdf).pdf', subject_name: 'SARA AHMED ONE', ofac_status_description: 'Pending'},
+    'corporate_tax#part0': {_file: 'reg.pdf', _party: 'borrower', tax_period: 'January - December 2024'},
+    'corporate_tax#part1': {_file: 'ct24.pdf', _party: 'borrower', tax_period: 'Dec-2024', sales_aed: 100, net_profit_aed: 5},
+    'corporate_tax#part2': {_file: 'ct25.pdf', _party: 'borrower', tax_period: 'Dec-2025', sales_aed: 200, net_profit_aed: 8},
+    'bank_statement#part0': {_file: 'SAS 12.xls', _party: 'borrower', _pages: 'sheet Summary', conduct_by_bank: [{bank_name: 'RAK', months_covered: 12, credit_turnover_aed: 1000, average_balance_aed: 10, outward_returns_amount_aed: 5000}]},
+  });
+  const p = JSON.parse(run(`JSON.stringify(_rb5Parties(state.extractions.screening.parties))`));
+  assert.strictEqual(p.length, 2, JSON.stringify(p));
+  assert.strictEqual(p.find(x => /sara/i.test(x.name)).firco, 'Pending');
+  assert.strictEqual(p.find(x => /sara/i.test(x.name)).blacklist, 'N');
+  const f = JSON.parse(run(`JSON.stringify(_ctFilings().map(x => [x.yr, x.sales_aed]))`));
+  assert.deepStrictEqual(f, [[2025, 200], [2024, 100]]);
+  const html = run(`_dsVatCtHtml(state.extractions)`);
+  assert.ok(html.indexOf('January - December 2024') < 0 && html.indexOf('Dec-2025') > 0);
+  assert.strictEqual(cell('banking_conduct_12m!H97'), null);
+}
+console.log('uat_repeatable summaries ok');
