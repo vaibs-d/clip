@@ -5504,7 +5504,8 @@ def _read_memo_version():
     if not _READ_MEMO_VERSION:
         try:
             _READ_MEMO_VERSION = hashlib.sha256(open(__file__, "rb").read()).hexdigest()[:16]
-        except Exception:
+        except Exception as e:
+            print(f"la_read_memo version unavailable: {type(e).__name__}: {e}"[:300], flush=True)
             _READ_MEMO_VERSION = "unversioned"
     return _READ_MEMO_VERSION
 
@@ -10119,7 +10120,8 @@ async def _extract_unit_impl(ctx, job):
                                            **({"_scan_note": hit["note"]} if hit.get("note") else {}),
                                            **hit["data"]}})
             return {"docType": p["docType"], "part": p["part"], "pages": hit.get("pages") or pages,
-                    "extracted": len(hit["data"]), "memo": True}
+                    "extracted": len(hit["data"]), "memo": True,
+                    "memoV": hit.get("v"), "codeV": _read_memo_version()}
     # What the bytes are, before anything is sent. A file whose format Converse
     # cannot read is recorded as unread and returns here: calling a model with it
     # burns three attempts on a deterministic parse error and stalls the whole
@@ -10511,7 +10513,7 @@ async def _extract_unit_impl(ctx, job):
             data["_account_performance"] = ap
     note = "; ".join(n for n in (scan_note, gate_note) if n)
     if memo_key:
-        kept = _memo_claim(memo_key, {"data": data, "note": note, "pages": pages,
+        kept = _memo_claim(memo_key, {"data": data, "note": note, "pages": pages, "v": _read_memo_version(),
                                       **({"prior": reference_prior} if p["docType"] == "reference_report" else {})},
                            force=bool(p.get("fresh")))
         data, note, pages = kept["data"], kept.get("note") or "", kept.get("pages") or pages
@@ -10532,7 +10534,7 @@ async def _extract_unit_impl(ctx, job):
                          {"caseId": p["caseId"], "docType": "reference_report",
                           "part": p["part"], "data": data})
     return {"docType": p["docType"], "part": p["part"], "pages": pages,
-            "extracted": len(data),
+            "extracted": len(data), "codeV": _read_memo_version(),
             **({"skipped": gate_note} if gate_note else {})}
 
 
