@@ -8788,6 +8788,10 @@ const LA_CELL_MAP = {
   'additional_info_ntb!B280': {doc:'call_report', path:'rm_name',
                                alts:[{doc:'bank_exposure', path:'relationship_manager'}]},
   'industry!L66':             {doc:'la_prior', path:'effective_lob_since'},
+  // Carried from the prior LA (UAT 3-4 Nov, Nuwan 2-3); the RM's answer overrides.
+  'header!B21':               {doc:'la_prior', path:'expat_risk'},
+  'header!E21':               {doc:'la_prior', path:'overseas_risk'},
+  'header!H21':               {doc:'la_prior', path:'name_lending'},
   'facility_snapshot!B25':    {doc:'la_prior', path:'approved_security_aed'},
   'facility_snapshot!C25':    {doc:'la_prior', path:'approved_clean_exposure_aed'},
   'facility_snapshot!D25':    {doc:'la_prior', path:'current_expiry_date', xf:'excel_date'},
@@ -9933,7 +9937,7 @@ const LA_TABLE_MAP = {
   // Brightway 143); the co-borrower's quarters are listed in the VAT comment
   // (vat_variance!A164) instead. A pack whose only returns are the co-borrower's
   // (the borrower files under it) keeps them here, as before.
-  vat: {doc:'vat_returns', arr:'quarters', sort:{path:'period'}, ownFirst:'sales_aed',
+  vat: {doc:'vat_returns', arr:'quarters', sort:{path:'period'}, ownFirst:'sales_aed', vatReads:true,
     dedupe:{path:'period', by:'period'}, tail:4,
     cols:{E:{path:'period', xf:'vat_period'}, F:{path:'sales_aed'},
           G:{path:'payable_tax_aed'}, H:{path:'paid_on', xf:'excel_date'}}},
@@ -14365,6 +14369,27 @@ function cellValue(sec, cell){
   t.cv.set(ck, v);
   return v;
 }
+// "<party>; Blacklist: YES; Finacle (CRM): YES" with only YES / NA answers. Any line
+// stating anything else is left exactly as read.
+// One party under two printings: every distinctive word of the shorter name is in the
+// longer ('Almadar Rest Equip & Supplies Tr' / 'AlMakaan Rest. Equip. Supplies Tr LLC SP
+// (AR)'). One shared word is a group name, not a party ('Corvix' / 'Corvix United').
+function _samePerson(a, b){
+  const STOP = /^(llc|llp|fz|fzc|fzco|fze|dmcc|sp|est|trading|general|co|company|sole|proprietorship|the|and|of|mr|mrs|ms)$/;
+  const t = s => String(s || '').toLowerCase().split(/[^a-z0-9]+/).filter(x => x.length > 1 && !STOP.test(x));
+  const x = t(a), y = t(b);
+  const [sh, lo] = x.length <= y.length ? [x, y] : [y, x];
+  return sh.length >= 2 && sh.every(w => lo.includes(w));
+}
+function _tickRemarks(text){
+  return String(text).split('\n').map(line => {
+    const bits = line.split(';').map(s => s.trim());
+    const asks = bits.slice(1).map(s => s.match(/^(.+?):\s*(YES|NA|N\/A)$/i));
+    if(!asks.length || asks.some(m => !m) || !asks.some(m => /^yes$/i.test(m[2]))) return line;
+    return bits[0] + '; Checks run: ' + asks.filter(m => /^yes$/i.test(m[2])).map(m => m[1]).join(', ')
+      + '; no finding stated on the checklist';
+  }).join('\n');
+}
 function _cellValueRaw(sec, cell){
   const key = sec.k + '!' + cell.addr;
   const edit = flow && flow.edits[key];
@@ -14375,6 +14400,26 @@ function _cellValueRaw(sec, cell){
     base = {v: r[a] == null ? null : r[a], from: a === 'A' ? 'formula' : 'corporate_tax', note: r.note || ''};
     if(a === 'D') base = {v: null};
   }else base = _machineValue(sec, cell);
+  // The same on the dedupe and ALOC remarks: "Blacklist: YES; Finacle: YES" reads as
+  // adverse hits. Those lines say which checks were run (UAT 3 Nov, Mustufa 8).
+  if(key === 'pre_screening!C238' || key === 'pre_screening!C239' || key === 'pre_screening!C236'){
+    if(base && typeof base.v === 'string') base = Object.assign({}, base, {v: _tickRemarks(base.v)});
+  }
+  // CBRB as per PY LA is one party's own line: a shared group word pulled the borrower's
+  // figures onto a co-borrower, a related party and a branch (UAT 2 Nov, Lalitha 10;
+  // Mustufa 10; 3 Nov, Mustufa 5).
+  if(sec.k === 'external_borrowings' && cell.it.a === 'L' && base && base.v != null){
+    const itA = sec.it.find(i => i.a === 'A');
+    const who = cellValue(sec, {it: itA, addr: 'A' + cell.row, row: cell.row}).v;
+    const rows = _dig(_exDoc(state.extractions, 'la_prior'), 'cbrb_prior');
+    const hit = (Array.isArray(rows) ? rows : []).find(x => x && x.summary === base.v);
+    const a = _nameKey(who || ''), b = _nameKey((hit && hit.entity_name) || '');
+    const branch = /\b(br|brnch|branch)\b/i.test(String(who || ''));
+    const itC = sec.it.find(i => i.a === 'C');
+    const isBorrower = /^borrower$/i.test(String(cellValue(sec, {it: itC, addr: 'C' + cell.row, row: cell.row}).v || ''));
+    if(hit && a !== b && (branch || (!isBorrower && !_coNameNear(String(who || ''), String(hit.entity_name || '')) && !_samePerson(who, hit.entity_name))))
+      base = {v: null};
+  }
   // A statement analysis can count returns and print no amount: with one account
   // showing returns, its amount is the listed cheques' total, in AED '000 like the
   // column (UAT 6 Nov, Nuwan E97; 4 Nov, Ruwani 2).
@@ -14863,7 +14908,21 @@ function _ownersTidy(arr){
     byEnt[k].forEach(el => { if(!keep.has(first(el.name))
       && !/manag|signator|director/i.test(String(el.relationship_type || el.role || ''))) drop.add(el); });
   }
-  return named.filter(el => !drop.has(el)).map(el => {
+  // A licence printing no shares can name one partner where the CMR prints them all:
+  // Corvix's 40% holder was on no row (UAT 2 Nov, Lalitha 5, and her example of 5 Nov).
+  const added = [];
+  for(const k in byEnt){
+    if(byEnt[k].some(x => isFinite(parseFloat(x.shareholding_pct)))) continue;
+    const cmr = cmrs.find(c => ek(c.customer_name) && ek(c.customer_name) === k);
+    for(const h of (cmr && Array.isArray(cmr.shareholders) ? cmr.shareholders : [])){
+      // A holder at 0% is a signatory the CMR lists, not an owner.
+      if(!h || !h.name || !(parseFloat(h.share_pct) > 0) || byEnt[k].some(x => first(x.name) === first(h.name))) continue;
+      added.push({name: h.name, entity_name: byEnt[k][0].entity_name, relationship_type: 'Partner',
+                  _party: byEnt[k][0]._party, _file: cmr._file, _fileId: cmr._fileId});
+    }
+    byEnt[k].push(...added.filter(x => ek(x.entity_name) === k));
+  }
+  return named.concat(added).filter(el => !drop.has(el)).map(el => {
     if(!el || typeof el !== 'object') return el;
     const cmr = cmrs.find(c => ek(c.customer_name) && ek(c.customer_name) === ek(el.entity_name));
     const h = cmr && Array.isArray(cmr.shareholders) ? cmr.shareholders.find(x => x && first(x.name) === first(el.name)) : null;
@@ -15165,6 +15224,26 @@ function _tabRowsRaw(tab, ex){
       return true;
     });
   }
+  // A return read in several chunks: one chunk's zero or blank sales is that chunk seeing
+  // no sales boxes, not a nil return, and it won the period on a real pack, whose four
+  // quarters all printed 0 (UAT 4 Nov, Lalitha 4). The period takes its fullest read, with
+  // what another read of it adds.
+  if(tab.vatReads && Array.isArray(arr)){
+    const sales = x => parseFloat(String(x && x.sales_aed).replace(/,/g, '')) || 0;
+    const groups = {};
+    arr.forEach(x => { if(x && x.period) (groups[x.period] = groups[x.period] || []).push(x); });
+    arr = arr.filter(x => {
+      const g = x && x.period ? groups[x.period] : null;
+      return !g || sales(x) || !g.some(sales);
+    }).map(x => {
+      const g = x && x.period ? groups[x.period] : null;
+      if(!g || !g.some(r => !sales(r)) || !g.some(sales)) return x;
+      const out = Object.assign({}, x);
+      for(const r of g) for(const f of ['payable_tax_aed', 'paid_on'])
+        if((out[f] == null || out[f] === '') && r[f] != null && r[f] !== '') out[f] = r[f];
+      return out;
+    });
+  }
   if(tab.skip && Array.isArray(arr)){
     const re = new RegExp(tab.skip.re, 'i');
     arr = arr.filter(el => !(el && typeof el === 'object' && re.test(String(_dig(el, tab.skip.path) || ''))));
@@ -15193,7 +15272,9 @@ function _tabRowsRaw(tab, ex){
   // entity (checked on two real LAs: "M/s. <borrower>" then its partners, then
   // "M/s. <co-borrower>" then its partners). Only when a co-borrower is declared.
   if(tab.ownerParty && Array.isArray(arr) && arr.some(el => _dig(el, 'entity_name'))){
-    const cob = _rosterNames('coBorrowerNames');
+    // A co-borrower declared by CIF heads its block under the name its papers carry.
+    const cob = _rosterNames('coBorrowerNames').map(n => !/^\s*(cif\s*)?\d{5,}\s*$/i.test(n) ? n
+      : String((arr.find(el => el && el._party === 'coborrower' && el.entity_name) || {}).entity_name || n));
     if(cob.length){
       // The declared spelling heads the block; the extracted case name only when
       // the RM typed none (an OCR'd licence once read "LLC" as "LLS").
@@ -15201,7 +15282,10 @@ function _tabRowsRaw(tab, ex){
       const out = [], used = new Set();
       for(const e of ents){
         const ek = _nameKey(e);
-        const mine = arr.filter((el, i) => !used.has(i) && (() => { const k = _nameKey(_dig(el, 'entity_name') || ''); return k && (k === ek || k.indexOf(ek) >= 0 || ek.indexOf(k) >= 0 || _coNameNear(_dig(el, 'entity_name'), e)); })());
+        const mine = arr.filter((el, i) => !used.has(i) && (() => { const k = _nameKey(_dig(el, 'entity_name') || '');
+          // 'CORVIX' is inside 'CORVIX UNITED FZCO': another declared party's own rows stay with it.
+          const theirs = ents.some(x => x !== e && (_nameKey(x) === k || _coNameNear(x, _dig(el, 'entity_name'))));
+          return k && (k === ek || _coNameNear(_dig(el, 'entity_name'), e) || (!theirs && (k.indexOf(ek) >= 0 || ek.indexOf(k) >= 0))); })());
         if(!mine.length) continue;
         out.push({name: e, _label: true, _party: 'borrower'});
         mine.forEach(el => { used.add(arr.indexOf(el)); out.push(el); });
@@ -15772,6 +15856,10 @@ function _conductGrouped(arr, ex, months){
       || part(a.r) - part(b.r) || a.i - b.i).map(x => x.r);
   }
   const pick = {};
+  // The same account label in a borrower's workbook and a co-borrower's.
+  const sasLabels = p => new Set(arr.filter(x => x && x._party === p).map(x => String(x.bank_name || '').trim().toUpperCase()).filter(Boolean));
+  const sasBorrower = sasMode ? sasLabels('borrower') : new Set();
+  const sasClash = sasMode && [...sasLabels('coborrower')].some(x => sasBorrower.has(x));
   // Numbered accounts first, so an un-numbered row of the same bank can find its
   // account. Banks with no numbered account are unaffected.
   const numbered = {};
@@ -15803,7 +15891,11 @@ function _conductGrouped(arr, ex, months){
     if(months != null && !_eqVal(r.months_covered, months)) continue;
     // A Perfios placeholder row ("Account1", every figure null) is not an account.
     if(!FIGS.some(p => { const v = r[p]; return v != null && v !== ''; })) continue;
-    const role = _rowRole(r.bank_name || r.account_holder || r.entity);
+    // Separate SAS workbooks for the borrower and the co-borrower both say 'RAK AED':
+    // the workbook's party tag keeps them apart, or the co-borrower's row replaced the
+    // borrower's 14.98M CTO with its own 541K (UAT 3 Nov, Mustufa 2, CIF 9874995).
+    let role = _rowRole(r.bank_name || r.account_holder || r.entity);
+    if(role === 'other' && sasClash) role = String(r._party || '') === 'coborrower' ? 'co' : String(r._party || '') === 'borrower' ? 'borrower' : role;
     const bank = _bankTag(r.bank_name || r.account_holder || r.entity);
     if(!bank) continue;
     // The analysis workbook labels a second account at the same bank with a
@@ -15871,8 +15963,11 @@ function _conductGrouped(arr, ex, months){
   }
   const out = [], used = {};
   const entities = _entityOrder(ex);
-  const borrower = entities[0] || '';
-  const coborrower = entities[1] || 'Co-borrower';
+  // Each SAS workbook names its company: that heads its block where the licences'
+  // order can't say which is which.
+  const sasWho = role => !sasClash ? '' : (Object.keys(pick).filter(k => k.indexOf(role + '|') === 0).map(k => pick[k]._subject).find(Boolean) || '');
+  const borrower = sasWho('borrower') || entities[0] || '';
+  const coborrower = sasWho('co') || entities[1] || _rosterCifs('coBorrowerNames').map(_cifName).filter(Boolean)[0] || 'Co-borrower';
   // The analysts order each block RAKBANK first, then the other banks by their
   // credit turnover, largest first - the order the reviewer reads significance in.
   const keysInOrder = keys => sasMode ? keys : keys.slice().sort((a, b) => {
@@ -15924,7 +16019,7 @@ function _conductGrouped(arr, ex, months){
   // its role - "<borrower> -Borrower" - before its banks. Without the borrower's
   // own label row every bank sits one row above where the analyst's sheet puts it.
   emit('borrower', borrower ? borrower + ' -Borrower' : null);
-  emit('co', coborrower + '-Co-Borrower');
+  emit('co', coborrower === 'Co-borrower' ? 'Co-Borrower' : coborrower + '-Co-Borrower');
   // Ungrouped rows follow the same order.
   const okeys = Object.keys(pick).filter(k => k.indexOf('other|') === 0);
   for(const k of keysInOrder(okeys))
@@ -17361,6 +17456,10 @@ function _exposureLadder(ex){
   if(!any) return null;
   // Every wording a line is printed under, across reports, decides its product:
   // one report prints 'TERMFINANCE' where the CMR prints 'TERM FINANCE CREF-ISLAMIC'.
+  // A card on a partner's own CRM print is the partner's, even where the company's
+  // report lists it too (UAT 4 Nov, Nuwan 6ii, CIF 9576092; 26 Oct, Pradeep 10).
+  const heldElsewhere = new Set(lines.filter(ln => ln.card && !ln.borrowing && ln.key).map(ln => ln.key));
+  for(const ln of lines) if(ln.card && ln.borrowing && heldElsewhere.has(ln.key)) ln.borrowing = false;
   const texts = {};
   for(const ln of lines) if(ln.key) texts[ln.key] = (texts[ln.key] || '') + ' ' + ln.text;
   const borrowKeys = new Set(lines.filter(ln => ln.borrowing && ln.key).map(ln => ln.key));
@@ -17978,7 +18077,9 @@ function _knownFact(sec, cell){
       // and the pack folder dates the run; any hit leaves the cell to the reviewer.
       const scr = _exDoc(ex, 'screening') || {};
       const ps = Array.isArray(scr.parties) ? scr.parties : [];
-      if(ps.some(p => p && p.rb5_exp != null && String(p.rb5_exp).trim())
+      // A checklist's bare YES / NA says the check was run, not what it found (UAT 3 Nov,
+      // Mustufa 7): the ENC screens below state the finding.
+      if(ps.some(p => p && p.rb5_exp != null && String(p.rb5_exp).trim() && !/^(yes|no|na|n\/a|done)$/i.test(String(p.rb5_exp).trim()))
          || (scr.rb5_checks_status != null && String(scr.rb5_checks_status).trim())) return null;
       const raw = (state && state.rawExtractions) || {};
       const rows = [], seen = new Set();
@@ -18117,6 +18218,20 @@ function _knownFact(sec, cell){
     case 'facility_snapshot!B25':
     case 'facility_snapshot!C25': {
       const py = _dig(_exDoc(ex, 'la_prior'), cell.addr === 'B25' ? 'approved_security_aed' : 'approved_clean_exposure_aed');
+      // This cycle's LA filed as the prior one: its 'approved' clean equals this
+      // structure's proposed clean, and last cycle's approval is its snapshot (UAT 3 Nov,
+      // Mustufa 1: Approved and Proposed the same on an enhancement).
+      {
+        const lp = _exDoc(ex, 'la_prior') || {}, n = x => parseFloat(String(x == null ? '' : x).replace(/,/g, ''));
+        const sn = n(lp['snapshot_approved_' + (cell.addr === 'B25' ? 'security_aed' : 'clean_exposure_aed')]);
+        const secS = LA_SECTIONS.find(s => s.k === 'facility_snapshot');
+        const g25 = secCells(secS).find(c => c.addr === 'G25');
+        const prop = g25 ? n(cellValue(secS, g25).v) : NaN;
+        if(isFinite(sn) && sn > 0 && isFinite(prop) && Math.abs(n(lp.approved_clean_exposure_aed) - prop) < 1000
+           && Math.abs(n(lp.snapshot_approved_clean_exposure_aed) - prop) >= 1000)
+          return {v: sn, from: 'la_prior', field: cell.addr === 'B25' ? 'snapshot_approved_security_aed' : 'snapshot_approved_clean_exposure_aed',
+                  raw: sn, note: 'Last cycle\'s approval as that LA prints it in its Facility Snapshot: its own approved column repeats this proposal.'};
+      }
       if(py != null && py !== '') return null;   // PY LA leads (bank, 22 Oct)
       {
         const pa = _pyApprovedFromThisLa();
@@ -18178,8 +18293,11 @@ function _knownFact(sec, cell){
     }
     // Any holder whose share differs from the CMR's record (see _ownersTidy).
     case 'facility_snapshot!K29': {
-      const rows = _tabRows(LA_TABLE_MAP.ownership, ex);
-      const seen = (Array.isArray(rows) ? rows : []).map(r => r && r.change_12m).filter(Boolean);
+      const seen = [];
+      for(const src of LA_TABLE_MAP.ownership.srcs){
+        const rows = _tabRows(src, ex);
+        if(Array.isArray(rows)) rows.forEach(r => { if(r && r.change_12m) seen.push(r.change_12m); });
+      }
       if(!seen.length) return null;
       return {v: seen.includes('Yes') ? 'Yes' : 'No', from: 'cmr', field: 'shareholders',
               note: 'The CMR\'s recorded shareholding compared with the current licence / MOA.'};

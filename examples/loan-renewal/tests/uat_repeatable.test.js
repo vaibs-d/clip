@@ -164,3 +164,39 @@ console.log('uat_repeatable highlights ok');
 // A group code equal to the CIF is no group, however the zeros print.
 assert.strictEqual(run(`(() => { state.cif = '0950446'; return _xf('950446', 'group_or_na', null, {}); })()`), 'NA');
 console.log('uat_repeatable returns ok');
+
+// UAT 2-4 Nov: a licence with no shares, one group word, two SAS files, a chunked VAT return, screening ticks.
+{
+  load({borrowerName: 'NOVA LLC', structure: 'joint', coBorrowerNames: 'NOVA UNITED FZCO'}, {
+    'structure#part0': {customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower'},
+    'cmr#part0': {_file: 'c.pdf', _party: 'borrower', customer_name: 'NOVA LLC', shareholders: [{name: 'GIBEF PATEL', share_pct: 60, auth_signatory: true}, {name: 'CUSO PATEL', share_pct: 40, auth_signatory: true}]},
+    'trade_licence#part0': {_file: 'tl.pdf', _fileId: 'a', _party: 'borrower', partners: [{name: 'Gibef Patel', entity_name: 'Nova LLC'}]},
+    'trade_licence#part1': {_file: 'tl2.pdf', _fileId: 'b', _party: 'coborrower', partners: [{name: 'GIBEF PATEL', entity_name: 'NOVA UNITED FZCO', shareholding_pct: 100}]},
+    'bank_statement#part0': {_file: 'SAS 12M NOVA.xls', _party: 'borrower', _subject: 'NOVA LLC', _pages: 'sheet Summary', conduct_by_bank: [{bank_name: 'RAK AED', months_covered: 12, credit_turnover_aed: 14000000, average_balance_aed: 100000}]},
+    'bank_statement#part1': {_file: 'SAS 12M NOVA UNITED.xls', _party: 'coborrower', _subject: 'NOVA UNITED FZCO', _pages: 'sheet Summary', conduct_by_bank: [{bank_name: 'RAK AED', months_covered: 12, credit_turnover_aed: 500000, average_balance_aed: 4000}]},
+    'vat_returns#part0': {_file: 'v.pdf', _party: 'borrower', quarters: [{period: '01/01/2026 - 31/03/2026', sales_aed: 0, payable_tax_aed: 50}]},
+    'vat_returns#part1': {_file: 'v.pdf', _party: 'borrower', quarters: [{period: '01/01/2026 - 31/03/2026', sales_aed: 900}]},
+    'screening#part0': {_file: 's.docx', _party: 'shared', parties: [{name: 'NOVA LLC', blacklist: 'YES', finacle_crm: 'YES', rls_collection: 'NA'}]},
+  });
+  const own = [77, 78, 79, 80, 81].map(r => cell('ownership!A' + r));
+  assert.ok(/NOVA LLC/i.test(own[0]), JSON.stringify(own));
+  assert.ok(own.some(n => /CUSO/i.test(String(n))), JSON.stringify(own));
+  assert.strictEqual(own[3], 'NOVA UNITED FZCO', JSON.stringify(own));
+  const conduct = [97, 98, 99, 100].map(r => [cell('banking_conduct_12m!A' + r), cell('banking_conduct_12m!B' + r)]);
+  assert.deepStrictEqual(conduct.map(x => x[1]).filter(Boolean), [14000, 500], JSON.stringify(conduct));
+  assert.strictEqual(cell('vat!F149') || cell('vat!F146'), 900);
+  assert.strictEqual(run(`_tickRemarks('NOVA; Blacklist: YES; Finacle: YES; RLS: NA')`), 'NOVA; Checks run: Blacklist, Finacle; no finding stated on the checklist');
+  assert.strictEqual(run(`_tickRemarks('NOVA; Blacklist: Y - name match; Finacle: YES')`), 'NOVA; Blacklist: Y - name match; Finacle: YES');
+}
+console.log('uat_repeatable batch ok');
+
+// CBRB as per PY LA: one party's own line, under its other printing too, and no group-word matches.
+assert.ok(run(`_samePerson('Almadar Rest Equip & Supplies Tr', 'AlMakaan Rest. Equip. Supplies Tr LLC SP (AR)')`));
+assert.ok(!run(`_samePerson('CORVIX UNITED FZCO', 'Corvix LLC')`));
+assert.ok(!run(`_samePerson('ALMADAR GENERAL TRADING LLC', 'AlMakaan Trading DMCC')`));
+load({borrowerName: 'NOVA LLC'}, {'structure#part0': {customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower'},
+  'la_prior#part0': {_file: 'LA.xlsx', _pages: 'sheet LA', expat_risk: 'No', overseas_risk: 'Yes', name_lending: 'No'}});
+assert.strictEqual(cell('header!B21'), 'No');
+assert.strictEqual(cell('header!E21'), 'Yes');
+assert.strictEqual(cell('header!H21'), 'No');
+console.log('uat_repeatable party names ok');

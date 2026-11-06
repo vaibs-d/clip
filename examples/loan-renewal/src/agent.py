@@ -1105,7 +1105,7 @@ EXTRACTION_SCHEMAS = {
             **{n: {} for n in (
                 "la_reference_no", "approved_security_aed",
                 "approved_clean_exposure_aed", "current_expiry_date",
-                "pricing_current",
+                "pricing_current", "expat_risk", "overseas_risk", "name_lending",
                 # Carry-over facts the bank's annotated template reads off the
                 # prior LA on a renewal (8 Oct working session): the facility's
                 # Islamic/Conventional nature, the group identity, the
@@ -2210,6 +2210,8 @@ EXTRACTION_PROMPTS = {
                  "term loans table: bank name, the loan amount and its clean portion. "
                  "The bank name must be repeated on EVERY object - it is what lines each "
                  "prior-year figure up against this year's row for the same bank. "
+                 "`expat_risk`, `overseas_risk` and `name_lending` = the Cover Summary's "
+                 "'Expat Risk', 'Overseas Risk' and 'Name Lending' answers as printed. "
                  "Return `covenants` as an array with one object per condition the "
                  "prior LA's structure-and-security section lists under the headings "
                  "'Special Covenants / Conditions [Internal] - PROPOSED LIMIT' and "
