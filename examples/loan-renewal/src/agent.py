@@ -20,6 +20,7 @@ seeded from a file: customer records live entirely in the database.
 """
 
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -806,7 +807,7 @@ EXTRACTION_SCHEMAS = {
         "properties": {
             # An ENC (FIRCO / OFAC) print filed in the CBRB pack: its printed status,
             # which the LA's RB5 remarks report per party (UAT Nov, LA-9007889).
-            "ofac_status_description": {},
+            "ofac_status_description": {}, "ofac_match_details": {},
             "entities": {"type": "array", "items": {"type": "object", "properties": {
                 "name": {}, "relationship": {}, "funded_limit_aed": {},
                 "funded_outstanding_aed": {}, "non_funded_limit_aed": {},
@@ -1851,7 +1852,9 @@ EXTRACTION_PROMPTS = {
               "because the two are different figures and the LA has a separate cell for each."
               + _AED_UNITS,
     "cbrb": "If this is an ENC / FIRCO / OFAC screening print, also return "
-                 "`ofac_status_description` exactly as printed (e.g. 'No Hit'). "
+                 "`ofac_status_description` exactly as printed (e.g. 'No Hit'). Where the "
+                 "print shows a match or alert, `ofac_match_details` states the list and the "
+                 "matched name as printed, in one line; null when there is none. "
                  "Extract from this CBRB / bank-borrowings report: FIRST, always return "
             "`subject_name` - the person or entity this report was pulled FOR (from the "
             "report header, enquiry line or certificate body) - and `report_date`, the date "
@@ -2691,6 +2694,11 @@ _SCHEMA = [
        compose_scheduled INTEGER DEFAULT 0)""",
     """CREATE TABLE IF NOT EXISTS la_extractions (case_id TEXT NOT NULL, doc_type TEXT NOT NULL,
        data TEXT NOT NULL, PRIMARY KEY (case_id, doc_type))""",
+    # What the model read from one file's exact bytes. The same pack run twice has
+    # to give the same LA (UAT 6 Nov, Nuwan and Ruwani, CIF 9814593: 20 of 87 files
+    # came back with a different party or type). See _read_memo_key.
+    """CREATE TABLE IF NOT EXISTS la_read_memo (memo_key TEXT PRIMARY KEY, data TEXT NOT NULL,
+       created_at TEXT)""",
     # A reviewer's edit to one LA cell. field_key is "<sectionKey>!<cell>" for the
     # SME LA path (see SECTIONS in src/sme_la.py) and a bare rendered-field key on
     # the legacy path. original_value keeps whatever the machine produced, so the
@@ -3624,7 +3632,12 @@ async def la_workbook(input: dict) -> dict:
     # CLIP offers 'Appraised By' (LA!L8) as a dropdown; the bank's template has
     # none there, so the downloaded workbook lost it (UAT 26 Oct). Added only
     # where the template has no validation of its own.
-    lists = {"LA": {"L8": _la.LISTS.get("appraised_by") or []}}
+    # C5 (Request Type) and K9:K10 (Approving Authority) lost theirs when the
+    # template was relabelled; the older copy has both (UAT 5-6 Nov, Ruwani, Nuwan).
+    lists = {"LA": {"L8": _la.LISTS.get("appraised_by") or [],
+                    "C5": _la.LISTS.get("request_type") or [],
+                    "K9": _la.LISTS.get("approving_authority") or [],
+                    "K10": _la.LISTS.get("approving_authority") or []}}
     # L4:L6 (RM / AVP / VP names) are plain cells in the template; the bank
     # wants them as dropdowns in the file, names sorted (UAT 29 Oct, Brightway).
     # The RM roster is ~150 names, far past Excel's 255-character literal list,
@@ -3643,6 +3656,11 @@ async def la_workbook(input: dict) -> dict:
     # (July) addresses; a June template gets them translated, and a cell June does
     # not have (the co-borrower Corporate Tax block) is reported, never written.
     layout, unmapped = None, []
+    # 'Nil' on a CBRB row reaches the template's =D+F as text and Excel prints
+    # #VALUE! (UAT 6 Nov, CIF 9814593 rows 175-178). The totals are written instead.
+    nil_totals = _la.nil_row_totals(values.get("LA") or {})
+    if nil_totals:
+        values = {**values, "LA": {**values["LA"], **nil_totals}}
     try:
         probe = _wb.Workbook(tpl_bytes)
         for name, spec in _la.LAYOUTS.items():
@@ -3676,6 +3694,8 @@ async def la_workbook(input: dict) -> dict:
                                         layout=layout or _la.TEMPLATE_LAYOUT,
                                         percent=percent, lists=lists,
                                         list_columns=list_columns,
+                                        overwrite={"LA": [(_la.translate_la_addr(a, layout) if layout and layout != _la.TEMPLATE_LAYOUT else a)
+                                                          for a in nil_totals]},
                                         # The System checklist's party grid sits
                                         # below the template's last stored row.
                                         grow_sheets={"System checklist_BU"})
@@ -4034,6 +4054,10 @@ async def handle_message(ctx, event):
         "required": req_docs, "received": {}, "status": "collecting",
         "intake": intake or None,
     }, scope="agent")
+    # The CIF's record is replaced by each new cycle, so a case's own answers are kept
+    # under the case: an older cycle otherwise shows the newest cycle's declaration.
+    if intake:
+        await ctx.memory.set(f"intake:{created['caseId']}", intake, scope="agent")
 
     checklist = ", ".join(req_docs)
     prior = _report_history(cif)
@@ -5299,6 +5323,16 @@ def _same_entity(a, b):
     if ta == tb:
         return True
     sh, lo = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
+    # 'Tecbuild General Trading' read as 'tecbuild' once its trade words are dropped,
+    # a prefix of 'Tecbuild Contracting': the co-borrower passed as the borrower
+    # (UAT 6 Nov). A name that states a trade is only the same company as a longer
+    # name when what the longer one adds is a place or a branch.
+    short_name = a if sh is ta else b
+    if re.search(r"\b(general|trading)\b", str(short_name), re.IGNORECASE) and any(
+            t not in ("branch", "br", "dubai", "sharjah", "ajman", "abu", "dhabi", "rak",
+                      "uae", "dxb", "auh", "shj") and not t.isdigit()
+            for t in lo[len(sh):]):
+        return False
     # the shorter name must be a prefix of the longer (a branch adds words at the
     # end; a sister company differs by a word in the middle)
     return len(sh) >= 1 and all(_tok_same(x, y) for x, y in zip(sh, lo)) \
@@ -5430,8 +5464,95 @@ def _rb5_folder_type(dt, file_name):
     return "cbrb"
 
 
+def _read_memo_version():
+    """This code's fingerprint, so a release that changes a prompt or a schema
+    reads the file afresh instead of repeating the old answer."""
+    global _READ_MEMO_VERSION
+    if not _READ_MEMO_VERSION:
+        try:
+            _READ_MEMO_VERSION = hashlib.sha256(open(__file__, "rb").read()).hexdigest()[:16]
+        except Exception:
+            _READ_MEMO_VERSION = "unversioned"
+    return _READ_MEMO_VERSION
+
+
+_READ_MEMO_VERSION = ""
+
+
+def _read_memo_key(kind, blob, **parts):
+    """Identity of one model read: the exact bytes, what was asked of them, and
+    this code's version. Pure, so it is testable without a model."""
+    h = hashlib.sha256()
+    h.update(blob or b"")
+    h.update(json.dumps([kind, _read_memo_version(), parts], sort_keys=True, default=str).encode())
+    return kind + ":" + h.hexdigest()
+
+
+def _memo_get(key):
+    try:
+        rows = _exec("SELECT data FROM la_read_memo WHERE memo_key = %s", (key,), fetch=True)
+        return json.loads(rows[0][0]) if rows else None
+    except Exception:
+        return None     # no memo is a slower read, never a failed one
+
+
+def _memo_put(key, value):
+    try:
+        _exec("INSERT INTO la_read_memo (memo_key, data, created_at) VALUES (%s, %s, %s) "
+              "ON CONFLICT (memo_key) DO UPDATE SET data = EXCLUDED.data",
+              (key, json.dumps(value, default=str), datetime.now(timezone.utc).isoformat()))
+    except Exception:
+        pass
+
+
+def _filename_party(name):
+    """The party a file's own name states. The RM names the pack ('TL_Borrower_...',
+    'BBGCMR_Co-Borrower.pdf'), which beats a model's read of the first pages: on
+    CIF 9814593 the licence named TL_Borrower came back as a Saudi sister company
+    and the borrower's profile lost it."""
+    s = str(name or "")
+    if re.search(r"(?<![a-z])co[\s._-]*(borrower|brw)", s, re.IGNORECASE):
+        return "coborrower"
+    if re.search(r"(?<![a-z])borrower(?![a-z])", s, re.IGNORECASE):
+        return "borrower"
+    return ""
+
+
+def _named_party(party, name, subj, subj_cif, roster):
+    """(party, subject) once the file's name has had its say. A declared CIF the
+    document prints still wins: that is the RM's statement about this very party."""
+    named = _filename_party(name)
+    if not named or named == party:
+        return party, subj
+    if _cif_key(subj_cif) and _cif_key(subj_cif) in _roster_cifs(roster or {}):
+        return party, subj
+    # The model's subject belonged to the party it wrongly chose; it would be sent
+    # to extraction as whose paper this is.
+    keep = [n for n in _roster_names(roster or {}, "borrower") if not _CIF_ONLY.match(n)] \
+        if named == "borrower" else []
+    return named, (keep[0] if keep else "")
+
+
 async def _classify_one(ctx, file_id, roster=None):
+    """One file's type and party. A file already read with the same bytes, name and
+    declared roster answers from the memo, so re-running a pack cannot change its
+    classification. Only a real answer is kept: a throttled or unreadable read may
+    do better next time."""
     doc = await ctx.files.as_document(file_id)
+    key = None
+    if doc.get("bytes"):
+        key = _read_memo_key("classify", doc["bytes"], name=doc.get("name") or "",
+                             roster=roster or {})
+        hit = _memo_get(key)
+        if hit and hit.get("docType"):
+            return {**hit, "fileId": file_id}
+    out = await _classify_read(ctx, file_id, doc, roster)
+    if key and out.get("docType"):
+        _memo_put(key, out)
+    return out
+
+
+async def _classify_read(ctx, file_id, doc, roster=None):
     raw = doc    # pre-conversion bytes: an email's attachments live in these
     # What the bytes are, not what the file is called. `.xlsm`, `.TIF` and a .doc
     # holding HTML all reached Converse mislabelled and came back as a parse
@@ -5734,6 +5855,7 @@ async def _classify_one(ctx, file_id, roster=None):
     # and the related-party rule only runs when a borrower was declared by name.
     subj = str(out.get("subjectName") or "").strip()
     party = _roster_party(roster, subj, out.get("subjectCif"), party)
+    party, subj = _named_party(party, (doc or {}).get("name"), subj, out.get("subjectCif"), roster)
     # The CIF as the document prints it, digits only - the wizard opens the case
     # under this instead of minting a timestamp when the RM never named one.
     cif_digits = re.sub(r"\D", "", str(out.get("subjectCif") or ""))
@@ -5745,7 +5867,7 @@ async def _classify_one(ctx, file_id, roster=None):
             covered.append(n[:120])
     return {"fileId": file_id, "docType": "" if dt == "unknown" else dt,
             "confidence": out.get("confidence"),
-            "subjectName": (out.get("subjectName") or "").strip(),
+            "subjectName": subj,
             **({"coveredNames": covered[:12]} if len(covered) > 1 else {}),
             "subjectCif": cif_digits if 4 <= len(cif_digits) <= 12 else "",
             "party": "" if party == "unknown" else party,
@@ -8211,10 +8333,15 @@ async def handle_case_declare(ctx, event):
             return {"ok": False, "error": "no open case for this CIF"}
         live = {"caseId": (res.get("case") or {}).get("caseId") or case_id,
                 "cif": cif, **{k: v for k, v in live.items() if k != "intake"}}
-    cur = live.get("intake") or {}
+    own_case = case_id or live.get("caseId")
+    newest = not case_id or str(live.get("caseId") or "") == case_id
+    cur = (await ctx.memory.get(f"intake:{own_case}", scope="agent")
+           or (live.get("intake") if newest else None) or {})
     merged = {**{k: v for k, v in intake.items() if v not in (None, "")}, **cur}
-    live["intake"] = merged
-    await ctx.memory.set(f"case:{cif}", live, scope="agent")
+    await ctx.memory.set(f"intake:{own_case}", merged, scope="agent")
+    if newest:
+        live["intake"] = merged
+        await ctx.memory.set(f"case:{cif}", live, scope="agent")
     return {"ok": True, "intake": merged}
 
 
@@ -8261,7 +8388,9 @@ async def handle_case_snapshot(ctx, event):
     live_intake = None
     try:
         live = await ctx.memory.get(f"case:{cif}", scope="agent") or {}
-        live_intake = live.get("intake")
+        live_intake = await ctx.memory.get(f"intake:{case_id}", scope="agent") if case_id else None
+        if not live_intake and (not case_id or str(live.get("caseId") or "") == case_id):
+            live_intake = live.get("intake")
         got = live.get("received") or {}
         if not case_id or str(live.get("caseId") or "") == str(case.get("caseId") or case_id):
             meta = {}
@@ -8583,6 +8712,9 @@ async def handle_extract_retry(ctx, event):
         units.append({"cif": cif, "caseId": case_id, "docType": doc_type,
                       "fileId": file_id, "part": part, "pages": [1, 1],
                       "fileName": fname, **_unit_party(pay, file_id)})
+    # A retry is the RM asking for a new read: it must not repeat the stored one.
+    for u in units:
+        u["fresh"] = True
     await ctx.jobs.schedule_group(
         [("extract_unit", u) for u in units],
         on_complete=("compose_report", {"cif": cif, "caseId": case_id}))
@@ -9864,6 +9996,27 @@ async def _extract_unit_impl(ctx, job):
                                            "_fileId": p.get("fileId"), "_page0": 1, **prior}})
             return {"docType": "la_prior", "part": p["part"], "pages": pages,
                     "extracted": len([k for k in prior if not k.startswith('_')]), "workbook": True}
+    # The same bytes asked the same question answer as they did before: a re-run of
+    # a pack gives the same LA, and costs no model calls (see _read_memo_key).
+    memo_key = None
+    if raw.get("bytes") and p["docType"] != "reference_report" and not _is_custom_doc_type(p["docType"]):
+        memo_key = _read_memo_key("extract", raw["bytes"], docType=p["docType"], pages=p["pages"],
+                                  sheets=p.get("sheets"), rows=p.get("rows"),
+                                  party=p.get("party"), subject=p.get("subject"),
+                                  fileName=p.get("fileName"))
+        hit = None if p.get("fresh") else _memo_get(memo_key)
+        if hit and isinstance(hit.get("data"), dict):
+            await ctx.tools.call("case.save_extraction",
+                                 {"caseId": p["caseId"],
+                                  "docType": f"{p['docType']}#part{p['part']}",
+                                  "data": {"_pages": hit.get("pages") or pages, "_file": p.get("fileName"),
+                                           "_fileId": p.get("fileId"), "_page0": p["pages"][0],
+                                           **({"_party": p["party"]} if p.get("party") else {}),
+                                           **({"_subject": p["subject"]} if p.get("subject") else {}),
+                                           **({"_scan_note": hit["note"]} if hit.get("note") else {}),
+                                           **hit["data"]}})
+            return {"docType": p["docType"], "part": p["part"], "pages": hit.get("pages") or pages,
+                    "extracted": len(hit["data"]), "memo": True}
     # What the bytes are, before anything is sent. A file whose format Converse
     # cannot read is recorded as unread and returns here: calling a model with it
     # burns three attempts on a deterministic parse error and stalls the whole
@@ -10259,6 +10412,8 @@ async def _extract_unit_impl(ctx, job):
         if ap:
             data["_account_performance"] = ap
     note = "; ".join(n for n in (scan_note, gate_note) if n)
+    if memo_key:
+        _memo_put(memo_key, {"data": data, "note": note, "pages": pages})
     await ctx.tools.call("case.save_extraction",
                          {"caseId": p["caseId"],
                           "docType": f"{p['docType']}#part{p['part']}",

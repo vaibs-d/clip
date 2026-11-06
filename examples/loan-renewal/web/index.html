@@ -8876,8 +8876,10 @@ const LA_CELL_MAP = {
   // the point of the cell - the rest of the LA keys related-party exposure on it,
   // and a list of names is not something anything downstream can join to.
   'group!A73':                {doc:'bank_exposure', path:'group_name', xf:'group_or_na'},
-  'group!B73':                {doc:'la_prior', path:'group_code', xf:'group_or_na',
-                               alts:[{doc:'bank_exposure', path:'group_code', xf:'group_or_na'}]},
+  // The group exposure report is this year's print; the prior LA often says NA
+  // (UAT 2 Nov, Mustufa 3; 6 Nov, Nuwan B73).
+  'group!B73':                {doc:'bank_exposure', path:'group_code', xf:'group_or_na',
+                               alts:[{doc:'la_prior', path:'group_code', xf:'group_or_na'}]},
   'group!D73':                {doc:'bank_exposure', arr:'related_parties',
                                list:{sep:', ', path:'cif', with:'name', uniq:true, dropSelf:true}},
   // Only the total the print-out PRINTS as one figure. The schema's prompt forbids
@@ -9437,7 +9439,7 @@ const LA_TABLE_MAP = {
   // instance count is the extractor's count of distinct reference numbers,
   // both exactly as the template's own note prescribes.
   past_dues: {srcs: [
-    {doc:'bank_exposure', arr:'past_due_instances',
+    {doc:'bank_exposure', arr:'past_due_instances', dedupe:{path:'reference_no'},
       cols:{A:{path:'facility_type'}, B:{path:'instances_count'},
             C:{path:'amount_aed'}, D:{path:'due_on', xf:'excel_date'},
             E:{path:'settled_on', xf:'excel_date'}, F:{path:'ageing'}}},
@@ -9467,7 +9469,9 @@ const LA_TABLE_MAP = {
           }},
   ]},
   // Conduct of Loans (RBL / RIF takeover): the CMR's loan lines (bank, 22 Oct).
+  // The section is RBL / RIF takeovers only: an auto loan is not one (UAT 6 Nov, Nuwan A301).
   conduct_of_loans: {doc:'bank_exposure', arr:'loans', dedupe:{path:['product', 'agreement_number']},
+    skip:{path:'product', re:'auto\\s*(credit|loan|finance)|vehicle'},
     cols:{A:{path:'product'}, C:{path:'emis_serviced'}, D:{path:'amount_aed', k1000:true},
           E:{path:'outstanding_aed', k1000:true}, F:{path:'emi_aed', k1000:true}, G:{path:'tenor_months'}}},
   // Column D (NP margin after tax) is the template's own formula off C, and column A
@@ -9588,6 +9592,7 @@ const LA_TABLE_MAP = {
                 joinOn:{rowPath:'name', elPath:'name', exact:true}, xf:'relationship_partner'},
                {path:'shareholding_pct', xf:'partner_if_share'}],
         E:{path:'shareholding_pct', xf:'percent_0_1'},
+            F:{path:'signatory_cmr'},
             // Signatory follows the ROLE the documents state (manager / authorised
             // signatory = Yes, a plain shareholder = No) - the analysts mark a 51%
             // partner who does not manage as No. The licence's own flag is last.
@@ -14730,6 +14735,45 @@ function _declaredIndividualLimit(){
 // that prints no shares (most free-zone and Abu Dhabi licences) does not decide,
 // and the MOA / licence rows stand as before. Rows from files with no licence
 // expiry date are the MOAs and amendments that licence supersedes.
+// One entity's owners once every paper has spoken (UAT 6 Nov, CIF 9814593). An old
+// MOA's "First Party 20% / Second Party 80%" is a clause, not a person, and a founder
+// its amendment no longer gives a share to is not an owner: where one file's shares
+// reach 100%, those people are the owners. The BBG CMR prints each holder's share and
+// signing role, which a licence printing no shares (Abu Dhabi) cannot supply.
+function _ownersTidy(arr){
+  if(!Array.isArray(arr)) return arr;
+  const ek = s => String(s || '').toLowerCase().replace(/\bl\s*\.?\s*l\s*\.?\s*c\b\.?/g, ' ').replace(/[^a-z0-9]/g, '');
+  const first = s => String(s || '').trim().split(/\s+/)[0].toLowerCase();
+  const raw = (state && state.rawExtractions) || {};
+  const cmrs = Object.keys(raw).filter(k => k.split('#part')[0] === 'cmr').map(k => raw[k] || {});
+  const named = arr.filter(el => !(el && typeof el === 'object')
+    || (String(el.name || '').trim() && !/^(first|second|third|fourth)\s+party\b/i.test(String(el.name).trim())));
+  const byEnt = {};
+  named.forEach(el => { if(el && typeof el === 'object') (byEnt[ek(el.entity_name)] = byEnt[ek(el.entity_name)] || []).push(el); });
+  const drop = new Set();
+  for(const k in byEnt){
+    const sum = {};
+    byEnt[k].forEach(el => { const n = parseFloat(el.shareholding_pct);
+      if(isFinite(n)){ const f = el._fileId || el._file || ''; sum[f] = (sum[f] || 0) + n; } });
+    const whole = Object.keys(sum).find(f => sum[f] >= 99.5);
+    if(whole == null) continue;
+    const keep = new Set(byEnt[k].filter(el => (el._fileId || el._file || '') === whole && isFinite(parseFloat(el.shareholding_pct)))
+      .map(el => first(el.name)));
+    // A manager holds no share and is still on the licence: only a named partner goes.
+    byEnt[k].forEach(el => { if(!keep.has(first(el.name))
+      && !/manag|signator|director/i.test(String(el.relationship_type || el.role || ''))) drop.add(el); });
+  }
+  return named.filter(el => !drop.has(el)).map(el => {
+    if(!el || typeof el !== 'object') return el;
+    const cmr = cmrs.find(c => ek(c.customer_name) && ek(c.customer_name) === ek(el.entity_name));
+    const h = cmr && Array.isArray(cmr.shareholders) ? cmr.shareholders.find(x => x && first(x.name) === first(el.name)) : null;
+    if(!h) return el;
+    const out = Object.assign({}, el);
+    if(!isFinite(parseFloat(out.shareholding_pct)) && isFinite(parseFloat(h.share_pct))) out.shareholding_pct = h.share_pct;
+    if(typeof h.auth_signatory === 'boolean') out.signatory_cmr = h.auth_signatory ? 'Yes' : 'No';
+    return out;
+  });
+}
 function _latestLicenceOwners(arr, ex){
   if(!Array.isArray(arr) || arr.length < 2) return arr;
   const exp = {};
@@ -14991,7 +15035,11 @@ function _tabRowsRaw(tab, ex){
         return k && want.some(w => k === w || k.indexOf(w) >= 0 || w.indexOf(k) >= 0);
       });
     }
-    arr = _latestLicenceOwners(arr, ex);
+    arr = _ownersTidy(_latestLicenceOwners(arr, ex));
+  }
+  if(tab.skip && Array.isArray(arr)){
+    const re = new RegExp(tab.skip.re, 'i');
+    arr = arr.filter(el => !(el && typeof el === 'object' && re.test(String(_dig(el, tab.skip.path) || ''))));
   }
   if(tab.dedupe){
     // Only columns read from the ROW ITSELF score fullness - a joined column comes
@@ -16133,6 +16181,13 @@ function _xf(v, xf, row, ex){
         t = latin || t.replace(/[\u0600-\u06FF]+/g, ' ');
       }
       t = t.replace(/\s+/g, ' ').trim();
+      // A licence's "OTBUFOMB GENBEDONNUF MEWBODOLOH MEWBODOLOH GENBEDONNUF" reads the
+      // name and then its parts back; only a word printed twice running marks that.
+      {
+        const w = t.split(' ');
+        if(w.some((x, i) => i && x.toLowerCase() === w[i - 1].toLowerCase()))
+          t = w.filter((x, i) => w.findIndex(y => y.toLowerCase() === x.toLowerCase()) === i).join(' ');
+      }
       const hm = t.match(/^(mr|mrs|ms|miss|dr)\.?\s+/i);
       let hon = '', rest = t;
       if(hm){ hon = hm[1][0].toUpperCase() + hm[1].slice(1).toLowerCase() + ' '; rest = t.slice(hm[0].length); }
@@ -16789,7 +16844,7 @@ function _ctHighlight(cell, yr, state){
   if(cell.addr.startsWith('B'))
     return {v: Math.round(sales / 1000), from:'corporate_tax', field:'sales_aed', raw: hit.sales_aed,
             cite:_cite('corporate_tax', 'sales_aed'), note:'Sales per the ' + yr + ' corporate tax filing, in AED 000 (bank, 22 Oct).'};
-  const useTaxable = hit.taxable_income_aed != null && hit.taxable_income_aed !== '' && isFinite(Number(hit.taxable_income_aed));
+  const useTaxable = !(hit.net_profit_aed != null && hit.net_profit_aed !== '' && isFinite(Number(hit.net_profit_aed))) && hit.taxable_income_aed != null && hit.taxable_income_aed !== '' && isFinite(Number(hit.taxable_income_aed));
   const np = Number(useTaxable ? hit.taxable_income_aed : hit.net_profit_aed);
   if(!isFinite(np)) return null;
   const fld = useTaxable ? 'taxable_income_aed' : 'net_profit_aed';
@@ -17808,6 +17863,9 @@ function _knownFact(sec, cell){
         const had = rows.find(r => r.key === key);
         if(had){ if(hit || (had.st == null && st != null)) had.st = st; }
         else rows.push({key, nm: String(nm).trim(), st, party: String(v._party || '').toLowerCase()});
+        // What the print says the match is, for the BU / RM to investigate.
+        const det = String(v.ofac_match_details || '').trim();
+        if(det) rows.find(r => r.key === key).det = det;
         cite = cite || {chunk: k, file: v._file, fileId: v._fileId || null, pages: v._pages || null};
       }
       if(!rows.length || !date) return null;
@@ -17816,11 +17874,12 @@ function _knownFact(sec, cell){
       // Every party screened gets a line (UAT Nov, items 28-29: only the one whose print
       // was read as RB5 was commented). An adverse answer is reported, never hidden, and
       // a print not read says so: nothing here claims a clear screen it did not see.
-      // 'Pending' is an alert the bank has not cleared (FFFPEN, often with list details on
-      // the print). It is neither a clear screen nor a finding: only the print can say.
+      // A Blacklist / Firco / ENC match states the party and the match found, and the BU /
+      // RM investigates and updates, including any approval obtained (bank answer, Nov,
+      // items 28-29). 'Pending' (FFFPEN) is such a match: not a clear screen.
       const line = r => r.st == null ? r.nm + ' - ENC status not read, please check the print'
         : /^\s*no\s*hit\s*$/i.test(String(r.st)) ? r.nm + ' - NIL Adverse Findings'
-        : /pending/i.test(String(r.st)) ? r.nm + ' - ENC status Pending, not cleared: review the alert on the print'
+        : /pending/i.test(String(r.st)) ? r.nm + ' - ENC match found (status Pending): ' + (r.det || 'details on the ENC print') + '. BU / RM to investigate and update'
         : r.nm + ' - ADVERSE: ' + String(r.st).trim();
       return {v: 'As per CBRB Reports Dated ' + date + ':\n\n' + rows.map(line).join('\n'),
               from: 'screening', field: 'firco', cite,
@@ -17829,6 +17888,19 @@ function _knownFact(sec, cell){
     case 'pre_screening!C240':
     case 'pre_screening!C241': {
       // Past dues as the BBG CMR states them (bank, 22 Oct); nothing printed = nothing filled.
+      // Yes, No or NA only: the instances themselves sit in the Past Dues table
+      // (UAT 6 Nov, Nuwan C230). The second line is about the OTHER parties, and
+      // printed the borrower's past due as theirs.
+      if(cell.addr === 'C241'){
+        const raw = (state && state.rawExtractions) || {};
+        const other = Object.keys(raw).filter(k => /^(cmr|bank_exposure)#/.test(k)).map(k => raw[k] || {})
+          .filter(p => /^(coborrower|guarantor|corp_guarantor|related)$/.test(String(p._party || '')));
+        if(!other.length) return {v: 'NA', from: 'cmr', field: 'past_due_instances', note: 'No other party\'s CMR or exposure report in the pack.'};
+        const own = _nameKey((_exDoc(ex, 'bank_exposure') || {}).customer_name || '');
+        const hit = other.find(p => (Array.isArray(p.past_due_instances) ? p.past_due_instances : []).some(r => r
+          && parseFloat(String(r.amount_aed).replace(/,/g, '')) > 0 && _nameKey(r.party || '').indexOf(own) < 0));
+        return {v: hit ? 'Yes' : 'No', from: 'cmr', field: 'past_due_instances', note: hit ? 'Past due on ' + (hit.customer_name || hit._file) : 'No past due printed for the other parties.'};
+      }
       const v = _dig(_exDoc(ex, 'bank_exposure'), 'past_dues');
       if((v == null || String(v).trim() === '') && cell.addr === 'C240'){
         // The borrower's CMR read with its past-dues table EMPTY and DPD 0 is the
@@ -17839,7 +17911,7 @@ function _knownFact(sec, cell){
       }
       if(v == null || String(v).trim() === '') return null;
       const none = /^(no\b|nil\b|none\b)|no past[- ]due|not printed|empty/i.test(String(v));
-      return {v: none ? 'No' : String(v).trim(), from:'cmr', field:'past_dues', raw: v, cite:_cite('bank_exposure', 'past_dues')};
+      return {v: none ? 'No' : 'Yes', from:'cmr', field:'past_dues', raw: v, cite:_cite('bank_exposure', 'past_dues')};
     }
     // Facility snapshot, CMR first (bank feedback, Oct 2026), prior LA second. The
     // CMR's Limit Details header was checked against the analysts' own LAs on three
@@ -17925,6 +17997,28 @@ function _knownFact(sec, cell){
     // history (a period, no figures) and the 2025 return (figures), the heading
     // read FYE'2024 over the 2025 figures (UAT 27 Oct, Lalitha 14). The heading
     // follows the chunk the Sales figure was taken from.
+    // Total O/s: the borrower's working capital and term lines as its exposure report
+    // lists them (UAT 6 Nov, Nuwan G29: "TWC O/s + Term loan O/s"). The group report's
+    // printed total on CIF 9814593 was only its two auto loans. Falls to that total
+    // (LA_CELL_MAP) when no line prints an outstanding.
+    case 'facility_snapshot!G29': {
+      const raw = (state && state.rawExtractions) || {};
+      let sum = 0, n = 0, cite = null;
+      for(const k of Object.keys(raw)){
+        const p = raw[k] || {};
+        if(k.split('#part')[0] !== 'bank_exposure' || String(p._party || 'borrower') !== 'borrower' || !_cifDigits(p.cif)) continue;
+        if(_cifDigits(p.cif) !== _cifDigits(state && state.cif)) continue;
+        for(const a of (Array.isArray(p.accounts) ? p.accounts : []).concat(Array.isArray(p.loans) ? p.loans : [])){
+          const label = String((a && (a.facility_type || a.product || a.account_type)) || '');
+          const os = parseFloat(String(a && a.outstanding_aed).replace(/,/g, ''));
+          if(!isFinite(os) || !os || /auto|vehicle|credit\s*card|\bcard\b|current\s*account|charge/i.test(label)) continue;
+          sum += Math.abs(os); n++; cite = cite || {chunk: k, file: p._file, fileId: p._fileId || null, pages: p._pages || null};
+        }
+      }
+      if(!n) return null;
+      return {v: Math.round(sum * 100) / 100, from: 'bank_exposure', field: 'accounts[].outstanding_aed', cite,
+              note: 'Working capital and term lines on the borrower\'s exposure report; auto loans and cards excluded.'};
+    }
     case 'corporate_tax!A144': case 'corporate_tax_coborrower!A154': {
       const c = ((state && state.citations) || {})[sec.k + '.sales_aed'];
       const part = c && c.chunk ? ((state && state.rawExtractions) || {})[c.chunk] : null;
@@ -18065,6 +18159,9 @@ function _knownFact(sec, cell){
       for(const k of Object.keys(raw)){
         if(k.split('#part')[0] !== 'cbrb') continue;
         const p = raw[k] || {}; if(!p.report_date) continue;
+        // A helpdesk request filed with the checks (HDReq_*.pdf) carries its own later
+        // date, and outdated the checklist on CIF 9814593 (UAT 6 Nov, Nuwan D171).
+        if(!/cbrb|rb5/i.test(String(p._file || ''))) continue;
         const t0 = _xf(p.report_date, 'excel_date', null, ex); const dt0 = t0 instanceof Date ? t0 : new Date(t0);
         if(isFinite(dt0) && (best == null || dt0 > best)){ best = dt0; d = p.report_date; }
       }
@@ -18194,6 +18291,12 @@ function _knownFact(sec, cell){
       // table), and the corporate tax filing only when neither states that year
       // (bank, 22 Oct order). So this resolves ONLY on a pack where the others
       // carry no FY'25 row; otherwise the cell map and the table take it.
+      // The year's corporate tax filing leads, as it does for FY'23 and FY'24 (UAT
+      // 26 Oct, Pradeep 13; 6 Nov, Nuwan C89).
+      {
+        const ct = _ctHighlight(cell, '2025', state);
+        if(ct) return ct;
+      }
       const hasYr = (doc, arr) => {
         const a = _dig(_exDoc(ex, doc), arr);
         // A full-year FY'25 row only: last cycle's "YTD (Jan-Jul-2025)" or "Projected
@@ -19728,6 +19831,17 @@ function laListFor(sec, cell){
 function _condLock(id){
   if(_restructureLocked(id))
     return {v: 'NA', why: 'Only applies when Account Restructure (A8) is Yes - set A8 first and this becomes a dropdown'};
+  // The section's own title: NTB and clean exposure above AED 4 Mn (UAT 27 Oct, Mustufa
+  // 11; 6 Nov, Nuwan A266). Open until the proposed clean exposure is known.
+  if(/^additional_info_ntb!/.test(String(id))){
+    try{
+      const sec = LA_SECTIONS.find(s => s.k === 'facility_snapshot');
+      const g25 = secCells(sec).find(c => c.addr === 'G25');
+      const clean = g25 ? parseFloat(cellValue(sec, g25).v) : NaN;
+      if(isFinite(clean) && clean <= 4000000)
+        return {v: 'NA', why: 'Only applies when the proposed clean exposure (G25) is above AED 4 Mn'};
+    }catch(e){}
+  }
   // Credit Policy Breach rows: while I13 is not Yes the template holds every
   // breach/deviation picker at "NA - Within policy parameters".
   const m = String(id).match(/^policy_breaches!([A-L])(1[5-9])$/);
@@ -21657,9 +21771,12 @@ function _mergeOrder(exts){
   // two runs of the same pack). Sort by docType, then part number, so the merge
   // reads the same way every time and parts of one file stay in document order.
   const _pk = k => { const i = k.indexOf('#part'); return i < 0 ? [k, 0] : [k.slice(0, i), +k.slice(i + 5) || 0]; };
+  // A tax return's newest year reads first: Corporate Tax states the latest filing in
+  // the pack (UAT 6 Nov, Nuwan: "2025 available, yet captured 2024").
+  const _ty = k => k.split('#part')[0] === 'corporate_tax' ? (_periodYear((exts[k] || {}).tax_period) || 0) : 0;
   const keys = Object.keys(exts).sort((a, b) => {
     const [da, pa] = _pk(a), [db, pb] = _pk(b);
-    return da < db ? -1 : da > db ? 1 : pa - pb;
+    return da < db ? -1 : da > db ? 1 : (_ty(b) - _ty(a)) || (pa - pb);
   });
   if(!toks.length){
     // No borrower name to rank by: still read the CMR before the exposure report.
@@ -21728,11 +21845,30 @@ function _refreshDeclaredDoc(){
   state.extractions.intake = rows.length ? {related_parties: rows} : {};
   cvInvalidate();
 }
+// Parts by type then part number: what reads the raw parts directly reads them in
+// one order, whatever order the store returned them in.
+function _orderedParts(exts){
+  const part = k => { const m = /#part(\d+)$/.exec(k); return m ? +m[1] : -1; };
+  const out = {};
+  Object.keys(exts).sort((a, b) => {
+    const da = a.split('#part')[0], db = b.split('#part')[0];
+    return da < db ? -1 : da > db ? 1 : part(a) - part(b);
+  }).forEach(k => { out[k] = exts[k]; });
+  return out;
+}
 function applyExtractions(exts){
   cvInvalidate();
   if(!exts || !Object.keys(exts).length) return false;
-  state.extractions = state.extractions || {};
-  state.rawExtractions = state.rawExtractions || {};
+  // Both callers hand over the whole case, so the merged view starts clean. It used
+  // to build on the last one: every re-load doubled each list, and how many times a
+  // past due or a receivables bucket printed depended on how often that browser had
+  // refreshed (UAT 6 Nov, CIF 9814593: the one past due 4 times for Nuwan, twice for
+  // Ruwani). The store returns the parts in no set order and the first scalar wins,
+  // so they are put in one (a prior LA's banking date flipped between runs too).
+  state.extractions = {};
+  state.citations = {};
+  state.rawExtractions = {};
+  exts = _orderedParts(exts);
   for(const k in exts) state.rawExtractions[k] = _cleanScreeningNames(k, exts[k] || {});
   // A document whose subject IS the case's own customer is the borrower's paper,
   // whatever party tag classification gave it. A real pack (26 Oct) listed the

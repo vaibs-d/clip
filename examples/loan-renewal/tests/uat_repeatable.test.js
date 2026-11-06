@@ -1,0 +1,106 @@
+// UAT 6 Nov (Nuwan, Ruwani): one pack must give one LA; owners, past dues, dates. Runs the page's own script
+// in a sandbox with the DOM stubbed:  node tests/uat_repeatable.test.js
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+const html = fs.readFileSync(path.join(__dirname, '..', 'web', 'index.html'), 'utf8');
+const script = html.match(/<script>([\s\S]*?)<\/script>/g).pop().replace(/^<script>|<\/script>$/g, '');
+function stub(){
+  const f = function(){ return P; };
+  const P = new Proxy(f, {get(t, k){
+    if(k === Symbol.toPrimitive) return () => ''; if(k === 'length') return 0;
+    if(k === Symbol.iterator) return function*(){}; if(k === 'then') return undefined; return P; },
+    set(){ return true; }, apply(){ return P; }, construct(){ return P; }});
+  return P;
+}
+const S = stub();
+const ctx = {console, setTimeout: () => 0, clearTimeout(){}, setInterval: () => 0, clearInterval(){},
+  requestAnimationFrame: () => 0, document: S, location: {hash: '', search: '', pathname: '/', href: 'http://x/'},
+  navigator: {userAgent: 'node', clipboard: S},
+  localStorage: {getItem: () => null, setItem(){}, removeItem(){}}, sessionStorage: {getItem: () => null, setItem(){}, removeItem(){}},
+  fetch: () => new Promise(() => {}), getComputedStyle: () => S, matchMedia: () => ({matches: false, addEventListener(){}, addListener(){}}),
+  history: S, MutationObserver: function(){ return S; }, ResizeObserver: function(){ return S; }, IntersectionObserver: function(){ return S; },
+  addEventListener(){}, removeEventListener(){}, performance: {now: () => Date.now()}, URL, URLSearchParams,
+  TextEncoder, TextDecoder, Blob: function(){ return S; }, FileReader: function(){ return S; }, Event: function(){ return S; },
+  CustomEvent: function(){ return S; }, HTMLElement: function(){}, atob: s => Buffer.from(s, 'base64').toString('binary'),
+  btoa: s => Buffer.from(s, 'binary').toString('base64'), crypto: require('crypto').webcrypto, Intl, structuredClone: x => JSON.parse(JSON.stringify(x))};
+ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
+vm.createContext(ctx);
+vm.runInContext(script, ctx, {filename: 'index.js'});
+const run = code => vm.runInContext(code, ctx);
+ctx.__j = null;
+function load(intake, exts, opts){
+  ctx.__i = intake; ctx.__e = exts;
+  run(`state = {caseId: 'LA-1', cif: '9007889', extractions: {}, rawExtractions: {}, citations: {}, files: []};
+       flow = {step: 'review', files: [], edits: {}, quiz: {}, intake: JSON.parse(JSON.stringify(__i)), declaredName: __i.borrowerName || '', declaredCif: '9007889'};
+       cvInvalidate(); applyExtractions(JSON.parse(JSON.stringify(__e))); cvInvalidate();`);
+}
+const cell = ref => { ctx.__r = ref; return run(`(() => { const [s, a] = __r.split('!'); const sec = LA_SECTIONS.find(x => x.k === s);
+  let c = secCells(sec).find(x => x.addr === a); const v = cellValue(sec, c); return v ? v.v : null; })()`); };
+const cellHtml = ref => { ctx.__r = ref; return run(`(() => { const [s, a] = __r.split('!'); const sec = LA_SECTIONS.find(x => x.k === s);
+  return _xlCellHtml(sec, secCells(sec).find(x => x.addr === a)); })()`); };
+
+const lic = (file, party, partners, more) => Object.assign({_file: file, _fileId: file, _party: party, partners}, more || {});
+const ex = {
+  'structure#part0': {customer_name: 'ALPHA CONTRACTING LLC', _file: 's.xlsx', _party: 'borrower'},
+  'cmr#part0': {_file: 'BBGCMR_Borrower.pdf', _party: 'borrower', customer_name: 'ALPHA CONTRACTING LLC', cif: '9007889',
+    group_code: 'GRP1', past_dues: 'STL1 | 100.00', limit_utilization_aed: 0,
+    shareholders: [{name: 'SARA ONE', share_pct: 51, auth_signatory: true}, {name: 'OMAR TWO', share_pct: 49, auth_signatory: false}],
+    past_due_instances: [{facility_type: 'SHORT TERM LOAN', reference_no: 'STL1', amount_aed: 100, party: 'ALPHA CONTRACTING LLC'}]},
+  'cmr#part1': {_file: 'BBGCMR_Co-Borrower.pdf', _party: 'coborrower', customer_name: 'ALPHA GENERAL TRADING LLC', past_due_instances: [],
+    shareholders: [{name: 'OMAR TWO', share_pct: 70, auth_signatory: false}, {name: 'SARA ONE', share_pct: 30, auth_signatory: false}]},
+  'bank_exposure#part0': {_file: 'CRM_Report.pdf', _party: 'borrower', cif: '9007889', total_outstanding_aed: 900,
+    accounts: [{account_type: 'TRADEFINANCE', facility_type: 'SHORT TERM LOAN', outstanding_aed: -300}, {account_type: 'CURRENT ACCOUNT', outstanding_aed: 5}],
+    loans: [{product: 'AUTO CREDIT APPROVED', agreement_number: '1', outstanding_aed: 900, amount_aed: 1000, emi_aed: 10}]},
+  'la_prior#part0': {_file: 'LA.xlsx', _pages: 'sheet LAF', la_reference_no: 'PY/1', group_code: 'NA'},
+  'trade_licence#part0': lic('moa-old.pdf', 'borrower', [{name: 'First Party', entity_name: 'ALPHA CONTRACTING - L L C', shareholding_pct: 20},
+    {name: 'Second Party', entity_name: 'ALPHA CONTRACTING - L L C', shareholding_pct: 80}]),
+  'trade_licence#part1': lic('moa-amended.pdf', 'borrower', [{name: 'Sara One', entity_name: 'Alpha Contracting L L C', shareholding_pct: 51},
+    {name: 'Omar Two', entity_name: 'Alpha Contracting L L C', shareholding_pct: 49}, {name: 'Old Founder', entity_name: 'Alpha Contracting L L C', relationship_type: 'Partner'}]),
+  'trade_licence#part2': lic('tl-co.pdf', 'coborrower', [{name: 'OMAR TWO TWO', entity_name: 'ALPHA GENERAL TRADING LLC'}, {name: 'SARA ONE', entity_name: 'ALPHA GENERAL TRADING LLC'}]),
+  'corporate_tax#part0': {_file: 'ct24.pdf', _party: 'borrower', tax_period: 'Tax Year End Dec-2024', sales_aed: 1000000, net_profit_aed: 30000, taxable_income_aed: 28000},
+  'corporate_tax#part1': {_file: 'ct25.pdf', _party: 'borrower', tax_period: 'Tax Year End Dec-2025', sales_aed: 2000000, net_profit_aed: 40000, taxable_income_aed: 60000},
+  'cbrb#part0': {_file: 'CBRB Checklist(2026_10_09_20_16_30).pdf', _party: 'borrower', report_date: '09/10/2026'},
+  'cbrb#part1': {_file: 'HDReq_1.pdf', _party: 'shared', report_date: '10/13/2026'},
+  'cbrb#part2': {_file: 'CBRB Checks(2026_10_09_20_16_31)(ENC1786961729751.pdf).pdf', _party: 'borrower', subject_name: 'SARA ONE', ofac_status_description: 'Pending', ofac_match_details: 'INTERNAL_LIST: S ONE'},
+  'receivables_ageing#part0': {_file: 'age.pdf', ageing: [{bucket: '1 - 30', amount_aed: 10}]},
+};
+load({borrowerName: 'ALPHA CONTRACTING - L L C', structure: 'joint', coBorrowerNames: 'ALPHA GENERAL TRADING LLC'}, ex);
+
+// A re-load is not a second copy of the case (the past due printed 4 times, then twice).
+const past = () => [245, 246, 247].map(r => cell('past_dues!A' + r)).filter(Boolean).length;
+assert.strictEqual(past(), 1);
+run(`applyExtractions(JSON.parse(JSON.stringify(__e))); cvInvalidate();`);
+assert.strictEqual(past(), 1);
+
+// Owners: one block per company, no clause parties, no founder the amendment dropped;
+// the co-borrower's shares and each holder's signing role from its BBG CMR.
+const owners = [77, 78, 79, 80, 81, 82, 83].map(r => cell('ownership!A' + r));
+assert.ok(!owners.some(n => /party|founder/i.test(String(n))), JSON.stringify(owners));
+const co = owners.findIndex(n => /GENERAL TRADING/i.test(String(n)));
+assert.ok(co > 0, JSON.stringify(owners));
+assert.strictEqual(cell('ownership!E' + (77 + co + 1)), 0.7);
+assert.strictEqual(cell('ownership!F78'), 'Yes');
+
+// The past-due lines answer Yes / No / NA; the detail is in the table.
+assert.strictEqual(cell('pre_screening!C240'), 'Yes');
+assert.strictEqual(cell('pre_screening!C241'), 'No');
+// A helpdesk request's later date is not the checklist's.
+assert.ok(/09-Oct-2026$/.test(cell('external_borrowings_heading!D181')), cell('external_borrowings_heading!D181'));
+// Group code: this year's report over last year's NA.
+assert.strictEqual(cell('group!B73'), 'GRP1');
+// Total O/s: working capital lines, not the auto loans the group print totals.
+assert.strictEqual(cell('facility_snapshot!G29'), 300);
+// Corporate Tax: the newest filing; the margin is net profit over sales.
+assert.ok(/2025/.test(cell('corporate_tax!A144')));
+assert.strictEqual(cell('corporate_tax!B145'), 2000000);
+assert.strictEqual(cell('financial_highlights!C88'), 0.03);
+assert.strictEqual(cell('financial_highlights!C89'), 0.02);
+// An auto loan is not an RBL / RIF takeover.
+assert.ok(!cell('conduct_of_loans!A311'));
+// An ENC match names the party and the match, and hands it to the BU / RM.
+assert.ok(/SARA ONE - ENC match found \(status Pending\): INTERNAL_LIST: S ONE\. BU \/ RM to investigate/.test(cell('pre_screening!C236')), cell('pre_screening!C236'));
+// Additional Information applies only above AED 4 Mn clean.
+run(`flow.edits['facility_snapshot!G25'] = {value: 1500000}; cvInvalidate();`);
+assert.ok(run(`_condLock('additional_info_ntb!F280')`));
+run(`flow.edits['facility_snapshot!G25'] = {value: 5000000}; cvInvalidate();`);
+assert.ok(!run(`_condLock('additional_info_ntb!F280')`));
+console.log('uat_repeatable ok');

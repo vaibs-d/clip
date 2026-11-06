@@ -3232,6 +3232,27 @@ def sections_by_source(source):
     return out
 
 
+def nil_row_totals(la_values):
+    """{addr: total} for the External Borrowings rows where a 'Nil' would break the
+    template's =D+F and =E+G. Both inputs 'Nil' stays 'Nil' (bank, 23 Oct); a figure
+    beside a 'Nil' is that figure. Rows are the section map's (R183:R192)."""
+    out = {}
+    def text_nil(v):
+        return isinstance(v, str) and v.strip().lower() == "nil"
+    def num(v):
+        try:
+            return float(str(v).replace(",", ""))
+        except (TypeError, ValueError):
+            return 0.0
+    for row in range(183, 193):
+        for total, a, b in (("H", "D", "F"), ("I", "E", "G")):
+            x, y = la_values.get("%s%d" % (a, row)), la_values.get("%s%d" % (b, row))
+            if not (text_nil(x) or text_nil(y)):
+                continue
+            out["%s%d" % (total, row)] = "Nil" if text_nil(x) and text_nil(y) else num(x) + num(y)
+    return out
+
+
 def coverage():
     """Physical LA cell counts by kind.
 

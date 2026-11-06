@@ -256,7 +256,7 @@ class Workbook(object):
     # ---- writing ---------------------------------------------------------
 
     def fill(self, values, allow_overwrite_formula=False, highlight=True,
-             percent=None, grow_sheets=None):
+             percent=None, grow_sheets=None, overwrite=None):
         """values: {sheet name: {address: value}}. Addresses may be merged
         ranges as the section map declares them.
 
@@ -270,6 +270,9 @@ class Workbook(object):
         grow_sheets names sheets whose table runs below the last row the
         template stores (see _fill_sheet); everywhere else a missing row is
         reported, never created.
+
+        overwrite names the few cells ({sheet: [addr]}) whose template formula
+        cannot work on the value being written, and is replaced by that value.
 
         Returns a report - never a bare success. Every address that did not
         get written says why, because a filler that quietly drops a third of
@@ -287,6 +290,7 @@ class Workbook(object):
                                            'why': 'no sheet by that name in the template'})
                 continue
             self._percent = set((percent or {}).get(name) or ())
+            self._formula_ok = set((overwrite or {}).get(name) or ())
             n, notes = self._fill_sheet(part, cells, allow_overwrite_formula,
                                         grow=name in (grow_sheets or ()))
             rep['written'] += n
@@ -520,7 +524,8 @@ class Workbook(object):
             if col in existing:
                 idx = existing[col]
                 _, whole, cattrs, cinner = pieces[idx]
-                if cinner and '<f' in cinner and not allow_formula:
+                if cinner and '<f' in cinner and not allow_formula \
+                        and col + str(rnum) not in getattr(self, '_formula_ok', ()):
                     notes.append({'addr': col + str(rnum),
                                   'why': 'the template cell holds a formula'})
                     continue
@@ -549,7 +554,8 @@ class Workbook(object):
             ser = _to_serial(val)
             if ser is not None:
                 return '<c r="%s"%s><v>%s</v></c>' % (addr, s, _fmt_num(ser))
-        n = _num(val)
+        # A CIF or a mobile number keeps its leading zero (UAT 6 Nov, Nuwan D343).
+        n = None if isinstance(val, str) and re.match(r'^0\d+$', val.strip()) else _num(val)
         if n is not None:
             return '<c r="%s"%s><v>%s</v></c>' % (addr, s, _fmt_num(n))
         # inlineStr rather than a sharedStrings index: it keeps this writer from
@@ -772,7 +778,8 @@ class LayoutMismatch(ValueError):
 
 def fill_template(template_bytes, values, allow_overwrite_formula=False,
                   highlight=True, blank=None, anchors=None, layout=None,
-                  percent=None, lists=None, grow_sheets=None, list_columns=None):
+                  percent=None, lists=None, grow_sheets=None, list_columns=None,
+                  overwrite=None):
     """One-shot: template bytes plus {sheet: {addr: value}} -> (bytes, report).
     highlight paints every cell this writer fills so the reviewer can see what
     was populated versus what the template already carried. blank names cells
@@ -800,7 +807,7 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
         cleared = wb.blank_cells(pruned)
     else:
         cleared = 0
-    rep = wb.fill(values, allow_overwrite_formula=allow_overwrite_formula,
+    rep = wb.fill(values, allow_overwrite_formula=allow_overwrite_formula, overwrite=overwrite,
                   highlight=highlight, percent=percent, grow_sheets=grow_sheets)
     rep['blanked'] = cleared
     ranges = {}

@@ -119,7 +119,7 @@ assert.ok(/Hit Co - ADVERSE: Hit - review/.test(rb5));
 assert.ok(/Unread Co - ENC status not read/.test(rb5));
 assert.ok(!/Unread Co - NIL/.test(rb5));
 // Pending is an uncleared alert: neither clear nor a finding.
-assert.ok(/Pending Co - ENC status Pending, not cleared: review the alert on the print/.test(rb5));
+assert.ok(/Pending Co - ENC match found \(status Pending\): details on the ENC print\. BU \/ RM to investigate and update/.test(rb5));
 assert.ok(!/Pending Co - (NIL|ADVERSE)/.test(rb5));
 
 // Item 12: a CIF on the bank's report, spelled its way, reaches a guarantor.
