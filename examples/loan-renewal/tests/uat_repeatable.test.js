@@ -282,3 +282,26 @@ console.log('uat_repeatable real run ok');
 // A covenant row holding only a line number is not a covenant.
 assert.strictEqual(run(`_pyCovenantRows([{covenant: 1}, {covenant: '2.'}, {covenant: 'To route 35% of turnover'}]).length`), 1);
 console.log('uat_repeatable covenants ok');
+
+// FCU indicators answered as a table per account still read as a line, never [object Object].
+assert.strictEqual(run(`_fcuText({account_1: {'Interest Credit': {identified: 'Y', count: 12}, 'Cash': {identified: 'N'}}})`),
+  'account 1: Interest Credit: identified Y, count 12; Cash: identified N');
+assert.strictEqual(run(`_fcuText(' Interest Credit - Y ')`), 'Interest Credit - Y');
+assert.strictEqual(run(`_fcuText(['A - Y', {b: 'N'}])`), 'A - Y; b N');
+assert.strictEqual(run(`_fcuText(null)`), '');
+console.log('uat_repeatable fcu ok');
+
+// One company however each document spells it; two companies stay two.
+for(const s of ['ALPHA CONTRACTING L. L. C', 'ALPHA CONTRACTING L.L.C.', 'ALPHA CONTRACTING - L L C', 'ALPHA CONTRACTING LLC'])
+  assert.strictEqual(run(`_nameKey(${JSON.stringify(s)})`), 'alphacontracting', s);
+{
+  const lic = (name, part, party, subject) => ({_file: part + '.pdf', _party: party, _subject: subject, entities: [{name, legal_form: 'Limited Liability Company'}]});
+  load({borrowerName: 'ALPHA CONTRACTING - L L C', structure: 'joint', coBorrowerNames: 'ALPHA GENERAL TRADING LLC'}, {
+    'trade_licence#part0': lic('ALPHA CONTRACTING - L L C', 'tl', 'borrower', 'ALPHA CONTRACTING - L L C'),
+    'trade_licence#part1': lic('ALPHA CONTRACTINGG L L C', 'moa', 'borrower', 'ALPHA CONTRACTING - L L C'),
+    'trade_licence#part2': lic('ALPHA GENERAL TRADING LLC', 'tl2', 'coborrower', 'ALPHA GENERAL TRADING LLC')});
+  assert.ok(/ALPHA CONTRACTING/.test(cell('profile!A59')), cell('profile!A59'));
+  assert.ok(/ALPHA GENERAL TRADING/.test(cell('profile!A60')), cell('profile!A60'));
+  assert.ok(!cell('profile!A61'), cell('profile!A61'));
+}
+console.log('uat_repeatable one party ok');

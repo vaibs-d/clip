@@ -15588,6 +15588,19 @@ function _tabRowsRaw(tab, ex){
     // one only after those. Stable, so declared entity order still breaks ties.
     const prank = r => { const p = (r && r._party) || ''; return p === 'borrower' ? 0 : p === 'coborrower' ? 1 : 2; };
     arr = arr.map((el, i) => ({el, i, r: prank(el)})).sort((a, b) => a.r - b.r || a.i - b.i).map(x => x.el);
+    // A company's licence and MOAs are one party however each spells it, and a misread
+    // spelling must not add a row (UAT 6 Nov, Tecbuild: 'L. L. C' seated the borrower twice).
+    {
+      const seen = new Set();
+      arr = arr.filter(r => {
+        if(!r || typeof r !== 'object' || !r._subject || !['borrower', 'coborrower'].includes(r._party)) return true;
+        const k = _nameKey(r._subject);
+        if(!k || !_coNameNear(_dig(r, 'name'), r._subject)) return true;
+        if(seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+    }
     // UAT 27 Oct (Lalitha 4): rows 60-63 are the DECLARED co-borrowers. Once the
     // case names its co-borrowers, an entity that is neither tagged to the
     // borrower / a co-borrower nor named as one (a sister company's or branch's
@@ -15699,6 +15712,20 @@ const BANK_ALIASES = [
 // offer letter says "Mashreq Bank PSC" and a statement narration says "Mashreq".
 // Compare on the distinguishing words only, so the join lands without matching
 // two different banks that merely both end in "Bank".
+// FCU indicators in one line. The schema asks for a line of text, but a model can answer
+// with a table per account (UAT 6 Nov, Tecbuild: A128 printed [object Object]).
+function _fcuText(v){
+  const lab = k => String(k).replace(/_/g, ' ').trim();
+  const say = x => {
+    if(x == null || x === '') return '';
+    if(Array.isArray(x)) return x.map(say).filter(Boolean).join('; ');
+    if(typeof x !== 'object') return String(x).trim();
+    const flat = Object.values(x).every(y => y == null || typeof y !== 'object');
+    if(flat) return Object.keys(x).filter(k => x[k] != null && x[k] !== '').map(k => lab(k) + ' ' + String(x[k]).trim()).join(', ');
+    return Object.keys(x).map(k => { const t = say(x[k]); return t ? lab(k) + ': ' + t : ''; }).filter(Boolean).join('; ');
+  };
+  return say(v);
+}
 function _nameKey(s){
   const k = String(s == null ? '' : s).toLowerCase()
     // Honorifics go too. A term sheet writes "Mrs. Samyukta Varadarajan" where its
@@ -15711,7 +15738,7 @@ function _nameKey(s){
     // one row per bank. Requiring whitespace before the code keeps it from biting a
     // name that merely ends in those letters.
     .replace(/\s+(aed|usd|eur|gbp|inr|sar|cny|jpy|chf|qar|kwd|omr|bhd)\s*$/, '')
-    .replace(/\bl\s+l\s+c\b/g, 'llc')
+    .replace(/\bl[\s.]+l[\s.]+c\b/g, 'llc')
     .replace(/\b(bank|p\.?s\.?c|p\.?j\.?s\.?c|llc|l\.l\.c|limited|ltd|the|of)\b/g, '')
     .replace(/[^a-z0-9]/g, '');
   // Collapse every known spelling of one bank onto the first entry in its row, so
@@ -15726,7 +15753,7 @@ function _nameKey(s){
 function _nameTokens(s){
   return String(s == null ? '' : s).toLowerCase()
     .replace(/^\s*(mr|mrs|ms|miss|dr|messrs|m\/s)\b\.?\s*/, '')
-    .replace(/\bl\s+l\s+c\b/g, 'llc')
+    .replace(/\bl[\s.]+l[\s.]+c\b/g, 'llc')
     .replace(/\b(bank|p\.?s\.?c|p\.?j\.?s\.?c|llc|l\.l\.c|limited|ltd|the|of)\b/g, ' ')
     // Arabic names transliterate inconsistently between documents - one licence
     // prints "ABDEL SALAM ... EL QAMARI", another "ABDELSALAM ... ELGERGAWI",
@@ -17972,7 +17999,7 @@ function _knownFact(sec, cell){
     const said = [];
     for(const k of Object.keys(raw)){
       if(k.split('#part')[0] !== 'bank_statement') continue;
-      const t = String((raw[k] || {}).fcu_indicators || '').trim();
+      const t = _fcuText((raw[k] || {}).fcu_indicators);
       if(t && !said.includes(t)) said.push(t);
     }
     if(said.length)

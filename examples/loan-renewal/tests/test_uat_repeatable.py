@@ -1,12 +1,12 @@
 """UAT 6 Nov (Nuwan, Ruwani): one pack gives one LA, and the workbook's own cells."""
-import ast, hashlib, json, os, re, zipfile, io
+import ast, hashlib, json, os, pathlib, re, zipfile, io
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "src")
 _tree = ast.parse(open(os.path.join(SRC, "agent.py"), encoding="utf8").read())
 WANT = {"_ent_tokens", "_tok_same", "_same_entity", "_filename_party", "_read_memo_version", "_read_memo_key",
-        "_memo_get", "_memo_put", "_memo_claim"}
-NS = {"re": re, "json": json, "hashlib": hashlib, "__file__": os.path.join(SRC, "agent.py"), "_READ_MEMO_VERSION": ""}
+        "_memo_get", "_memo_put", "_memo_claim", "_read_fingerprint"}
+NS = {"re": re, "json": json, "hashlib": hashlib, "__file__": os.path.join(SRC, "agent.py"), "ast": ast, "Path": pathlib.Path, "_READ_ROOTS": ("_extract_unit_impl",), "_READ_SIBLINGS": (), "_READ_MEMO_VERSION": ""}
 for n in _tree.body:
     if isinstance(n, ast.FunctionDef) and n.name in WANT:
         exec(compile(ast.Module([n], []), "agent", "exec"), NS)
@@ -78,3 +78,61 @@ def test_first_stored_read_wins():
     assert claim("k", {"data": {"a": 3}}, force=True)["data"] == {"a": 3}
     assert claim("k", {"data": {"a": 4}})["data"] == {"a": 3}
 
+
+
+# ---- stored reads survive a release that does not change how a document is read ----
+
+_FP_SRC = '''
+PROMPTS = {"a": "read this"}
+PROMPTS["a"] += " carefully"
+_UNUSED = 1
+def _helper(x):
+    return x + 1
+def _extract_unit_impl(p):
+    # how a unit is read
+    return _helper(PROMPTS["a"])
+def _classify_one(p):
+    return 1
+def _classify_read(p):
+    return 2
+def _narrative():
+    return "composed after the read"
+'''
+
+
+def _fp(src, sibs=()):
+    tree = ast.parse(open(os.path.join(SRC, "agent.py"), encoding="utf8").read())
+    keep = [n for n in tree.body if (isinstance(n, ast.FunctionDef) and n.name == "_read_fingerprint")
+            or (isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "_READ_ROOTS")]
+    ns = {"ast": ast, "hashlib": hashlib}
+    exec(compile(ast.Module(keep, []), "agent", "exec"), ns)
+    return ns["_read_fingerprint"](src, sibs)
+
+
+def test_comments_and_unrelated_code_keep_the_stored_reads():
+    base = _fp(_FP_SRC)
+    assert _fp(_FP_SRC.replace("# how a unit is read", "# reworded")) == base
+    assert _fp(_FP_SRC.replace("composed after the read", "reworded narrative")) == base
+    assert _fp(_FP_SRC.replace("_UNUSED = 1", "_UNUSED = 2")) == base
+    assert _fp(_FP_SRC + "\ndef _new_feature():\n    return 3\n") == base
+
+
+def test_anything_a_read_reaches_reads_afresh():
+    base = _fp(_FP_SRC)
+    assert _fp(_FP_SRC.replace("read this", "read that")) != base              # a prompt
+    assert _fp(_FP_SRC.replace('" carefully"', '" closely"')) != base          # a later += to it
+    assert _fp(_FP_SRC.replace("x + 1", "x + 2")) != base                      # a helper on the answer
+    assert _fp(_FP_SRC.replace("return 2", "return 9")) != base                # the classifier
+    assert _fp(_FP_SRC, ["module beside it"]) != _fp(_FP_SRC, ["changed"])     # what prepares a document
+
+
+def test_the_live_read_code_is_reached_by_the_fingerprint():
+    # The steps that shape a stored read must stay inside what is fingerprinted.
+    source = open(os.path.join(SRC, "agent.py"), encoding="utf8").read()
+    for name in ("_overlay_prior_exact", "_prior_exact_figures", "read_prior_la_workbook", "read_portfolio_la",
+                 "read_account_performance", "_xl_read_xlsx", "EXTRACTION_PROMPTS", "EXTRACTION_SCHEMAS"):
+        base = _fp(source)
+        if name.isupper():
+            assert _fp(source + f'\n{name}["__probe__"] = "x"\n') != base, name
+        else:
+            assert _fp(source + f"\ndef {name}(*a):\n    return None\n") != base, name

@@ -19,6 +19,7 @@ record seam below - with the SQL store as the fallback until then. Nothing is
 seeded from a file: customer records live entirely in the database.
 """
 
+import ast
 import asyncio
 import hashlib
 import json
@@ -5497,13 +5498,57 @@ def _rb5_folder_type(dt, file_name):
     return "cbrb"
 
 
+_READ_ROOTS = ("_extract_unit_impl", "_classify_one", "_classify_read")
+_READ_SIBLINGS = ("docprep", "pdfscan", "pdfbox", "cpuwork", "ccitt")
+
+
+def _read_fingerprint(source, siblings=()):
+    """A fingerprint of what a stored read depends on: the functions and constants its
+    code reaches in `source`, comments aside, and the modules beside it that prepare a
+    document. A stored read includes the steps run on the model's answer, so a helper
+    counts as much as a prompt. A release that changes none of this keeps the reads: the
+    whole file used to count, and every release moved cells nobody had touched."""
+    defs = {}
+    for n in ast.parse(source).body:
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            defs.setdefault(n.name, []).append(n)
+        elif isinstance(n, (ast.Assign, ast.AugAssign, ast.AnnAssign)):
+            for t in (n.targets if isinstance(n, ast.Assign) else [n.target]):
+                while isinstance(t, (ast.Subscript, ast.Attribute)):
+                    t = t.value
+                if isinstance(t, ast.Name):
+                    defs.setdefault(t.id, []).append(n)
+    seen, todo = set(), list(_READ_ROOTS)
+    while todo:
+        k = todo.pop()
+        if k in seen or k not in defs:
+            continue
+        seen.add(k)
+        todo.extend(w.id for n in defs[k] for w in ast.walk(n) if isinstance(w, ast.Name))
+    h = hashlib.sha256()
+    for k in sorted(seen):
+        for n in defs[k]:
+            h.update(ast.dump(n).encode())
+    for s in siblings:
+        h.update(s.encode())
+    return h.hexdigest()[:16]
+
+
 def _read_memo_version():
-    """This code's fingerprint, so a release that changes a prompt or a schema
-    reads the file afresh instead of repeating the old answer."""
+    """What a stored read depends on, so a release that changes how a document is read
+    reads it afresh instead of repeating the old answer (see _read_fingerprint)."""
     global _READ_MEMO_VERSION
     if not _READ_MEMO_VERSION:
         try:
-            _READ_MEMO_VERSION = hashlib.sha256(open(__file__, "rb").read()).hexdigest()[:16]
+            try:
+                here = Path(__file__).resolve()
+                sibs = [(here.parent / f"{m}.py").read_text(encoding="utf-8") for m in _READ_SIBLINGS
+                        if (here.parent / f"{m}.py").exists()]
+                _READ_MEMO_VERSION = _read_fingerprint(here.read_text(encoding="utf-8"), sibs)
+            except Exception as e:
+                # Reads then last only as long as this exact file, never across a change.
+                print(f"la_read_memo fingerprint unavailable: {type(e).__name__}: {e}"[:300], flush=True)
+                _READ_MEMO_VERSION = hashlib.sha256(open(__file__, "rb").read()).hexdigest()[:16]
         except Exception as e:
             print(f"la_read_memo version unavailable: {type(e).__name__}: {e}"[:300], flush=True)
             _READ_MEMO_VERSION = "unversioned"
