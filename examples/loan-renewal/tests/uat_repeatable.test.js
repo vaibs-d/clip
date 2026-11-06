@@ -340,3 +340,39 @@ console.log('uat_repeatable total os ok');
   assert.strictEqual(rows[900], 'Cheque');
 }
 console.log('uat_repeatable direct debit ok');
+
+// The blank routing line takes its percentage from last year's approval email, only when
+// nothing else survives and the email states one percentage.
+{
+  const blank = {'la_prior#part0': {_file: 'LA.xlsx', _pages: 'sheet Structure and security', covenants: [
+    {covenant: 'To route minimum ______ of annual credit turnover of the company.', internal_or_external: 'External', section: 'Special Covenants [External] - PROPOSED LIMIT'}]}};
+  const mail = (date, ...conditions) => ({_file: 'approval.msg', messages: [{date}], conditions});
+  const st = {'structure#part0': {customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower'}, 'corporate_tax#part0': {_file: 'ct.pdf', tax_period: 'FYE 2026'}};
+  const a255 = extra => { load({borrowerName: 'NOVA LLC'}, {...st, ...blank, ...extra}); return cell('existing_covenants!A255'); };
+  run(`_cycleYearReal = _cycleYear; _cycleYear = () => 2026`);
+  assert.strictEqual(a255({'correspondence#part0': mail('18 August 2025', 'Proposed routing @ 30%')}),
+    'To route minimum 30% of annual credit turnover of the company.');
+  assert.ok(!a255({}), 'no email leaves it blank');
+  assert.ok(!a255({'correspondence#part0': mail('18 August 2026', 'Proposed routing @ 30%')}), 'this cycle\'s email is not last year\'s');
+  assert.ok(!a255({'correspondence#part0': mail('18 August 2025', 'Existing routing @ 50%', 'Proposed routing @ 70%')}), 'two percentages: not ours to choose');
+  load({borrowerName: 'NOVA LLC'}, {...st, 'la_prior#part0': {_file: 'LA.xlsx', _pages: 'sheet Structure and security', covenants: [
+    {covenant: 'To route minimum ______ of turnover.', section: 'X - PROPOSED LIMIT'}, {covenant: 'To route minimum 60% of turnover.', section: 'X - PROPOSED LIMIT'}]},
+    'correspondence#part0': mail('18 August 2025', 'Proposed routing @ 30%')});
+  assert.strictEqual(cell('existing_covenants!A255'), 'To route minimum 60% of turnover.');
+  run(`_cycleYear = _cycleYearReal`);
+}
+console.log('uat_repeatable routing covenant ok');
+
+// Details on Group Exposure leaves closed cards out and keeps the rest.
+{
+  load({borrowerName: 'NOVA LLC'}, {'structure#part0': {customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower'},
+    'bank_exposure#part0': {_file: 'c.pdf', customer_name: 'SARA ONE', accounts: [
+      {account_number: '5001', account_type: 'Credit Card', status: 'CLSB'}, {account_number: '5002', account_type: 'Credit Card', status: 'CLSC'},
+      {account_number: '5003', account_type: 'Credit Card', status: 'NORM'}, {account_number: '5004', account_type: 'Credit Card', status: 'PICK'},
+      {account_number: '5005', account_type: 'Credit Card'}],
+      loans: [{agreement_number: '777', product: 'AUTO CREDIT APPROVED', status: 'CLSB'}]}});
+  const c45 = String(cell('exposure_summary!C45'));
+  for(const no of ['5003', '5004', '5005', '777']) assert.ok(c45.includes(no), no);
+  for(const no of ['5001', '5002']) assert.ok(!c45.includes(no), no);
+}
+console.log('uat_repeatable closed cards ok');

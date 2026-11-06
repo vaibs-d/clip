@@ -15191,7 +15191,26 @@ function _pyCovenantRows(arr){
     const fin = rows.filter(el => /final/i.test(pg(el)));
     if(fin.length) rows = fin;
   }
-  return rows;
+  if(rows.length) return rows;
+  // Nothing but the blank routing line: the percentage is in last year's approval email,
+  // when it states just one (UAT 6 Nov, Nuwan A245: "Proposed routing @ 30%").
+  const blank = arr.find(el => /route\s+minimum\s*_{3,}/i.test(String(_dig(el, 'covenant') || '')));
+  if(!blank) return rows;
+  const raw = (state && state.rawExtractions) || {}, found = new Map(), cy = _cycleYear();
+  for(const k of Object.keys(raw)){
+    if(k.split('#part')[0] !== 'correspondence') continue;
+    const p = raw[k] || {};
+    const years = (Array.isArray(p.messages) ? p.messages : []).map(m => (String(m && m.date).match(/20\d{2}/) || [])[0]).filter(Boolean).map(Number);
+    if(!years.length || Math.max(...years) >= cy) continue;
+    for(const c of (Array.isArray(p.conditions) ? p.conditions : [])){
+      const m = String(c).match(/routing\s*(?:proposed\s*)?(?:@|at)\s*(\d{1,3})\s*%/i);
+      if(m && !found.has(m[1])) found.set(m[1], p);
+    }
+  }
+  if(found.size !== 1) return rows;
+  const [pct, src] = [...found.entries()][0];
+  return [Object.assign({}, blank, {covenant: String(blank.covenant).replace(/_{3,}/, pct + '%'),
+                                    _file: src._file, _fileId: src._fileId || null, _pages: src._pages || null})];
 }
 function _tabRowsRaw(tab, ex){
   // unlessAnyRow: a printed statement elsewhere in the pack that says this table
@@ -18589,6 +18608,8 @@ function _knownFact(sec, cell){
           const no = a && (a.agreement_number || a.account_number);
           const kind = /auto|vehicle/i.test(label) ? 'Auto loan' : /card/i.test(label) ? 'Credit card' : '';
           if(!kind || !no) continue;
+          // A closed card is no exposure (the report's CLSB and CLSC; F41 counts only open ones).
+          if(kind === 'Credit card' && /^CLS/i.test(String(a.status || ''))) continue;
           const line = kind + ' ' + no + (p.customer_name ? ' - ' + p.customer_name : '');
           if(!lines.some(x => x.indexOf(kind + ' ' + no) === 0)) lines.push(line);
         }
