@@ -198,6 +198,33 @@ assert.ok(!run(`_coNameNear('Noor Gold Trading', 'Noor Gulf Trading')`));
   assert.strictEqual(String(cell('external_borrowings!D183')), '6870');
   assert.ok(!/Brightway/i.test(String(cell('external_borrowings!A184') || '')));
 }
+// Regular? is Yes on a report showing nothing adverse, and left to the RM on one showing past dues.
+{
+  ctx.__x = {cmr: {_party: 'borrower', current_position: 'REGULAR', past_due_instances: []}};
+  const flag = rel => JSON.parse(run(`(() => { state.rawExtractions = __x; return JSON.stringify(_regularFlag(${rel})); })()`));
+  assert.strictEqual(flag(false).v, 'Yes');
+  assert.strictEqual(flag(true), null);                          // no report read for a related party
+  ctx.__x = {'cmr#part0': {_party: 'borrower', past_due_instances: [{amount_aed: 100}]}};
+  assert.strictEqual(flag(false).v, null);
+  ctx.__x = {'cmr#part0': {_party: 'borrower', past_dues: 'No past dues rows printed', loans: [{remarks: 'Past Dues: 0.00; Next Due 23-08-2026'}]}};
+  assert.strictEqual(flag(false).v, 'Yes');
+  ctx.__x = {'cmr#part0': {_party: 'guarantor', loans: [{remarks: 'IRREGULAR'}]}, 'cmr#part1': {_party: 'borrower'}};
+  assert.strictEqual(flag(true).v, null);
+  assert.strictEqual(flag(false).v, 'Yes');
+}
+// A clause misread as a loan goes; an unsized loan alone at its bank stays; "0 of 12" counts the months since.
+{
+  const fol = rows => ({'structure#part0': {customer_name: 'ALPHA LLC', _file: 's.xlsx', _party: 'borrower'}, 'other_bank_fol#part0': {_file: 'CBD.pdf', term_loans: rows}});
+  load({borrowerName: 'ALPHA LLC'}, fol([{bank_name: 'CBD', loan_type: 'Term Loan Facility', sanctioned_amount_aed: 400000}, {bank_name: 'CBD', loan_type: 'Term Loan', emi_aed: 133612}]));
+  assert.strictEqual(String(cell('other_bank_term_loans!D212')), '400');
+  assert.strictEqual(String(cell('other_bank_term_loans!I212')), '400');
+  assert.ok(!cell('other_bank_term_loans!C213'));
+  load({borrowerName: 'ALPHA LLC'}, fol([{bank_name: 'NBF', loan_type: 'Term Loan', emi_aed: 5000}]));
+  assert.strictEqual(cell('other_bank_term_loans!C212'), 'Term Loan');
+  ctx.__e2 = {conduct_by_bank: [{_file: 'SAS 12M.xls', period_to: '2026-07-31'}]};
+  assert.strictEqual(run(`_emisServed('0 of 12', 'May 2026', {bank_statement: __e2})`), '3 of 12');
+  assert.strictEqual(run(`_emisServed('5 of 12', 'May 2026', {bank_statement: __e2})`), null);
+}
 // The 6-month row takes the returns the 12-month SAS dates inside its window, where the rest of it prints none.
 {
   load({borrowerName: 'ALPHA LLC'}, {'structure#part0': {customer_name: 'ALPHA LLC', _file: 's.xlsx', _party: 'borrower'},

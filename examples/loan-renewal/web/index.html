@@ -9985,7 +9985,7 @@ const LA_TABLE_MAP = {
   // actually being paid and from when. H is therefore JOINED on the bank name
   // rather than taken from the same row position: the letter's third loan and the
   // statement's third standing debit are not the same facility.
-  other_bank_term_loans: {doc:'other_bank_fol', arr:'term_loans',
+  other_bank_term_loans: {doc:'other_bank_fol', arr:'term_loans', dropUnsized:true,
     dedupe:{path:['bank_name','loan_type','sanctioned_amount_aed']},
     sort:{path:'bank_name', by:'bank_conduct', limit:'sanctioned_amount_aed'},
     cols:{A:{path:'bank_name', xf:'bank_short'}, C:{path:'loan_type'},
@@ -14606,6 +14606,24 @@ function _cellValueRaw(sec, cell){
                           note: 'Total of the returned cheques listed in the statement analysis, in AED 000.'};
     }
   }
+  if(sec.k === 'group_exposure' && (cell.it.a === 'E' || cell.it.a === 'I') && !(base && base.v)){
+    // Clean and Security, not the row's total: the total asks whether this row is active.
+    const has = a => { const it = sec.it.find(i => i.a === a); return parseFloat(cellValue(sec, {it, addr: a + cell.row, row: cell.row}).v) > 0; };
+    if(cell.it.a === 'E' ? (has('B') || has('C')) : (has('F') || has('G'))){
+      const reg = _regularFlag(cell.it.a === 'I');
+      if(reg) base = reg;
+    }
+  }
+  if(sec.k === 'other_bank_term_loans' && cell.it.a === 'G' && base && base.v){
+    const itH = sec.it.find(i => i.a === 'H');
+    const served = _emisServed(base.v, cellValue(sec, {it: itH, addr: 'H' + cell.row, row: cell.row}).v, state.extractions);
+    if(served) base = {v: served, from: 'bank_statement', field: 'emi_debits[].serviced_from', note: 'The letter printed ' + base.v + '; months from the first debit to the end of the statements.'};
+  }
+  // Clean is the amount less any security, as the facilities table works it out.
+  if(sec.k === 'other_bank_term_loans' && cell.it.a === 'I' && !(base && base.v != null && base.v !== '')){
+    const num = a => { const it = sec.it.find(i => i.a === a); return parseFloat(cellValue(sec, {it, addr: a + cell.row, row: cell.row}).v); };
+    if(num('D') > 0) base = {v: num('D') - (num('F') || 0), from: 'formula', field: 'amount less security', note: 'Amount less any security stated on the letter.'};
+  }
   if(sec.k === 'banking_conduct_6m' && (cell.it.a === 'D' || cell.it.a === 'E') && !(parseFloat(base && base.v) > 0)){
     const itA = sec.it.find(i => i.a === 'A');
     const six = _sixMonthReturns(cellValue(sec, {it: itA, addr: 'A' + cell.row, row: cell.row}).v, state.extractions);
@@ -15333,6 +15351,14 @@ function _tabRowsRaw(tab, ex){
       const has = a => Array.isArray(ch[a]) && ch[a].length > 0;
       return !(has('term_loans') && !has('facilities'));
     });
+  }
+  // dropUnsized: a row with no amount beside its bank's sized loans is a clause misread
+  // as a loan: CBD's required turnover of 133,612 sat as "Term Loan, EMI 134" under its
+  // two real loans (UAT 2 Nov, Ruwani 3).
+  if(tab.dropUnsized && Array.isArray(arr)){
+    const sized = r => !_rowEmpty(r && r.sanctioned_amount_aed) || !_rowEmpty(r && r.outstanding_aed);
+    const banks = new Set(arr.filter(sized).map(r => _bankTag(r.bank_name)));
+    arr = arr.filter(r => !r || typeof r !== 'object' || sized(r) || !banks.has(_bankTag(r.bank_name)));
   }
   // keepBorrowing: the borrower's and a declared co-borrower's own row stays even
   // when its print states no figure - a joint case's External Borrowings without
@@ -16119,6 +16145,46 @@ function _sixMonthReturns(label, ex){
   const inside = (Array.isArray(listed) ? listed : []).filter(x => { const d = x && day(x.return_date); return d != null && d >= from && d <= to; });
   if(!inside.length) return null;
   return {n: inside.length, sum: inside.reduce((s, x) => s + (parseFloat(String(x.amount_aed).replace(/,/g, '')) || 0), 0)};
+}
+// Group Exposure's Regular? column: Yes where the party's CMR or exposure reports were
+// read and show nothing past due or irregular, as the analysts' LAs have it on every
+// row with exposure (UAT 4 Nov, Nuwan 6i). Anything adverse goes to the RM, unanswered.
+function _regularFlag(related){
+  const raw = (state && state.rawExtractions) || {}, seen = [], adverse = [];
+  const BAD = /irregular|over\s*due|delinq|write.?off|\bnpa\b|past\s*due(?!s?\s*:?\s*0(\.0+)?\b)/i;
+  for(const k of Object.keys(raw)){
+    const p = raw[k] || {};
+    if(!/^(cmr|bank_exposure)$/.test(k.split('#part')[0])) continue;
+    if(/^(borrower|coborrower|shared)?$/.test(String(p._party || '')) === !!related) continue;
+    seen.push(k);
+    const says = [].concat(p.current_position || [], (Array.isArray(p.loans) ? p.loans : []).map(x => x && (x.remarks || x.status)))
+      .map(s => String(s || '')).filter(s => BAD.test(s));
+    const pd = String(p.past_dues || '').trim();
+    if((Array.isArray(p.past_due_instances) && p.past_due_instances.length) || says.length
+       || (pd && /[1-9]/.test(pd) && _xf(pd, 'past_dues_nil', p, {}) !== 'NIL')) adverse.push(String(p._subject || k));
+  }
+  if(!seen.length) return null;
+  return adverse.length
+    ? {v: null, note: 'Past dues or an irregular status on the bank reports for ' + [...new Set(adverse)].join(', ') + ': for the RM.'}
+    : {v: 'Yes', from: seen[0].split('#part')[0], field: 'current_position', note: 'Nothing past due or irregular on the CMR and exposure reports read for this party.'};
+}
+// An offer letter's "0 of 12" is the day it was signed: the instalments since then are
+// the months from the first debit to the statements' end (UAT 2 Nov, Mustufa 12).
+function _emisServed(printed, from, ex){
+  const m = String(printed || '').trim().match(/^0\s*of\s*(\d+)$/i), f = String(from || '').match(/^([A-Za-z]{3})[a-z]*\s+(\d{4})$/);
+  if(!m || !f) return null;
+  const MON = 'janfebmaraprmayjunjulaugsepoctnovdec', i0 = MON.indexOf(f[1].toLowerCase());
+  if(i0 < 0) return null;
+  const conduct = _dig(_exDoc(ex, 'bank_statement'), 'conduct_by_bank');
+  let last = null;
+  for(const r of Array.isArray(conduct) ? conduct : []){
+    if(!_isSasRow(r)) continue;
+    const d = String(_xf(r.period_to, 'excel_date', {}, ex) || '').match(/^\d{1,2}-([A-Za-z]{3})-(\d{2})$/);
+    if(d){ const n = (2000 + +d[2]) * 12 + MON.indexOf(d[1].toLowerCase()) / 3; if(last == null || n > last) last = n; }
+  }
+  if(last == null) return null;
+  const n = last - (+f[2] * 12 + i0 / 3) + 1;
+  return n > 0 && n <= +m[1] ? n + ' of ' + m[1] : null;
 }
 function _conductGrouped(arr, ex, months){
   if(!Array.isArray(arr)) return arr;
