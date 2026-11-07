@@ -178,6 +178,25 @@ console.log('uat_repeatable highlights ok');
 }
 // A group code equal to the CIF is no group, however the zeros print.
 assert.strictEqual(run(`(() => { state.cif = '0950446'; return _xf('950446', 'group_or_na', null, {}); })()`), 'NA');
+// Unless the exposure report names a group other than the customer; a name that is only the CIF is no name.
+{
+  load({borrowerName: 'STACK LINE LLC'}, {'bank_exposure#part0': {_file: 'CRM GROUP.pdf', group_name: 'FONTS GENERAL TRADING', group_code: '950446'}}, {});
+  assert.strictEqual(run(`(() => { state.cif = '0950446'; cvInvalidate(); return _xf('950446', 'group_or_na', null, state.extractions); })()`), '950446');
+  load({borrowerName: 'STACK LINE LLC'}, {'bank_exposure#part0': {_file: 'CRM.pdf', group_name: '950446', group_code: '950446'}}, {});
+  assert.strictEqual(run(`(() => { state.cif = '0950446'; cvInvalidate(); return _xf('950446', 'group_or_na', null, state.extractions); })()`), 'NA');
+}
+// The 6-month row takes the returns the 12-month SAS dates inside its window, where the rest of it prints none.
+{
+  load({borrowerName: 'ALPHA LLC'}, {'structure#part0': {customer_name: 'ALPHA LLC', _file: 's.xlsx', _party: 'borrower'},
+    'bank_statement#part0': {_file: 'SAS 12M.xls',
+      conduct_by_bank: [{bank_name: 'RAK', months_covered: 12, credit_turnover_aed: 900, average_balance_aed: 90, inward_returns_count: 2, period_from: '2025-08-01', period_to: '2026-07-31'},
+                        {bank_name: 'RAK', months_covered: 6, credit_turnover_aed: 400, average_balance_aed: 40, _mom_basis: 'x', period_from: '2026-02-01', period_to: '2026-07-31'}],
+      inward_return_detail: [{instrument_type: 'Cheque', return_date: '22/04/26', cheque_number: '1', amount_aed: 255750},
+                             {instrument_type: 'Cheque', return_date: '13/01/26', cheque_number: '2', amount_aed: 55168}]}});
+  const s6 = 'banking_conduct_6m', r = [0, 1, 2, 3].map(i => run(`LA_SECTIONS.find(s => s.k === '${s6}').r0`) + i).find(i => cell(s6 + '!A' + i) === 'RAK');
+  assert.strictEqual(String(cell(s6 + '!D' + r)), '1');
+  assert.strictEqual(String(cell(s6 + '!E' + r)), '256');
+}
 console.log('uat_repeatable returns ok');
 
 // UAT 2-4 Nov: a licence with no shares, one group word, two SAS files, a chunked VAT return, screening ticks.

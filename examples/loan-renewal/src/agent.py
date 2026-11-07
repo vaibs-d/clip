@@ -10261,8 +10261,10 @@ async def _extract_unit_impl(ctx, job):
         # text stub standing in for the oversized document block. Each Converse
         # image block caps at ~3.75 MB, so oversized ones are skipped and said so.
         if prepped.get("format") in ("docx", "xlsx"):
-            imgs, _ = _office_image_docs(prepped["bytes"], cap=15)
-            kept = [i for i in imgs if len(i["bytes"]) <= 3_700_000][:15]
+            # All of them, read in batches below: stopping at 15 left out the RB5 print of
+            # every party further down a screenshot deck, unsaid (UAT 4 Nov, Pradeep 25).
+            imgs, img_note = _office_image_docs(prepped["bytes"], cap=OFFICE_IMAGE_CAP)
+            kept = [i for i in imgs if len(i["bytes"]) <= 3_700_000]
             skipped = len(imgs) - len(kept)
             if kept:
                 stub = ("This file is an office document too large to attach whole "
@@ -10271,7 +10273,7 @@ async def _extract_unit_impl(ctx, job):
                 prepped = {"name": prepped.get("name"), "format": "txt", "bytes": stub}
                 prep_imgs = prep_imgs + kept
                 prep_note = "; ".join(n for n in (
-                    prep_note,
+                    prep_note, img_note,
                     f"file over the 4.5 MB document limit - its {len(kept)} embedded "
                     "photograph(s) were read as images instead of the document body"
                     + (f"; {skipped} image(s) too large for a single request were "

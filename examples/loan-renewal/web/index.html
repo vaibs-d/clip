@@ -14606,6 +14606,12 @@ function _cellValueRaw(sec, cell){
                           note: 'Total of the returned cheques listed in the statement analysis, in AED 000.'};
     }
   }
+  if(sec.k === 'banking_conduct_6m' && (cell.it.a === 'D' || cell.it.a === 'E') && !(parseFloat(base && base.v) > 0)){
+    const itA = sec.it.find(i => i.a === 'A');
+    const six = _sixMonthReturns(cellValue(sec, {it: itA, addr: 'A' + cell.row, row: cell.row}).v, state.extractions);
+    if(six) base = {v: cell.it.a === 'D' ? six.n : Math.round(six.sum / 1000), from: 'bank_statement', field: 'inward_return_detail[]',
+                    note: 'Returns the 12-month SAS lists inside this 6-month window; the 6-month figures print none.'};
+  }
   // The CMR is merged into the bank_exposure slot (same systems, same field set), so
   // every figure read off it used to name "RAKBANK Exposure Reports" as its source -
   // a CMR-sourced cell looked like an exposure-report read. The citation still knows
@@ -16073,6 +16079,29 @@ function _sasLabel(r){
   return String((r && r.bank_name) || '').replace(/^\s*(co[\s-]*borrower|borrower)\b[\s:,\-]*/i, '')
     .replace(/\s+/g, ' ').trim();
 }
+// What the 12-month SAS lists inside a 6-month row's window, where it counts returns on
+// that one account: an M-O-M sheet prints no returns, and a 6-month SAS can print 0 beside
+// the 12-month's dated return (UAT 4 Nov, Ruwani 2; 2 Nov, Mustufa 7). Null otherwise.
+function _sixMonthReturns(label, ex){
+  const conduct = _dig(_exDoc(ex, 'bank_statement'), 'conduct_by_bank');
+  const counted = (Array.isArray(conduct) ? conduct : []).filter(r => _isSasRow(r) && _eqVal(r.months_covered, 12) && parseFloat(r.inward_returns_count) > 0);
+  const tag = _bankTag(label);
+  if(new Set(counted.map(r => r.bank_name)).size !== 1 || !tag || _bankTag(counted[0].bank_name) !== tag) return null;
+  const six = _tabRows(LA_TABLE_MAP.banking_conduct_6m, ex);
+  const mates = (Array.isArray(six) ? six : []).filter(r => r && _bankTag(r.bank_name) === tag);
+  if(mates.length !== 1) return null;
+  const MON = 'JanFebMarAprMayJunJulAugSepOctNovDec';
+  const day = v => {
+    const m = String(_xf(v, 'excel_date', {}, ex) || '').match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2})$/);
+    return m ? (2000 + +m[3]) * 10000 + (MON.indexOf(m[2]) / 3 + 1) * 100 + +m[1] : null;
+  };
+  const from = day(mates[0].period_from), to = day(mates[0].period_to);
+  if(from == null || to == null) return null;
+  const listed = _tabRows(LA_TABLE_MAP.inward_return_detail.srcs[0], ex);
+  const inside = (Array.isArray(listed) ? listed : []).filter(x => { const d = x && day(x.return_date); return d != null && d >= from && d <= to; });
+  if(!inside.length) return null;
+  return {n: inside.length, sum: inside.reduce((s, x) => s + (parseFloat(String(x.amount_aed).replace(/,/g, '')) || 0), 0)};
+}
 function _conductGrouped(arr, ex, months){
   if(!Array.isArray(arr)) return arr;
   // SAS present: the conduct tables are the SAS and nothing else (UAT 27 Oct:
@@ -16684,7 +16713,12 @@ function _xf(v, xf, row, ex){
       // the analysts key NA there.
       // Compared without leading zeros: 0950446 printed as 307689 (UAT 2 Nov, Mustufa 3).
       const cif = String((state && state.cif) || '').replace(/^0+/, '');
-      return cif && s.replace(/\D/g, '').replace(/^0+/, '') === cif ? 'NA' : s;
+      if(!(cif && s.replace(/\D/g, '').replace(/^0+/, '') === cif)) return s;
+      // Unless the group exposure report names a group other than the customer: the
+      // customer is then its head and the code is real (7 Nov, Mustufa 3, CIF 0950446).
+      const gn = String(_dig(_exDoc(ex || {}, 'bank_exposure'), 'group_name') || '').trim();
+      const me = String((typeof caseName === 'function' && caseName()) || (flow && flow.declaredName) || '');
+      return /[a-z]{3}/i.test(gn) && me && !/^(n\/a|nil|none)$/i.test(gn) && _nameKey(gn) !== _nameKey(me) && !_coNameNear(gn, me) ? s : 'NA';
     }
     case 'past_dues_nil': {
       // The CMR's "no past dues" statement prints as the template's NIL.
