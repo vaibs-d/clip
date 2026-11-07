@@ -597,3 +597,19 @@ console.log('uat_repeatable recurring debits ok');
   assert.ok(/TECBUILD MEDICAL/.test(t), t);    // shares the group's name: kept, an RM can rule it out
 }
 console.log('uat_repeatable screening parties ok');
+
+// A YTD margin equal to last year's stays when the YTD sales are their own (Silver Bay);
+// a YTD line that repeats last year's sales is still no YTD.
+{
+  const fh = ytd => ({'spread#part2': {_file: 'Spread.xlsx', financial_highlights: [
+    {period: "FYE'23", revenues_aed: 33000000, net_profit_margin_pct: 4.55},
+    {period: "FYE'24", revenues_aed: 32000000, net_profit_margin_pct: 0.2},
+    {period: "FYE'25", revenues_aed: 40000000, net_profit_margin_pct: 4.55}, ytd,
+    {period: "Projected FYE'26", revenues_aed: 28000000, net_profit_margin_pct: 4.55}]}});
+  load({borrowerName: 'SILVER BAY FOODSTUFF TRADING LLC'}, fh({period: "YTD (Jan-Jun'2026)", revenues_aed: 16500000, net_profit_margin_pct: 4.55}));
+  assert.strictEqual(String(cell('financial_highlights!B90')), '16500');
+  assert.strictEqual(String(cell('financial_highlights!C90')), '0.0455');
+  load({borrowerName: 'SILVER BAY FOODSTUFF TRADING LLC'}, fh({period: "YTD (Dec'2025)", revenues_aed: 40000000, net_profit_margin_pct: 4.55}));
+  assert.ok(cell('financial_highlights!B90') == null && cell('financial_highlights!C90') == null);
+}
+console.log('uat_repeatable ytd margin ok');

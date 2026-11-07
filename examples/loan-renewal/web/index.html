@@ -14569,9 +14569,16 @@ function _cellValueRaw(sec, cell){
     }
   }
   // A YTD line that is the last financial year again is no YTD (a Dec year end).
+  // A margin equal to last year's stays when the YTD sales are their own figure: a
+  // margin can repeat on its own (UAT, Silver Bay: 4.55% on both, YTD sales 16,500
+  // against 40,000).
   if(sec.k === 'financial_highlights' && cell.row === 90 && (cell.it.a === 'B' || cell.it.a === 'C') && base && base.v != null){
     const y = sec.it.find(i => i.a === cell.it.a);
-    if(String(cellValue(sec, {it: y, addr: cell.it.a + '89', row: 89}).v) === String(base.v)) base = {v: null};
+    if(String(cellValue(sec, {it: y, addr: cell.it.a + '89', row: 89}).v) === String(base.v)){
+      const yb = sec.it.find(i => i.a === 'B');
+      const b90 = cell.it.a === 'C' ? cellValue(sec, {it: yb, addr: 'B90', row: 90}).v : null;
+      if(b90 == null || b90 === '') base = {v: null};
+    }
   }
   // Security on another bank's facility: a letter stating only "25% cash margin" states
   // the figure (UAT 2 Nov, Mustufa 11).
