@@ -1,0 +1,27 @@
+version: 0.2
+env:
+  variables:
+    ACCOUNT_ID: "448049807063"
+    ECR_REPO: "rya-loan-renewal"
+    PROJECT: "examples/loan-renewal"
+phases:
+  pre_build:
+    commands:
+      - aws s3 cp s3://rya-codebuild-src-448049807063/patch_release83-20261107-1643.zip /tmp/patch.zip
+      - unzip -o /tmp/patch.zip -d .
+      - echo Logging in to Amazon ECR...
+      - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+      - REPO_URI=$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO
+      - echo "SOURCE-CHECK $PROJECT/web/index.html:"; wc -c $PROJECT/web/index.html; grep -c _rb5Parties $PROJECT/web/index.html || true
+  build:
+    commands:
+      - echo Building image with tag $IMAGE_TAG ...
+      - REPO_URI=$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO
+      - docker build --no-cache --platform linux/arm64 -f deploy/aws/Dockerfile.project --build-arg PROJECT=$PROJECT -t $REPO_URI:$IMAGE_TAG .
+      - echo "IMAGE-CHECK rb5:"; docker run --rm --entrypoint sh $REPO_URI:$IMAGE_TAG -c "grep -c _rb5Parties /project/web/index.html" || true
+  post_build:
+    commands:
+      - REPO_URI=$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO
+      - echo Pushing image...
+      - docker push $REPO_URI:$IMAGE_TAG
+      - echo Pushed $REPO_URI:$IMAGE_TAG
