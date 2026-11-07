@@ -161,6 +161,21 @@ console.log('uat_repeatable highlights ok');
   run(`state.extractions.bank_statement.inward_return_detail = []; cvInvalidate();`);
   assert.strictEqual(cell('inward_return_detail!A132'), 'NIL');
 }
+// The SAS counts none: raw statement lines stay out of the table, and the NIL's note names them.
+{
+  const pack = sas => ({'structure#part0': {customer_name: 'ALPHA LLC', _file: 's.xlsx', _party: 'borrower'},
+    'bank_statement#part0': {_file: 'pivot aed.xlsx', conduct_by_bank: [{bank_name: 'RAKBANK', inward_returns_count: 3}],
+      inward_return_detail: [{instrument_type: 'CHEQUE', return_date: '2026-05-13', cheque_number: '000131', amount_aed: 4700}]},
+    'bank_statement#part1': {_file: 'Standard Account Statement - 12M.xls', months_covered: 12,
+      conduct_by_bank: [{bank_name: 'RAK AED', months_covered: 12, inward_returns_count: sas}], inward_return_detail: []}});
+  load({borrowerName: 'ALPHA LLC'}, pack(0));
+  assert.strictEqual(cell('inward_return_detail!A132'), 'NIL');
+  assert.ok(!cell('inward_return_detail!D132'));
+  const note = run(`cellValue(LA_SECTIONS.find(s => s.k === 'inward_return_detail'), {it: LA_SECTIONS.find(s => s.k === 'inward_return_detail').it.find(i => i.a === 'A'), addr: 'A132', row: 132}).note`);
+  assert.ok(/000131/.test(note), note);
+  load({borrowerName: 'ALPHA LLC'}, pack(2));                    // the SAS counts some: the rows stay
+  assert.strictEqual(cell('inward_return_detail!C132'), '000131');
+}
 // A group code equal to the CIF is no group, however the zeros print.
 assert.strictEqual(run(`(() => { state.cif = '0950446'; return _xf('950446', 'group_or_na', null, {}); })()`), 'NA');
 console.log('uat_repeatable returns ok');

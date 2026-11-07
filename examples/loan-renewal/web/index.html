@@ -15217,7 +15217,11 @@ function _tabRowsRaw(tab, ex){
   // is empty - the analysis workbook's own "Inward Cheque Returns: 0" - outranks
   // rows picked off a raw statement, where a bounced DEPOSIT reads like a return.
   if(tab.unlessAnyRow){
-    const u = tab.unlessAnyRow, rows = _dig(_exDoc(ex, u.doc), u.arr);
+    const u = tab.unlessAnyRow, all = _dig(_exDoc(ex, u.doc), u.arr);
+    // Where the pack has the analyst's SAS, its count alone decides, as it does for the
+    // conduct tables: a raw statement page counting a bounced deposit kept 16 rows beside
+    // an SAS of 0 (7 Nov, LA-9007889 rows 132-147).
+    const rows = Array.isArray(all) && all.some(_isSasRow) ? all.filter(_isSasRow) : all;
     // Only while nothing in the pack counts one: with several statements read, one
     // account's 0 blanked the returns another printed, and the LA read NIL beside a count
     // of 6 (UAT 4 Nov, Ruwani 2; 2 Nov, Mustufa 8).
@@ -18682,8 +18686,14 @@ function _knownFact(sec, cell){
         const rows = _tabRows(src, ex);
         if(Array.isArray(rows) && rows.length) return null;
       }
+      // The SAS is not proof there were none: an analyst has listed returns beside its 0
+      // (Tecbuild's prior LA), so what the rule kept out stays in front of the reviewer.
+      const kept = _tabRowsRaw(Object.assign({}, LA_TABLE_MAP.inward_return_detail.srcs[0], {unlessAnyRow: null}), ex);
+      const left = (Array.isArray(kept) ? kept : []).map(x => [x.return_date, x.cheque_number, x.amount_aed].filter(Boolean).join(' '));
       return {v: 'NIL', from: 'bank_statement', field: 'inward_return_detail',
-              note: 'The statement analysis shows no inward cheque or direct-debit return.'};
+              note: left.length
+                ? `The analyst's SAS counts no inward return. ${left.length} line(s) read off statements or Perfios are not listed - check them if the SAS may be incomplete: ${left.join('; ')}.`
+                : 'The statement analysis shows no inward cheque or direct-debit return.'};
     }
     // inventory!D174, receivables!A171, account_conduct!C306/C307 and keyman!J346
     // have no case here: manual cells stay EMPTY until the reviewer answers (20 Oct).

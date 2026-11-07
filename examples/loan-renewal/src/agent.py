@@ -4083,6 +4083,12 @@ async def handle_message(ctx, event):
     intake = (event.payload or {}).get("intake") or {}
     req_docs = route_required_docs(product, intake)
     opt_docs = [d for d in optional_docs_for(product) if d not in req_docs]
+    # A case opened before its answers were kept under the case holds them only on this
+    # record: replacing it left that case with none (7 Nov, LA-9644793 on opening -c2).
+    prev = await ctx.memory.get(f"case:{cif}", scope="agent") or {}
+    if prev.get("caseId") and prev.get("intake") \
+            and not await ctx.memory.get(f"intake:{prev['caseId']}", scope="agent"):
+        await ctx.memory.set(f"intake:{prev['caseId']}", prev["intake"], scope="agent")
     await ctx.memory.set(f"case:{cif}", {
         "caseId": created["caseId"], "cif": cif, "product": product,
         "required": req_docs, "received": {}, "status": "collecting",
