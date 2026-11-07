@@ -247,6 +247,36 @@ assert.ok(!run(`_coNameNear('Noor Gold Trading', 'Noor Gulf Trading')`));
   assert.ok(!cell('profile!J60'));
   assert.strictEqual(String(cell('profile!J59')), '6');
 }
+// A schedule split across reads joins only if the figures add up to the printed total.
+{
+  const pack = note => ({'structure#part0': {customer_name: 'ALPHA LLC', _file: 's.xlsx', _party: 'borrower'},
+    'receivables_ageing#part0': {_file: 'a.xls', layout: 'columns', as_at_date: '2026-10-09', buckets: [{label: '< 30 days', amount_aed: null}, {label: '30 to 60 days', amount_aed: null}]},
+    'receivables_ageing#part1': {_file: 'a.xls', layout: 'invoice_list', buckets: [], total_aed: 300.5, amount_note: note}});
+  load({borrowerName: 'ALPHA LLC'}, pack('The total row shows (100.25 / 200.25) summing to 300.5'));
+  assert.strictEqual(run(`_receivablesBands(state.extractions) && _receivablesBands(state.extractions).rows ? _receivablesBands(state.extractions).rows[1].amt : (cvInvalidate(), JSON.stringify(_receivablesBands(state.extractions)))`), 200.25);
+  load({borrowerName: 'ALPHA LLC'}, pack('The total row shows (100.25 / 999.25)'));
+  assert.strictEqual(run(`_receivablesBands(state.extractions)`), null);
+}
+// Last year's LA stands whichever structure sheet was read first.
+{
+  const pack = order => Object.assign({}, ...order.map((f, i) => ({['structure#part' + i]: {customer_name: 'ALPHA LLC', _file: f[0], _party: 'borrower', structure_date: f[1]}})),
+    {'la_prior#part0': {_file: 'LAF.xlsm', la_reference_no: 'ER/SME/2025/712', current_expiry_date: '2026-12-31'}});
+  for(const order of [[['old.xlsx', '30-Dec-2025'], ['new.xlsx', '21-Jan-2026']], [['new.xlsx', '21-Jan-2026'], ['old.xlsx', '30-Dec-2025']]]){
+    load({borrowerName: 'ALPHA LLC'}, pack(order));
+    assert.strictEqual(cell('header!F5'), 'ER/SME/2025/712');
+  }
+}
+// This cycle's working LA is no prior LA, but its PY reference and keyman are kept.
+{
+  load({borrowerName: 'ALPHA LLC'}, {'structure#part0': {customer_name: 'ALPHA LLC', _file: 's.xlsx', _party: 'borrower', structure_date: '2026-07-16'},
+    'la_prior#part0': {_file: 'LA.xlsx', la_reference_no: 'PM/JULY/2026/0928', current_expiry_date: '31-Jul-27', approved_clean_exposure_aed: 999},
+    'la_prior#part1': {_file: 'LA.xlsx', la_reference_no: 'PM/JUL/2025/598', keyman: [{cif: '8706411', name: 'GOBGAAW', nationality: 'Pakistan', dob: '30-Mar-79'}]}});
+  assert.strictEqual(cell('header!F5'), 'PM/JUL/2025/598');
+  assert.strictEqual(String(cell('keyman!A346')), '8706411');
+  assert.strictEqual(cell('keyman!C346'), 'GOBGAAW');
+  assert.ok(!cell('keyman!A347'));
+  assert.ok(!cell('facility_snapshot!C25'));                     // its figures still are not last year's
+}
 // The visa sponsor reaches a two-word licence name, but not past the person's own visa.
 {
   const owners = (who, ids) => ({'structure#part0': {customer_name: 'ALPHA LLC', _file: 's.xlsx', _party: 'borrower'},

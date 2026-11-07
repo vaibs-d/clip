@@ -14618,6 +14618,15 @@ function _cellValueRaw(sec, cell){
     if(who && bn && state && state.cif && (_nameKey(who) === _nameKey(bn) || _coNameNear(who, bn)))
       base = {v: state.cif, from: 'intake', field: 'case.cif', note: 'The borrower\'s own CIF.'};
   }
+  if(key === 'header!F5' && !(base && base.v)){
+    const w = _workingLaFacts(state.extractions);
+    if(w && w.ref) base = {v: w.ref, from: 'la_prior', field: 'la_reference_no', note: 'Last year\'s reference as this cycle\'s working LA prints it; no prior LA is in the pack.'};
+  }
+  if(sec.k === 'keyman' && !(base && base.v)){
+    const w = _workingLaFacts(state.extractions);
+    const el = w && w.keyman[cell.row - sec.r0], col = {A: 'cif', C: 'name', G: 'nationality', I: 'dob'}[cell.it.a];
+    if(el && col && el[col]) base = {v: el[col], from: 'la_prior', field: 'keyman[].' + col, note: 'The keyman this cycle\'s working LA records; no prior LA is in the pack.'};
+  }
   if(sec.k === 'group_exposure' && (cell.it.a === 'E' || cell.it.a === 'I') && !(base && base.v)){
     // Clean and Security, not the row's total: the total asks whether this row is active.
     const has = a => { const it = sec.it.find(i => i.a === a); return parseFloat(cellValue(sec, {it, addr: a + cell.row, row: cell.row}).v) > 0; };
@@ -16216,6 +16225,18 @@ function _emisServed(printed, from, ex){
   const n = last - (+f[2] * 12 + i0 / 3) + 1;
   return n > 0 && n <= +m[1] ? n + ' of ' + m[1] : null;
 }
+// A pack whose "prior LA" is this cycle's working LA has no prior LA to read, but that
+// file still prints last year's reference and the keyman the bank recorded. Those two
+// alone are kept (UAT 27 Oct, Mustufa 12; 2 Nov, Lalitha 1). Null where a prior LA was read.
+function _workingLaFacts(ex){
+  if(Object.keys(_exDoc(ex, 'la_prior') || {}).some(k => k !== 'sections')) return null;
+  const raw = (state && state.rawExtractions) || {}, cy = _cycleYear();
+  const parts = Object.keys(raw).filter(k => /^la_prior(#|$)/.test(k)).map(k => raw[k] || {});
+  const yearOf = r => { const m = String(r || '').match(/(20\d{2})/); return m ? +m[1] : null; };
+  const older = parts.map(p => p.la_reference_no).filter(r => yearOf(r) != null && yearOf(r) < cy).sort((a, b) => yearOf(b) - yearOf(a));
+  const withKm = parts.find(p => Array.isArray(p.keyman) && p.keyman.length);
+  return {ref: older[0] || null, keyman: withKm ? withKm.keyman : []};
+}
 function _conductGrouped(arr, ex, months){
   if(!Array.isArray(arr)) return arr;
   // SAS present: the conduct tables are the SAS and nothing else (UAT 27 Oct:
@@ -16232,7 +16253,15 @@ function _conductGrouped(arr, ex, months){
   const sasMode = arr.some(_isSasRow);
   if(sasMode){
     let win = arr.filter(r => _isSasRow(r) && (months == null || _eqVal(r.months_covered, months)));
-    if(win.some(r => !r._mom_basis)) win = win.filter(r => !r._mom_basis);
+    // Per account: a 6-month read can skip one, and the stand-in is then all there is
+    // for it (7 Nov, LA-9874995-c2 lost RAK AED's 10.8M from the 6-month table).
+    if(win.some(r => !r._mom_basis)){
+      // By bank and party: stand-ins can be labelled unlike the rows read ('RAK Co Borrower',
+      // 'RAKBANK Co Borrower'), and a bank the 6-month workbook has for the party is covered.
+      const acct = r => String(r._party || '') + '|' + (_bankTag(_sasLabel(r)) || _nameKey(_sasLabel(r)));
+      const read = new Set(win.filter(r => !r._mom_basis).map(acct));
+      win = win.filter(r => !r._mom_basis || !read.has(acct(r)));
+    }
     const fk = r => {
       const base = String(r._file || '').split(/[\\/]/).pop().replace(/\.[a-z0-9]+$/i, '').trim();
       const m = base.match(/^(.*?)\s+(\d{1,2})$/);
@@ -17989,6 +18018,23 @@ function _receivablesBands(ex){
   let rows = (Array.isArray(d.buckets) ? d.buckets : [])
     .filter(b => b && String(b.label || '').trim() && num(b.amount_aed) != null)
     .map((b, i) => ({label: String(b.label).replace(/\s+/g, ' ').trim(), amt: num(b.amount_aed), field: 'buckets[' + i + ']'}));
+  // A schedule split across reads: one has the headings and no amounts, another reports
+  // the grand total row. They join only if there are as many figures as headings, and
+  // the figures add up to the printed total (UAT 4 Nov, Lalitha 6: Coco Craft).
+  if(!rows.length && Array.isArray(d.buckets) && d.buckets.length && num(d.total_aed) != null){
+    const raw = (state && state.rawExtractions) || {};
+    const labels = d.buckets.map(b => String((b && b.label) || '').replace(/\s+/g, ' ').trim());
+    for(const k of Object.keys(raw)){
+      if(k.split('#part')[0] !== 'receivables_ageing') continue;
+      for(const run of String((raw[k] || {}).amount_note || '').match(/\d[\d,]*\.\d+(?:\s*\/\s*\d[\d,]*\.\d+)+/g) || []){
+        const amts = run.split('/').map(num);
+        if(amts.length === labels.length && labels.every(Boolean)
+           && Math.abs(amts.reduce((s, a) => s + a, 0) - num(d.total_aed)) < 1){
+          rows = labels.map((label, i) => ({label, amt: amts[i], field: 'amount_note'}));
+        }
+      }
+    }
+  }
   if(!rows.length){
     rows = [['0-30', 'bucket_0_30_aed'], ['31-60', 'bucket_31_60_aed'], ['61-90', 'bucket_61_90_aed'], ['Over 90', 'bucket_over_90_aed']]
       .filter(([, p]) => num(d[p]) != null).map(([label, p]) => ({label, amt: num(d[p]), field: p}));
@@ -22865,13 +22911,17 @@ function applyExtractions(exts){
   // of the merge, so it cannot outvote the real prior-year LA - the workbook in
   // last year's approval email - on a scalar like the reference number.
   {
+    // The newest sheet's year, not the first read's: parts come back in any order, and an
+    // older sheet read first made last year's LA "this cycle's" and dropped all of it
+    // (7 Nov, LA-9874995-c2 lost its PY reference, figures and covenants).
     const yr = (() => {
+      let best = null;
       for(const k in exts){
         if(!/^(structure|term_sheet)/.test(k)) continue;
         const m = String((exts[k] || {}).structure_date || '').match(/(20\d{2})/);
-        if(m) return Number(m[1]);
+        if(m && (best == null || Number(m[1]) > best)) best = Number(m[1]);
       }
-      return new Date().getFullYear();
+      return best != null ? best : new Date().getFullYear();
     })();
     // A file whose own proposed expiry falls due by this cycle's structure date is
     // the approval being renewed, whatever year its reference carries (UAT 27 Oct,
