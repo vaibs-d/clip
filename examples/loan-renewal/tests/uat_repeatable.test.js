@@ -185,6 +185,19 @@ assert.strictEqual(run(`(() => { state.cif = '0950446'; return _xf('950446', 'gr
   load({borrowerName: 'STACK LINE LLC'}, {'bank_exposure#part0': {_file: 'CRM.pdf', group_name: '950446', group_code: '950446'}}, {});
   assert.strictEqual(run(`(() => { state.cif = '0950446'; cvInvalidate(); return _xf('950446', 'group_or_na', null, state.extractions); })()`), 'NA');
 }
+// A misread name and the bureau's short form still reach their party's row.
+assert.ok(run(`_coNameNear('Brightway Middle Easr General Trading', 'Brightway Middle East General Trading LLC')`));
+assert.ok(run(`_coNameNear('Said Al Sabir Gen. Trdg. Co. Llc', 'Said Al Sabir GENERAL Trading CO LLC')`));
+assert.ok(!run(`_coNameNear('Winter Crescent Trading LLC', 'Winter Crescent Foodstuff Trading LLC')`));
+assert.ok(!run(`_coNameNear('Noor Gold Trading', 'Noor Gulf Trading')`));
+{
+  load({borrowerName: 'Brightway Middle East General Trading LLC'}, {'structure#part0': {customer_name: 'Brightway Middle East General Trading LLC', _file: 's.xlsx', _party: 'borrower'},
+    'cbrb#part0': {_file: 'SS.docx', entities: [{name: 'Brightway Middle Easr General Trading', relationship: 'borrower', funded_limit_aed: 6870000, funded_outstanding_aed: 5705000}]},
+    'cbrb#part1': {_file: 'c1.docx', entities: [{name: 'Brightway Middle East General Trading LLC', relationship: 'borrower', funded_limit_aed: 0, funded_outstanding_aed: 0}]},
+    'cbrb#part2': {_file: 'c2.docx', entities: [{name: 'Brightway Middle East General Trading LLC', relationship: 'borrower', funded_limit_aed: null}]}});
+  assert.strictEqual(String(cell('external_borrowings!D183')), '6870');
+  assert.ok(!/Brightway/i.test(String(cell('external_borrowings!A184') || '')));
+}
 // The 6-month row takes the returns the 12-month SAS dates inside its window, where the rest of it prints none.
 {
   load({borrowerName: 'ALPHA LLC'}, {'structure#part0': {customer_name: 'ALPHA LLC', _file: 's.xlsx', _party: 'borrower'},

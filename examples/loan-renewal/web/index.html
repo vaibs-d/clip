@@ -15306,6 +15306,16 @@ function _tabRowsRaw(tab, ex){
         return sh.length >= 2 && sh.every(x => lo.some(u => _tokNear(x, u))); });
     };
     if(keys.length) arr = arr.filter(el => !(el && typeof el === 'object') || known(_dig(el, tab.rosterOnly)));
+    // Near spellings of one party are one row, under the spelling most prints use: a
+    // misread name kept the borrower's 6,870 off its own row (7 Nov, LA-9626856-c2).
+    const spelt = el => String((el && _dig(el, tab.rosterOnly)) || '');
+    const count = s => arr.filter(el => _nameKey(spelt(el)) === _nameKey(s)).length;
+    arr = arr.map(el => {
+      if(!el || typeof el !== 'object' || !spelt(el)) return el;
+      const kin = arr.map(spelt).filter(s => s && _nameKey(s) !== _nameKey(spelt(el)) && _coNameNear(s, spelt(el)));
+      const best = kin.reduce((b, s) => count(s) > count(b) ? s : b, spelt(el));
+      return best === spelt(el) ? el : Object.assign({}, el, {[tab.rosterOnly]: best});
+    });
   }
   if(tab.pyCovenants) arr = _pyCovenantRows(arr);
   // latestFile: a versioned working document (the structure sheet) seats the rows
@@ -15853,11 +15863,19 @@ function _coNameNear(a, b){
   const ka = _nameKey(a), kb = _nameKey(b);
   if(!ka || !kb) return false;
   if(ka === kb) return true;
-  const ta = _nameTokens(a), tb = _nameTokens(b);
+  // The bureau shortens what the licence spells out: "Gen. Trdg." (7 Nov, Brightway).
+  const ABBR = {gen: 'general', genl: 'general', trdg: 'trading', trd: 'trading', tr: 'trading'};
+  const words = n => _nameTokens(n).map(t => ABBR[t] || t);
+  const ta = words(a), tb = words(b);
   if(ta.length < 2 || ta.length !== tb.length) return false;
   const used = new Set();
+  // One misread short word is forgiven among three or more that agree ("Easr", 7 Nov).
+  let short = ta.length >= 4 ? 1 : 0;
+  const shortNear = (t, u) => t.length === 4 && u.length === 4 && t[0] === u[0]
+    && [...t].filter((c, i) => c !== u[i]).length === 1;
   return ta.every(t => {
-    const i = tb.findIndex((u, j) => !used.has(j) && _tokNear(t, u));
+    let i = tb.findIndex((u, j) => !used.has(j) && _tokNear(t, u));
+    if(i < 0 && short > 0){ i = tb.findIndex((u, j) => !used.has(j) && shortNear(t, u)); if(i >= 0) short--; }
     if(i < 0) return false;
     used.add(i);
     return true;
