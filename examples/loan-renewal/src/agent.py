@@ -8592,6 +8592,19 @@ async def handle_case_snapshot(ctx, event):
                     received.append({"docType": doc_type, "fileId": fid,
                                      "name": m.get("name") or "", "size": m.get("size")})
                     seen.add(key)
+        else:
+            # An older cycle: the live record and the CIF's file list are the newest
+            # cycle's, so only what its own extractions name is its own. Without these its
+            # citations cannot open their files (7 Nov, LA-9626856 went from 673 to 0).
+            seen = set()
+            for dt, data in (case.get("extractions") or {}).items():
+                base = str(dt).split("#part")[0]
+                fid = str((data or {}).get("_fileId") or "").strip()
+                name = str((data or {}).get("_file") or "").strip()
+                if not base or (not fid and not name) or (base, fid or name) in seen:
+                    continue
+                received.append({"docType": base, "fileId": fid or None, "name": name})
+                seen.add((base, fid or name))
     except Exception as e:
         ctx.logs.error("case.snapshot could not read received files", error=str(e))
     # Only the figures. case.load also returns the report schema, the renewal record and

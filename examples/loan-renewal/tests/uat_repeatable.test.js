@@ -225,6 +225,40 @@ assert.ok(!run(`_coNameNear('Noor Gold Trading', 'Noor Gulf Trading')`));
   assert.strictEqual(run(`_emisServed('0 of 12', 'May 2026', {bank_statement: __e2})`), '3 of 12');
   assert.strictEqual(run(`_emisServed('5 of 12', 'May 2026', {bank_statement: __e2})`), null);
 }
+// A receipt with no quarter dates the return with exactly its tax; "Past Dues: 0.00" is a nil.
+{
+  load({borrowerName: 'ALPHA LLC'}, {'structure#part0': {customer_name: 'ALPHA LLC', _file: 's.xlsx', _party: 'borrower'},
+    'vat_returns#part0': {_file: 'r.pdf', _party: 'borrower', quarters: [{period: '01/04/2026 - 30/06/2026', sales_aed: 500, payable_tax_aed: 60320.68}, {period: '01/01/2026 - 31/03/2026', sales_aed: 400, payable_tax_aed: 146145.04}]},
+    'vat_returns#part1': {_file: 'p.pdf', _party: 'borrower', quarters: [{payable_tax_aed: 60320.68, paid_on: '27/07/2026'}]}});
+  const rows = JSON.parse(run(`JSON.stringify(_tabRows(LA_TABLE_MAP.vat, state.extractions))`));
+  assert.strictEqual(rows.find(r => r.payable_tax_aed === 60320.68 && r.period).paid_on, '27/07/2026');
+  assert.ok(!rows.find(r => r.payable_tax_aed === 146145.04).paid_on);
+  ctx.__x = {'cmr#part0': {cif: '9007889', dpd: 0, _file: 'c.pdf', loans: [{product: 'TERM', remarks: 'Past Dues: 0.00; Next Due', outstanding_aed: 900}]}};
+  assert.ok(run(`(() => { state.rawExtractions = __x; return !!_cmrPastDueNil(); })()`));
+}
+// No co-borrower declared: a licence under another name is not a second party, and its row has no rating.
+{
+  load({borrowerName: 'STACK LINE LLC', structure: 'borrower'}, {'structure#part0': {customer_name: 'STACK LINE LLC', _file: 's.xlsx', _party: 'borrower'},
+    'trade_licence#part0': {_file: 'tl.pdf', _party: 'borrower', _subject: 'STACK LINE LLC', entities: [{name: 'STACK LINE LLC'}]},
+    'trade_licence#part1': {_file: 'moa.pdf', _party: 'borrower', _subject: 'FONTS TRADING LLC', entities: [{name: 'FONTS TRADING LLC'}]},
+    'rating#part0': {_file: 'mra.pdf', _party: 'borrower', current_rating: '6'}});
+  assert.strictEqual(cell('profile!A59'), 'STACK LINE LLC');
+  assert.ok(!cell('profile!A60'));
+  assert.ok(!cell('profile!J60'));
+  assert.strictEqual(String(cell('profile!J59')), '6');
+}
+// The visa sponsor reaches a two-word licence name, but not past the person's own visa.
+{
+  const owners = (who, ids) => ({'structure#part0': {customer_name: 'ALPHA LLC', _file: 's.xlsx', _party: 'borrower'},
+    'trade_licence#part0': {_file: 'tl.pdf', _subject: 'ALPHA LLC', _party: 'borrower', entities: [{name: 'ALPHA LLC'}], partners: [{name: who, share_pct: 100}]},
+    'id#part0': {_file: 'ids.pdf', _party: 'guarantor', individuals: ids}});
+  load({borrowerName: 'ALPHA LLC'}, owners('Laajimb Jenbusoloddof', [{name: 'Laajimb Jenbusoloddof'}, {name: 'Laajimb Jenbusoloddof Vbuloggofi Pofojjuf Holosohoh', visa_sponsor: 'Coco Craft'}]));
+  assert.strictEqual(cell('ownership!J77'), 'Coco Craft');
+  load({borrowerName: 'ALPHA LLC'}, owners('Ogtufu Mehufdegol Oybupofojjuf', [{name: 'OGTUFU MEHUFDEGOL', visa_sponsor: 'MEHUFDEGOL DEHCOH'}, {name: 'OGTUFU MEHUFDEGOL OYBUPOFOJJUF HOLOSOHOH', visa_sponsor: 'Self Sponsor'}]));
+  assert.strictEqual(cell('ownership!J77'), 'Self Sponsor');
+  load({borrowerName: 'ALPHA LLC'}, owners('Mohammed Ibrahim', [{name: 'Mohammed Ibrahim Khan', visa_sponsor: 'Someone Else'}]));
+  assert.ok(!cell('ownership!J77'));
+}
 // The 6-month row takes the returns the 12-month SAS dates inside its window, where the rest of it prints none.
 {
   load({borrowerName: 'ALPHA LLC'}, {'structure#part0': {customer_name: 'ALPHA LLC', _file: 's.xlsx', _party: 'borrower'},

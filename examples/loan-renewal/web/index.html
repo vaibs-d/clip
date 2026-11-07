@@ -7103,7 +7103,10 @@ function _dsVatQuarters(ex){
   const raw = (ex && ex.vat_returns && Array.isArray(ex.vat_returns.quarters)) ? ex.vat_returns.quarters : [];
   try{
     const rows = _tabRowsRaw(Object.assign({}, LA_TABLE_MAP.vat, {tail: 0}), ex);
-    return Array.isArray(rows) ? rows : raw;
+    if(!Array.isArray(rows)) return raw;
+    // A payment receipt has no quarter: its date joined its return, and listing it as well
+    // counted the tax twice and called it a filed period (UAT 26 Oct, Pradeep 22).
+    return rows.some(r => r && r.period) ? rows.filter(r => r && r.period) : rows;
   }catch(e){ return raw; }
 }
 // Each corporate tax filing that states its sales, the borrower's newest first, then
@@ -14606,6 +14609,15 @@ function _cellValueRaw(sec, cell){
                           note: 'Total of the returned cheques listed in the statement analysis, in AED 000.'};
     }
   }
+  // The borrower standing as a corporate guarantor has its own CIF, not a near-named
+  // related party's (UAT 2 Nov, Lalitha 13: Corvix LLC printed Corvix United's).
+  if(sec.k === 'guarantors' && cell.it.a === 'D'){
+    const itA = sec.it.find(i => i.a === 'A');
+    const who = cellValue(sec, {it: itA, addr: 'A' + cell.row, row: cell.row}).v;
+    const bn = (typeof caseName === 'function' && caseName()) || (flow && flow.declaredName) || '';
+    if(who && bn && state && state.cif && (_nameKey(who) === _nameKey(bn) || _coNameNear(who, bn)))
+      base = {v: state.cif, from: 'intake', field: 'case.cif', note: 'The borrower\'s own CIF.'};
+  }
   if(sec.k === 'group_exposure' && (cell.it.a === 'E' || cell.it.a === 'I') && !(base && base.v)){
     // Clean and Security, not the row's total: the total asks whether this row is active.
     const has = a => { const it = sec.it.find(i => i.a === a); return parseFloat(cellValue(sec, {it, addr: a + cell.row, row: cell.row}).v) > 0; };
@@ -15490,6 +15502,17 @@ function _tabRowsRaw(tab, ex){
   // what another read of it adds.
   if(tab.vatReads && Array.isArray(arr)){
     const sales = x => parseFloat(String(x && x.sales_aed).replace(/,/g, '')) || 0;
+    // A payment receipt prints the tax and the date, not the quarter: the return with
+    // exactly that tax is the one it paid (UAT 26 Oct, Pradeep 16; 27 Oct, Nuwan 3m).
+    {
+      const tax = x => Math.round((parseFloat(String(x && x.payable_tax_aed).replace(/,/g, '')) || 0) * 100);
+      const receipts = arr.filter(x => x && !x.period && x.paid_on && tax(x));
+      arr = arr.map(x => {
+        if(!x || !x.period || x.paid_on || !tax(x)) return x;
+        const dates = [...new Set(receipts.filter(r => tax(r) === tax(x) && (r._party || '') === (x._party || '')).map(r => r.paid_on))];
+        return dates.length === 1 ? Object.assign({}, x, {paid_on: dates[0]}) : x;
+      });
+    }
     const groups = {};
     arr.forEach(x => { if(x && x.period) (groups[x.period] = groups[x.period] || []).push(x); });
     arr = arr.filter(x => {
@@ -15693,6 +15716,13 @@ function _tabRowsRaw(tab, ex){
     // borrower / a co-borrower nor named as one (a sister company's or branch's
     // licence tagged shared or untagged) no longer seats as a co-borrower.
     const cobK = _rosterNames('coBorrowerNames').map(_nameKey).filter(Boolean);
+    // No co-borrower declared: a licence tagged the borrower's under another name (its
+    // former name, a branch) is not a second party (UAT 2 Nov, Mustufa 2: FONTS, CIF 0950446).
+    if(!cobK.length && String((flow && flow.intake && flow.intake.structure) || '') === 'borrower'){
+      const bn = (typeof caseName === 'function' && caseName()) || (flow && flow.declaredName) || '';
+      const names = r => { const n = String(_dig(r, 'name') || ''); return !!bn && (_nameKey(n) === _nameKey(bn) || _coNameNear(n, bn)); };
+      if(arr.some(names)) arr = arr.filter(r => !(r && typeof r === 'object') || r._party !== 'borrower' || names(r));
+    }
     if(cobK.length){
       const bName = (typeof caseName === 'function' && caseName()) || (flow && flow.declaredName) || '';
       const bk = _nameKey(bName);
@@ -17118,14 +17148,17 @@ function _joinEl(col, row, ex){
   // When no exact key matches, a name whose every
   // token appears in the other's (at least three tokens, so no two people who
   // merely share a family name join) is the same person.
-  const tokMatches = () => {
+  const tokMatches = (rareOk) => {
     if(_CORP_RE.test(String(_dig(row, col.joinOn.rowPath) || ''))) return [];
     const mine = _nameTokens(_dig(row, col.joinOn.rowPath));
     return arr.filter(el => {
       const theirs = _nameTokens(_dig(el, col.joinOn.elPath));
       if(!mine.length || !theirs.length) return false;
       const [sh, lo] = mine.length <= theirs.length ? [mine, theirs] : [theirs, mine];
-      return sh.length >= 3 && sh.every(t => lo.some(u => _tokNear(t, u)));
+      // Two words will do only where neither is common: the licence's "Laajimb
+      // Jenbusoloddof" is the Emirates ID's six-word name (UAT 4 Nov, Lalitha 2).
+      const rare = rareOk && sh.length === 2 && sh.every(t => t.length >= 6 && !/^(moh|muh|mah|ahm|abd|sayed|sayyed|syed|ibrahim|hassan|hussain|hussein|khalid|khaled|rashid|saeed)/.test(t));
+      return (sh.length >= 3 || rare) && sh.every(t => lo.some(u => _tokNear(t, u)));
     });
   };
   const hasVal = el => { const v = col.path ? _dig(el, col.path) : null; return v != null && v !== ''; };
@@ -17138,6 +17171,12 @@ function _joinEl(col, row, ex){
   // same-person token rule above then adds the other spellings that do carry it.
   else if(col.path && !matches.some(hasVal)){
     const more = tokMatches().filter(el => matches.indexOf(el) < 0 && hasVal(el));
+    if(more.length) matches = matches.concat(more);
+  }
+  // The visa sponsor alone, and only where the stricter match found none: a loose match
+  // beat Ogtufu's own visa ("Self Sponsor") with a sponsor read off her passport.
+  if(col.path === 'visa_sponsor' && !matches.some(hasVal)){
+    const more = tokMatches(true).filter(el => matches.indexOf(el) < 0 && hasVal(el));
     if(more.length) matches = matches.concat(more);
   }
   if(!matches.length) return null;
@@ -17885,7 +17924,7 @@ function _cmrPastDueNil(){
     if(Array.isArray(p.past_due_instances) && p.past_due_instances.length) return null;
     const lines = [].concat(Array.isArray(p.accounts) ? p.accounts : [], Array.isArray(p.loans) ? p.loans : []);
     if(lines.some(l => l && /past\s*due/i.test([l.account_type, l.facility_type, l.status, l.product, l.remarks].join(' '))
-                       && [l.balance_aed, l.outstanding_aed].some(x => x != null && Number(x) !== 0 && !/past\s*dues?\s*0(\.0+)?\b/i.test(String(l.remarks || ''))))) return null;
+                       && [l.balance_aed, l.outstanding_aed].some(x => x != null && Number(x) !== 0 && !/past\s*dues?\s*:?\s*0(\.0+)?\b/i.test(String(l.remarks || ''))))) return null;
     if(k.split('#part')[0] === 'cmr' && p.dpd != null && Number(p.dpd) === 0 && !hit)
       hit = {cite: {chunk: k, file: p._file, fileId: p._fileId || null, pages: p._pages || null},
              note: 'The borrower\'s BBG CMR (' + String(p._file || '').split(/[\\/]/).pop() + ') prints no past-due instance and DPD 0.'};
@@ -18430,6 +18469,10 @@ function _knownFact(sec, cell){
       return lim === 'joint' ? {v:'Co-borrower', from:'intake', field:'case.party_role'} : null;
     }
     case 'profile!J60': {
+      // A row with no party has no rating: the second MRA sat here on its own, as if it
+      // were a co-borrower's (UAT 2 Nov, Mustufa 2).
+      const psec = LA_SECTIONS.find(s => s.k === 'profile'), itA = psec.it.find(i => i.a === 'A');
+      if(!cellValue(psec, {it: itA, addr: 'A60', row: 60}).v) return null;
       const r = _dig(_exDoc(ex, 'rating'), 'proposed_rating') || _dig(_exDoc(ex, 'rating'), 'current_rating');
       return r ? {v:String(r), from:'rating', field:'proposed_rating'} : null;
     }
