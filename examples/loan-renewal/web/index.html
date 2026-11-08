@@ -9877,7 +9877,7 @@ const LA_TABLE_MAP = {
     {doc:'cbrb', arr:'entities', dedupe:{path:'name', prefer:'exposure'}, prefer:true, rosterOnly:'name', keepBorrowing:'name',
       requireAny:['funded_limit_aed','funded_outstanding_aed','non_funded_limit_aed',
                   'non_funded_outstanding_aed','number_of_banks','classification'],
-      sort:{path:'name', by:'party_role'},
+      sort:{path:'name', by:'party_role', band:10},
       cols:{A:{path:'name', xf:'org_name'}, C:{path:'relationship', xf:'declared_relationship'},
             // z0nr: zero only on a row whose print says no record exists.
             D:{path:'funded_limit_aed', k1000:true, z0nr:true},
@@ -15646,7 +15646,15 @@ function _tabRowsRaw(tab, ex){
         return rel in ROLE ? ROLE[rel] : 4;
       };
       const eo = el => { const i = ord.indexOf(_nameKey(_dig(el, tab.sort.path))); return i >= 0 ? i : 999; };
-      arr = arr.map((el, i) => ({el, i, r: rank(el), e: eo(el)}))
+      // More parties than the band holds: a related company with borrowings seats
+      // ahead of the Nil ones, so what overflows to the extra sheet is a Nil row and
+      // not an exposure (UAT 6 Nov, Brightway: Said Al Sabir Gen. Trdg., 1,141 / 707
+      // funded and 1,400 non-funded, sat on the extra sheet below ten Nil rows).
+      const over = tab.sort.band && arr.length > tab.sort.band;
+      const owes = el => ['funded_limit_aed', 'funded_outstanding_aed', 'non_funded_limit_aed', 'non_funded_outstanding_aed']
+        .some(p => parseFloat(_dig(el, p)) > 0);
+      const rk = el => { const r = rank(el); return over && r >= 3 && !owes(el) ? r + 10 : r; };
+      arr = arr.map((el, i) => ({el, i, r: rk(el), e: eo(el)}))
         .sort((a, b) => a.r - b.r || a.e - b.e || a.i - b.i)
         .map(x => x.el);
     }else if(tab.sort.by === 'guarantor_kind' && arr.length <= 4){

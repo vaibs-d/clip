@@ -632,3 +632,19 @@ console.log('uat_repeatable ytd margin ok');
   assert.ok(ho && /Dates Trading/.test(String(ho[1])), JSON.stringify(rows));
 }
 console.log('uat_repeatable import countries and branch activity ok');
+
+// More CBRB parties than the ten-row band: a related company with borrowings is seated
+// ahead of the Nil ones rather than pushed to the extra sheet (Brightway, Said Al Sabir).
+{
+  const rel = Array.from({length: 10}, (_, i) => 'NIL CO ' + String.fromCharCode(65 + i) + ' LLC');
+  const nil = n => ({name: n, relationship: 'related entity', funded_limit_aed: 0, funded_outstanding_aed: 0,
+    non_funded_limit_aed: 0, non_funded_outstanding_aed: 0, number_of_banks: 0});
+  load({borrowerName: 'ALPHA TRADING LLC', relatedPartyNames: rel.concat('OWING CO LLC').join('; ')}, {'cbrb#part0': {_file: 'CBRB.docx',
+    entities: [{name: 'ALPHA TRADING LLC', relationship: 'borrower', funded_limit_aed: 500000, funded_outstanding_aed: 400000, number_of_banks: 1}]
+      .concat(rel.map(nil), [{name: 'OWING CO LLC', relationship: 'related entity', funded_limit_aed: 1141000,
+        funded_outstanding_aed: 707000, non_funded_limit_aed: 1400000, non_funded_outstanding_aed: 1400000, number_of_banks: 1}])}});
+  const band = Array.from({length: 10}, (_, i) => [cell('external_borrowings!A' + (183 + i)), cell('external_borrowings!D' + (183 + i))]);
+  const at = band.findIndex(r => /OWING/.test(String(r[0])));
+  assert.ok(at > 0 && String(band[at][1]) === '1141', JSON.stringify(band));
+}
+console.log('uat_repeatable cbrb exposure seated ok');
