@@ -16497,6 +16497,21 @@ function _cbrbOwnSubject(name, key, full){
   if(!k || /\bbranch\b|\bbr\b/i.test(String(name))) return false;
   return k === key || k.indexOf(key) === 0 || key.indexOf(k) === 0 || _coNameNear(name, full);
 }
+// A checklist deck is the borrower's request, but the exposure print attached to
+// it can be a related party's - and the reader then puts that party's totals at
+// the top under the borrower's name (UAT Nov, Brightway: 2,541 / 2,107 is Said Al
+// Sabir's 1,141 + 1,400 on the same deck's party rows). Totals that are another
+// party's row in the same read, and not the case's own row, are that party's.
+// Zero totals are left alone: a Nil row would match every "no record" print.
+function _cbrbBorrowedTotals(src, key, full){
+  const n = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
+  const lim = n(src.total_limits_aed), out = n(src.total_outstanding_aed);
+  if(!(lim > 0) || !Array.isArray(src.entities)) return false;
+  const same = e => e && n(e.funded_limit_aed) + n(e.non_funded_limit_aed) === lim
+    && (src.total_outstanding_aed == null || n(e.funded_outstanding_aed) + n(e.non_funded_outstanding_aed) === out);
+  const hits = src.entities.filter(same);
+  return hits.length > 0 && !hits.some(e => _cbrbOwnSubject(e.name, key, full));
+}
 // Document types that are by definition ABOUT the case parties: the figures in a
 // guarantor's or a related entity's copy of one of these are that party's, never
 // the borrower's. Used by the scalar merge (skip) and the table rows (drop).
@@ -23152,7 +23167,8 @@ function applyExtractions(exts){
     // filed under the borrower must not seat its limits as the borrower's group
     // totals (UAT Nov, Almadar: Rest's 6,794 on Almadar Trading's report). The
     // screening fields stay: those are whoever the FIRCO print was run for.
-    const otherSubject = dt === 'cbrb' && sk && src.subject_name && !_cbrbOwnSubject(src.subject_name, sk, skName);
+    const otherSubject = dt === 'cbrb' && sk && (src.subject_name && !_cbrbOwnSubject(src.subject_name, sk, skName)
+                                                 || _cbrbBorrowedTotals(src, sk, skName));
     const dst = state.extractions[dt] = state.extractions[dt] || {};
     const pages = src._pages, file = src._file, ev = src._evidence || {};
     for(const k in src){

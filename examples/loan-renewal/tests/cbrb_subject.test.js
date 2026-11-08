@@ -80,4 +80,34 @@ assert.strictEqual(c().total_limits_aed, 4567000);
 // A read with no printed subject keeps the old behaviour.
 load({borrowerName: 'Almadar Trading DMCC'}, {'cbrb#part0': Object.assign({}, own, {subject_name: undefined})});
 assert.strictEqual(c().total_limits_aed, 4024000);
+// Brightway's checklist deck: the borrower's request, labelled with the borrower,
+// but its top-level totals are Said Al Sabir's row on the same deck. It merges
+// ahead of Brightway's own report and must not supply the totals.
+const checklist = {_file: 'CBRB Checklist(TWC_0001015058_1.docx).docx', _fileId: 'k1', _party: 'shared',
+  subject_name: 'Brightway Middle East General Trading LLC', total_limits_aed: 2541000, total_outstanding_aed: 2107000,
+  entities: [{name: 'Brightway Middle East General Trading LLC', relationship: 'borrower'},
+             {name: 'Said Al Sabir Gen. Trdg. Co. LLC', relationship: 'related entity', funded_limit_aed: 1141000,
+              funded_outstanding_aed: 707000, non_funded_limit_aed: 1400000, non_funded_outstanding_aed: 1400000},
+             {name: 'Bluedot Environmental Cleaning Services LLC', relationship: 'co-borrower', funded_limit_aed: 463000,
+              funded_outstanding_aed: 463000, non_funded_limit_aed: 500000, non_funded_outstanding_aed: 500000}]};
+const brightway = {_file: 'CBRB Checks(TWC-0001015058 SS.docx).docx', _fileId: 'k2', _party: 'borrower',
+  subject_name: 'Brightway Middle Easr General Trading', total_limits_aed: 8478000, total_outstanding_aed: 5775000,
+  entities: [{name: 'Brightway Middle Easr General Trading', relationship: 'borrower', funded_limit_aed: 6870000,
+              funded_outstanding_aed: 5705000, non_funded_limit_aed: 1608000, non_funded_outstanding_aed: 70000}]};
+load({borrowerName: 'Brightway Middle East General Trading LLC'}, {'cbrb#part0': checklist, 'cbrb#part1': brightway});
+cb = c();
+assert.strictEqual(cb.total_limits_aed, 8478000);
+assert.strictEqual(cb.total_outstanding_aed, 5775000);
+// Both decks keep their party rows.
+assert.ok(cb.entities.some(e => /Said Al Sabir/.test(e.name) && e.funded_limit_aed === 1141000));
+// Totals that ARE the borrower's own row on the deck stand.
+load({borrowerName: 'Brightway Middle East General Trading LLC'}, {'cbrb#part0': Object.assign({}, checklist,
+  {total_limits_aed: 8478000, total_outstanding_aed: 5775000,
+   entities: checklist.entities.concat([Object.assign({}, brightway.entities[0], {name: 'Brightway Middle East General Trading LLC'})])})});
+assert.strictEqual(c().total_limits_aed, 8478000);
+// A zero total is a "no record" print's, never matched to a Nil row.
+load({borrowerName: 'Brightway Middle East General Trading LLC'}, {'cbrb#part0': Object.assign({}, checklist,
+  {total_limits_aed: 0, total_outstanding_aed: 0, no_record_found: true,
+   entities: [{name: 'Said Al Sabir Gen. Trdg. Co. LLC', funded_limit_aed: 0, non_funded_limit_aed: 0}]})});
+assert.strictEqual(c().total_limits_aed, 0);
 console.log('ok cbrb_subject: another party\'s CBRB totals never seat as the borrower\'s');
