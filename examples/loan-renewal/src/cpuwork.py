@@ -30,7 +30,7 @@ def prepare(name, fmt, data):
     return docprep.prepare(name, fmt, data)
 
 
-def page_images(data, cap):
+def page_images(data, cap, max_bytes=None):
     """pdfscan page extraction, in a child process.
 
     Returns pdfscan.page_images' dict, or None when the PDF holds no page-sized
@@ -39,4 +39,5 @@ def page_images(data, cap):
     """
     if not pdfscan.page_count_imaged(data):
         return None
-    return pdfscan.page_images(data, cap=cap or pdfscan.IMAGE_CAP)
+    return pdfscan.page_images(data, cap=cap or pdfscan.IMAGE_CAP,
+                               max_bytes=max_bytes or pdfscan.MAX_BYTES)

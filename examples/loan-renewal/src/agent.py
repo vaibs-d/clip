@@ -4724,13 +4724,22 @@ def _page_image_docs(doc, cap=None):
         return _office_image_docs(doc["bytes"], cap=cap or OFFICE_IMAGE_CAP)
     if fmt != "pdf" or not doc.get("bytes"):
         return [], ""
+    # Extraction (no cap passed) takes up to OFFICE_IMAGE_CAP pages with a byte
+    # budget of one request per IMG_BATCH of them; the caller reads them in
+    # batches. One request's 18 images / 3.5 MB dropped the tail of a scanned MOA
+    # or tenancy contract and every CBRB screen past the 15th (UAT 6 Nov, Brightway
+    # National Polystyrene Nil against 360; Mustufa MOA; CMYK tenancy).
+    budget = None
+    if cap is None:
+        cap = OFFICE_IMAGE_CAP
+        budget = _pdfscan().MAX_BYTES * -(-OFFICE_IMAGE_CAP // IMG_BATCH)
     try:
         try:
-            found = _cpu_call("page_images", doc["bytes"], cap)
+            found = _cpu_call("page_images", doc["bytes"], cap, budget)
         except Exception:
             # pool unavailable: same work, inline (the pre-pool behaviour)
             ps = _pdfscan()
-            found = (ps.page_images(doc["bytes"], cap=cap or ps.IMAGE_CAP)
+            found = (ps.page_images(doc["bytes"], cap=cap, max_bytes=budget or ps.MAX_BYTES)
                      if ps.page_count_imaged(doc["bytes"]) else None)
         if found is None:
             return [], ""
@@ -4742,8 +4751,8 @@ def _page_image_docs(doc, cap=None):
         lost.append(f"{found['unread']} scanned page(s) are in an image format this "
                     "reader could not decode and were NOT read")
     if found["dropped"]:
-        lost.append(f"{found['dropped']} scanned page(s) past the {cap or _pdfscan().IMAGE_CAP}"
-                    "-image limit of one request were NOT read")
+        lost.append(f"{found['dropped']} scanned page(s) past the {cap}-image or size "
+                    "limit of this reader were NOT read")
     if not blocks and not lost:
         return [], ""
     note = (f"{len(blocks)} page image(s) read from scanned paper"
@@ -4754,6 +4763,25 @@ def _page_image_docs(doc, cap=None):
 OFFICE_IMAGE_CAP = 60          # pictures handed to extraction, read in batches of IMG_BATCH
 IMG_BATCH = 15                 # image blocks per Converse call (Bedrock allows 20)
 _IMG_FMTS = {"png", "jpeg", "gif", "webp"}
+
+
+def _img_batches(imgs):
+    """`imgs` cut in document order into runs one Converse call can carry: at most
+    IMG_BATCH blocks and the scanner's byte budget each. An image over the budget
+    on its own still travels alone - the caller has already dropped any over the
+    per-image cap."""
+    limit = _pdfscan().MAX_BYTES
+    out, cur, size = [], [], 0
+    for i in imgs:
+        n = len(i.get("bytes") or b"")
+        if cur and (len(cur) >= IMG_BATCH or size + n > limit):
+            out.append(cur)
+            cur, size = [], 0
+        cur.append(i)
+        size += n
+    if cur:
+        out.append(cur)
+    return out
 
 
 def _merge_extraction(dst, src):
@@ -10297,8 +10325,9 @@ async def _extract_unit_impl(ctx, job):
         # even when the container is not - extract them and ride the same image
         # path, skipping any single raster over the per-image cap.
         elif prepped.get("format") == "pdf":
-            imgs, img_note = _page_image_docs(prepped, cap=15)
-            kept = [i for i in imgs if len(i["bytes"]) <= 3_700_000][:15]
+            # All of them, read in batches like a fat docx (UAT 6 Nov, Brightway CBRB).
+            imgs, img_note = _page_image_docs(prepped)
+            kept = [i for i in imgs if len(i["bytes"]) <= 3_700_000]
             skipped = len(imgs) - len(kept)
             if kept:
                 stub = ("This file is a scanned PDF too large to attach whole. Its "
@@ -10570,7 +10599,8 @@ async def _extract_unit_impl(ctx, job):
             if relevant:
                 text_docs = [d for d in docs if (d.get("format") or "") not in _IMG_FMTS]
                 img_docs = [d for d in docs if (d.get("format") or "") in _IMG_FMTS]
-                if len(img_docs) <= IMG_BATCH:
+                batches = _img_batches(img_docs)
+                if len(batches) <= 1:
                     res = await ctx.llm.respond(
                         route="extract",
                         system=prompt + _EVIDENCE_TAIL + scan_tail,
@@ -10583,8 +10613,8 @@ async def _extract_unit_impl(ctx, job):
                     # Read it in document-order batches and fold the answers together
                     # - every party's print is read, not just the first fifteen.
                     data = {}
-                    for bi in range(0, len(img_docs), IMG_BATCH):
-                        batch = img_docs[bi:bi + IMG_BATCH]
+                    bi = 0
+                    for batch in batches:
                         tail = (f" Pictures {bi + 1}-{bi + len(batch)} of {len(img_docs)} embedded in "
                                 "this file are attached to this call; others are read in separate "
                                 "calls - report only what THESE pictures show.")
@@ -10596,6 +10626,7 @@ async def _extract_unit_impl(ctx, job):
                             schema=EXTRACTION_SCHEMAS.get(p["docType"], {"type": "object"}),
                         )
                         _merge_extraction(data, res.json or {})
+                        bi += len(batch)
 
     # _fileId and _page0 are what make a citation checkable rather than merely
     # printable: they name the exact bytes this chunk was read from and the page
