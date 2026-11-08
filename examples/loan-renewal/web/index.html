@@ -9750,9 +9750,9 @@ const LA_TABLE_MAP = {
                {doc:'la_prior', arr:'related_party_details', path:'shareholding_pct',
                 joinOn:{rowPath:'name', elPath:'name'}}],
             F:[{doc:'trade_licence', arr:'entities', path:'activity_detail',
-                joinOn:{rowPath:'name', elPath:'name'}},
+                joinOn:{rowPath:'name', elPath:'name', ownFirst:true}},
                {doc:'id', arr:'entities', path:'activity_detail',
-                joinOn:{rowPath:'name', elPath:'name'}}]}},
+                joinOn:{rowPath:'name', elPath:'name', ownFirst:true}}]}},
     {doc:'financials', arr:'related_parties',
     dedupe:{path:'name'},
     cols:{A:{path:'name', xf:'person_short'},
@@ -17198,6 +17198,15 @@ function _joinEl(col, row, ex){
     });
   };
   const hasVal = el => { const v = col.path ? _dig(el, col.path) : null; return v != null && v !== ''; };
+  // A branch's licence does not answer for its head office: "Al Sumayer Trading Co
+  // LLC" took the "... BR" licence's activities, listed first (UAT, Brightway F298).
+  if(!exact && col.joinOn.ownFirst && matches.length > 1){
+    const br = s => /\b(br|brnch|branch)\.?\s*\)?\s*$/i.test(String(s || '').trim());
+    if(!br(_dig(row, col.joinOn.rowPath))){
+      const head = matches.filter(el => !br(_dig(el, col.joinOn.elPath)));
+      if(head.length && (!col.path || head.some(hasVal))) matches = head;
+    }
+  }
   if(!matches.length) matches = tokMatches();
   // An exact-name hit that does not RECORD the asked field does not end the search:
   // the licence and the Emirates ID print "JOLOZ ARUN POWAWOLUO ARUN COZCUPOHWOM
@@ -18431,6 +18440,28 @@ function _knownFact(sec, cell){
     return _rowSeated(sec, row) ? {v:0, from:'formula', field:'template.default_zero'} : null;
   if(sec.k === 'other_bank_facilities' && row >= 200 && row <= 207 && col === 'F')
     return _rowSeated(sec, row) ? {v:0, from:'formula', field:'template.default_zero'} : null;
+  // Import / export countries with no country list in the read: the call report's
+  // international suppliers / customers name their countries (UAT, Brightway F274: a
+  // re-read returned the UK and China suppliers and no import_countries list).
+  if(key === 'top_counterparties!F274' || key === 'top_counterparties!B274'){
+    const arr = key.endsWith('F274') ? 'import_countries' : 'export_countries';
+    const has = d => { const a = _dig(_exDoc(ex, d), arr); return Array.isArray(a) && a.length; };
+    const cps = _dig(_exDoc(ex, 'call_report'), 'counterparties');
+    if(!has('buyer_supplier') && !has('call_report') && Array.isArray(cps)){
+      const side = key.endsWith('F274') ? /supplier/i : /customer|buyer/i;
+      const seen = {}, out = [];
+      for(const c of cps){
+        if(!c || !side.test(String(c.side || '')) || !/international/i.test(String(c.locality || ''))) continue;
+        const n = _canonCountry(c.country);
+        const k = String(n).toLowerCase().replace(/[^a-z0-9]/g, '');
+        if(!k || seen[k]) continue;
+        seen[k] = 1; out.push(n);
+      }
+      if(out.length) return {v: out.join(', '), from: 'call_report', field: 'counterparties[].country',
+                             cite: _cite('call_report', 'counterparties'),
+                             note: 'Countries of the international ' + (key.endsWith('F274') ? 'suppliers' : 'customers') + ' the call report names.'};
+    }
+  }
 
   switch(key){
     // The report date is the day the LA is generated - never read from a

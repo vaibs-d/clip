@@ -613,3 +613,22 @@ console.log('uat_repeatable screening parties ok');
   assert.ok(cell('financial_highlights!B90') == null && cell('financial_highlights!C90') == null);
 }
 console.log('uat_repeatable ytd margin ok');
+
+// Import countries from the call report's international suppliers when no country list
+// was read; a branch licence does not give its head office's activities (Brightway).
+{
+  load({borrowerName: 'BRIGHTWAY MIDDLE EAST GENERAL TRADING LLC'}, {'call_report#part0': {_file: 'Call Report.docx', counterparties: [
+    {side: 'Supplier', locality: 'International', name: 'Brightway group LTD UK', country: 'United Kingdom'},
+    {side: 'Supplier', locality: 'International', name: null, country: 'China'},
+    {side: 'Supplier', locality: 'Local', name: 'Local Co', country: 'UAE'},
+    {side: 'Customer', locality: 'Local', name: 'Hotel', country: 'UAE'}]}});
+  assert.strictEqual(cell('top_counterparties!F274'), 'UK, China');
+  assert.ok(cell('top_counterparties!B274') == null);
+  load({borrowerName: 'BRIGHTWAY MIDDLE EAST GENERAL TRADING LLC', relatedPartyNames: 'Al Sumayer Trading CO LLC'}, {
+    'trade_licence#part1': {_file: 'BR.pdf', entities: [{name: 'AL SUMAYER TRADING CO. (L.L.C) BR', activity_detail: 'Food & Beverages Trading'}]},
+    'trade_licence#part2': {_file: 'HO.pdf', entities: [{name: 'AL SUMAYER TRADING CO. (L.L.C)', activity_detail: 'Dates Trading; Potatoes Trading'}]}});
+  const rows = [298, 299, 300].map(r => [cell('related_party_details!A' + r), cell('related_party_details!F' + r)]);
+  const ho = rows.find(r => /sumayer/i.test(String(r[0])));
+  assert.ok(ho && /Dates Trading/.test(String(ho[1])), JSON.stringify(rows));
+}
+console.log('uat_repeatable import countries and branch activity ok');
