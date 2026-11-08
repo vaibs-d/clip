@@ -16481,6 +16481,22 @@ function _fileStampKey(fn){
   const m = String(fn || '').match(/20\d{2}[._-]?\d{2}[._-]?\d{2}(?:[._ T-]?\d{2}[._:-]?\d{2}[._:-]?\d{2}(?!\d))?/);
   return m ? m[0].replace(/[._: T-]/g, '') : '';
 }
+// The fields a CBRB report prints about its own subject: whose report, when, and
+// that subject's totals. A read whose subject is not the case's own customer
+// does not supply these for the case (see applyExtractions).
+const CBRB_SUBJECT_TOTALS = {subject_name:1, report_date:1, no_record_found:1, banks:1,
+                             funded_limits_aed:1, non_funded_limits_aed:1, total_limits_aed:1,
+                             total_outstanding_aed:1, cbrb_classification:1, security_details:1,
+                             number_of_other_banks:1};
+// The case's own customer under the bureau's spelling: the same name, a longer or
+// shorter form of it, or its words with the bureau's abbreviations ('Tr', 'Gen.').
+// A sister company sharing the group word is not ('Almadar Rest Equip' is not
+// 'Almadar Trading'), and neither is a branch (see _isBorrowingParty).
+function _cbrbOwnSubject(name, key, full){
+  const k = _nameKey(name);
+  if(!k || /\bbranch\b|\bbr\b/i.test(String(name))) return false;
+  return k === key || k.indexOf(key) === 0 || key.indexOf(k) === 0 || _coNameNear(name, full);
+}
 // Document types that are by definition ABOUT the case parties: the figures in a
 // guarantor's or a related entity's copy of one of these are that party's, never
 // the borrower's. Used by the scalar merge (skip) and the table rows (drop).
@@ -22844,7 +22860,7 @@ function applyExtractions(exts){
   // The name is the one caseName() would give: the declared name, else the
   // structure sheet's customer. A declared co-borrower of that same name is left
   // alone. The same name is dropped from the declared related parties below.
-  let sk = '';
+  let sk = '', skName = '';
   {
     const typed = (typeof flow !== 'undefined' && flow
                    && (flow.declaredName || (flow.intake && flow.intake.borrowerName))) || '';
@@ -22856,6 +22872,7 @@ function applyExtractions(exts){
       if(v){ self = v; break; }
     }
     sk = self ? _nameKey(self) : '';
+    skName = self;
     // Resolved names: a co-borrower declared by CIF is keyed by the name its prints carry.
     const coKeys = _rosterNames('coBorrowerNames').map(n => _nameKey(n)).filter(Boolean);
     // A declared licence number settles a same-name company first: the chunk read
@@ -23131,10 +23148,16 @@ function applyExtractions(exts){
     const dt = _mergeDt(key);
     const src = exts[key] || {};
     if(BORROWER_ONLY[dt] && _partyRank(key)) continue;
+    // A CBRB read's totals are its printed subject's. A related company's screens
+    // filed under the borrower must not seat its limits as the borrower's group
+    // totals (UAT Nov, Almadar: Rest's 6,794 on Almadar Trading's report). The
+    // screening fields stay: those are whoever the FIRCO print was run for.
+    const otherSubject = dt === 'cbrb' && sk && src.subject_name && !_cbrbOwnSubject(src.subject_name, sk, skName);
     const dst = state.extractions[dt] = state.extractions[dt] || {};
     const pages = src._pages, file = src._file, ev = src._evidence || {};
     for(const k in src){
       if(k.charAt(0) === '_' || Array.isArray(src[k])) continue;
+      if(otherSubject && CBRB_SUBJECT_TOTALS[k]) continue;
       const v = src[k];
       if(k === 'la_reference_no' && _pyRefSkip.has(key)){
         if(dst.previous_la_reference_no == null || dst.previous_la_reference_no === '') dst.previous_la_reference_no = v;

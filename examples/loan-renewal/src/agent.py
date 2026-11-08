@@ -1868,8 +1868,10 @@ EXTRACTION_PROMPTS = {
                  "print shows a match or alert, `ofac_match_details` states the list and the "
                  "matched name as printed, in one line; null when there is none. "
                  "Extract from this CBRB / bank-borrowings report: FIRST, always return "
-            "`subject_name` - the person or entity this report was pulled FOR (from the "
-            "report header, enquiry line or certificate body) - and `report_date`, the date "
+            "`subject_name` - the person or entity this report was pulled FOR, as the report "
+            "itself prints it (the 'Name in English' / borrower name on its own sheet, the "
+            "enquiry line or the certificate body), never the party this file was labelled "
+            "with when the print names someone else - and `report_date`, the date "
             "the report was generated. These two fields must be filled even when the report "
             "shows NO borrowings at all: a certificate stating no records/no borrowings "
             "found is itself the result - set `no_record_found` to true and state the "
@@ -1886,6 +1888,16 @@ EXTRACTION_PROMPTS = {
             "and the number of banks it borrows from. Put the borrower FIRST. Give every "
             "party its own object even where the report also prints a combined total, and "
             "never put a group total on one party's row. "
+            "A party's totals across all of its banks are its CONSOLIDATED figures: where a "
+            "party's sheet prints both a 'FACILITIES' block (its facilities at one bank) and "
+            "a 'CONSOLIDATED FACILITIES' block (all banks / FI together), that party's funded "
+            "limit, funded outstanding, non-funded limit and non-funded outstanding come from "
+            "CONSOLIDATED FACILITIES, never from the single-bank block. "
+            "The top-level totals (banks, funded / non-funded / total limits, total "
+            "outstanding, cbrb_classification, security details, number_of_other_banks) are "
+            "`subject_name`'s own: when one file holds several parties' sheets, take them "
+            "from the subject's sheets only, never from another party's, and never pair one "
+            "party's name with another party's figures. "
             "Return `facilities` as an array with ONE OBJECT PER FACILITY AT A NAMED BANK, "
             "each carrying `entity_name` - which party the facility belongs to, repeated on "
             "EVERY object - plus the bank name, facility type, amount, tenor, security value, "
@@ -10482,6 +10494,14 @@ async def _extract_unit_impl(ctx, job):
                       "holder) is not one party's alone: where the schema has "
                       "`joint_account`/`account_holders` fields, flag it and "
                       "name every holder rather than attributing it wholly.")
+        # A CBRB deck filed under the borrower is often a related company's screens
+        # (UAT Nov, Almadar: Rest's sheets read as the borrower's, so Rest's 6,794
+        # consolidated limit sat on Almadar Trading). The print names its own subject.
+        if p["docType"] == "cbrb":
+            scan_tail += (" A CBRB / RB5 print names the party it was run for on its "
+                          "own sheet ('Name in English', the borrower name field): where "
+                          "that is a different party, the printed party is the subject - "
+                          "return it as `subject_name` and put the figures on it.")
 
     # Set here rather than in the branch below, because both branches fall through
     # to the same save and a name defined on one arm of an if is a name that is
