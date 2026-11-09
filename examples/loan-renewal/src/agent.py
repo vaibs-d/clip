@@ -5549,6 +5549,31 @@ def _constitution_party(dt, party, subj, roster):
     return "borrower", (borrower[0] if borrower else subj)
 
 
+def _approval_email_prior_la(dt, file_name, raw_bytes):
+    """Last year's approval email that carries last year's LA (or its approved
+    structure sheet) as an attachment is the prior LA, not correspondence. Read
+    cold it is an email, and the PY LA slot read missing although the pack held it
+    (UAT 7 Nov, Lily: "Approval 2025.msg" with LA.xlsm and Structure_Sheet.xlsx).
+    Only when the name dates it before this year, or the attached LA reads as a
+    prior one: this cycle's own approval trail is still correspondence."""
+    if dt not in ("correspondence", "additional", "") or not str(file_name or "").lower().endswith(".msg") \
+            or not raw_bytes:
+        return dt
+    atts = _msg_prior_la_attachments(raw_bytes)
+    if not atts:
+        return dt
+    years = [int(y) for y in re.findall(r"(?<!\d)(20\d{2})(?!\d)", re.sub(r"\(\d{4}_\d\d_\d\d_[\d_]+\)", "", str(file_name)))]
+    known = False
+    for _fn, blob in atts:
+        try:
+            known = known or bool(read_prior_la_workbook(blob))
+        except Exception:
+            pass
+    if known or (years and max(years) < datetime.now(timezone.utc).year):
+        return "la_prior"
+    return dt
+
+
 def _rb5_folder_type(dt, file_name):
     """The bank's 'CBRB Checks' folder holds its RB5 checks, and the filename
     rules here and in the browser already read it as cbrb (_commit_doc_types,
@@ -6023,6 +6048,7 @@ async def _classify_read(ctx, file_id, doc, roster=None):
     # cold, the page is a generic screening print. It is typed RB5 and still
     # attached as screening at commit, so the dedupe remarks keep its result.
     dt = _rb5_folder_type(dt, str((doc or {}).get("name") or ""))
+    dt = _approval_email_prior_la(dt, str((doc or {}).get("name") or ""), (raw or {}).get("bytes"))
     party = out.get("party") or ""
     # A document ABOUT a company that is not the declared borrower or a declared
     # co-borrower is a related party's, whatever the model called it. The one

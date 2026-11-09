@@ -14679,6 +14679,23 @@ function _cellValueRaw(sec, cell){
       }
     }
   }
+  // A CBRB search on the borrower's own licence number that found a customer under
+  // another name is the borrower's record. The bureau read cannot know the number
+  // is the borrower's (it is on the licence), and called it no record: the row
+  // read Nil (UAT 7 Nov, Lily: licence 878930, "Lily Electrical & Mechanical").
+  if(sec.k === 'external_borrowings' && 'DEFGJK'.includes(cell.it.a)){
+    const hit = _cbrbLicenceHit();
+    if(hit){
+      const itA = sec.it.find(i => i.a === 'A'), itC = sec.it.find(i => i.a === 'C');
+      const who = cellValue(sec, {it: itA, addr: 'A' + cell.row, row: cell.row}).v;
+      const rel = String(cellValue(sec, {it: itC, addr: 'C' + cell.row, row: cell.row}).v || '');
+      const bn = (typeof caseName === 'function' && caseName()) || (flow && flow.declaredName) || '';
+      const nilish = !base || base.v == null || base.v === 'Nil' || base.v === 'NA' || base.v === 0;
+      if(nilish && (/^borrower$/i.test(rel) || (who && bn && _nameKey(who) === _nameKey(bn))))
+        base = {v: null, from: 'cbrb', field: 'entities[]', note: 'The CBRB search on the borrower\'s licence ' + hit.lic
+          + ' found ' + (hit.name ? '"' + hit.name + '"' : 'a customer') + '. Its exposure page is not in the pack: add it, or enter the figures.'};
+    }
+  }
   if(key === 'header!F5' && !(base && base.v)){
     const w = _workingLaFacts(state.extractions);
     if(w && w.ref) base = {v: w.ref, from: 'la_prior', field: 'la_reference_no', note: 'Last year\'s reference as this cycle\'s working LA prints it; no prior LA is in the pack.'};
@@ -15268,6 +15285,35 @@ function _periodYear(p){
   return ys.length ? ys[ys.length - 1] : null;
 }
 // This renewal's year: the newest structure sheet's date, else today.
+// {lic, name} when a CBRB read says a search on the borrower's trade licence number
+// returned a customer. Read off the bureau read's own evidence and quotes.
+function _cbrbLicenceHit(){
+  const raw = (state && state.rawExtractions) || {}, lics = new Set();
+  for(const [k, v] of Object.entries(raw)){
+    if(!/^trade_licence(#|$)/.test(k) || !v || (v._party && v._party !== 'borrower')) continue;
+    for(const e of (Array.isArray(v.entities) ? v.entities : [])){
+      const n = String((e && e.trade_license_number) || '').replace(/\D/g, '');
+      if(n.length >= 5 && !/branch/i.test(String(e.name || ''))) lics.add(n);
+    }
+  }
+  if(!lics.size) return null;
+  for(const [k, v] of Object.entries(raw)){
+    if(!/^cbrb(#|$)/.test(k) || !v) continue;
+    const txt = JSON.stringify([v._evidence || {}, v._quotes || {}]);
+    for(const lic of lics){
+      const i = txt.indexOf(lic);
+      if(i < 0) continue;
+      // The number as a CBRB search term ("Lic.ID *878930*"), not a checklist's
+      // "T/L Number 545779 ... RB5 Exp Found NO".
+      const after = txt.slice(i, i + 220), before = txt.slice(Math.max(0, i - 40), i);
+      if(!/lic\.?\s*(id|no)|active customer for\W*$/i.test(before) || /no matching/i.test(after.slice(0, 60))
+         || !/returns?\b|active customer|matching borrowers? (were|was) found|\*\s*=/i.test(after)) continue;
+      const m = after.match(/(?:returns?|=)\s*\\?['"]?([A-Z][^'"()\\]{4,90})/);
+      return {lic, name: m ? m[1].trim() : ''};
+    }
+  }
+  return null;
+}
 // The borrower's own BBG report's "LA Reference No", if it is from before this
 // cycle. Related parties' reports print their own LAs (or none).
 function _cmrLaRef(raw){
