@@ -15070,6 +15070,12 @@ function _coalesceRow(win, lose){
   if(wr && lr && wr !== lr){
     if(wr === 'borrower' && lr !== 'borrower') out.role = lose.role;
   }
+  // Every authority the merged copies print rides along: the fullest copy of a
+  // company is often an MOA page naming its notary or court, while the licence copy
+  // names the economic department that makes it mainland (UAT 9 Nov, Nuwan 2d2).
+  const auths = r => r._authorities || (_rowEmpty(r.registered_authority) ? [] : [r.registered_authority]);
+  const all = auths(win).concat(auths(lose));
+  if(all.length) out._authorities = all;
   return out;
 }
 // One name is the other's father's: the son's name is his own words followed by his
@@ -17074,9 +17080,12 @@ function _xf(v, xf, row, ex){
       // Name of the FZ for a mainland company: the dropdown's NA (UAT 9 Nov, Zafira 7,
       // Nuwan 2d2). Only where the licence names an economic department as its
       // authority - a free-zone licence that printed no zone name stays blank.
-      const t = s.toLowerCase();
-      if(/free\s*zone|\bfz/.test(t)) return null;
-      return /econom|\bded\b|\bdet\b/.test(t) ? 'NA' : null;
+      // The row's own authority may be an MOA's notary or court; the other copies
+      // of the same company decide then (9883896: the licence's DED).
+      const FZ = /free\s*zone|\bfz/, ECON = /econom|\bded\b|\bdet\b|\u0627\u0642\u062a\u0635\u0627\u062f/;
+      const all = [s].concat((row && row._authorities) || []).map(a => String(a).toLowerCase());
+      if(all.some(a => FZ.test(a))) return null;
+      return all.some(a => ECON.test(a)) ? 'NA' : null;
     }
     case 'constitution': {
       // UAT 27 Oct (Nuwan 3g): Constitution read off the licence's printed legal
