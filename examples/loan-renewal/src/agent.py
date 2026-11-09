@@ -5512,6 +5512,20 @@ def _roster_party(roster, subj, subj_cif, party):
     return party
 
 
+def _constitution_party(dt, party, subj, roster):
+    """A licence, MOA or AOA (`trade_licence`) is a company's constitutional paper,
+    never a person's. The model tags it to a personal guarantor when the only name
+    on the page is a person's: an MOA's notary attestation names just the partner
+    who signed (UAT 3 Nov, Mustufa 1, case 9874995: 'MOA Handwritten' under Kamal,
+    who manages every company in that group). The page cannot say which company, so
+    it sits with the borrower, where the bank files MOAs. Returns (party, subject)."""
+    if dt != "trade_licence" or party != "guarantor":
+        return party, subj
+    borrower = [n for n in _roster_names(roster, "borrower") if not _CIF_ONLY.match(n)] \
+        if isinstance(roster, dict) else []
+    return "borrower", (borrower[0] if borrower else subj)
+
+
 def _rb5_folder_type(dt, file_name):
     """The bank's 'CBRB Checks' folder holds its RB5 checks, and the filename
     rules here and in the browser already read it as cbrb (_commit_doc_types,
@@ -6000,6 +6014,7 @@ async def _classify_read(ctx, file_id, doc, roster=None):
     subj = str(out.get("subjectName") or "").strip()
     party = _roster_party(roster, subj, out.get("subjectCif"), party)
     party, subj = _named_party(party, (doc or {}).get("name"), subj, out.get("subjectCif"), roster)
+    party, subj = _constitution_party(dt, party, subj, roster)
     # The CIF as the document prints it, digits only - the wizard opens the case
     # under this instead of minting a timestamp when the RM never named one.
     cif_digits = re.sub(r"\D", "", str(out.get("subjectCif") or ""))
