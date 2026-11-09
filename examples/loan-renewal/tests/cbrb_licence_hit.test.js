@@ -68,4 +68,19 @@ assert.strictEqual(run('_cbrbLicenceHit().name'), 'Acme Electrical Trading Llc')
 load(intake, {'trade_licence#part0': tl, 'cbrb#part0': cb('Lic.ID *878930*: No matching customers were found')});
 L = LA();
 assert.strictEqual(L['D' + r], 'Nil');
+// Last year's LA held the borrower's CBRB line under another name: L carries it, and a
+// Nil from this year's name searches is not taken as a finding.
+const pyLa = {_file: 'Approval 2025.msg / LA.xlsm', _fileId: 'p1', cbrb_prior: [{entity_name: 'Acme Electrical Trading LLC',
+  funded_limit: '2,210', funded_outstanding: '2,196', number_of_banks: '2', classification: 'Normal',
+  summary: 'FL :2,210 / FO :2,196 / Banks :2 / Normal'}]};
+load(intake, {'trade_licence#part0': tl, 'cbrb#part0': cb('No matching customers were found'), 'la_prior#part0': pyLa});
+L = LA();
+assert.strictEqual(L['L' + r], 'FL :2,210 / FO :2,196 / Banks :2 / Normal', 'PY CBRB line on the borrower row');
+assert.ok(!L['D' + r], 'not Nil beside a PY line with exposure');
+assert.strictEqual(L['D' + p], 'Nil');
+// A PY line for an unrelated name, or one of the declared parties, is not the borrower's.
+load(intake, {'trade_licence#part0': tl, 'cbrb#part0': cb('No matching customers were found'),
+  'la_prior#part0': {...pyLa, cbrb_prior: [{...pyLa.cbrb_prior[0], entity_name: 'Beta Holdings LLC'}]}});
+L = LA();
+assert.ok(!L['L' + r] && L['D' + r] === 'Nil');
 console.log('cbrb_licence_hit: ok');

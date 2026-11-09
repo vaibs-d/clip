@@ -14684,7 +14684,14 @@ function _cellValueRaw(sec, cell){
   // is the borrower's (it is on the licence), and called it no record: the row
   // read Nil (UAT 7 Nov, Lily: licence 878930, "Lily Electrical & Mechanical").
   if(sec.k === 'external_borrowings' && 'DEFGJK'.includes(cell.it.a)){
-    const hit = _cbrbLicenceHit();
+    let hit = _cbrbLicenceHit();
+    // Last year's LA held the borrower's CBRB line under another name with exposure:
+    // a Nil read off name searches this year is not a finding either.
+    if(!hit){
+      const py = _pyCbrbUnderOtherName();
+      if(py && parseFloat(String(py.el.funded_limit || py.el.non_funded_limit || '').replace(/[^\d.]/g, '')) > 0)
+        hit = {lic: '', name: py.el.entity_name, py: true};
+    }
     if(hit){
       const itA = sec.it.find(i => i.a === 'A'), itC = sec.it.find(i => i.a === 'C');
       const who = cellValue(sec, {it: itA, addr: 'A' + cell.row, row: cell.row}).v;
@@ -14692,8 +14699,19 @@ function _cellValueRaw(sec, cell){
       const bn = (typeof caseName === 'function' && caseName()) || (flow && flow.declaredName) || '';
       const nilish = !base || base.v == null || base.v === 'Nil' || base.v === 'NA' || base.v === 0;
       if(nilish && (/^borrower$/i.test(rel) || (who && bn && _nameKey(who) === _nameKey(bn))))
-        base = {v: null, from: 'cbrb', field: 'entities[]', note: 'The CBRB search on the borrower\'s licence ' + hit.lic
-          + ' found ' + (hit.name ? '"' + hit.name + '"' : 'a customer') + '. Its exposure page is not in the pack: add it, or enter the figures.'};
+        base = {v: null, from: 'cbrb', field: 'entities[]', note: hit.py
+          ? 'Last year\'s CBRB had the borrower as "' + hit.name + '" with exposure, and this year\'s pack shows no CBRB page for that name. Add it, or enter the figures.'
+          : 'The CBRB search on the borrower\'s licence ' + hit.lic + ' found ' + (hit.name ? '"' + hit.name + '"' : 'a customer') + '. Its exposure page is not in the pack: add it, or enter the figures.'};
+    }
+  }
+  // Last year's CBRB line for the borrower, when last year's LA holds it under the
+  // name the bureau knows the borrower by (UAT 7 Nov, Lily: "Lily Electrical &
+  // Mechanical Equipment Trading LLC: FL 2,210 / FO 2,196 / Banks 2 / Normal").
+  if(sec.k === 'external_borrowings' && cell.it.a === 'L' && !(base && base.v)){
+    const itC = sec.it.find(i => i.a === 'C');
+    if(/^borrower$/i.test(String(cellValue(sec, {it: itC, addr: 'C' + cell.row, row: cell.row}).v || ''))){
+      const py = _pyCbrbUnderOtherName();
+      if(py) base = {v: py.el.summary, from: 'la_prior', field: 'cbrb_prior[].summary', note: py.note};
     }
   }
   if(key === 'header!F5' && !(base && base.v)){
@@ -15322,6 +15340,28 @@ function _cbrbLicenceHit(){
     }
   }
   return null;
+}
+// Last year's CBRB row that is the borrower under another name: the one this year's
+// licence search found, or else the prior LA's only CBRB row when no declared party
+// carries its name and it shares the borrower's lead name.
+function _pyCbrbUnderOtherName(){
+  const rows = ((state && state.extractions && state.extractions.la_prior) || {}).cbrb_prior;
+  const els = (Array.isArray(rows) ? rows : []).filter(el => el && el.entity_name && el.summary);
+  if(!els.length) return null;
+  const hit = _cbrbLicenceHit();
+  if(hit && hit.name){
+    const el = els.find(e => _nameKey(e.entity_name) === _nameKey(hit.name) || _coNameNear(e.entity_name, hit.name));
+    if(el) return {el, note: 'Last year\'s CBRB line for "' + el.entity_name + '", the name this year\'s CBRB search on licence ' + hit.lic + ' found for the borrower.'};
+  }
+  if(els.length !== 1) return null;
+  const el = els[0], ik = (flow && flow.intake) || {};
+  const bn = (typeof caseName === 'function' && caseName()) || (flow && flow.declaredName) || ik.borrowerName || '';
+  const declared = [bn, ik.coBorrowerNames, ik.guarantorNames, ik.corpGuarantorNames, ik.relatedPartyNames]
+    .join(';').split(';').map(x => x.trim()).filter(Boolean);
+  if(declared.some(n => _nameKey(n) === _nameKey(el.entity_name) || _coNameNear(n, el.entity_name))) return null;
+  const lead = n => (String(n || '').toLowerCase().match(/[a-z]{3,}/) || [''])[0];
+  if(!lead(bn) || lead(bn) !== lead(el.entity_name)) return null;
+  return {el, note: 'Last year\'s LA records the CBRB under "' + el.entity_name + '", its only CBRB line, taken as the borrower\'s. Check it is the same customer.'};
 }
 // The borrower's own BBG report's "LA Reference No", if it is from before this
 // cycle. Related parties' reports print their own LAs (or none).
