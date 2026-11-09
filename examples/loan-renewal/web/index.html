@@ -2471,7 +2471,7 @@ function fileOpenHtml(fileId, name, cls, label, disp){
   const text = escapeHtml(disp || name || '(file name unavailable)');
   if(!fileId && !name) return `<span class="${cls || ''}">${text}</span>`;
   return `<button class="filelnk ${cls || ''}" title="${escAttr(name || 'Open uploaded document')}"`
-    + ` onclick="event.stopPropagation();event.preventDefault();openCaseFile('${escAttr(fileId || '')}','${escAttr(name || '')}','${escAttr(label || name || 'Uploaded document')}')">`
+    + ` onclick="event.stopPropagation();event.preventDefault();openCaseFile('${escJsAttr(fileId || '')}','${escJsAttr(name || '')}','${escJsAttr(label || name || 'Uploaded document')}')">`
     + `${text} ↗</button>`;
 }
 // Render a case's final report into the report card. When `submitted` (the
@@ -2611,7 +2611,7 @@ function buildSources(md){
     i++;
     const fid = fileIdForCite(g.doc, g.file);
     const open = fid
-      ? `<button class="rp-open" onclick="openSourceFile('${escAttr(fid)}','${escAttr(g.doc)}')">Open \u2197</button>`
+      ? `<button class="rp-open" onclick="openSourceFile('${escJsAttr(fid)}','${escJsAttr(g.doc)}')">Open \u2197</button>`
       : '<span class="rp-noopen">not attached</span>';
     const pages = [...g.pages].join(', ');
     const fields = [...g.fields].slice(0,14).join(', ');
@@ -2653,9 +2653,9 @@ function renderReportPage(caseId, md){
   const html = renderMd(md);              // sets FILL_SLOTS; submitted state keeps slots read-only
   const sources = buildSources(md);  $('view').innerHTML = `<div class="reportpage">
     <div class="rp-bar">
-      <button class="quiet" onclick="location.hash='#/case/' + encodeURIComponent('${escAttr(caseId)}')">\u2190 Back to case</button>
+      <button class="quiet" onclick="location.hash='#/case/' + encodeURIComponent('${escJsAttr(caseId)}')">\u2190 Back to case</button>
       <div class="rp-title">${escapeHtml(caseId)} - Final report</div>
-      <button class="quiet" onclick="downloadReport('${escAttr(caseId)}')" title="Save the report as a self-contained HTML file">Download</button>
+      <button class="quiet" onclick="downloadReport('${escJsAttr(caseId)}')" title="Save the report as a self-contained HTML file">Download</button>
       <button class="quiet" onclick="window.print()">Print</button>
     </div>
     <div class="rp-doc"><div class="sheet rak">${rakWrap(buildProvenanceBar(html, md))}</div></div>
@@ -2753,6 +2753,11 @@ let FILL_SLOTS = [], FILL_BLANK = [], FILL_WAS = [];
 const blankSlots = () => FILL_SLOTS.filter((k, i) => FILL_BLANK[i]);
 const escAttr = s => String(s == null ? '' : s)
   .replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+// The same, for a value inside a single-quoted JS string in an event handler: the
+// attribute is decoded before the script runs, so an apostrophe has to be escaped
+// for the script too. A file named "Call Report-Renewal_Feb'26.docx" broke its Open
+// button (UAT 7 Nov, Lily: the call report 'could not be opened').
+const escJsAttr = s => escAttr(String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '));
 // Standalone source pill for the fill widgets (renderMd has its own local copy
 // for inline text; this one takes a raw, unescaped citation key).
 const DOC_SHORT_G = {
@@ -3478,7 +3483,7 @@ function caseRowsHtml(cases, {canDelete = false} = {}){
         <span class="snext">${STATUS_NEXT[c.status] || ''}</span>
         <span class="badge ${STATUS_BADGE[c.status]}">${STATUS_LABEL[c.status]||c.status}</span>
         ${canDelete && c.status !== 'submitted' ? `<button class="rowdel" title="Delete this case" aria-label="Delete case ${escAttr(c.caseId)}"
-          onclick="event.stopPropagation();deleteCase('${escAttr(c.caseId)}')"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></button>` : ''}
+          onclick="event.stopPropagation();deleteCase('${escJsAttr(c.caseId)}')"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></button>` : ''}
         <span class="chev"><svg class="ic" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
       </div>`;
   }).join('');
@@ -4995,7 +5000,7 @@ function offerPriorReports(reports){
     return `<div class="prior-row">
       <div class="prior-meta"><span class="prior-title">${escapeHtml(r.title || (r.product+' renewal report'))}</span>`
       + (when ? `<span class="prior-when">${escapeHtml(when)}</span>` : '') + `</div>
-      <button class="quiet" onclick="loadPriorReport('${escAttr(r.reportId)}', this)">View report</button>
+      <button class="quiet" onclick="loadPriorReport('${escJsAttr(r.reportId)}', this)">View report</button>
     </div>`;
   }).join('');
   const n = reports.length;
@@ -7905,7 +7910,7 @@ function renderExtractionMap(){
   const summary = `<div class="subhd" style="margin-top:2px">${list.length} document${list.length===1?'':'s'} · ${totalRows} extracted field${totalRows===1?'':'s'}</div>`;
   const html = list.map(d => {
     const open = d.fileId
-      ? `<button class="quiet" onclick="openSourceFile('${escAttr(d.fileId)}','${escAttr(docLabel(d.docType))}')">Open document ↗</button>`
+      ? `<button class="quiet" onclick="openSourceFile('${escJsAttr(d.fileId)}','${escJsAttr(docLabel(d.docType))}')">Open document ↗</button>`
       : `<span class="xmono">No file id</span>`;
     const rows = d.rows.map(r => `<tr>`
       + `<td class="xmono">${escapeHtml(r.field)}</td>`
@@ -13169,7 +13174,7 @@ function renderExtracted(){
   const CARET = `<span class="xcaret"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>`;
   box.innerHTML = list.map(d => {
     const open = d.fileId
-      ? `<button class="quiet" onclick="event.stopPropagation();event.preventDefault();openSourceFile('${escAttr(d.fileId)}','${escAttr(docLabel(d.dt))}')">Open document</button>` : '';
+      ? `<button class="quiet" onclick="event.stopPropagation();event.preventDefault();openSourceFile('${escJsAttr(d.fileId)}','${escJsAttr(docLabel(d.dt))}')">Open document</button>` : '';
     const notes = d.notes.filter(n => _humanNote(n) != null);
     const notesHtml = notes.length
       ? `<div class="xnotes" style="padding-top:10px">${notes.map(n => `<div class="xnote${isFail(n) ? ' warn' : ''}" title="${escAttr(n)}">${escapeHtml(_humanNote(n))}</div>`).join('')}</div>` : '';
@@ -13379,7 +13384,7 @@ function renderCalcs(){
         <div class="cbody">${badge} ${was}
           <div class="cfx" style="margin-top:6px;font-weight:500">= ${escapeHtml(fxHuman(r.f.fx, r.c.row))}</div>
           <div class="cfx mono" style="margin-top:2px;opacity:.6;font-size:10.5px">${escapeHtml(r.f.fx)}</div>${inputs}${why}
-          <div class="cact"><button class="editbtn" onclick="startCellEdit('${escAttr(id)}')">${r.val.edited ? 'Edit override' : 'Override'}</button></div>
+          <div class="cact"><button class="editbtn" onclick="startCellEdit('${escJsAttr(id)}')">${r.val.edited ? 'Edit override' : 'Override'}</button></div>
         </div></details>`;
     }).join('');
     const foot = (filt !== 'excel' && excel.length)
@@ -13437,14 +13442,14 @@ function renderCalcNeeds(all){
       const inId = 'need-' + cssId(e.id);
       const ctl = Array.isArray(lst)
         ? `<select class="cin" id="${inId}"><option value=""></option>${lst.map(o => `<option>${escapeHtml(o)}</option>`).join('')}</select>`
-        : `<input class="cin" id="${inId}" placeholder="${it.ty === 'date' ? 'DD-MMM-YYYY' : it.ty === 'money' ? (it.u || 'AED') : it.ty === 'percent' ? '%' : ''}" onkeydown="if(event.key==='Enter') saveCalcNeed('${escAttr(e.id)}','${inId}')">`;
+        : `<input class="cin" id="${inId}" placeholder="${it.ty === 'date' ? 'DD-MMM-YYYY' : it.ty === 'money' ? (it.u || 'AED') : it.ty === 'percent' ? '%' : ''}" onkeydown="if(event.key==='Enter') saveCalcNeed('${escJsAttr(e.id)}','${inId}')">`;
       return `<div class="cneed">
         <span class="ccell mono">${escapeHtml(e.cell.addr)}</span>
         <span class="clbl" title="${escAttr(it.l)}">${escapeHtml(it.l)}</span>
         <span class="badge b-wait">${escapeHtml(k.t)}</span>
         <span class="cnu" title="${escAttr(e.unlocks.join(', '))}">unlocks ${e.unlocks.length}</span>
         ${ctl}
-        <button class="pos editbtn" onclick="saveCalcNeed('${escAttr(e.id)}','${inId}')">Save</button>
+        <button class="pos editbtn" onclick="saveCalcNeed('${escJsAttr(e.id)}','${inId}')">Save</button>
         <div class="cnd">${escapeHtml(k.d)}${it.n ? ' ' + escapeHtml(it.n) : ''}</div>
       </div>`;
     }).join('')}
@@ -13602,7 +13607,7 @@ function _turnoverCard(){
   if(!sales || sales.n == null) return '';
   const S = sales.n * sales.k;
   const aed = x => x == null ? '-' : _aed(Math.round(x));
-  const link = (c, txt) => c && c.n != null ? `<button class="cref" type="button" onclick="openAsk('${escAttr(c.id)}')" title="${escAttr(c.cell.it.l)} - show where it came from">${escapeHtml(txt)}</button>` : '';
+  const link = (c, txt) => c && c.n != null ? `<button class="cref" type="button" onclick="openAsk('${escJsAttr(c.id)}')" title="${escAttr(c.cell.it.l)} - show where it came from">${escapeHtml(txt)}</button>` : '';
   const pct = x => x == null || !isFinite(x) ? '-' : (x >= 0 ? '+' : '') + Math.round(x * 100) + '%';
   const rows = [];
   const add = (item, fig, figCell, cmp, how) => {
@@ -14046,7 +14051,7 @@ function _xlCellHtml(sec, cell){
     // the selection is 'Y'"), and its comment cell beside it, via CSS.
     const yes = cell.it.e === 'y_n' && cur === 'Y';
     return `<td class="xc xdd${has ? ' xfill' : ''}${yes ? ' xyes' : ''}${marks}"${prov} title="${tip}" data-cid="${escAttr(id)}">${lab}`
-      + `<select class="xsel" onchange="_xlFocus = {id: '${escAttr(id)}', dir: null}; laSheetPut('${escAttr(id)}', this.value)"`
+      + `<select class="xsel" onchange="_xlFocus = {id: '${escJsAttr(id)}', dir: null}; laSheetPut('${escJsAttr(id)}', this.value)"`
       + ` onkeydown="laSheetKeyInSelect(event, this)">${opts}</select>${lin}</td>`;
   }
   let disp = has ? _xlDisp(sec, cell, val.v) : '';
@@ -14070,13 +14075,13 @@ function _xlCellHtml(sec, cell){
     }
     if(_manualNoPy(sec, cell)){
       return `<td class="xc xman${manCls}" title="${escAttr(cell.addr + ' - ' + cell.it.l + ' - no PY LA: for you to enter')}" tabindex="0" data-cid="${escAttr(id)}"`
-        + ` onclick="laSheetEdit(this, '${escAttr(id)}')"><span class="xph">Manual update required / User to update</span></td>`;
+        + ` onclick="laSheetEdit(this, '${escJsAttr(id)}')"><span class="xph">Manual update required / User to update</span></td>`;
     }
     return `<td class="xc ${cls}${manCls}" title="${escAttr(cell.addr + ' - ' + cell.it.l + ' - ' + why)}" tabindex="0" data-cid="${escAttr(id)}"`
-      + ` onclick="laSheetEdit(this, '${escAttr(id)}')">${lab}${mark ? `<span class="xmk">${mark}</span>` : ''}${inTable ? `<span class="xph">${escapeHtml(cell.it.l)}</span>` : ''}</td>`;
+      + ` onclick="laSheetEdit(this, '${escJsAttr(id)}')">${lab}${mark ? `<span class="xmk">${mark}</span>` : ''}${inTable ? `<span class="xph">${escapeHtml(cell.it.l)}</span>` : ''}</td>`;
   }
   return `<td class="xc xfill${num ? ' xnum' : ''}${manCls}${marks}"${prov} title="${tip}" tabindex="0" data-cid="${escAttr(id)}"`
-    + ` onclick="laSheetEdit(this, '${escAttr(id)}')">${lab}${disp}${lin}</td>`;
+    + ` onclick="laSheetEdit(this, '${escJsAttr(id)}')">${lab}${disp}${lin}</td>`;
 }
 function laSheetEdit(td, id){
   _xlPending = null;   // the click landed - no deferred reopen needed
@@ -14087,8 +14092,8 @@ function laSheetEdit(td, id){
   const val = cellValue(sec, cell);
   const cur = val.v == null ? '' : String(val.v);
   td.innerHTML = `<input class="xin" value="${escAttr(cur)}"`
-    + ` onkeydown="laSheetKeyInInput(event, '${escAttr(id)}', this)"`
-    + ` onblur="laSheetPut('${escAttr(id)}', this.value)">`;
+    + ` onkeydown="laSheetKeyInInput(event, '${escJsAttr(id)}', this)"`
+    + ` onblur="laSheetPut('${escJsAttr(id)}', this.value)">`;
   const inp = td.querySelector('input'); inp.focus(); inp.select();
 }
 /* ---- click reliability ----
@@ -14348,7 +14353,7 @@ function _laSheetHtml(){
   if(!sheets.find(s => s.name === laSheetTab)) laSheetTab = 'LA';
   const cur = sheets.find(s => s.name === laSheetTab);
   const tabs = `<div class="xtabs">${sheets.map(s =>
-    `<button class="xtb${s.name === laSheetTab ? ' on' : ''}" onclick="laSheetNav('${escAttr(s.name)}')">${escapeHtml(s.name)}</button>`).join('')}
+    `<button class="xtb${s.name === laSheetTab ? ' on' : ''}" onclick="laSheetNav('${escJsAttr(s.name)}')">${escapeHtml(s.name)}</button>`).join('')}
     <button class="xtb xfsbtn" onclick="xlFullToggle(this)" title="Expand the sheet to fill the screen. Esc or the same button brings it back.">Full screen</button>
     <span class="xkey"><span class="xsw"></span> populated <span class="xswm"></span> fill manually <span class="xswb"></span> bank system <span class="xswn"></span> not in document <span class="xswd"></span> dropdown
       <span class="xkm">\u0192 auto-calc</span>
@@ -20681,7 +20686,7 @@ function renderCellLineage(){
         + `<span class="lnval">${_lnShowVal(cell, val.v)}${cell.it.u ? ` <small>${escapeHtml(cell.it.u)}</small>` : ''}</span>`
         + _lineageHow(sec, cell, val) + `</div>`
         + `<span class="lnact">${kindBadge(kind === 'derive' ? 'derive' : kind === 'edited' ? 'edited' : 'extract')}`
-        + `<button class="editbtn lnedit" onclick="startLnEdit('${escAttr(sec.k + '!' + cell.addr)}')"`
+        + `<button class="editbtn lnedit" onclick="startLnEdit('${escJsAttr(sec.k + '!' + cell.addr)}')"`
         + `${kind === 'derive' ? ' title="This value is derived by the template formula - editing overrides it"' : ''}>`
         + `${kind === 'derive' ? 'Override' : 'Edit'}</button></span></div>`);
     }
@@ -20726,7 +20731,7 @@ function renderCellLineage(){
     }
     const SHOW = 8;
     const chips = gaps.slice(0, SHOW).map(({sec, blank}) =>
-      `<button class="lngap" onclick="lnJump('${escAttr(sec.k)}')" title="${escAttr(sec.t)}">`
+      `<button class="lngap" onclick="lnJump('${escJsAttr(sec.k)}')" title="${escAttr(sec.t)}">`
       + `${escapeHtml(sec.t.length > 34 ? sec.t.slice(0, 33) + '\u2026' : sec.t)} <b>${blank}</b></button>`).join('');
     const more = gaps.length > SHOW ? `<span class="lngmore">+${gaps.length - SHOW} more sections with gaps</span>` : '';
     sumHtml = screeningGapHtml()
@@ -20996,7 +21001,7 @@ function locSrcHtml(sec, cell, val, cls){
   const doc = gateLabel(val.from);
   const fid = c.fileId || (c.file ? fileIdForCite(doc, c.file) : '') || '';
   const open = (fid || c.file)
-    ? ` <button class="lsopen" onclick="event.stopPropagation();openCaseFile('${escAttr(fid)}','${escAttr(c.file || '')}','${escAttr(doc)}','${escAttr(c.pages || '')}')" title="Open ${escAttr(c.file || doc)}">Open \u2197</button>`
+    ? ` <button class="lsopen" onclick="event.stopPropagation();openCaseFile('${escJsAttr(fid)}','${escJsAttr(c.file || '')}','${escJsAttr(doc)}','${escJsAttr(c.pages || '')}')" title="Open ${escAttr(c.file || doc)}">Open \u2197</button>`
     : '';
   return `<span class="${cls}"><button class="lsrc" onclick="openLocate('${sec.k}!${cell.addr}')"`
        + ` title="${escAttr(t + ' - click to see where on the page this was read from')}">`
@@ -21248,7 +21253,7 @@ function evBodyHtml(res, small, zoomId, doc){
   const open = doc != null ? _evOpenBtn(res, doc) : '';
   const file = res.file ? `<span class="evfile" title="${escAttr(res.file)}">${escapeHtml(res.file)}</span>` : '<span class="evfile"></span>';
   if(res.image){
-    const z = zoomId ? ` onclick="openLocate('${escAttr(zoomId)}')" title="Open the full page"` : '';
+    const z = zoomId ? ` onclick="openLocate('${escJsAttr(zoomId)}')" title="Open the full page"` : '';
     const src = small && res.crop ? res.crop : res.image;
     const pg = res.pageLabel || (res.page ? 'Page ' + res.page : 'Source page');
     return `<figure class="evimg${small ? ' sm' : ''}"><div class="evframe"><img src="${src}" alt="${escAttr(pg)}"${z}></div>`
@@ -21278,7 +21283,7 @@ function _evOpenBtn(res, doc){
   // A figure found in an email attachment opens the email itself: the page number
   // belongs to the attachment, not to the file that opens.
   const pg = res.kind === 'pdf' && !res.attachment ? (res.localPage || 1) : null;
-  return `<button class="evopen" type="button" onclick="openSourceFile('${escAttr(res.fileId)}','${escAttr(doc || '')}',${pg == null ? 'null' : pg})"`
+  return `<button class="evopen" type="button" onclick="openSourceFile('${escJsAttr(res.fileId)}','${escJsAttr(doc || '')}',${pg == null ? 'null' : pg})"`
     + ` title="${pg ? 'Open the document at page ' + pg : 'Open the document'}">Open</button>`;
 }
 
@@ -21325,7 +21330,7 @@ function _vRow(id){
   return `<div class="vrow"><span class="addr">${escapeHtml(at.cell.addr)}</span>`
     + `<div class="vl"><b>${escapeHtml(at.cell.it.l)}</b><span>${escapeHtml((at.sec.t || '') + _askRowTag(at.sec, at.cell))}</span></div>`
     + `<span class="vv">${escapeHtml(_xlDisp(at.sec, at.cell, val.v))}</span>`
-    + `<button class="vask" type="button" onclick="openAsk('${escAttr(id)}')">Ask</button></div>`;
+    + `<button class="vask" type="button" onclick="openAsk('${escJsAttr(id)}')">Ask</button></div>`;
 }
 function setVerifyFilter(k){ _vFilter = _vFilter === k ? null : k; _paintVerifyBar(); }
 // "/" opens the ask panel from anywhere on a case, as a search field would.
@@ -21340,7 +21345,7 @@ function _askPickBtn(id){
   const at = cellById(id); if(!at) return '';
   const v = cellValue(at.sec, at.cell);
   const disp = v.v != null && v.v !== '' ? escapeHtml(_xlDisp(at.sec, at.cell, v.v)) : '<i style="color:var(--ink-4)">empty</i>';
-  return `<button type="button" onclick="askAbout('${escAttr(id)}')"><span class="addr">${escapeHtml(at.cell.addr)}</span>`
+  return `<button type="button" onclick="askAbout('${escJsAttr(id)}')"><span class="addr">${escapeHtml(at.cell.addr)}</span>`
     + `<span class="pl"><b>${escapeHtml(at.cell.it.l)}</b><span>${escapeHtml((at.sec.t || '') + _askRowTag(at.sec, at.cell))}</span></span>`
     + `<span class="pv">${disp}</span></button>`;
 }
@@ -21379,7 +21384,7 @@ function _askIntro(){
   _askPush('a intro', `<div class="askintro-t">Ask about this case</div>`
     + `<div class="askintro-s">Name a cell or click one and ask where it came from: the answer is the case's own record and the boxed source page. `
     + `Or ask anything about the case: the copilot reads the LA, every field extracted from the documents, and the documents' own text, and each reference opens the page it came from.</div>`
-    + `<div class="askex">` + ex.map(([q, d]) => `<button type="button" onclick="askSubmit('${escAttr(q)}')"><b>${escapeHtml(q)}</b>`
+    + `<div class="askex">` + ex.map(([q, d]) => `<button type="button" onclick="askSubmit('${escJsAttr(q)}')"><b>${escapeHtml(q)}</b>`
       + `<span style="color:var(--ink-4)">${escapeHtml(d)}</span>${arrow}</button>`).join('') + `</div>`);
 }
 function _askChips(){
@@ -21392,7 +21397,7 @@ function _askChips(){
     ? `<button class="askchip" type="button" onclick="askUnusedSummary()">${escapeHtml(l)}</button>`
     : q === '__flags'
     ? `<button class="askchip${_flagCount ? ' warn' : ''}" type="button" onclick="askFlags()">${escapeHtml(l)}</button>`
-    : `<button class="askchip" type="button" onclick="askSubmit('${escAttr(q)}')">${escapeHtml(l)}</button>`).join('');
+    : `<button class="askchip" type="button" onclick="askSubmit('${escJsAttr(q)}')">${escapeHtml(l)}</button>`).join('');
 }
 function _askPush(who, html){
   const log = $('askLog'); if(!log) return null;
@@ -21549,7 +21554,7 @@ function askAbout(id, already){
     const f = _fxAllInputs(sec, cell);
     if(f && f.refs.length)
       h += row('Inputs', `<div class="ans-ins">` + f.refs.map(r => r.known
-        ? `<button type="button" onclick="askAbout('${escAttr(r.sec.k + '!' + r.ref)}')"><span><b class="mono" style="font-weight:600">${escapeHtml(r.ref)}</b> ${escapeHtml(r.label)}</span>`
+        ? `<button type="button" onclick="askAbout('${escJsAttr(r.sec.k + '!' + r.ref)}')"><span><b class="mono" style="font-weight:600">${escapeHtml(r.ref)}</b> ${escapeHtml(r.label)}</span>`
           + `<span class="iv">${r.v == null ? '<i style="color:var(--ink-4);font-weight:400">empty</i>' : escapeHtml(_xlDisp(r.sec, r.cell, r.v))}</span></button>`
         : `<button type="button" disabled><span><b class="mono">${escapeHtml(r.ref)}</b> on another sheet</span></button>`).join('') + `</div>`);
   }else if(has && val.from){
@@ -21639,7 +21644,7 @@ function _copMd(text, key){
       return `<button class="cref ${a[0] === 'F' ? 'cref-f' : 'cref-p'}" type="button" onclick="copOpenRef('${key}','${a}')" title="${escAttr(t)}">${a[0] === 'F' ? 'doc' : 'page'}</button>`;
     }
     const hit = idx[a];
-    return hit ? `<button class="cref" type="button" onclick="askAbout('${escAttr(hit.sec.k + '!' + a)}')" title="${escAttr(hit.cell.it.l)} - show where it was read from">${a}</button>` : a;
+    return hit ? `<button class="cref" type="button" onclick="askAbout('${escJsAttr(hit.sec.k + '!' + a)}')" title="${escAttr(hit.cell.it.l)} - show where it was read from">${a}</button>` : a;
   };
   const lines = escapeHtml(String(text || '')).split(/\n+/);
   let html = '', inList = false;
@@ -21819,7 +21824,7 @@ function flagSet(id, status, btn){
   const box = btn && btn.closest('.flagbtns'); if(!box) return flagSave2(id, status, '');
   box.outerHTML = `<div class="flagform"><textarea rows="2" placeholder="${status === 'Resolved' ? 'How was it resolved?' : 'Why is it not an issue?'}"></textarea>`
     + `<div class="flagbtns"><button type="button" onclick="askFlags(true)">Cancel</button>`
-    + `<button type="button" class="vgo" onclick="flagSave2('${escAttr(id)}','${status}',this.closest('.flagform').querySelector('textarea').value)">Mark ${status === 'Resolved' ? 'resolved' : 'not an issue'}</button></div></div>`;
+    + `<button type="button" class="vgo" onclick="flagSave2('${escJsAttr(id)}','${status}',this.closest('.flagform').querySelector('textarea').value)">Mark ${status === 'Resolved' ? 'resolved' : 'not an issue'}</button></div></div>`;
 }
 async function flagSave2(id, status, res){
   const out = await _evCall('case.flag', {caseId: state.caseId, action: 'update', id, status, resolution: String(res || '').trim(), by: _who()}, 30000);
@@ -21843,8 +21848,8 @@ async function askFlags(refresh){
       + (f.resolution ? `<div class="asknote">Resolution: ${escapeHtml(f.resolution)}</div>` : '')
       + `<div class="asknote">${escapeHtml(f.by || '')} - ${escapeHtml((f.at || '').slice(0, 16).replace('T', ' '))}</div>`
       + (f.status === 'Open'
-        ? `<div class="flagbtns"><button type="button" onclick="flagSet('${escAttr(f.id)}','Resolved',this)">Resolved</button><button type="button" onclick="flagSet('${escAttr(f.id)}','Not an issue',this)">Not an issue</button></div>`
-        : `<div class="flagbtns"><button type="button" onclick="flagSet('${escAttr(f.id)}','Open')">Reopen</button></div>`)
+        ? `<div class="flagbtns"><button type="button" onclick="flagSet('${escJsAttr(f.id)}','Resolved',this)">Resolved</button><button type="button" onclick="flagSet('${escJsAttr(f.id)}','Not an issue',this)">Not an issue</button></div>`
+        : `<div class="flagbtns"><button type="button" onclick="flagSet('${escJsAttr(f.id)}','Open')">Reopen</button></div>`)
       + `</div>`).join('') + `</div>`
     + `<div class="flagbtns" style="margin-top:10px"><button type="button" onclick="flagExport(false)">Export this case (CSV)</button><button type="button" onclick="flagExport(true)">Export all cases</button></div>`;
 }
@@ -22023,10 +22028,10 @@ function startLnEdit(id){
       + list.map(o => `<option${o === cur ? ' selected' : ''}>${escapeHtml(o)}</option>`).join('') + `</select>`
     : `<input class="cin" id="${inId}" value="${escAttr(cur)}"`
       + ` placeholder="${cell.it.ty === 'date' ? 'DD-MMM-YYYY' : cell.it.ty === 'money' ? (cell.it.u || 'AED') : cell.it.ty === 'percent' ? '%' : ''}"`
-      + ` onkeydown="if(event.key==='Enter') commitLnEdit('${escAttr(id)}'); if(event.key==='Escape') renderCellLineage()">`;
+      + ` onkeydown="if(event.key==='Enter') commitLnEdit('${escJsAttr(id)}'); if(event.key==='Escape') renderCellLineage()">`;
   const main = row.querySelector('.lnmain'); if(!main) return;
   main.querySelector('.lnval').outerHTML = `<span class="lnval lnediting">${ctl}`
-    + `<button class="pos editbtn" onclick="commitLnEdit('${escAttr(id)}')">Save</button>`
+    + `<button class="pos editbtn" onclick="commitLnEdit('${escJsAttr(id)}')">Save</button>`
     + `<button class="editbtn" onclick="renderCellLineage()">Cancel</button></span>`;
   const inp = $(inId); if(inp) inp.focus();
 }
@@ -23637,7 +23642,7 @@ function showCitePop(pill){
   const row = (k, v) => v ? `<div class="cprow"><span class="cpk">${k}</span><span class="cpv">${escapeHtml(v)}</span></div>` : '';
   pop.innerHTML = `<div class="cptitle">${escapeHtml(doc || 'Source')}${file ? `<span class="cpfile">${escapeHtml(file)}</span>` : ''}</div>`
     + row('Page', page) + row('Section', loc) + row('Field', field)
-    + (canOpen ? `<button class="cpopen" onclick="openCaseFile('${escAttr(fid || '')}','${escAttr(file || '')}','${escAttr(doc)}','${escAttr(page)}')">Open the source document${page ? ' at page ' + escapeHtml(page) : ''} \u2197</button>`
+    + (canOpen ? `<button class="cpopen" onclick="openCaseFile('${escJsAttr(fid || '')}','${escJsAttr(file || '')}','${escJsAttr(doc)}','${escJsAttr(page)}')">Open the source document${page ? ' at page ' + escapeHtml(page) : ''} \u2197</button>`
                : `<div class="cphint">${hint ? escapeHtml(hint) : openable ? ('Click to open the source' + (page ? ' at ' + escapeHtml(page) : '') + ' \u2197') : 'Source document not attached'}</div>`);
   if(!_citePinned) pop.classList.remove('pinned');
   cancelHideCitePop();
