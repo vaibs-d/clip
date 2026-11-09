@@ -50,7 +50,7 @@ const code = [
   ...['pipeDocType', 'isCustomDocKey', 'commitDocTypes', '_innerDocName', '_docCategory',
       'laClassifyByName', '_laClassifyBare', '_nameKey', '_nameTokens', '_tokNear', '_dig',
       '_rowEmpty', '_coalesceRow', '_dedupeRows', '_periodKey', '_exDoc', '_tabRowsRaw',
-      '_noRecordRow', '_monthIdx', '_monthEnd', '_fileDateKey', '_dsVatQuarters', '_dsLatestDoc', '_fileRow'].map(grab),
+      '_noRecordRow', '_monthIdx', '_monthEnd', '_fileDateKey', '_dsVatQuarters', '_dsLatestDoc', '_fileRow', '_isBorrowerBranch'].map(grab),
 ].join('\n');
 const env = {state: {rawExtractions: {}}, flow: {files: [], intake: {}}};
 const api = new Function('env', 'with(env){' + code + '\nreturn {commitDocTypes, laClassifyByName, '

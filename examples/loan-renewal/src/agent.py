@@ -6081,6 +6081,13 @@ async def _classify_read(ctx, file_id, doc, roster=None):
                                            _inner, re.IGNORECASE):
         dt = "screening"
         out = {**out, "confidence": max(float(out.get("confidence") or 0), 0.9)}
+    # The bank's Finacle CRM print saved per party ("Finacle CRM - Mosina Begum.pdf")
+    # read as a system check: four of a pack's six went to `screening`, and their cards
+    # and loans never reached Group Exposure (UAT 9 Nov, Nithyalakshmi B8).
+    elif dt == "screening" and re.search(r"(^|[^a-z])(finacle[\s_-]*crm|crm[\s_-]*report|cxm[\s_-]*exp|cer[\s_-])",
+                                         _inner, re.IGNORECASE) \
+            and not re.search(r"system[\s_-]?checks?|systemcheck|systm[\s_-]?checks?", _inner, re.IGNORECASE):
+        dt = "bank_exposure"
     # A corporate tax PAYMENT read as a VAT return (a real pack, 26 Oct: "CT Payment
     # LLC.pdf" at 60%). The file name settles it only when it names CT and not VAT.
     if dt == "vat_returns" and re.search(r"(^|[^a-z])(ct|corporate[\s_-]*tax)([^a-z]|$)", _inner, re.IGNORECASE) \

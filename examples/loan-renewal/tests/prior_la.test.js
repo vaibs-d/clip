@@ -12,7 +12,7 @@ function grabLine(re){ const m = script.match(re); if(!m) throw new Error('no ' 
 const code = [
   grabLine(/const MONTHS = .*/), grabLine(/const MONTHS_TITLE = .*/), grabLine(/const MONTH_NUM = .*/),
   grabLine(/const _LA_RENEWAL_GRACE_DAYS = .*/), 'let state = null;',
-  ...['_dig', '_xf', '_laDay', '_cycleDay', '_laExpiresThisCycle', '_laPriorIsCurrent', '_pyCovenantRows'].map(grab),
+  ...['_dig', '_xf', '_laDay', '_cycleDay', '_laExpiresThisCycle', '_laPriorIsCurrent', '_pyCovenantRows', '_dropRestatedCovenants'].map(grab),
 ].join('\n');
 const T = new Function(code + '\nreturn {setState(s){ state = s; }, _laDay, _cycleDay, _laExpiresThisCycle, _laPriorIsCurrent, _pyCovenantRows};')();
 

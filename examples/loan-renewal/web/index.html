@@ -14569,7 +14569,17 @@ function _cellValueRaw(sec, cell){
     const itA = sec.it.find(i => i.a === 'A');
     const who = cellValue(sec, {it: itA, addr: 'A' + cell.row, row: cell.row}).v;
     const rows = _dig(_exDoc(state.extractions, 'la_prior'), 'cbrb_prior');
-    const hit = (Array.isArray(rows) ? rows : []).find(x => x && x.summary === base.v);
+    let hit = (Array.isArray(rows) ? rows : []).find(x => x && x.summary === base.v);
+    // A read that names the party and states no figure (an approval email's "partial
+    // image only; full CBRB figures not legible") gives way to the prior LA's own line
+    // for the same name where one states figures (UAT 9 Nov, Nithyalakshmi A13).
+    const FIGS = ['funded_limit', 'funded_outstanding', 'non_funded_limit', 'non_funded_outstanding', 'number_of_banks', 'classification'];
+    const hasFig = x => FIGS.some(f => x && x[f] != null && String(x[f]).trim() !== '');
+    if(hit && !hasFig(hit)){
+      const same = x => _nameKey(x.entity_name || '') === _nameKey(hit.entity_name || '') || _coNameNear(String(x.entity_name || ''), String(hit.entity_name || ''));
+      const better = rows.find(x => x && x !== hit && x.summary && hasFig(x) && same(x));
+      if(better){ base = Object.assign({}, base, {v: better.summary}); hit = better; }
+    }
     const a = _nameKey(who || ''), b = _nameKey((hit && hit.entity_name) || '');
     const branch = /\b(br|brnch|branch)\b/i.test(String(who || ''));
     const itC = sec.it.find(i => i.a === 'C');
@@ -14584,7 +14594,19 @@ function _cellValueRaw(sec, cell){
   }
   if(sec.k === 'external_borrowings' && base && base.v != null){
     // A prior LA with no CBRB for the party prints NA or dashes: nothing to carry.
-    if(cell.it.a === 'L' && /^(-\s*0|FL\s*:\s*NA\b.*)$/i.test(String(base.v).trim())) base = {v: null};
+    // Another copy of last year's LA can print the party's line: the NTB approval mail
+    // read as a prior LA prints NA where the LA workbook prints the figures (UAT 9 Nov,
+    // Hasitha 5, 9876722).
+    const pyNil = s => /^(-\s*0|FL\s*:\s*NA\b.*)$/i.test(String(s == null ? '' : s).trim());
+    if(cell.it.a === 'L' && pyNil(base.v)){
+      const rows = _dig(_exDoc(state.extractions, 'la_prior'), 'cbrb_prior');
+      const els = Array.isArray(rows) ? rows : [];
+      const was = els.find(x => x && x.summary === base.v);
+      const alt = was && els.find(x => x && x !== was && x.summary && !pyNil(x.summary) && _nameKey(x.entity_name) === _nameKey(was.entity_name));
+      base = alt ? {v: alt.summary, from: 'la_prior', field: 'cbrb_prior[].summary',
+                    note: 'Last year\'s CBRB line as ' + (alt._file || 'the prior LA') + ' prints it; another copy printed NA.'}
+                 : {v: null};
+    }
     if(cell.it.a === 'A' && !_CORP_RE.test(String(base.v))) base = Object.assign({}, base, {v: _cleanPersonName(base.v)});
   }
   // A party with exposure and no classification on its row: its own CBRB print states
@@ -15083,9 +15105,16 @@ function _coalesceRow(win, lose){
 // Tombo, 25% each on one licence (UAT 9 Nov, Nithyalakshmi A7). A longer spelling of
 // the SAME person starts with the short one ("Laajimb Jenbusoloddof Vbuloggofi ...").
 function _fathersName(x, y){
-  const words = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(t => t.length > 1);
+  // An honorific is not a word of the name: "Mr. Mohammed Dofiig Tombo" is the tail of
+  // "Mr. Mohammed Odbiif Mohammed Dofiig Tombo" (UAT 9 Nov, Nithyalakshmi A22).
+  const words = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/)
+    .filter(t => t.length > 1 && !/^(mr|mrs|ms|miss|dr)$/.test(t));
   const a = words(x), b = words(y);
-  const [sh, lo] = a.length <= b.length ? [a, b] : [b, a];
+  const [s0, lo] = a.length <= b.length ? [a, b] : [b, a];
+  // The shorter name's word printed twice in a row is one word: the licence prints the
+  // father as "JOSE IWUMAH VICTOR VICTOR" beside his daughter "MUIHHO JOSE IWUMAH JOSE
+  // IWUMAH VICTOR" (UAT 9 Nov, Salwa 3, 9502257: she was folded into him, her 49% lost).
+  const sh = s0.filter((t, i) => t !== s0[i - 1]);
   // Two leading words at least (the son's own name): one extra word is as often the
   // same person's first name the shorter print drops ("Priya Hupuo George").
   if(sh.length < 2 || lo.length < sh.length + 2) return false;
@@ -15418,6 +15447,31 @@ function _cycleYear(){
 // So: no placeholders; rows naming their heading keep only the PROPOSED headings;
 // rows read off a structure-and-security sheet outrank the rest, and a Final sheet
 // outranks its drafts. A PDF prior LA (no sheet names) keeps every row.
+// The same condition restated by a second read of last year's approval (the drawdown
+// note's "To route minimum 70% ... through RAK Bank account" beside the sheet's "To route
+// minimum 70% ... through its account held with RAK Bank"): the shorter wording's words
+// nearly all in the longer, both stating figures and one's figures all in the other,
+// and read off DIFFERENT files - one sheet's own lines are never folded together. The
+// first read stands (UAT 9 Nov, Nithyalakshmi A19).
+function _dropRestatedCovenants(rows){
+  const STOP = /^(the|of|to|in|a|an|and|or|for|by|be|is|its|with|from|on|at|as|will|shall|any|all|than|this|that|through)$/;
+  const toks = el => String(_dig(el, 'covenant') || '').toLowerCase().replace(/([a-z])(\d)/g, '$1 $2').replace(/[^a-z0-9.%:\s]/g, ' ').split(/\s+/)
+    .map(t => t.replace(/\.+$/, '')).filter(t => t && !STOP.test(t));
+  const nums = ts => new Set(ts.filter(t => /\d/.test(t)));
+  const sub = (x, y) => [...x].every(t => y.has(t));
+  const same = (p, q) => {
+    if(String((p && p._file) || '') === String((q && q._file) || '')) return false;
+    const a = toks(p), b = toks(q);
+    if(a.length < 4 || b.length < 4) return false;
+    const [s, l] = a.length <= b.length ? [a, b] : [b, a];
+    const ls = new Set(l), na = nums(a), nb = nums(b);
+    if(!na.size || !nb.size || (!sub(na, nb) && !sub(nb, na))) return false;
+    return s.filter(t => ls.has(t)).length / s.length >= 0.85;
+  };
+  const kept = [];
+  for(const el of rows) if(!kept.some(k => same(k, el))) kept.push(el);
+  return kept;
+}
 function _pyCovenantRows(arr){
   let rows = arr.filter(el => {
     const t = String(_dig(el, 'covenant') || '').trim();
@@ -15441,7 +15495,7 @@ function _pyCovenantRows(arr){
     const fin = rows.filter(el => /final/i.test(pg(el)));
     if(fin.length) rows = fin;
   }
-  if(rows.length) return rows;
+  if(rows.length) return _dropRestatedCovenants(rows);
   // Nothing but the blank routing line: the percentage is in last year's approval email,
   // when it states just one (UAT 6 Nov, Nuwan A245: "Proposed routing @ 30%").
   const blank = arr.find(el => /route\s+minimum\s*_{3,}/i.test(String(_dig(el, 'covenant') || '')));
@@ -15505,7 +15559,10 @@ function _tabRowsRaw(tab, ex){
   if(BORROWER_ONLY_DOCS[tab.doc] || tab.partyRows)
     arr = arr.filter(r => !(r && typeof r === 'object')
       || !(/^(guarantor|corp_guarantor|related)$/.test(r._party || '') || (tab.ownParty && r._party === 'coborrower'))
-      || (_bnKey && _nameKey(_dig(r, 'entity_name') || '') === _bnKey));
+      || (_bnKey && _nameKey(_dig(r, 'entity_name') || '') === _bnKey)
+      // A VAT return filed under the borrower's own branch is the borrower's (UAT 9 Nov,
+      // Ruwani 5: three of Hamad Omar Trading's four returns read as its Dubai branch's).
+      || (tab.vatReads && r && typeof r === 'object' && _isBorrowerBranch(r._subject)));
   // ownFirst: the co-borrowers' rows only when no other row states the named
   // figure (LA_TABLE_MAP.vat).
   if(tab.ownFirst && Array.isArray(arr)){
@@ -17445,6 +17502,12 @@ function _joinEl(col, row, ex){
       const theirs = _nameTokens(_dig(el, col.joinOn.elPath));
       if(!mine.length || !theirs.length) return false;
       if(_fathersName(_dig(row, col.joinOn.rowPath), _dig(el, col.joinOn.elPath))) return false;
+      // The same words in another order, initials included: the licence prints the
+      // family name first ("Seyam A F Hazem"), the Emirates ID "Hazem F A Seyam" (UAT
+      // 9 Nov, Hasitha 4). Two full words alone stay under the rule below.
+      const words = s => String(s == null ? '' : s).toLowerCase().split(/[^a-z]+/).filter(Boolean).sort().join(' ');
+      const wr = words(_dig(row, col.joinOn.rowPath));
+      if(wr.split(' ').length >= 3 && wr === words(_dig(el, col.joinOn.elPath))) return true;
       const [sh, lo] = mine.length <= theirs.length ? [mine, theirs] : [theirs, mine];
       // Two words will do only where neither is common: the licence's "Laajimb
       // Jenbusoloddof" is the Emirates ID's six-word name (UAT 4 Nov, Lalitha 2).
@@ -18175,6 +18238,17 @@ function _exposureLadder(ex){
     const p = raw[k] || {};
     if(isExp(k) && String(p._party || '').toLowerCase() === 'coborrower' && digits(p.cif)) coCifs.add(digits(p.cif));
   }
+  // A borrowing loan the structure sheet carries as one of its limits is counted there:
+  // the CMR's 3.5M collateral mortgage (O/s 3,064,205) is the sheet's limit 3 (existing
+  // 3.5M, proposed 3,064,206), and it sat in the mortgage row beside the SME total that
+  // already holds it (UAT 9 Nov, Nithyalakshmi B7).
+  const stFac = _latestRows(_dig(_exDoc(ex, 'structure'), 'facilities'));
+  const onStructure = l => (Array.isArray(stFac) ? stFac : []).some(f => {
+    if(!f || _isInnerLimit(f)) return false;
+    const e = num(f.existing_limit_aed), pr = num(f.proposed_limit_aed), a = num(l.amount_aed), o = num(l.outstanding_aed);
+    return (a != null && a > 0 && e != null && Math.abs(a - e) < 1)
+        || (o != null && o !== 0 && pr != null && pr > 0 && Math.abs(Math.abs(o) - pr) < 1000);
+  });
   let any = false;
   const lines = [];
   for(const k of Object.keys(raw)){
@@ -18195,7 +18269,7 @@ function _exposureLadder(ex){
                   limit: num(a.limit_aed), os: num(a.outstanding_aed), status: String(a.status || ''), tenor: null});
     }
     for(const l of (Array.isArray(p.loans) ? p.loans : [])){
-      if(!l) continue;
+      if(!l || (borrowing && onStructure(l))) continue;
       lines.push({borrowing, holder, cite, kind: 'loan', no: l.agreement_number, key: lineKey(l.agreement_number),
                   text: String(l.product || ''), card: false,
                   limit: num(l.amount_aed), os: num(l.outstanding_aed), status: String(l.remarks || ''), tenor: num(l.tenor_months)});
@@ -19188,7 +19262,10 @@ function _knownFact(sec, cell){
         if(!/^(cmr|bank_exposure)#/.test(k)) continue;
         const p = raw[k] || {};
         for(const a of (Array.isArray(p.loans) ? p.loans : []).concat(Array.isArray(p.accounts) ? p.accounts : [])){
-          const label = String((a && (a.product || a.facility_type || a.account_type)) || '');
+          // Every label the report prints: a card row names its kind in account_type and
+          // its holder slot in facility_type ("Primary"), so the first label alone missed
+          // every card on a personal CRM (UAT 9 Nov, Anith 3, 9745040).
+          const label = a ? [a.product, a.account_type, a.facility_type].filter(Boolean).join(' ') : '';
           const no = a && (a.agreement_number || a.account_number);
           const kind = /auto|vehicle/i.test(label) ? 'Auto loan' : /card/i.test(label) ? 'Credit card' : '';
           if(!kind || !no) continue;
