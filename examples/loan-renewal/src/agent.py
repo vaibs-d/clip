@@ -977,7 +977,8 @@ EXTRACTION_SCHEMAS = {
                     "name": {}, "party_type": {},
                     "bbg_monitoring": {}, "turnover_report": {},
                     "outstanding_report": {}, "finacle_crm": {}, "aecb": {},
-                    "rb5_exp": {}, "blacklist": {}, "raknet_reject": {},
+                    "rb5_exp": {}, "blacklist": {}, "blacklist_reason": {},
+                    "negation_reason": {}, "raknet_reject": {},
                     "rfl_case_history": {}, "rls_collection": {}, "aloc": {},
                     "uid_clearance": {}, "firco": {}, "sas_aml": {},
                     "google_check": {}}}},
@@ -1896,7 +1897,12 @@ EXTRACTION_PROMPTS = {
             "funded outstanding, non-funded limit, non-funded outstanding, classification, "
             "and the number of banks it borrows from. Put the borrower FIRST. Give every "
             "party its own object even where the report also prints a combined total, and "
-            "never put a group total on one party's row. "
+            "never put a group total on one party's row. A screenshot deck shows one "
+            "Commercial Credit System sheet per party searched: each sheet's CONSOLIDATED "
+            "FACILITIES belong to the party its own 'Name in English' row names - an "
+            "individual's sheet ('Individuals Borrowing for Business') is that person's own "
+            "row - and an entity is never named after a product or facility type ('Personal "
+            "Loan', 'Credit Card'). "
             "A party's totals across all of its banks are its CONSOLIDATED figures: where a "
             "party's sheet prints both a 'FACILITIES' block (its facilities at one bank) and "
             "a 'CONSOLIDATED FACILITIES' block (all banks / FI together), that party's funded "
@@ -2061,7 +2067,9 @@ EXTRACTION_PROMPTS = {
                  "document records a result for, that result VERBATIM in its field: "
                  "bbg_monitoring, turnover_report, outstanding_report, finacle_crm, aecb, "
                  "rb5_exp (the 'RB5 Exp Found' column), blacklist (the 'Blacklist Match "
-                 "Found' column), raknet_reject, rfl_case_history, rls_collection, aloc, "
+                 "Found' column), blacklist_reason and negation_reason (a blacklist report's "
+                 "'BlackList Desc' and 'Negated Desc' for that party, verbatim), "
+                 "raknet_reject, rfl_case_history, rls_collection, aloc, "
                  "uid_clearance, firco, sas_aml, and google_check (the web / adverse-media "
                  "narrative for that party). null for any system the document does not record "
                  "for that party - a party's presence in the grid is evidence only for the "

@@ -9192,6 +9192,9 @@ const LA_CELL_MAP = {
                                where:{path:'blacklist', re:'\\S'},
                                list:{sep:'\n', caseParties:true, tmpl:[
                                 {p:'name'}, {l:'Blacklist', p:'blacklist'},
+                                // The report's reasons ride with the flag (UAT 9 Nov, Nuwan 2i).
+                                {l:'Blacklist reason', p:'blacklist_reason'},
+                                {l:'Negation reason', p:'negation_reason'},
                                 {l:'Firco', p:'firco'},
                                 {l:'Finacle (CRM)', p:'finacle_crm'},
                                 {l:'Raknet reject', p:'raknet_reject'},
@@ -17662,7 +17665,20 @@ function _colValue(col, el, tab, ex){
       // two columns because both dedupe on the same name key in the same order;
       // a partner with no figure in this column holds its place with '-'.
       const seen = {}, people = [];
-      for(const x of _joinEls(col, el, ex)){
+      // Several papers of one entity: a share-sale amendment lists the seller beside
+      // the buyer, each at 100% (S A M Global, UAT 9 Nov, Nuwan 2f2). Where some
+      // read's shares add up to the whole, only those reads name the owners. Counted
+      // per read, not per file: one licence read in three parts is three wholes.
+      let els = _joinEls(col, el, ex) || [];
+      const byRead = {};
+      for(const x of els){ const f = (x && (x._chunk || x._file)) || ''; (byRead[f] = byRead[f] || []).push(x); }
+      const whole = Object.keys(byRead).filter(f => {
+        const s = byRead[f].reduce((a, x) => a + (parseFloat(x && x.shareholding_pct) || 0), 0);
+        return Math.abs(s - 100) <= 1 || Math.abs(s - 1) <= 0.01;
+      });
+      if(whole.length && whole.length < Object.keys(byRead).length)
+        els = els.filter(x => whole.indexOf((x && (x._chunk || x._file)) || '') >= 0);
+      for(const x of els){
         const k = _nameKey(x && x.name) || JSON.stringify(x);
         const v = _dig(x, col.path);
         if(!seen[k]){ seen[k] = {v}; people.push(seen[k]); }
@@ -18251,6 +18267,10 @@ function _exposureLadder(ex){
   });
   let any = false;
   const lines = [];
+  // Every balance the borrowing entities' own reports print: a related company's CRM
+  // also lists the borrower's lines in its indirect-exposure section, and one read
+  // took the borrower's 1,670,233 STL as Nouvelle's own (9183124).
+  const borrowBal = [];
   for(const k of Object.keys(raw)){
     if(!isExp(k)) continue;
     const p = raw[k] || {};
@@ -18261,10 +18281,17 @@ function _exposureLadder(ex){
       : !/^(guarantor|corp_guarantor|related)$/.test(party);
     const holder = String(p.customer_name || p._subject || '').trim();
     const cite = {chunk: k, file: p._file, fileId: p._fileId || null, pages: p._pages || null};
+    if(borrowing) for(const v of [p.limit_utilization_aed].concat((Array.isArray(p.accounts) ? p.accounts : []).flatMap(a => a ? [a.outstanding_aed, a.balance_aed] : []))){
+      const n = num(v); if(n) borrowBal.push(Math.abs(n));
+    }
     for(const a of (Array.isArray(p.accounts) ? p.accounts : [])){
       if(!a) continue;
       const text = [a.account_type, a.facility_type].filter(Boolean).join(' ');
-      lines.push({borrowing, holder, cite, kind: 'acct', no: a.account_number, key: lineKey(a.account_number),
+      // A trade-finance line prints no account number; the same line on two reports
+      // (the company's own and its signatory's) is one line, keyed by wording and O/s.
+      const os = num(a.outstanding_aed);
+      lines.push({borrowing, holder, cite, kind: 'acct', no: a.account_number,
+                  key: lineKey(a.account_number) || (os ? 'x' + text.toLowerCase().replace(/[^a-z]/g, '') + '|' + Math.abs(os) : null),
                   text, card: isCardNo(a.account_number) || /credit\s*card|\bcard\b/i.test(text),
                   limit: num(a.limit_aed), os: num(a.outstanding_aed), status: String(a.status || ''), tenor: null});
     }
@@ -18294,8 +18321,17 @@ function _exposureLadder(ex){
     const text = ln.key ? texts[ln.key] : ln.text;
     let row;
     if(ln.card) row = 41;
+    // A related company's working-capital lines are its SME exposure (UAT 9 Nov, Ruwani
+    // 2: Sparemate's STL); the borrower's own SME row is the proposed structure.
+    // A person's own print also lists the trade lines of every company he signs for -
+    // the borrower's among them (9876722, 9954357) - so only a related COMPANY's own
+    // report answers here.
+    else if(_SME_LINE_RE.test(text)){
+      if(ln.borrowing || !_CORP_RE.test(ln.holder)) continue;
+      if(ln.os && borrowBal.some(v => Math.abs(v - Math.abs(ln.os)) < 1)) continue;
+      row = 34;
+    }
     else {
-      if(_SME_LINE_RE.test(text)) continue;
       row = _ladderRow(text, '');
       if(row == null) continue;
     }
@@ -18770,7 +18806,7 @@ function _knownFact(sec, cell){
   // filled - a shareholder's AED 75K card on his own CRM print was missing
   // (UAT 26 Oct, Pradeep 10), as were an owner's cards and the company's auto loan
   // printed in the CMR's loan table (UAT 27 Oct, Mustufa 2: B40, F41).
-  if(sec.k === 'group_exposure' && row >= 35 && row <= 43 && 'BCFG'.indexOf(col) >= 0){
+  if(sec.k === 'group_exposure' && row <= 43 && (row >= 35 ? 'BCFG' : row === 34 ? 'FG' : '').indexOf(col) >= 0 && col){
     const gx = _exposureLadder(ex);
     if(gx){
       const side = (col === 'B' || col === 'C') ? gx.borrowing : gx.related;
