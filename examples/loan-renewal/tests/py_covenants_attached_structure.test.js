@@ -46,6 +46,11 @@ const rows = run(`_pyCovenantRows(${JSON.stringify([
 ])})`).map(r => r.covenant);
 assert.deepStrictEqual([...rows], ['To route minimum 80% of the annual credit turnover',
   'Initially Facility Limits up to AED 2,000,000/- to be released']);
+// As the page holds them: the attachment's own name, the email's for the body.
+const rows3 = run(`_pyCovenantRows(${JSON.stringify([
+  cov('To route minimum 80% through RAK Bank counters', 'Limit Application Form(2026_07_20_09_01_07)(Approval 2025.msg).msg', 'p1-1'),
+  cov('To route minimum 80% of the annual credit turnover', ' Structure_Sheet.xlsx', 'p1-1')])})`).map(r => r.covenant);
+assert.deepStrictEqual([...rows3], ['To route minimum 80% of the annual credit turnover']);
 // Without an attached structure sheet the LA's structure tab still wins over the rest.
 const rows2 = run(`_pyCovenantRows(${JSON.stringify([
   cov('A', 'LA 2025.xlsm', 'sheet Structure and security'), cov('B', 'LA 2025.xlsm', 'sheet LA Renewal')])})`).map(r => r.covenant);

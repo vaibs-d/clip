@@ -58,6 +58,12 @@ assert.ok(!LA()['D' + r], 'the other wording of the same hit');
 // A checklist printing the licence number beside its RB5 answer is not a search hit.
 load(intake, {'trade_licence#part0': tl, 'cbrb#part0': cb('T/L Number & Emirates 878930 NO NO; RB5 Exp Found NO')});
 assert.strictEqual(LA()['D' + r], 'Nil');
+// The read's structured searches, with nothing about the licence in its evidence.
+load(intake, {'trade_licence#part0': tl, 'cbrb#part0': {...cb('No matching customers were found'),
+  searches: [{search_by: 'name', term: 'ACME*OILF', results: []},
+             {search_by: 'licence', term: '*878930*', results: [{name: 'Acme Electrical Trading Llc', status: 'Active Customer'}]}]}});
+assert.ok(!LA()['D' + r], 'a structured licence search hit');
+assert.strictEqual(run('_cbrbLicenceHit().name'), 'Acme Electrical Trading Llc');
 // A search on the licence that found nothing keeps Nil.
 load(intake, {'trade_licence#part0': tl, 'cbrb#part0': cb('Lic.ID *878930*: No matching customers were found')});
 L = LA();

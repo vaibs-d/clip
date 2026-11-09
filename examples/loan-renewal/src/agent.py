@@ -821,6 +821,12 @@ EXTRACTION_SCHEMAS = {
                 # The name the bureau holds a party under, when its licence number
                 # finds it under another (UAT 7 Nov, Lily: a former name).
                 "bureau_name": {}}}},
+            # Each Commercial Credit System search the print shows: what was searched
+            # (a name or a licence number) and what it found. The read cannot know a
+            # licence number is the borrower's; the page matches it to the licence.
+            "searches": {"type": "array", "items": {"type": "object", "properties": {
+                "search_by": {}, "term": {}, "results": {"type": "array", "items": {
+                    "type": "object", "properties": {"name": {}, "status": {}}}}}}},
             "facilities": {"type": "array", "items": {"type": "object", "properties": {
                 "entity_name": {}, "bank_name": {}, "facility_type": {},
                 "amount_aed": {}, "tenor": {}, "security_value_aed": {},
@@ -1942,6 +1948,12 @@ EXTRACTION_PROMPTS = {
             "`bureau_name`, and its figures from that customer's exposure page when one is "
             "attached, null when none is - never 0 or 'Nil' for a party the bureau lists as "
             "an active customer. "
+            "Return `searches` as an array with one object per Commercial Credit System "
+            "search screen: `search_by` = 'licence' when the screen searched a Lic.ID / "
+            "Pass.No., 'name' when it searched a name; `term` = the searched value without "
+            "asterisks; `results` = each borrower row the screen lists, with `name` and "
+            "`status` (e.g. 'Active Customer', 'Deleted Non Customer'), or an empty array "
+            "when the screen says no matching customers were found. "
             "Leave a field null "
             "where the report does not print it rather than carrying a figure across from "
             "another row." + _AED_UNITS,

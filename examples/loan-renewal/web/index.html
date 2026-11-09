@@ -15297,6 +15297,15 @@ function _cbrbLicenceHit(){
     }
   }
   if(!lics.size) return null;
+  // The read's own list of searches, when it gives one.
+  for(const [k, v] of Object.entries(raw)){
+    if(!/^cbrb(#|$)/.test(k) || !v || !Array.isArray(v.searches)) continue;
+    for(const sr of v.searches){
+      const term = String((sr && sr.term) || '').replace(/\D/g, '');
+      const res = (Array.isArray(sr && sr.results) ? sr.results : []).filter(r => r && r.name);
+      if(term && lics.has(term) && res.length) return {lic: term, name: String(res[0].name).trim()};
+    }
+  }
   for(const [k, v] of Object.entries(raw)){
     if(!/^cbrb(#|$)/.test(k) || !v) continue;
     const txt = JSON.stringify([v._evidence || {}, v._quotes || {}]);
@@ -15361,8 +15370,9 @@ function _pyCovenantRows(arr){
   // The approved structure sheet attached to last year's approval email outranks the
   // LA workbook's own structure tab beside it, a draft (UAT 7 Nov, Lily: 50% routing
   // in the LA's tab, 80% and two more conditions in the approved sheet).
-  const att = el => String((el && el._file) || '').split(' / ').slice(1).pop() || '';
-  const own = rows.filter(el => /structure/i.test(att(el)));
+  // The page keeps an attachment's own name ("Structure_Sheet.xlsx") as its _file.
+  const att = el => String((el && el._file) || '').split('/').pop().trim();
+  const own = rows.filter(el => /structure/i.test(att(el)) && /\.xls[xm]?$/i.test(att(el)));
   if(own.length) rows = own;
   const pg = el => String((el && el._pages) || '');
   const sas = rows.filter(el => /^sheet\b.*structure\s*(and|&)\s*security/i.test(pg(el)));
