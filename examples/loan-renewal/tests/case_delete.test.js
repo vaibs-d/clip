@@ -64,8 +64,8 @@ const otherCycle = {id: 'a2', action: {input: {caseId: 'LA-1-c2'}}};
   assert.ok(/could not be rejected/.test(t.toasts[0]));
 
   // The button: Applications list only, and never on an approved case.
-  const rows = new Function('requiredKeysFor', 'escapeHtml', 'escAttr', 'rel', 'STATUS_NEXT', 'STATUS_BADGE', 'STATUS_LABEL',
-    grab('caseRowsHtml') + '\nreturn caseRowsHtml;')(() => [], esc, esc, () => '', {}, {}, {});
+  const rows = new Function('requiredKeysFor', 'escapeHtml', 'escAttr', 'escJsAttr', 'rel', 'STATUS_NEXT', 'STATUS_BADGE', 'STATUS_LABEL',
+    grab('caseRowsHtml') + '\nreturn caseRowsHtml;')(() => [], esc, esc, esc, () => '', {}, {}, {});
   const c = s => [{caseId: 'LA-9', cif: '9', product: 'LA', customer: 'X', status: s}];
   assert.ok(/rowdel/.test(rows(c('review'), {canDelete: true})));
   assert.ok(!/rowdel/.test(rows(c('submitted'), {canDelete: true})));

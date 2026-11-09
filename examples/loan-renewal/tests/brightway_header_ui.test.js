@@ -18,6 +18,7 @@ const env = {
   cellValue: (sec, cell) => ({v: answers[sec.k + '!' + cell.addr]}),
   escapeHtml: s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'),
   escAttr: s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'),
+  escJsAttr: s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, "\\'"),
   _condLock: () => null, _rowIt: () => null, _xlDisp: (s, c, v) => String(v),
   citeText: () => '', fxHuman: () => '', gateLabel: k => k,
 };
