@@ -19101,6 +19101,11 @@ function _knownFact(sec, cell){
     case 'external_borrowings_heading!D181': {
       // "CBRB EXPOSURE AS PER CBRB REPORT DATED dd-MMM-yyyy" - the checklist's own date (bank, 22 Oct).
       const raw = (state && state.rawExtractions) || {};
+      // A report date is recent: a person's ENC print can hand back the date of birth
+      // as its date, and 30/06/1948 read as 2048 headed the table (re-run 9 Nov,
+      // LA-9874995-c4). Nothing in the future or over three years old is a run date.
+      const asDate = v => { const t = _xf(v, 'excel_date', null, ex); return t instanceof Date ? t : new Date(t); };
+      const recent = dt => isFinite(dt) && dt <= Date.now() + 864e5 && dt >= Date.now() - 3 * 365.25 * 864e5;
       let d = null, best = null;
       for(const k of Object.keys(raw)){
         if(k.split('#part')[0] !== 'cbrb') continue;
@@ -19108,10 +19113,12 @@ function _knownFact(sec, cell){
         // A helpdesk request filed with the checks (HDReq_*.pdf) carries its own later
         // date, and outdated the checklist on CIF 9814593 (UAT 6 Nov, Nuwan D171).
         if(!/cbrb|rb5/i.test(String(p._file || ''))) continue;
-        const t0 = _xf(p.report_date, 'excel_date', null, ex); const dt0 = t0 instanceof Date ? t0 : new Date(t0);
-        if(isFinite(dt0) && (best == null || dt0 > best)){ best = dt0; d = p.report_date; }
+        const dt0 = asDate(p.report_date);
+        if(recent(dt0) && (best == null || dt0 > best)){ best = dt0; d = p.report_date; }
       }
-      if(!d) d = _dig(_exDoc(ex, 'cbrb'), 'report_date');
+      // The merged date, unless it parses to a date that cannot be the run's; text that
+      // does not parse prints as written, as before.
+      if(!d){ const m = _dig(_exDoc(ex, 'cbrb'), 'report_date'); if(m && (recent(asDate(m)) || !isFinite(asDate(m)))) d = m; }
       if(!d) return null;
       const t = _xf(d, 'excel_date', null, ex);
       const dt = t instanceof Date ? t : new Date(t);
