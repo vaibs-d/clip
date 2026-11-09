@@ -19293,7 +19293,15 @@ function _knownFact(sec, cell){
     // Which auto loans and cards the group exposure is (UAT 4 Nov, Nuwan 6iii; 6 Nov, C45).
     case 'exposure_summary!C45': {
       const raw = (state && state.rawExtractions) || {};
-      const lines = [];
+      const lines = [], rank = {};
+      // Whose card it is when several reports list it: the report printing it Primary,
+      // then a person's report printing no slot, then the secondary holder's own report -
+      // a primary holder's CRM also lists the family's supplementary cards (UAT 9 Nov,
+      // 0913698: Mosina's 6108 read as Dofiig Tombo's) - and last a company's report,
+      // which lists its signatories' cards with no slot (9874995). First among equals.
+      const slotRank = (label, p) => /primary/i.test(label) ? 3
+        : !/secondary|supplementary|add[\s-]*on/i.test(label) ? (_CORP_RE.test(String(p.customer_name || '')) ? -1 : 2)
+        : (Array.isArray(p.accounts) ? p.accounts : []).some(x => x && /primary/i.test([x.account_type, x.facility_type].join(' '))) ? 0 : 1;
       for(const k of Object.keys(raw)){
         if(!/^(cmr|bank_exposure)#/.test(k)) continue;
         const p = raw[k] || {};
@@ -19312,7 +19320,10 @@ function _knownFact(sec, cell){
           // full on another is one line.
           const shown = kind === 'Credit card' ? _maskCardNo(no) : String(no);
           const line = kind + ' ' + shown + (p.customer_name ? ' - ' + p.customer_name : '');
-          if(!lines.some(x => x.indexOf(kind + ' ' + shown) === 0)) lines.push(line);
+          const head = kind + ' ' + shown, r = kind === 'Credit card' ? slotRank(label, p) : 0;
+          const at = lines.findIndex(x => x.indexOf(head) === 0);
+          if(at < 0){ lines.push(line); rank[head] = r; }
+          else if(r > rank[head]){ lines[at] = line; rank[head] = r; }
         }
       }
       if(!lines.length) return null;
