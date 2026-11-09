@@ -7040,12 +7040,18 @@ function _dsKycHtml(ex){
     + `<td class="center">${_dsVal(p.id_type)}</td><td class="center">${_dsVal(p.id_number)}</td>`
     + `<td class="center">${_dsVal(p.date_of_birth)}</td><td>${_dsVal(p.visa_sponsor)}</td></tr>`).join('')
     : `<tr><td colspan="7">Not captured in the provided material.</td></tr>`;
-  const parts = (tl && Array.isArray(tl.partners)) ? tl.partners : [];
+  // Each share against the licence it is held in: a partner of both the borrower
+  // and a related company holds a different share in each (UAT 4 Nov, Lalitha 1,
+  // Coco Craft 50% / Nouvelle 10%).
+  const parts = (tl && Array.isArray(tl.partners)) ? tl.partners.slice() : [];
+  const entOf = p => String(p.entity_name || '').trim();
+  const entOrder = [...new Set(ents.map(e => String(e.name || '').trim()).concat(parts.map(entOf)))];
+  parts.sort((a, b) => entOrder.indexOf(entOf(a)) - entOrder.indexOf(entOf(b)));
   const partRows = parts.length ? parts.map(p =>
-    `<tr><td>${_dsVal(p.name)}</td><td>${_dsVal(p.relationship_type)}</td>`
+    `<tr><td>${_dsVal(p.entity_name)}</td><td>${_dsVal(p.name)}</td><td>${_dsVal(p.relationship_type)}</td>`
     + `<td class="center">${p.shareholding_pct != null && p.shareholding_pct !== '' ? escapeHtml(String(p.shareholding_pct)) + '%' : 'Not available'}</td>`
     + `<td class="center">${p.is_signatory === true ? 'Yes' : p.is_signatory === false ? 'No' : 'Not available'}</td></tr>`).join('')
-    : `<tr><td colspan="4">Not captured in the provided material.</td></tr>`;
+    : `<tr><td colspan="5">Not captured in the provided material.</td></tr>`;
   const expired = ents.filter(e => { const t = Date.parse(e.license_expiry_date); return !isNaN(t) && t < today.getTime(); });
   const obs = expired.length
     ? expired.map(e => `<li class="adverse">Trade licence for ${escapeHtml(String(e.name || 'entity'))} expired on ${escapeHtml(String(e.license_expiry_date))}.</li>`).join('')
@@ -7053,7 +7059,7 @@ function _dsKycHtml(ex){
   return _dsDoc('KYC SUMMARY',
     `<h2>Section 1 - Trade Licence</h2><table><thead><tr><th>Legal Entity</th><th>TL Number</th><th>Authority / Emirate</th><th>Issue / Est. Date</th><th>Expiry Date</th><th>Activity / Form</th></tr></thead><tbody>${tlRows}</tbody></table>`
     + `<h2>Section 2 - Shareholder / Individual KYC</h2><table><thead><tr><th>Full Name</th><th>Role</th><th>Nationality</th><th>ID Type</th><th>ID Number</th><th>Date of Birth</th><th>Sponsor</th></tr></thead><tbody>${indRows}</tbody></table>`
-    + `<h2>Section 3 - Shareholding (per licence)</h2><table><thead><tr><th>Name</th><th>Relationship</th><th>Shareholding %</th><th>Signatory</th></tr></thead><tbody>${partRows}</tbody></table>`
+    + `<h2>Section 3 - Shareholding (per licence)</h2><table><thead><tr><th>Entity</th><th>Name</th><th>Relationship</th><th>Shareholding %</th><th>Signatory</th></tr></thead><tbody>${partRows}</tbody></table>`
     + `<h2>Key Observations</h2><ul>${obs}</ul>`
     + `<h2>Conclusion</h2><p>${expired.length
         ? '<span class="adverse">Expired documentation noted above - renewal required before drawdown.</span>'
@@ -14625,9 +14631,32 @@ function _cellValueRaw(sec, cell){
     if(who && bn && state && state.cif && (_nameKey(who) === _nameKey(bn) || _coNameNear(who, bn)))
       base = {v: state.cif, from: 'intake', field: 'case.cif', note: 'The borrower\'s own CIF.'};
   }
+  // A CBRB screenshot pack prints one page per party. The reader can file a
+  // party's "Facility Classification" as the document's own while its row in the
+  // entities list stays blank (UAT 26 Oct, Pradeep 18: Joloz's Normal, J185 empty).
+  // The read's quotes say whose page it was; that party's row takes it.
+  if(sec.k === 'external_borrowings' && cell.it.a === 'J' && !(base && base.v)){
+    const itA = sec.it.find(i => i.a === 'A');
+    const who = _nameKey(cellValue(sec, {it: itA, addr: 'A' + cell.row, row: cell.row}).v || '');
+    for(const [k, v] of Object.entries((state && state.rawExtractions) || {})){
+      if(!who || !/^cbrb(#|$)/.test(k) || !v || !v.cbrb_classification) continue;
+      const q = v._quotes || {}, page = _nameKey(q.subject_name || '');
+      const row = (v.entities || []).find(e => e && _nameKey(e.name) === who);
+      if(row && !row.classification && page.includes(who) && /classification/i.test(q.cbrb_classification || '')){
+        base = {v: v.cbrb_classification, from: 'cbrb', field: 'cbrb_classification', note: 'The classification printed on this party\'s own CBRB page.'};
+        break;
+      }
+    }
+  }
   if(key === 'header!F5' && !(base && base.v)){
     const w = _workingLaFacts(state.extractions);
     if(w && w.ref) base = {v: w.ref, from: 'la_prior', field: 'la_reference_no', note: 'Last year\'s reference as this cycle\'s working LA prints it; no prior LA is in the pack.'};
+  }
+  // The borrower's BBG report prints the LA its current limits were approved on:
+  // that is last year's LA, when the prior LA's own reference was not read.
+  if(key === 'header!F5' && !(base && base.v)){
+    const r = _cmrLaRef(state.rawExtractions || {});
+    if(r) base = {v: r, from: 'cmr', field: 'la_reference_no', note: 'The LA the current limits were approved on, as the borrower\'s BBG report prints it.'};
   }
   if(sec.k === 'keyman' && !(base && base.v)){
     const w = _workingLaFacts(state.extractions);
@@ -15208,6 +15237,22 @@ function _periodYear(p){
   return ys.length ? ys[ys.length - 1] : null;
 }
 // This renewal's year: the newest structure sheet's date, else today.
+// The borrower's own BBG report's "LA Reference No", if it is from before this
+// cycle. Related parties' reports print their own LAs (or none).
+function _cmrLaRef(raw){
+  const bn = (typeof caseName === 'function' && caseName()) || (flow && flow.declaredName) || '';
+  const cy = _cycleYear(), refs = new Set(), own = new Set();
+  for(const [k, v] of Object.entries(raw || {})){
+    if(!/^cmr(#|$)/.test(k) || !v || !v.la_reference_no) continue;
+    const r = String(v.la_reference_no).trim(), m = r.match(/(20\d{2})/);
+    if(!m || +m[1] >= cy) continue;
+    refs.add(r);
+    const who = String(v.subject_name || v.customer_name || v._file || '').replace(/\.pdf$/i, '').replace(/^BBG\s+/i, '');
+    if(bn && who && (_nameKey(who) === _nameKey(bn) || _coNameNear(who, bn))) own.add(r);
+  }
+  if(own.size === 1) return [...own][0];
+  return !own.size && refs.size === 1 ? [...refs][0] : null;
+}
 function _cycleYear(){
   const raw = (state && state.rawExtractions) || {};
   let y = null;
@@ -23169,7 +23214,10 @@ function applyExtractions(exts){
     for(const k in exts){
       if(!/^(la_prior|reference_report)/.test(k)) continue;
       const e = exts[k] || {}, y = yOf(e.la_reference_no), f = fOf(e, k);
-      if(y != null && isPy(e) && own[f] != null && y < own[f]) _pyRefSkip.add(k);
+      // With no own reference read from the file, a PY-labelled reference two or
+      // more years before this cycle is still the LA before last year's (UAT 2 Nov,
+      // Corvix 1: the 2025 PY LA's Portfolio column printed PM/JUL/2024/2098).
+      if(y != null && isPy(e) && (own[f] != null ? y < own[f] : y < cy - 1)) _pyRefSkip.add(k);
     }
   }
   for(const key of scalarOrder){

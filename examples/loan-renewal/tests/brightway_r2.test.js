@@ -67,9 +67,14 @@ load({}, {
     _evidence: {la_reference_no: 'System checklist_BU > LA REF NUMBER'}},
 });
 assert.strictEqual(cell('header!F5'), 'ER/SME/2025/523');
-// A PY-labelled read alone (no own reference in that file) is left as it was.
+// A PY-labelled read alone (no own reference in that file) from two years before
+// this cycle is the LA before last year's too (UAT 2 Nov, Corvix 1): set aside.
 load({}, {'structure#part0': struct, 'la_prior#part0': pyPack['la_prior#part0']});
-assert.strictEqual(cell('header!F5'), 'PM/MAY/2024/1863');
+assert.ok(!cell('header!F5'));
+assert.strictEqual(run('state.extractions.la_prior.previous_la_reference_no'), 'PM/MAY/2024/1863');
+// From last year it stands.
+load({}, {'structure#part0': struct, 'la_prior#part0': {...pyPack['la_prior#part0'], la_reference_no: 'PM/MAY/2025/1863'}});
+assert.strictEqual(cell('header!F5'), 'PM/MAY/2025/1863');
 
 // ---- 5: PY 12M conduct Total on the spacer row 108 ---------------------------------
 load({}, Object.assign({}, pyPack, {'la_prior#part3': {_file: 'PY LA.xlsm', _fileId: 'p0',
