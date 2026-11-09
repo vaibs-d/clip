@@ -3705,6 +3705,18 @@ async def la_workbook(input: dict) -> dict:
         lists["LA"]["L%d" % r] = ('IF(LEFT($K${r},9)="Executive",{{evp}},'
                                   'IF(RIGHT($K${r},9)="President",{{vp}},{{rm}}))'
                                   .format(r=r))
+    # The relabelled template also lost every dropdown that reads the List Sheet
+    # (they were Excel 2010 extension validations): Real Estate Code, Emirate, Name
+    # of the FZ, CL rating, Industry / Sector, Nationality and the policy breach /
+    # deviation lists (UAT 9 Nov, Nuwan 2c3/2d; 7 Nov, Lily 1 and 4b). The bank's
+    # own LAs and the older copy carry them with these sources; restored per cell.
+    for rng, src in (("C55", "'List Sheet'!$AJ$2:$AJ$27"), ("E59:E63", "'List Sheet'!$U$1:$U$7"),
+                     ("F59:F63", "'List Sheet'!$V$1:$V$41"), ("J59:J63", "'List Sheet'!$AI$2:$AI$26"),
+                     ("C73", "'List Sheet'!$AI$2:$AI$26"), ("C66:C70", "'List Sheet'!$A$1:$A$396"),
+                     ("E66:E70", "'List Sheet'!$B$1:$B$396"), ("D77:D82", "'List Sheet'!$T$1:$T$219"),
+                     ("B15:B19", "'List Sheet'!$L$2:$L$17"), ("G15:H19", "'List Sheet'!$K$2:$K$54")):
+        for a in _expand_range(rng):
+            lists["LA"].setdefault(a, src)
     # Which LA release is this template? The values arrive in the section map's
     # (July) addresses; a June template gets them translated, and a cell June does
     # not have (the co-borrower Corporate Tax block) is reported, never written.
@@ -5491,6 +5503,25 @@ def _roster_cifs(roster):
     if len(k) >= 4:
         out.setdefault(k, "borrower")
     return out
+
+
+def _expand_range(rng):
+    """'E59:E63' -> ['E59', ..., 'E63']; a single address stands alone."""
+    m = re.match(r"^([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?$", rng)
+    if not m:
+        return []
+    c1, r1, c2, r2 = m.group(1), int(m.group(2)), m.group(3) or m.group(1), int(m.group(4) or m.group(2))
+    import la_workbook as _wb
+    cols = range(_wb.col_to_num(c1), _wb.col_to_num(c2) + 1)
+    return ["%s%d" % (_num_to_col(c), r) for c in cols for r in range(r1, r2 + 1)]
+
+
+def _num_to_col(n):
+    s = ""
+    while n:
+        n, rem = divmod(n - 1, 26)
+        s = chr(65 + rem) + s
+    return s
 
 
 def _roster_party(roster, subj, subj_cif, party):

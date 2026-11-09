@@ -9653,7 +9653,7 @@ const LA_TABLE_MAP = {
       cols:{A:{path:'name', xf:'org_name'}, E:{path:'emirate'},
             D:[{path:'legal_form', xf:'constitution'}, {path:'name', xf:'constitution'}],
             C:{doc:'bank_exposure', arr:'related_parties', path:'cif', joinOn:{rowPath:'name', elPath:'name'}},
-            F:{path:'free_zone_name'},
+            F:[{path:'free_zone_name'}, {path:'registered_authority', xf:'mainland_na'}],
             G:[{path:'date_of_establishment', xf:'excel_date'},
                {path:'license_issue_date', xf:'excel_date'}]}},
     // partyRows: the identity pack is mostly the guarantors' papers; an entity
@@ -15072,6 +15072,20 @@ function _coalesceRow(win, lose){
   }
   return out;
 }
+// One name is the other's father's: the son's name is his own words followed by his
+// father's full name - Mohammed Odbiif Mohammed Dofiig Tombo beside Mohammed Dofiig
+// Tombo, 25% each on one licence (UAT 9 Nov, Nithyalakshmi A7). A longer spelling of
+// the SAME person starts with the short one ("Laajimb Jenbusoloddof Vbuloggofi ...").
+function _fathersName(x, y){
+  const words = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(t => t.length > 1);
+  const a = words(x), b = words(y);
+  const [sh, lo] = a.length <= b.length ? [a, b] : [b, a];
+  // Two leading words at least (the son's own name): one extra word is as often the
+  // same person's first name the shorter print drops ("Priya Hupuo George").
+  if(sh.length < 2 || lo.length < sh.length + 2) return false;
+  const tail = lo.slice(lo.length - sh.length);
+  return sh.every((t, i) => _tokNear(t, tail[i])) && !sh.every((t, i) => _tokNear(t, lo[i]));
+}
 function _dedupeRows(arr, dd, ownPaths){
   if(!Array.isArray(arr) || !dd) return arr;
   const paths = Array.isArray(dd.path) ? dd.path : [dd.path];
@@ -15105,7 +15119,7 @@ function _dedupeRows(arr, dd, ownPaths){
     if(dd.by === 'period' || paths.length !== 1) return null;
     if(_CORP_RE.test(String(raw == null ? '' : raw))) return null;
     const mine = _nameTokens(raw);
-    for(const other in toks) if(toks[other] && sameParty(mine, toks[other])) return other;
+    for(const other in toks) if(toks[other] && sameParty(mine, toks[other]) && !_fathersName(raw, _dig(keep[at[other]], paths[0]))) return other;
     return null;
   };
   for(const el of arr){
@@ -17056,6 +17070,14 @@ function _xf(v, xf, row, ex){
       if(rest === rest.toUpperCase()) rest = rest.toLowerCase().replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
       return hon + rest;
     }
+    case 'mainland_na': {
+      // Name of the FZ for a mainland company: the dropdown's NA (UAT 9 Nov, Zafira 7,
+      // Nuwan 2d2). Only where the licence names an economic department as its
+      // authority - a free-zone licence that printed no zone name stays blank.
+      const t = s.toLowerCase();
+      if(/free\s*zone|\bfz/.test(t)) return null;
+      return /econom|\bded\b|\bdet\b/.test(t) ? 'NA' : null;
+    }
     case 'constitution': {
       // UAT 27 Oct (Nuwan 3g): Constitution read off the licence's printed legal
       // form ("Legal Type Limited Liability Company(LLC)", "Legal Status FZCO
@@ -17413,6 +17435,7 @@ function _joinEl(col, row, ex){
     return arr.filter(el => {
       const theirs = _nameTokens(_dig(el, col.joinOn.elPath));
       if(!mine.length || !theirs.length) return false;
+      if(_fathersName(_dig(row, col.joinOn.rowPath), _dig(el, col.joinOn.elPath))) return false;
       const [sh, lo] = mine.length <= theirs.length ? [mine, theirs] : [theirs, mine];
       // Two words will do only where neither is common: the licence's "Laajimb
       // Jenbusoloddof" is the Emirates ID's six-word name (UAT 4 Nov, Lalitha 2).
@@ -17719,16 +17742,32 @@ function _rowSeated(sec, row){
 // sales as filed, margin = taxable income / sales (bank, 23 Oct: "Corporate tax to
 // be used first - taxable income is the margin before tax"); net profit as filed
 // stands in only when the return prints no taxable income line.
+// A branch is no taxable person of its own under UAE corporate tax: a return filed
+// under the borrower's branch name is the borrower's (UAT 9 Nov, Ruwani 4, CIF 0956930:
+// "CT - HAMAD OMAR TRADING 2024" was tagged to the declared "... LLC Br Dubai").
+function _isBorrowerBranch(subject){
+  const s = String(subject || '');
+  if(!/\b(br|brnch|branch)\b/i.test(s)) return false;
+  const key = x => _nameKey(String(x || '').replace(/\b(br|brnch|branch)\b.*$/i, '').replace(/\bl\.?\s*l\.?\s*c\b\.?/ig, ''));
+  const head = key(s);
+  if(!head) return false;
+  const raw = (state && state.rawExtractions) || {};
+  return Object.keys(raw).some(k => { const p = raw[k] || {};
+    return p._party === 'borrower' && p._subject && !/\b(br|brnch|branch)\b/i.test(String(p._subject)) && key(p._subject) === head; });
+}
 function _ctHighlight(cell, yr, state){
   const raw = (state && state.rawExtractions) || {};
   let hit = null;
-  for(const k of Object.keys(raw)){
-    if(k.split('#part')[0] !== 'corporate_tax') continue;
-    const p = raw[k] || {};
-    if(p._party && String(p._party) !== 'borrower') continue;
-    if(String(p.tax_period || '').indexOf(yr) < 0) continue;
-    if(p.sales_aed == null || p.sales_aed === '') continue;
-    if(!hit || String(_fileDateKey(p._file || '')) > String(_fileDateKey(hit._file || ''))) hit = p;
+  for(const pass of [false, true]){
+    for(const k of Object.keys(raw)){
+      if(k.split('#part')[0] !== 'corporate_tax') continue;
+      const p = raw[k] || {};
+      if(p._party && String(p._party) !== 'borrower' && !(pass && _isBorrowerBranch(p._subject))) continue;
+      if(String(p.tax_period || '').indexOf(yr) < 0) continue;
+      if(p.sales_aed == null || p.sales_aed === '') continue;
+      if(!hit || String(_fileDateKey(p._file || '')) > String(_fileDateKey(hit._file || ''))) hit = p;
+    }
+    if(hit) break;
   }
   if(!hit) return null;
   const sales = Number(hit.sales_aed);
@@ -18070,6 +18109,37 @@ function _structureLadder(ex){
 // is the borrower's. Working-capital lines (trade finance, guarantees) are the SME
 // row, which comes off the structure sheet, and are not read here. Null when the
 // pack holds no exposure print at all.
+// A card number as the bank masks it: first four, last four (UAT 9 Nov, Nuwan 2b).
+// Already-masked prints (536272******9163) come out the same way.
+function _maskCardNo(no){
+  const s = String(no == null ? '' : no).replace(/\s/g, '');
+  const m = s.match(/^(\d{4})[\dX*]{4,10}(\d{4})$/i);
+  return m ? m[1] + ' xxxx xxxx ' + m[2] : String(no == null ? '' : no);
+}
+// The prior LA is read in several parts (or the pack holds several prior LAs) that can
+// disagree: on Tecbuild one part summed two limits into a clean of 1,000,000, another read
+// the 1,500,000 printed. The part whose approved security and clean add up to what this
+// structure calls existing is the one. Its chunk key, or null.
+function _pyReconcilingRead(ex){
+  const n = x => parseFloat(String(x == null ? '' : x).replace(/,/g, ''));
+  const fac = _latestRows(_dig(_exDoc(ex, 'structure'), 'facilities'));
+  const existing = (Array.isArray(fac) ? fac : []).reduce((s, f) => s + (f && !_isInnerLimit(f) && isFinite(n(f.existing_limit_aed)) ? n(f.existing_limit_aed) : 0), 0);
+  const raw = (state && state.rawExtractions) || {};
+  const reads = Object.keys(raw).filter(k => k.split('#part')[0] === 'la_prior')
+    .filter(k => isFinite(n(raw[k].approved_security_aed)) && isFinite(n(raw[k].approved_clean_exposure_aed)));
+  const sums = new Set(reads.map(k => n(raw[k].approved_security_aed) + n(raw[k].approved_clean_exposure_aed)));
+  return existing > 0 && sums.size > 1 ? (reads.find(k => Math.abs(n(raw[k].approved_security_aed) + n(raw[k].approved_clean_exposure_aed) - existing) < 1000) || null) : null;
+}
+// The structure sheet's Total Sought (latest sheet first), with the chunk it is read from.
+function _structureTotalSought(ex){
+  const st = _latestStructure();
+  const num = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(f) ? f : null; };
+  for(const ch of (st ? st.chunks : [])){ const t = num(ch.v.total_proposed_limit_aed); if(t != null) return {v: t, chunk: ch}; }
+  const t = num(_dig(_exDoc(ex, 'structure'), 'total_proposed_limit_aed'));
+  if(t != null) return {v: t, chunk: null};
+  const t2 = num(_dig(_exDoc(ex, 'term_sheet'), 'total_proposed_limit_aed'));
+  return t2 != null ? {v: t2, chunk: null} : null;
+}
 const _SME_LINE_RE = /trade\s*finance|tradefinance|\bamal\s*trade|letter\s*of\s*credit|guarantee|\bgtee\b|\bstl\b|short\s*term|trust\s*receipt|invoice|overdraft|\bod\b/i;
 function _exposureLadder(ex){
   const raw = (state && state.rawExtractions) || {};
@@ -18899,11 +18969,18 @@ function _knownFact(sec, cell){
     // latest structure sheet. The extractor filed that row's Value total as the
     // proposed security (1,140,000 on a sheet whose FSV total is 972,288 and whose
     // undated cheque covers exactly 3,000,000 - 972,288) - UAT 26 Oct, Pradeep 8.
+    // Security above the Total Sought covers the whole limit: F25 is the limit and the
+    // clean (G25) nil, so E25 stays the limit sought (UAT 9 Nov, Nithyalakshmi B3/B6:
+    // FSV 6,980,323 against 4,564,206 sought printed a proposed limit of 6,980,323).
     case 'facility_snapshot!F25': {
       const s = _structureSecurity();
       if(!s) return null;
-      return {v: s.v, from: s.src, field: s.field, raw: s.v,
-              cite: {chunk: s.chunk, file: s.file, fileId: s.fileId, pages: s.pages},
+      const tot = _structureTotalSought(ex);
+      const cite = {chunk: s.chunk, file: s.file, fileId: s.fileId, pages: s.pages};
+      if(tot && tot.v > 0 && s.v > tot.v)
+        return {v: tot.v, from: s.src, field: s.field, raw: s.v, cite,
+                note: 'Security (FSV ' + _aed(s.v) + ' on ' + s.file + ') exceeds the Total Sought ' + _aed(tot.v) + ': the whole limit is secured.'};
+      return {v: s.v, from: s.src, field: s.field, raw: s.v, cite,
               note: 'Security block TOTAL row, FSV column, of ' + s.file + '.'};
     }
     // Proposed Clean Exp (G25) is an INPUT of the template (E25 = F25 + G25). The
@@ -18911,12 +18988,9 @@ function _knownFact(sec, cell){
     // portion, so it is composed here from those two printed figures and the note
     // says so; Excel's E25 then shows the Total Sought, all outer limits included.
     case 'facility_snapshot!G25': {
-      const st = _latestStructure();
       const num = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(f) ? f : null; };
-      let tot = null, tChunk = null;
-      for(const ch of (st ? st.chunks : [])){ const t = num(ch.v.total_proposed_limit_aed); if(t != null){ tot = t; tChunk = ch; break; } }
-      if(tot == null) tot = num(_dig(_exDoc(ex, 'structure'), 'total_proposed_limit_aed'));
-      if(tot == null) tot = num(_dig(_exDoc(ex, 'term_sheet'), 'total_proposed_limit_aed'));
+      const ts = _structureTotalSought(ex);
+      const tot = ts ? ts.v : null, tChunk = ts ? ts.chunk : null;
       const fs = LA_SECTIONS.find(x => x.k === 'facility_snapshot');
       const fc = fs && secCells(fs).find(x => x.addr === 'F25');
       const sv = fc ? cellValue(fs, fc) : null;
@@ -18930,6 +19004,17 @@ function _knownFact(sec, cell){
                     + ' (F25), both as printed - the sheet prints no clean figure. The template\'s E25 (=F25+G25) gives back the Total Sought.'};
     }
     case 'facility_snapshot!D25': {
+      // Two prior LAs in the pack (a TWC renewal and a CREL approval): the expiry is the
+      // one whose approved figures B25/C25 use (UAT 9 Nov, Nithyalakshmi B2: 31-Oct-31,
+      // the CREL loan's, beside the TWC LA's 31-Oct-26).
+      {
+        const hit = _pyReconcilingRead(ex), p = hit ? ((state && state.rawExtractions) || {})[hit] : null;
+        const dv = p && p.current_expiry_date;
+        if(dv != null && String(dv).trim() !== '')
+          return {v: _xf(dv, 'excel_date', null, ex), from: 'la_prior', field: 'current_expiry_date', raw: dv,
+                  cite: {chunk: hit, file: p._file, fileId: p._fileId || null, pages: p._pages || null},
+                  note: 'Current expiry of the prior LA whose approved security and clean (B25/C25) add up to the structure sheet\'s existing limits.'};
+      }
       if(_dig(_exDoc(ex, 'la_prior'), 'current_expiry_date')) return null;   // PY LA leads (bank, 22 Oct)
       {
         const pa = _pyApprovedFromThisLa();
@@ -18968,18 +19053,11 @@ function _knownFact(sec, cell){
           return {v: sn, from: 'la_prior', field: cell.addr === 'B25' ? 'snapshot_approved_security_aed' : 'snapshot_approved_clean_exposure_aed',
                   raw: sn, note: 'Last cycle\'s approval as that LA prints it in its Facility Snapshot: its own approved column repeats this proposal.'};
       }
-      // The prior LA is read in several parts that can disagree: on Tecbuild one part summed
-      // two limits into a clean of 1,000,000, another read the 1,500,000 printed. The part
-      // whose security and clean add up to what this structure calls existing is the one.
+      // Prior LA reads that disagree: the one reconciling to the structure's existing limits.
       {
         const n = x => parseFloat(String(x == null ? '' : x).replace(/,/g, ''));
-        const fac = _latestRows(_dig(_exDoc(ex, 'structure'), 'facilities'));
-        const existing = (Array.isArray(fac) ? fac : []).reduce((s, f) => s + (f && !_isInnerLimit(f) && isFinite(n(f.existing_limit_aed)) ? n(f.existing_limit_aed) : 0), 0);
         const raw = (state && state.rawExtractions) || {};
-        const reads = Object.keys(raw).filter(k => k.split('#part')[0] === 'la_prior')
-          .filter(k => isFinite(n(raw[k].approved_security_aed)) && isFinite(n(raw[k].approved_clean_exposure_aed)));
-        const sums = new Set(reads.map(k => n(raw[k].approved_security_aed) + n(raw[k].approved_clean_exposure_aed)));
-        const hit = existing > 0 && sums.size > 1 ? reads.find(k => Math.abs(n(raw[k].approved_security_aed) + n(raw[k].approved_clean_exposure_aed) - existing) < 1000) : null;
+        const hit = _pyReconcilingRead(ex);
         if(hit){
           const f = cell.addr === 'B25' ? 'approved_security_aed' : 'approved_clean_exposure_aed';
           return {v: n(raw[hit][f]), from: 'la_prior', field: f, raw: raw[hit][f], cite: {chunk: hit, file: raw[hit]._file, fileId: raw[hit]._fileId || null, pages: raw[hit]._pages || null},
@@ -19071,9 +19149,19 @@ function _knownFact(sec, cell){
       const raw = (state && state.rawExtractions) || {};
       const own = Object.keys(raw).filter(k => k.split('#part')[0] === 'aecb' && String(raw[k]._party || '') === 'borrower').map(k => raw[k]);
       if(!own.length) return null;
-      const hit = own.some(p => /court|legal\s*case|litigation/i.test(JSON.stringify(
-        [p.adverse_indicators, (Array.isArray(p.parties) ? p.parties : []).filter(x => x && /borrower/i.test(String(x.role || '')) && !/co-?borrower/i.test(String(x.role || ''))).map(x => x.adverse_indicators)])));
-      return {v: hit ? 'Yes' : 'No', from: 'aecb', field: 'adverse_indicators', note: 'Court case flag on the borrower\'s AECB report.'};
+      // A case the report prints as Closed (settled, dismissed) is no legal case now
+      // (UAT 9 Nov, Hasitha 3: "Commercial Closed ... status Closed" printed Yes).
+      // The report's own court lines decide when it has them; the parties' one-word
+      // flags only where it has none.
+      const COURT = /court|legal\s*case|litigation/i, DONE = /\b(closed|settled|dismissed|withdrawn|disposed)\b/i;
+      const hit = own.some(p => {
+        const lines = (Array.isArray(p.adverse_indicators) ? p.adverse_indicators : []).filter(x => x && typeof x === 'object' && COURT.test(String(x.type || '') + ' ' + String(x.details || '')));
+        if(lines.length) return lines.some(x => !DONE.test(String(x.status || '')));
+        return COURT.test(JSON.stringify([p.adverse_indicators, (Array.isArray(p.parties) ? p.parties : []).filter(x => x && /borrower/i.test(String(x.role || '')) && !/co-?borrower/i.test(String(x.role || ''))).map(x => x.adverse_indicators)]));
+      });
+      const closed = !hit && own.some(p => (Array.isArray(p.adverse_indicators) ? p.adverse_indicators : []).some(x => x && typeof x === 'object' && COURT.test(String(x.type || '')) && DONE.test(String(x.status || ''))));
+      return {v: hit ? 'Yes' : 'No', from: 'aecb', field: 'adverse_indicators',
+              note: closed ? 'The borrower\'s AECB report prints court cases, all Closed: no open legal case.' : 'Court case flag on the borrower\'s AECB report.'};
     }
     // The borrower's bank count on the CBRB row (UAT 6 Nov, Nuwan E49).
     case 'exposure_summary!E49': {
@@ -19097,8 +19185,12 @@ function _knownFact(sec, cell){
           if(!kind || !no) continue;
           // A closed card is no exposure (the report's CLSB and CLSC; F41 counts only open ones).
           if(kind === 'Credit card' && /^CLS/i.test(String(a.status || ''))) continue;
-          const line = kind + ' ' + no + (p.customer_name ? ' - ' + p.customer_name : '');
-          if(!lines.some(x => x.indexOf(kind + ' ' + no) === 0)) lines.push(line);
+          // A card number is printed masked, never in full (UAT 9 Nov, Zafira 5, Salwa 2,
+          // Nuwan 2b: "5239 xxxx xxxx 5016"). The same card masked on one report and in
+          // full on another is one line.
+          const shown = kind === 'Credit card' ? _maskCardNo(no) : String(no);
+          const line = kind + ' ' + shown + (p.customer_name ? ' - ' + p.customer_name : '');
+          if(!lines.some(x => x.indexOf(kind + ' ' + shown) === 0)) lines.push(line);
         }
       }
       if(!lines.length) return null;
@@ -19688,8 +19780,13 @@ function _machineValue(sec, cell){
     if(one.arr){
       let rows = _dig(doc, one.arr);
       if(Array.isArray(rows) && one.dedupe) rows = _dedupeRows(rows, one.dedupe, null);
-      const el = Array.isArray(rows) ? rows.find(e => _whereOk(e, one.where)
-                  && _dig(e, one.path) != null && _dig(e, one.path) !== '') : null;
+      // Two reads of the same figure a thousand times apart: one scaled an AED '000
+      // print twice (the PY approval email's 18,000,000,000 against the LA's
+      // 18,000,000 - UAT 9 Nov, Nithyalakshmi A9). The smaller read stands.
+      const nOf = e => parseFloat(String(_dig(e, one.path)).replace(/[^0-9.\-]/g, ''));
+      const cands = Array.isArray(rows) ? rows.filter(e => _whereOk(e, one.where) && _dig(e, one.path) != null && _dig(e, one.path) !== '') : [];
+      const scaled = e => one.k1000 && cands.some(o => { const a = nOf(e), b = nOf(o); return b > 0 && a / b > 999 && a / b < 1001; });
+      const el = cands.find(e => !scaled(e)) || cands[0] || null;
       v = el ? _dig(el, one.path) : null;
       if(el && _K000_AUTO[one.path]) v = _autoK(v, el);
       used = one.arr + '[].' + one.path;
@@ -23104,10 +23201,20 @@ function applyExtractions(exts){
       if(!src || !c || c === caseCifM || declCifs.has(c) || !src._subject || _nameKey(src._subject) !== sk) continue;
       if(relKeysM.has(sk)){ src._party = 'related'; src._foreignCif = true; }
     }
+    const ownFiles = new Set();
     if(sk && !coKeys.includes(sk)) for(const k in all){
       const src = all[k];
       if(!src || src._byLicence || src._foreignCif || !/^(related|coborrower)$/i.test(String(src._party || ''))) continue;
       if(src._subject && _nameKey(src._subject) === sk) src._party = 'borrower';
+      // No subject recorded: the name the paper itself prints as its customer. The
+      // borrower's MRA ("CLR 6- (1) Askora MRA 2026") went to the related "Askora
+      // Trading LLC" by its file name, and CL rating J59 read nothing (UAT 9 Nov, Anith 5).
+      else if(!src._subject && _nameKey(src.borrower_name || src.customer_name || '') === sk){ src._party = 'borrower'; ownFiles.add(src._fileId || src._file); }
+    }
+    // The other reads of that file (its rating block) go with it.
+    for(const k in all){
+      const src = all[k];
+      if(src && !src._subject && ownFiles.has(src._fileId || src._file) && /^related$/i.test(String(src._party || ''))) src._party = 'borrower';
     }
     // UAT 27 Oct (Lalitha 4/5, classify): the co-borrower and PGs were declared by
     // CIF, so the classifier had no name to match and tagged the co-borrower's

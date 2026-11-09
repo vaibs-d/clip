@@ -35,6 +35,16 @@ def _header():
     return {f["cell"]: f for f in sec["fields"]}
 
 
+def _expand_range(rng):
+    """agent._expand_range, lifted with its helper (the runtime is not imported)."""
+    src = (ROOT / "src" / "agent.py").read_text(encoding="utf-8")
+    ns = {"re": re}
+    for n in ast.parse(src).body:
+        if isinstance(n, ast.FunctionDef) and n.name in ("_expand_range", "_num_to_col"):
+            exec(compile(ast.get_source_segment(src, n), "agent", "exec"), ns)
+    return ns["_expand_range"](rng)
+
+
 def _agent_lists():
     """The lists / list_columns la.workbook builds, lifted from agent.py so the
     test exercises the real wiring without importing the runtime."""
@@ -44,7 +54,7 @@ def _agent_lists():
     seg = ast.get_source_segment(src, fn)
     start = seg.index("    lists = {")
     end = seg.index("    # Which LA release is this template?")
-    ns = {"_la": LA}
+    ns = {"_la": LA, "_expand_range": _expand_range}
     exec(compile("\n".join(l[4:] for l in seg[start:end].splitlines()), "agent", "exec"), ns)
     return ns["lists"], ns["list_columns"]
 
@@ -115,3 +125,20 @@ if __name__ == "__main__":
         if k.startswith("test_"):
             fn()
             print("ok", k)
+
+
+def test_list_sheet_dropdowns_lost_by_the_relabelled_template_are_restored():
+    # UAT 9 Nov (Nuwan 2c3/2d) and 7 Nov (Lily 1, 4b): the bank's own LAs validate
+    # these cells against the List Sheet; the relabelled template lost them.
+    lists, cols = _agent_lists()
+    out, rep = W.fill_template(TPL, {"LA": {"E59": "Dubai", "F59": "NA"}}, lists=lists, list_columns=cols)
+    want = {"C55": "$AJ$2:$AJ$27", "E59": "$U$1:$U$7", "F63": "$V$1:$V$41", "J59": "$AI$2:$AI$26",
+            "C66": "$A$1:$A$396", "E70": "$B$1:$B$396", "D77": "$T$1:$T$219", "B15": "$L$2:$L$17",
+            "H19": "$K$2:$K$54", "G15": "$K$2:$K$54"}
+    la = _part(out, "LA")
+    for a, rng in want.items():
+        assert "LA!" + a in rep["dropdowns"], a
+        dv = re.search(r'<dataValidation [^>]*sqref="%s"[^>]*><formula1>(.*?)</formula1>' % a, la)
+        assert dv and rng in dv.group(1) and "List Sheet" in dv.group(1), (a, dv and dv.group(1))
+    # The value written stays.
+    assert "Dubai" in _part(out, "LA") or "Dubai" in str(out)
