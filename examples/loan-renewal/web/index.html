@@ -883,6 +883,7 @@ html{scroll-behavior:smooth}
 .fgempty{font-size:12px;color:var(--ink-4);padding:4px 12px 2px}
 .frow .fchg{font-size:10.5px;color:var(--ink-3);border:1px solid var(--line);border-radius:4px;padding:1px 6px;white-space:nowrap}
 .frow .fchg.need{color:var(--warn);border-color:var(--warn)}
+.frow.flash{outline:2px solid var(--warn);outline-offset:-2px;transition:outline-color .3s}
 .fpchip .fpcif{font-size:10px;color:var(--ink-4);margin-left:6px;font-variant-numeric:tabular-nums}
 .fgrp .fgp{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
   color:var(--ink)}
@@ -10680,7 +10681,9 @@ function flowClassify(){
   // resume reading their answers instead of restarting from zero.
   if(flow.aiBusy) return;
   if(flow.files.some(f => f.src === 'work' && f.fileId && !f.key)) flowRunAi(true);
-  else if(flow.files.some(f => !f.src || f.src === 'name')) flowRunAi();
+  // Only the files with no AI answer yet: one paper added to a classified pack is read
+  // on its own, not the whole pack again (UAT 7 Nov, Lily).
+  else if(flow.files.some(f => !f.src || f.src === 'name')) flowRunAi(false, flow.aiRun);
 }
 
 /* ---- step 2: classify and confirm ---- */
@@ -10782,6 +10785,7 @@ function renderClassify(){
       ${verBadge(i)}
       ${f.uploadErr ? `<button class="quiet" onclick="flowRetryUpload(${i})">Retry upload</button>` : ''}
       ${f.was ? `<span class="fchg" title="Type changed by hand on this screen">was ${escapeHtml(f.was)}</span>` : ''}
+      ${_flowNeedsCheck(f) && !(!f.key && f.aiCatchAll) ? `<span class="fchg need" title="${f.key ? 'The AI was not sure of this type. Confirm it or pick another.' : 'The AI could not place this file. Pick its type.'}">check this</span>` : ''}
       ${!f.key && f.aiCatchAll ? `<span class="fchg need" title="The classifier found no defined type for this paper. Pick one, or create a custom category so it is named by what it is.">name this document</span>` : ''}
       <select onchange="flowSetType(${i}, this.value)">${opts(f.key)}</select>
       ${isCustomDocKey(f.key) ? `<button class="quiet" onclick="flowRenameCustom(${i})" title="Rename custom category">Rename</button>` : ''}
@@ -11268,6 +11272,19 @@ function flowQuiz(grp, val){
   renderQuiz();
   renderCoverage();       // the route changes which documents gate
 }
+// A file the RM must look at: one the AI pass could not place, or placed with low confidence.
+function _flowNeedsCheck(f){
+  if(!f || !flow) return false;
+  if(f.key) return f.src === 'ai' && f.conf != null && f.conf < 0.75;
+  return !!(flow.aiRun && !flow.aiBusy && f.src !== 'work');
+}
+function flowJumpCheck(){
+  const i = (flow && flow.files || []).findIndex(_flowNeedsCheck);
+  const el = i >= 0 && $('crow' + i);
+  if(!el) return;
+  el.scrollIntoView({block: 'center', behavior: 'smooth'});
+  el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600);
+}
 function flowSetType(i, key){
   if(key === '__custom__') return flowRenameCustom(i);
   const f = flow.files[i];
@@ -11370,8 +11387,8 @@ function renderCoverage(){
     // counts as needing review, not as classified-AND-reviewable (the overlap
     // used to make 120 "=" 107 + 14 + 0, which reads as a counting bug).
     const lowConf = f => f.key && f.src === 'ai' && f.conf != null && f.conf < 0.75;
-    const needsReview = files.filter(f =>
-        (!f.key && flow.aiRun && !flow.aiBusy && f.src !== 'work') || lowConf(f)).length;
+    const checkList = files.filter(_flowNeedsCheck);
+    const needsReview = checkList.length;
     // A typed file being re-read is pending, not classified - the buckets must stay disjoint.
     const classified = files.filter(f => f.key && !lowConf(f) && f.src !== 'work').length;
     const approved = flow.committed ? assigned : 0;
@@ -11385,7 +11402,8 @@ function renderCoverage(){
     cts.innerHTML = (scoped.on ? `<span class="ovr prog">${escapeHtml(scoped.label)}</span>` : `<span class="ovr ${ovrCls}">${escapeHtml(ovr)}</span>`)
       + `<span class="cnt"><b>${total}</b>${scoped.on ? 'files for this party' : 'files'}</span>`
       + (pending ? `<span class="cnt"><b>${pending}</b>being classified</span>` : '')
-      + (needsReview ? `<span class="cnt warnc"><b>${needsReview}</b>need your check</span>` : '')
+      // Which files, not only how many (UAT 7 Nov, Lily: "1 Needs Check" and no way to find it).
+      + (needsReview ? `<span class="cnt warnc" role="button" style="cursor:pointer" onclick="flowJumpCheck()" title="${escapeHtml(checkList.map(f => f.name).join('\n'))}"><b>${needsReview}</b>need your check</span>` : '')
       + (classified !== total && classified ? `<span class="cnt"><b>${classified}</b>classified</span>` : '')
       + (approved && approved !== total ? `<span class="cnt"><b>${approved}</b>approved</span>` : '');
   }
@@ -11498,9 +11516,16 @@ function renderPartyCoverage(tick, cross){
   // older Borrower / Co-borrower / Guarantor summary rows said the same thing
   // less precisely underneath it and were dropped.
   const box = $('fCovParties'); if(!box || !flow) return;
-  if(!flow.files.length){ box.classList.remove('on'); box.innerHTML = ''; return; }
+  if(!flow.files.length){ box.classList.remove('on'); box.innerHTML = ''; box._html = ''; return; }
   const html = _partiesTableHtml();
-  box.innerHTML = html;
+  // Re-rendered on every tick of the classify and coverage refresh; unchanged HTML is
+  // left alone, and a rebuild keeps the table's scroll place. It jumped back to the
+  // top every few seconds while the RM read it (UAT 7 Nov, Lily).
+  if(box._html === html) return;
+  const w = box.querySelector('.fdgwrap'), top = w ? w.scrollTop : 0, left = w ? w.scrollLeft : 0;
+  box.innerHTML = html; box._html = html;
+  const w2 = box.querySelector('.fdgwrap');
+  if(w2){ w2.scrollTop = top; w2.scrollLeft = left; }
   box.classList.toggle('on', !!html);
 }
 // The parties on this case, as a table (business feedback, 20 Oct): who was
@@ -12089,7 +12114,7 @@ async function flowRetryUpload(i){
   }catch(err){ f.src = ''; if(!f.fileId) f.uploadErr = _uploadWhy(err); }
   flowSave(); renderClassify(); renderCoverage();
 }
-async function flowRunAi(resume){
+async function flowRunAi(resume, newOnly){
   if(!flow || flow.aiBusy) return;
   flow.aiBusy = true;
   flow.aiT0 = Date.now();   // the Classify step's elapsed clock starts here
@@ -12105,6 +12130,7 @@ async function flowRunAi(resume){
   const todo = flow.files.filter(f => {
     if(f.src === 'human'){ skipped++; return false; }
     if(resume) return !!f.fileId && !f.key;
+    if(newOnly) return !f.src || f.src === 'name';
     return true;
   });
   if(!todo.length){ flow.aiBusy = false; flow.aiT0 = 0; if(ai) ai.disabled = false; return; }
@@ -15281,6 +15307,12 @@ function _pyCovenantRows(arr){
   const sect = el => String(_dig(el, 'section') || '');
   const prop = rows.filter(el => /proposed/i.test(sect(el)) && !/existing/i.test(sect(el)));
   if(prop.length) rows = prop;
+  // The approved structure sheet attached to last year's approval email outranks the
+  // LA workbook's own structure tab beside it, a draft (UAT 7 Nov, Lily: 50% routing
+  // in the LA's tab, 80% and two more conditions in the approved sheet).
+  const att = el => String((el && el._file) || '').split(' / ').slice(1).pop() || '';
+  const own = rows.filter(el => /structure/i.test(att(el)));
+  if(own.length) rows = own;
   const pg = el => String((el && el._pages) || '');
   const sas = rows.filter(el => /^sheet\b.*structure\s*(and|&)\s*security/i.test(pg(el)));
   if(sas.length){
@@ -23431,6 +23463,16 @@ async function loadSnapshot(){
       if(!q.related && it.relatedParties) q.related = it.relatedParties;
       if(!q.guarantors && it.guarantorNames) q.guarantors = 'yes';
       if(!q.corpGuarantors && it.corpGuarantorNames) q.corpGuarantors = 'yes';
+      // Conventional / Islamic and the prior-LA answer came back with the case but were
+      // not put back on the Declare screen, nor were the LA ref and CIF typed there: a
+      // case reopened days later showed them blank (UAT 7 Nov, Lily 1).
+      if(!q.prevla && it.priorLa) q.prevla = it.priorLa;
+      if(!q.nature && it.productNature) q.nature = it.productNature;
+      const _fill = (id, v) => { const el = $(id); if(el && !el.value && v) el.value = v; };
+      _fill('fLaRefIn', flow.laRef);
+      _fill('fCifIn', flow.declaredCif || (state && state.cif) || out.cif);
+      _fill('fNameIn', flow.declaredName || it.borrowerName);
+      try{ renderQuiz(); }catch(e){}
     } else if(flow && !out.intake && flow.quiz
               && (flow.quiz.latype || flow.quiz.limit || flow.quiz.related)){
       // The case predates intake persistence (or started from chat) but THIS

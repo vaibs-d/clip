@@ -817,7 +817,10 @@ EXTRACTION_SCHEMAS = {
                 "name": {}, "relationship": {}, "funded_limit_aed": {},
                 "funded_outstanding_aed": {}, "non_funded_limit_aed": {},
                 "non_funded_outstanding_aed": {}, "classification": {},
-                "number_of_banks": {}}}},
+                "number_of_banks": {},
+                # The name the bureau holds a party under, when its licence number
+                # finds it under another (UAT 7 Nov, Lily: a former name).
+                "bureau_name": {}}}},
             "facilities": {"type": "array", "items": {"type": "object", "properties": {
                 "entity_name": {}, "bank_name": {}, "facility_type": {},
                 "amount_aed": {}, "tenor": {}, "security_value_aed": {},
@@ -1930,6 +1933,15 @@ EXTRACTION_PROMPTS = {
             "when none is attached) and name the banks. A FIRCO / sanctions screening print "
             "(ENC number, OFAC alert details) carries no borrowings data: return the subject "
             "name and date, `no_record_found` null, and no entities from it. "
+            "A Commercial Credit System search run by LICENCE number (Lic.ID) answers for "
+            "that licence's holder, whatever name the bureau has it under: a search on the "
+            "borrower's trade licence number that finds an Active Customer under another "
+            "name (a former or registered name) is the BORROWER's record, not a different "
+            "entity. Then the borrower has a record: `no_record_found` false, the borrower's "
+            "entity row named as the pack names the borrower with the bureau's name in "
+            "`bureau_name`, and its figures from that customer's exposure page when one is "
+            "attached, null when none is - never 0 or 'Nil' for a party the bureau lists as "
+            "an active customer. "
             "Leave a field null "
             "where the report does not print it rather than carrying a figure across from "
             "another row." + _AED_UNITS,
@@ -5496,6 +5508,17 @@ def _roster_party(roster, subj, subj_cif, party):
         # the company CIF) does not make the person the borrower.
         if hit != "borrower" or _looks_corporate(subj) or not subj:
             return hit
+    # A corporate guarantor declared as the borrower's own branch carries the
+    # borrower's name and more ("... LLC Branch of Abu Dhabi"). A paper whose
+    # subject is the borrower's name exactly, and no guarantor's, is the
+    # borrower's (UAT 7 Nov, Lily: its AECB, CMR, CT return and facility letter
+    # were filed under the Abu Dhabi branch).
+    if party == "corp_guarantor" and subj and borrower:
+        ts = _ent_tokens(subj)
+        cg = _roster_names(roster, "corpGuarantorNames")
+        if ts and any(_ent_tokens(n) == ts for n in borrower) \
+                and not any(_ent_tokens(n) == ts for n in cg):
+            return "borrower"
     if party not in ("borrower", "related") or not subj:
         return party
     if not borrower:
@@ -9009,6 +9032,24 @@ async def _plan_file_units(ctx_units, p, doc_type, file_id, file_name, raw,
     # is written from. Units carry tab names rather than chunk files,
     # because cutting a workbook again in the unit that sends it is cheap
     # and stores nothing.
+    atts = _msg_prior_la_attachments(raw["bytes"]) \
+        if doc_type == "la_prior" and str(file_name or "").lower().endswith(".msg") and raw.get("bytes") else []
+    if atts:
+        units.append({"cif": p["cif"], "caseId": p["caseId"], "docType": doc_type,
+                      "fileId": file_id, "part": part, "pages": [1, 1],
+                      "fileName": file_name, **pkv})
+        part += 1
+        for fn, blob in atts:
+            adoc = _prepare_doc({"name": fn, "format": "xlsx", "bytes": blob})[0]
+            # A one-tab structure sheet small enough to read whole has no tab plan.
+            for u in (_workbook_plan(adoc, UNIT_SHEET_TOKENS) if adoc else None) or [{"sheets": None, "rows": None}]:
+                units.append({"cif": p["cif"], "caseId": p["caseId"],
+                              "docType": doc_type, "fileId": file_id, "part": part,
+                              "pages": [1, 1], "sheets": u["sheets"],
+                              "rows": list(u["rows"]) if u["rows"] else None,
+                              "fileName": f"{file_name} / {fn}", "attachment": fn, **pkv})
+                part += 1
+        return part
     wb_units = _workbook_plan(doc, UNIT_SHEET_TOKENS)
     if wb_units:
         for u in wb_units:
@@ -9691,6 +9732,32 @@ def _prior_la_from_file(raw_bytes, file_name):
     return None
 
 
+def _msg_prior_la_attachments(raw_bytes):
+    """[(attachment name, bytes)] of last year's LA and structure-sheet workbooks
+    attached to an approval email. The email's own unit reads them whole, with the
+    body and the other attachments, and that is too much for one read: the approved
+    structure sheet, where the covenants are, went unread (UAT 7 Nov, Lily: one
+    covenant of three). They are then read tab by tab as well, as each is when
+    uploaded on its own."""
+    out = []
+    try:
+        for fn, blob in _sibling("docprep").msg_attachments(raw_bytes, max_files=60):
+            low = str(fn or "").lower()
+            if not low.endswith((".xlsx", ".xlsm")):
+                continue
+            try:
+                got = read_prior_la_workbook(blob)
+            except Exception:
+                got = None
+            if got and _is_current_cycle_la(got):
+                continue
+            if got or re.search(r"\bLAF?\b|limit\s*application|structure", str(fn), re.I):
+                out.append((fn, blob))
+    except Exception:
+        return []
+    return out
+
+
 
 def read_portfolio_la(blob, cif):
     """The figures an older-format prior LA (the 'SME - PORTFOLIO MANAGED ACCOUNTS'
@@ -10253,6 +10320,11 @@ async def _extract_unit_impl(ctx, job):
     # p["fileName"], not this label, so the original filename still reaches the
     # report unchanged.
     raw = await ctx.files.as_document(p["fileId"])
+    if p.get("attachment") and raw.get("bytes"):
+        for fn, blob in _msg_prior_la_attachments(raw["bytes"]):
+            if fn == p["attachment"]:
+                raw = {"name": fn, "format": "xlsx", "bytes": blob}
+                break
     pages = f"p{p['pages'][0]}-{p['pages'][1]}"
     # The same bytes asked the same question answer as they did before: a re-run of
     # a pack gives the same LA, and costs no model calls (see _read_memo_key).
