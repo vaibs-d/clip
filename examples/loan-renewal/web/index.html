@@ -17218,6 +17218,12 @@ function _joinEl(col, row, ex){
     if(exact) return have === want;
     return have === want || have.indexOf(want) === 0 || want.indexOf(have) === 0;
   });
+  // A prefix is a fallback for a shortened name, never a rival to the full one: a
+  // co-borrower's exposure print lists the borrower "CORVIX LLC" (key 'corvix'), a
+  // prefix of "CORVIX UNITED FZCO", and its CIF seated on the co-borrower's row
+  // ahead of that row's exact entry (re-run 9 Nov, LA-9301537-c2 C60).
+  if(!exact && col.path === 'cif' && matches.some(el => _nameKey(_dig(el, col.joinOn.elPath)) === want))
+    matches = matches.filter(el => _nameKey(_dig(el, col.joinOn.elPath)) === want);
   // The same person, named with more words in one document than another: the
   // financials add a further family name that the Emirates ID does not print.
   // When no exact key matches, a name whose every
