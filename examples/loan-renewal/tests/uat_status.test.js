@@ -81,4 +81,29 @@ fs.rmSync(dir, {recursive: true, force: true});
 // A stale filter from an older page resets rather than emptying the list.
 run(`_uatFilter = 'na'; uatRender();`);
 assert.strictEqual((ctx.__els.uatBody.innerHTML.match(/<tr class="[a-z]*">/g) || []).length, 3);
-console.log('ok uat_status: page rows and tiles, retest results, replay runner');
+// The access code: no code, no server call and the lock form; a wrong code is forgotten and
+// said so; the right one opens the page and rides along on every call.
+(async () => {
+  const els = {}, store = {}, calls = [];
+  const realDoc = ctx.document;
+  ctx.document = new Proxy({}, {get: (t, k) => k === 'getElementById' ? (id => (els[id] = els[id] || new Proxy({innerHTML: '', hidden: true, value: ''}, {get: (t, p) => p in t ? t[p] : p === 'classList' ? {toggle(){}, add(){}, remove(){}, contains: () => false} : () => {}})))
+    : k === 'querySelectorAll' ? (() => []) : realDoc[k]});
+  ctx.sessionStorage = {getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; }};
+  ctx.__calls = calls; ctx.__reply = null;
+  run(`apiFetch = async (p, o) => { __calls.push(JSON.parse(o.body)); return {json: async () => ({runId: 'r'})}; };
+       runResult = async () => ({status: 'completed', output: __reply});`);
+  await run(`testingView()`);
+  assert.ok(els.uatBody.innerHTML.includes('Enter the access code') && !calls.length);
+  store['clip.uatCode'] = 'nope'; ctx.__reply = {admin: false, needCode: true, wrong: true};
+  await run(`testingView()`);
+  assert.strictEqual(calls[0].payload.code, 'nope');
+  assert.ok(els.uatBody.innerHTML.includes('That code is not right') && !store['clip.uatCode']);
+  store['clip.uatCode'] = 'right'; ctx.__reply = {admin: true, issues: [], last: {}};
+  await run(`testingView()`);
+  assert.strictEqual(calls[calls.length - 1].payload.code, 'right');
+  assert.ok(els.uatBody.innerHTML.includes('No tracker yet'));
+  run(`uatLock()`);
+  assert.ok(!store['clip.uatCode']);
+  ctx.document = realDoc;
+  console.log('ok uat_status: page rows and tiles, retest results, replay runner, access code');
+})().catch(e => { console.error(e); process.exit(1); });

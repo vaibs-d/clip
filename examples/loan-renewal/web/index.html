@@ -1410,6 +1410,10 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 .uatq{flex:1;min-width:220px;max-width:380px;height:36px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;font:13px Inter,sans-serif;background:var(--surface)}
 .uatchk{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-3);cursor:pointer}
 .page.uatpage{max-width:1280px}
+.uatlock form{padding:28px 24px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.uatlockt{font-size:14px;font-weight:600;color:var(--ink-2)}.uatlockrow{display:flex;gap:8px}
+.uatlockrow input{width:240px;height:36px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;font:13px Inter,sans-serif}
+.uatlockerr{font-size:12.5px;color:var(--red)}
 .uattab{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
 .uattab col.c1{width:118px}.uattab col.c2{width:172px}.uattab col.c4{width:132px}.uattab col.c5{width:210px}
 .uattab td{overflow-wrap:anywhere}
@@ -3673,8 +3677,8 @@ async function route(){
     location.hash = '#/login'; return loginView();
   }
   if(h === '#/login') return loginView();
-  // Once per sign-in: whether this user is a UAT admin, for the Testing status nav item.
-  if(_uatAdmin === null){ _uatAdmin = false; uatNavCheck(); }
+  // Testing status is open to anyone signed in who holds its access code; the page asks for it.
+  { const nb = $('nav-testing'); if(nb) nb.hidden = false; }
   if(h.startsWith('#/report/')) return reportView(decodeURIComponent(h.slice(9)));
   if(h.startsWith('#/case/')) return caseView(decodeURIComponent(h.slice(7)));
   if(h.startsWith('#/cases/')) return casesView(decodeURIComponent(h.slice(8)));
@@ -4039,22 +4043,40 @@ async function casesView(presetFilter){
 // ---- Testing status (UAT admins) -------------------------------------------------------
 // Every point raised in UAT, with a one-click retest: the server replays each case's stored
 // reads through the release now running and checks each fixed point against the baseline
-// the admins accepted (handle_uat, tools/uat_replay.js). The nav item shows only for admins.
-let _uatAdmin = null, _uatData = null, _uatFilter = 'all', _uatQ = '';
+// the admins accepted (handle_uat, tools/uat_replay.js). It opens with an access code.
+let _uatData = null, _uatFilter = 'all', _uatQ = '';
 async function _uatCall(type, payload, wait){
   const r = await apiFetch('/agents/loan-renewal/events', {method: 'POST',
     headers: {'content-type': 'application/json'},
-    body: JSON.stringify({type, payload: Object.assign({by: (auth && auth.email) || ''}, payload || {})})});
+    body: JSON.stringify({type, payload: Object.assign({by: (auth && auth.email) || '', code: _uatCode()}, payload || {})})});
   const {runId} = await r.json();
   const run = await runResult(runId, wait || 120000);
   if(run.status === 'failed') throw new Error(((run.error || {}).message) || 'The run failed.');
   if(run.status !== 'completed') throw new Error('Still running - open this page again in a minute.');
   return run.output || {};
 }
-async function uatNavCheck(){
-  try{ const o = await _uatCall('uat.status'); _uatAdmin = !!o.admin; }catch(e){ _uatAdmin = false; }
-  const b = $('nav-testing'); if(b) b.hidden = !_uatAdmin;
+// The access code, kept for this browser tab only (sessionStorage) and checked by the server
+// on every call; closing the tab or 'Lock' forgets it.
+function _uatCode(){ try{ return sessionStorage.getItem('clip.uatCode') || ''; }catch(e){ return ''; } }
+function _uatSetCode(v){ try{ if(v) sessionStorage.setItem('clip.uatCode', v); else sessionStorage.removeItem('clip.uatCode'); }catch(e){} }
+function _uatLockHtml(msg){
+  document.querySelectorAll('.uatacts button').forEach(x => x.disabled = true);
+  return `<div class="listcard uatlock"><form onsubmit="uatUnlock(event)">
+      <div class="uatlockt">Enter the access code to open Testing status</div>
+      <div class="uatlockrow"><input id="uatCodeIn" type="password" autocomplete="off" placeholder="Access code" aria-label="Access code">
+        <button class="pos" type="submit">Open</button></div>
+      ${msg ? `<div class="uatlockerr">${escapeHtml(msg)}</div>` : ''}
+    </form></div>`;
 }
+async function uatUnlock(e){
+  e.preventDefault();
+  const v = (($('uatCodeIn') || {}).value || '').trim();
+  if(!v) return;
+  _uatSetCode(v);
+  const btn = e.target.querySelector('button'); if(btn){ btn.disabled = true; btn.textContent = 'Checking...'; }
+  await testingView();
+}
+function uatLock(){ _uatSetCode(''); _uatData = null; testingView(); }
 // Retest results. A FIXED point passes or fails; a point still open is replayed too and only
 // says whether its case moved since the baseline.
 const UAT_R = {pass: ['Still fixed', 'ok'], pass_case: ['Still fixed', 'ok'], changed: ['Changed', 'bad'],
@@ -4076,13 +4098,17 @@ async function testingView(){
         <button class="quiet" onclick="uatImport()" title="Load the UAT tracker workbook (its Item status sheet)">Import tracker</button>
         <button class="quiet" id="uatBase" onclick="uatBaseline()" title="Record this release's values as the ones later retests compare against">Accept baseline</button>
         <button class="quiet" onclick="uatDownload()" title="The list below, with each point's retest result, as a spreadsheet (CSV)">Download</button>
-        <button class="pos" id="uatRun" onclick="uatRetest()" title="Replay every case's stored reads through this release and check each point - no document is read again">Run retest</button></div></div>
+        <button class="pos" id="uatRun" onclick="uatRetest()" title="Replay every case's stored reads through this release and check each point - no document is read again">Run retest</button>
+        <button class="quiet" id="uatLockBtn" onclick="uatLock()" title="Forget the access code in this tab">Lock</button></div></div>
     <div id="uatBody"><div class="listcard"><div class="listempty">Loading...</div></div></div></div>`;
+  if(!_uatCode()){ $('uatBody').innerHTML = _uatLockHtml(''); setTimeout(() => $('uatCodeIn') && $('uatCodeIn').focus(), 0); return; }
   try{ _uatData = await _uatCall('uat.status'); }
   catch(e){ $('uatBody').innerHTML = `<div class="listcard"><div class="listempty">Could not reach the agent: ${escapeHtml(e.message)}</div></div>`; return; }
   if(!_uatData.admin){
-    $('uatBody').innerHTML = `<div class="listcard"><div class="listempty">Testing status is open to UAT admins only.</div></div>`;
-    document.querySelectorAll('.uatacts button').forEach(x => x.disabled = true);
+    const wrong = _uatData.wrong;
+    _uatSetCode(''); _uatData = null;
+    $('uatBody').innerHTML = _uatLockHtml(wrong ? 'That code is not right.' : 'Testing status is not open on this deployment.');
+    setTimeout(() => $('uatCodeIn') && $('uatCodeIn').focus(), 0);
     return;
   }
   uatRender();

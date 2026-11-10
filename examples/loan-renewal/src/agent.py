@@ -8338,7 +8338,19 @@ def _uat_ws(ctx):
     return str(getattr(store, "_ws", "") or (run.get("workspaceId") if isinstance(run, dict) else "") or "")
 
 
-def _uat_admin(ctx):
+def _uat_code_ok(payload):
+    """The page's access code (CLIP_UAT_CODE), checked on every call - never sent to the page."""
+    import hmac
+    want = os.environ.get("CLIP_UAT_CODE", "")
+    got = str((payload or {}).get("code") or "")
+    return bool(want) and hmac.compare_digest(got.encode(), want.encode())
+
+
+def _uat_admin(ctx, payload=None):
+    # An access code, where one is set, opens the page to whoever holds it (business
+    # testers in their own workspaces included); the allow-list stands only without one.
+    if os.environ.get("CLIP_UAT_CODE"):
+        return _uat_code_ok(payload)
     allowed = {x.strip().lower() for x in os.environ.get("CLIP_UAT_ADMINS", "").split(",") if x.strip()}
     if not allowed:
         return False
@@ -8523,8 +8535,13 @@ def _uat_judge(issue, base_case, now_case):
 
 
 async def handle_uat(ctx, event):
-    if not _uat_admin(ctx):
-        return {"ok": True, "admin": False}
+    if not _uat_admin(ctx, event.payload):
+        need = bool(os.environ.get("CLIP_UAT_CODE"))
+        tried = need and bool((event.payload or {}).get("code"))
+        if tried:
+            import asyncio as _aio
+            await _aio.sleep(1.5)        # a wrong code costs time: guessing stays slow
+        return {"ok": True, "admin": False, "needCode": need, "wrong": tried}
     ident = getattr(ctx, "identity", None)
     # Shown on the page as who imported / accepted / ran; the page sends its signed-in email.
     who = str((ident and (getattr(ident, "email", "") or ident.sub)) or (event.payload or {}).get("by") or _uat_ws(ctx))[:120]

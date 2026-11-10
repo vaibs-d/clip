@@ -23,7 +23,7 @@ def _agent_funcs(*names):
     return ns
 
 
-F = _agent_funcs("_uat_cif", "_uat_cells", "_uat_judge", "_uat_ws", "_uat_admin")
+F = _agent_funcs("_uat_cif", "_uat_cells", "_uat_judge", "_uat_ws", "_uat_admin", "_uat_code_ok")
 
 
 def test_cif_and_cells_from_the_wording():
@@ -69,3 +69,19 @@ def test_admin_by_workspace_or_user():
         assert not F["_uat_admin"](NS(identity=None, store=NS(_ws="ws_admin"), run={}))
     finally:
         os.environ.pop("CLIP_UAT_ADMINS", None)
+
+
+def test_access_code():
+    import os
+    from types import SimpleNamespace as NS
+    ctx = NS(identity=None, store=NS(_ws="ws_anyone"), run={})
+    os.environ["CLIP_UAT_CODE"] = "s3cret-code"
+    os.environ["CLIP_UAT_ADMINS"] = "ws_admin"
+    try:
+        # With a code set, the code opens the page - from any workspace - and nothing else does.
+        assert F["_uat_admin"](ctx, {"code": "s3cret-code"})
+        assert not F["_uat_admin"](ctx, {"code": "wrong"})
+        assert not F["_uat_admin"](ctx, {})
+        assert not F["_uat_admin"](NS(identity=None, store=NS(_ws="ws_admin"), run={}), {})
+    finally:
+        os.environ.pop("CLIP_UAT_CODE", None); os.environ.pop("CLIP_UAT_ADMINS", None)
