@@ -73,9 +73,9 @@ assert.strictEqual(cell('profile!A60'), 'ALPHA TECHNOLOGIES LLC');
 // The branch licence (tagged shared, not declared) does not seat as a co-borrower.
 assert.strictEqual(cell('profile!A61'), null);
 assert.strictEqual(cell('exposure_summary!C53'), 'Borrower: 9; Co-Borrower: 46');
-// Constitution off each licence's printed legal form.
-assert.strictEqual(cell('profile!D59'), 'FZCO');
-assert.strictEqual(cell('profile!D60'), 'LLC');
+// Constitution is a dropdown: left for the reviewer in phase 1 (UAT call 10 Nov).
+assert.strictEqual(cell('profile!D59'), null);
+assert.strictEqual(cell('profile!D60'), null);
 // The co-borrower row reads its own CMR: relation since, industry, sector.
 assert.strictEqual(cell('profile!H60'), '4-Apr-19');
 assert.strictEqual(cell('industry!C67'), 'TRADE - TRADE');
@@ -107,7 +107,7 @@ const namedPack = {
 load({structure: 'joint', borrowerName: 'BETA USED CARS TRADING LLC', coBorrowerNames: 'BETA MOTORS FZCO'}, namedPack);
 assert.strictEqual(cell('ownership!A80'), 'BETA MOTORS FZCO');
 assert.ok(/omar/i.test(String(cell('ownership!A81'))));
-assert.strictEqual(cell('profile!D60'), 'FZCO');
+assert.strictEqual(cell('profile!D60'), null);   // a dropdown: the reviewer's in phase 1
 // Co-borrower carry-overs from ITS row of the prior LA.
 assert.strictEqual(cell('profile!H60'), '27-Nov-23');
 assert.strictEqual(cell('profile!I60'), 'Dec-23');

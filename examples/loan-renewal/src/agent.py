@@ -4991,6 +4991,14 @@ def _commit_doc_types(doc_type, file_name=""):
     if _is_custom_doc_type(doc_type):
         return [doc_type]
     out = _equiv_doc_types(doc_type)
+    # A person's passport, Emirates ID or visa is never a company's licence: through the
+    # id <-> trade_licence alias each one also got a licence read under its holder, and the
+    # classify screen showed the individual guarantor with a trade licence and MOA (UAT
+    # call 10 Nov, Pradeep, 9095276 'AASIM-PP 2035.pdf'; Brightway's visas and EIDs too).
+    if doc_type in ("id", "trade_licence") and _looks_like(
+            file_name, r"(^|[^a-z])(pp|passport|eid|emirates[\s_-]*id|visa|residen(ce|cy))([^a-z]|$)") \
+            and not _looks_like(file_name, r"trade\s*lice?n[cs]e|(^|[^a-z])(tl|moa|aoa)([^a-z]|$)"):
+        out = ["id"]
     # TWC packs often carry Structure Sheet / Limit Application workbook as the
     # spread source too (no standalone spread file). Keep this non-destructive:
     # a file can feed both extractors and merge_extractions keeps provenance.

@@ -78,11 +78,12 @@ assert.ok(!owners.some(n => /party|founder/i.test(String(n))), JSON.stringify(ow
 const co = owners.findIndex(n => /GENERAL TRADING/i.test(String(n)));
 assert.ok(co > 0, JSON.stringify(owners));
 assert.strictEqual(cell('ownership!E' + (77 + co + 1)), 0.7);
-assert.strictEqual(cell('ownership!F78'), 'Yes');
+// Signatory is a dropdown: left for the reviewer in phase 1 (UAT call 10 Nov).
+assert.strictEqual(cell('ownership!F78'), null);
 
 // The past-due lines answer Yes / No / NA; the detail is in the table.
 assert.strictEqual(cell('pre_screening!C240'), 'Yes');
-assert.strictEqual(cell('pre_screening!C241'), 'No');
+assert.strictEqual(cell('pre_screening!C241'), null);   // a dropdown: the reviewer's in phase 1
 // A helpdesk request's later date is not the checklist's.
 assert.ok(/09-Oct-2026$/.test(cell('external_borrowings_heading!D181')), cell('external_borrowings_heading!D181'));
 // Group code: this year's report over last year's NA.
@@ -155,11 +156,13 @@ console.log('uat_repeatable highlights ok');
     'bank_statement#part2': {_file: 'SAS- 12 months.xls', conduct_by_bank: [{bank: 'RAK', inward_returns_count: 2}],
       inward_return_detail: [{instrument_type: 'Cheque', return_date: '31/01/26', cheque_number: '001488', amount_aed: 48222}, {instrument_type: 'Cheque', return_date: '24/03/26', cheque_number: '001515', amount_aed: 86625}, {instrument_type: 'Cheque', return_date: '2026-03-24', cheque_number: '1515', amount_aed: 86625}]},
   });
-  assert.strictEqual(cell('inward_return_detail!A132'), 'Cheque');
+  // Type of return is a dropdown: the reviewer's in phase 1 (UAT call 10 Nov); the row still holds the cheque.
+  assert.strictEqual(cell('inward_return_detail!A132'), null);
+  assert.strictEqual(cell('inward_return_detail!C132'), '001488');
   assert.strictEqual(cell('inward_return_detail!C133'), '001515');
-  assert.ok(!cell('inward_return_detail!A134'));
+  assert.ok(!cell('inward_return_detail!C134'));
   run(`state.extractions.bank_statement.inward_return_detail = []; cvInvalidate();`);
-  assert.strictEqual(cell('inward_return_detail!A132'), 'NIL');
+  assert.strictEqual(cell('inward_return_detail!A132'), null);   // NIL is a pick for the reviewer; the note keeps it
 }
 // The SAS counts none: raw statement lines stay out of the table, and the NIL's note names them.
 {
@@ -169,7 +172,7 @@ console.log('uat_repeatable highlights ok');
     'bank_statement#part1': {_file: 'Standard Account Statement - 12M.xls', months_covered: 12,
       conduct_by_bank: [{bank_name: 'RAK AED', months_covered: 12, inward_returns_count: sas}], inward_return_detail: []}});
   load({borrowerName: 'ALPHA LLC'}, pack(0));
-  assert.strictEqual(cell('inward_return_detail!A132'), 'NIL');
+  assert.strictEqual(cell('inward_return_detail!A132'), null);   // NIL is a pick for the reviewer; the note keeps it
   assert.ok(!cell('inward_return_detail!D132'));
   const note = run(`cellValue(LA_SECTIONS.find(s => s.k === 'inward_return_detail'), {it: LA_SECTIONS.find(s => s.k === 'inward_return_detail').it.find(i => i.a === 'A'), addr: 'A132', row: 132}).note`);
   assert.ok(/000131/.test(note), note);
@@ -334,9 +337,10 @@ assert.ok(!run(`_samePerson('CORVIX UNITED FZCO', 'Corvix LLC')`));
 assert.ok(!run(`_samePerson('ALMADAR GENERAL TRADING LLC', 'AlMakaan Trading DMCC')`));
 load({borrowerName: 'NOVA LLC'}, {'structure#part0': {customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower'},
   'la_prior#part0': {_file: 'LA.xlsx', _pages: 'sheet LA', expat_risk: 'No', overseas_risk: 'Yes', name_lending: 'No'}});
-assert.strictEqual(cell('header!B21'), 'No');
-assert.strictEqual(cell('header!E21'), 'Yes');
-assert.strictEqual(cell('header!H21'), 'No');
+// Expat / Overseas / Name Lending are dropdowns: the reviewer's in phase 1 (UAT call 10 Nov).
+assert.strictEqual(cell('header!B21'), null);
+assert.strictEqual(cell('header!E21'), null);
+assert.strictEqual(cell('header!H21'), null);
 console.log('uat_repeatable party names ok');
 
 // Names read back on themselves, the KYC summary's one line per person, the 6-month PY row, fee rows.
@@ -472,7 +476,9 @@ console.log('uat_repeatable total os ok');
     'bank_exposure#part0': {_file: 'CMR.pdf', direct_debit_returns: [{instrument_type: 'Direct Debit Return', amount_aed: 2300},
                                                                      {instrument_type: 'Direct Debit Return', amount_aed: 900}]}});
   const rows = {};
-  for(const r of [132, 133, 134]) rows[cell('inward_return_detail!D' + r)] = cell('inward_return_detail!A' + r);
+  // Type of return is a dropdown left to the reviewer (phase 1); what CLIP reads for it still sorts DD from cheque.
+  const typ = r => run(`(() => { const s = LA_SECTIONS.find(x => x.k === 'inward_return_detail'); return _machineValue(s, {it: s.it.find(i => i.a === 'A'), addr: 'A${r}', row: ${r}}).v; })()`);
+  for(const r of [132, 133, 134]) rows[cell('inward_return_detail!D' + r)] = typ(r);
   assert.strictEqual(rows[2300], 'Direct Debit Return');
   assert.strictEqual(rows[33600], 'Cheque');
   assert.strictEqual(rows[900], 'Cheque');
