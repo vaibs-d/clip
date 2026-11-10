@@ -1409,10 +1409,13 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 .uatfind{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .uatq{flex:1;min-width:220px;max-width:380px;height:36px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;font:13px Inter,sans-serif;background:var(--surface)}
 .uatchk{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-3);cursor:pointer}
-.uattab{width:100%;border-collapse:collapse;font-size:12.5px}
+.page.uatpage{max-width:1280px}
+.uattab{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+.uattab col.c1{width:118px}.uattab col.c2{width:172px}.uattab col.c4{width:132px}.uattab col.c5{width:210px}
+.uattab td{overflow-wrap:anywhere}
 .uattab th{text-align:left;font-weight:600;font-size:11px;letter-spacing:.02em;text-transform:uppercase;color:var(--ink-4);padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface)}
 .uattab td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:top}.uattab tr.uatbad td{background:var(--red-bg)}
-.uatw{white-space:nowrap}.uatobs{min-width:280px;max-width:560px}.uato{color:var(--ink);font-weight:500}
+.uatw{white-space:normal}.uatobs{min-width:0}.uato{color:var(--ink);font-weight:500}
 .uatrem{font-size:11.5px;color:var(--ink-4);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .uatsub{font-size:11px;color:var(--ink-4);margin-top:3px}.uatdet{font-size:11px;color:var(--ink-2);margin-top:5px;font-family:ui-monospace,Menlo,monospace;line-height:1.5}
 .uatb,.uatst{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:100px;white-space:nowrap}
@@ -4182,7 +4185,7 @@ function uatRender(){
         <select class="sortsel" onchange="_uatTester=this.value;uatRender()"><option value="">All testers</option>${testers.map(t => `<option${t === _uatTester ? ' selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
         <label class="uatchk"><input type="checkbox"${_uatOnlyMoved ? ' checked' : ''} onchange="_uatOnlyMoved=this.checked;uatRender()"> Changes only</label>
         <span class="uatsub">${shown.length} of ${issues.length}${_uatFilter !== 'all' || _uatTester || _uatOnlyMoved || _uatQ ? ` · <a href="#" onclick="_uatFilter='all';_uatTester='';_uatOnlyMoved=false;_uatQ='';uatRender();return false">clear filters</a>` : ''}</span></div>`
-    + `<div class="listcard"><table class="uattab"><thead><tr><th>Raised</th><th>Case</th><th>Point and CLIP remark</th><th>Tracker</th><th>Retest</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="listempty">Nothing matches.</td></tr>'}</tbody></table></div>`;
+    + `<div class="listcard"><table class="uattab"><colgroup><col class="c1"><col class="c2"><col><col class="c4"><col class="c5"></colgroup><thead><tr><th>Raised</th><th>Case</th><th>Point and CLIP remark</th><th>Tracker</th><th>Retest</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="listempty">Nothing matches.</td></tr>'}</tbody></table></div>`;
 }
 function uatDownload(){
   const rows = _uatShown();
