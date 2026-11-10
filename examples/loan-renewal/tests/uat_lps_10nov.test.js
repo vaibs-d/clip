@@ -143,5 +143,7 @@ run(`_dgFull = false; docGridFull()`);
 assert.strictEqual(run(`_dgFull`), true);
 run(`docGridFull(false)`);
 assert.strictEqual(run(`_dgFull`), false);
+// Full screen lifts the grid above the sticky case tabs: the tab's fade-in is off meanwhile.
+assert.ok(/body\.dgfull \.tabpanel\.on\{animation:none\}/.test(html));
 
 console.log('ok uat_lps_10nov: EMI bank, utilisation, ageing, PY 6m, CMR-only summary, call report versions, roster, citations, layout');

@@ -1431,6 +1431,9 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 .fdgact{display:flex;justify-content:flex-end;gap:6px;margin:6px 0}
 .fparties.fdgfull{position:fixed;inset:0;z-index:10000;background:var(--surface);padding:16px 20px;overflow:auto;margin:0}
 .fparties.fdgfull .fdgwrap{max-height:calc(100vh - 150px)}
+/* The tab's fade-in stays applied (fill: both) and makes the tab its own layer, under the
+   sticky case tabs: off while the grid is full screen, or the tabs cover its header. */
+body.dgfull .tabpanel.on{animation:none}
 .fdgbtn{font:inherit;font-size:12px;padding:4px 12px;border:1px solid var(--line,#d0d5dd);border-radius:6px;background:#fff;cursor:pointer}
 .fdgbtn:hover{background:#f3f5f8}
 .fdghist{margin:6px 0 4px;font-size:12px}.fdghist summary{cursor:pointer;font-weight:600;padding:4px 0}
@@ -12224,6 +12227,7 @@ function _docHistoryHtml(){
 var _dgFull = false;
 function docGridFull(on){
   _dgFull = on == null ? !_dgFull : !!on;
+  document.body.classList.toggle('dgfull', _dgFull);
   document.querySelectorAll('.fparties').forEach(el => {
     el.classList.toggle('fdgfull', _dgFull);
     const btn = el.querySelector('.fdgact .fdgbtn');
