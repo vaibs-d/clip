@@ -1401,7 +1401,7 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 .xchkgrp td{background:#eef1f5;font-weight:600;padding:6px 8px;white-space:normal}
 .xfill .xfltxt{white-space:normal;min-width:320px;max-width:560px;line-height:1.35}
 .xchk .xchktxt{white-space:normal;min-width:380px;max-width:640px;line-height:1.35;vertical-align:top}
-.xaddr .xadd{background:transparent;border-color:transparent}
+.xaddr .xadd{background:transparent;border:0;padding:4px 6px}
 .xaddbtn{font:inherit;font-size:11px;color:#0b57d0;background:none;border:1px dashed #9db8e8;border-radius:4px;padding:2px 10px;cursor:pointer}
 .xaddbtn:hover{background:#eef3fd}
 .savetoast svg{width:13px;height:13px;stroke:#7ed4a2;stroke-width:2.5;fill:none;
@@ -11830,9 +11830,35 @@ function _partiesTableHtml(){
 // When each document came in (UAT call 10 Nov, Pradeep: once the classification is trusted,
 // this page is what gets reviewed - with a dated record of what was added later). The date
 // is the upload's own, as the case's file store holds it.
+// The case's own upload times, asked of the file store once a minute at most: the page
+// indexed them only on reopening a case, so a pack classified in this sitting read
+// 'Date not recorded' (live check, release 101).
+let _fileDatesAsk = 0;
+function _fileDates(){
+  if(!flow || !flow.files.length || Date.now() - _fileDatesAsk < 60000) return;
+  const when = (state && state.fileAdded) || {};
+  if(flow.files.every(f => when[f.name])) return;
+  _fileDatesAsk = Date.now();
+  const names = new Set(flow.files.map(f => f.name)), own = String((state && state.cif) || '');
+  apiJson('/files').then(j => {
+    const w = state.fileAdded = state.fileAdded || {};
+    let n = 0;
+    for(const f of (j.files || [])){
+      const fc = String((f.tags || {}).cif || '');
+      if(!names.has(f.name) || !f.createdAt || w[f.name] || (/^\d{4,}$/.test(fc) && fc !== own)) continue;
+      w[f.name] = f.createdAt; n++;
+    }
+    if(n) renderPartyCoverage();
+  }, () => {});
+}
+// The bank's iBPS stamp in the file name - 'AECB(2026_09_25_12_59_44)(...)' - when CLIP has no time.
+function _ibpsStamp(name){
+  const m = String(name || '').match(/\((20\d\d)_(\d\d)_(\d\d)_(\d\d)_(\d\d)_(\d\d)\)/);
+  return m ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}` : '';
+}
 function _docAddedRows(){
   const when = (state && state.fileAdded) || {};
-  return _docGridFiles().map(f => ({f, at: when[f.name] || '', types: [..._docGridTypes(f)]}))
+  return _docGridFiles().map(f => ({f, at: when[f.name] || _ibpsStamp(f.name), types: [..._docGridTypes(f)]}))
     .sort((a, b) => String(b.at).localeCompare(String(a.at)) || String(a.f.name).localeCompare(String(b.f.name)));
 }
 function _docDay(at){
@@ -11845,6 +11871,7 @@ function _docTypeLabel(t){
   return gateLabel(t);
 }
 function _docHistoryHtml(){
+  _fileDates();
   const rows = _docAddedRows();
   if(!rows.length) return '';
   const days = [];
@@ -14228,13 +14255,13 @@ document.addEventListener('pointerdown', e => {
 function _xlOpenPending(){
   if(!_xlPending) return;
   const id = _xlPending; _xlPending = null;
-  const td = document.querySelector(`.xc[data-cid="${CSS.escape(id)}"]`);
+  const td = _xlCellEl(id);
   if(td) laSheetEdit(td, id);
 }
 // Swap one cell back to its rendered state without rebuilding the sheet - the
 // no-change blur path, where a full rebuild only destroys in-flight clicks.
 function _xlRestoreCell(id){
-  const td = document.querySelector(`.xc[data-cid="${CSS.escape(id)}"]`);
+  const td = _xlCellEl(id);
   if(!td) return false;
   const [secKey, addr] = id.split('!');
   const sec = LA_SECTIONS.find(s => s.k === secKey);
@@ -14250,7 +14277,15 @@ function _xlRestoreCell(id){
    Escape cancels. After a save the sheet re-renders; focus returns to the
    cell the keyboard was on so the flow never breaks. */
 let _xlFocus = null;   // cell id to refocus after a re-render
-function _xlCells(){ return Array.from(document.querySelectorAll('#laSheet .xc[data-cid], #cellsBox .xc[data-cid]')); }
+// The sheet is drawn twice - the LA step's (#laSheet) and the Workbook tab's (#cellsBox) -
+// and only one is on screen. Moving and refocusing by the first match landed on the hidden
+// copy, so Tab / Enter in the Workbook tab left the editor where it was (live check, 101).
+const _xlShown = el => !!(el && el.getClientRects().length);
+function _xlCells(){ return Array.from(document.querySelectorAll('#laSheet .xc[data-cid], #cellsBox .xc[data-cid]')).filter(_xlShown); }
+function _xlCellEl(id){
+  const all = Array.from(document.querySelectorAll(`.xc[data-cid="${CSS.escape(id)}"]`));
+  return all.find(_xlShown) || all[0] || null;
+}
 function _xlMove(from, dir){
   const cells = _xlCells();
   const i = cells.indexOf(from);
@@ -14298,6 +14333,12 @@ function _xlFocusCell(td){
   try{ (sel || td).focus({preventScroll: true}); }catch(e){ (sel || td).focus(); }
   td.scrollIntoView({block: 'nearest', inline: 'nearest'});
 }
+// Let go of an open cell editor without saving it: the sheet patch never replaces a
+// cell whose input has focus, so a redraw alone left it open (Escape, a refused date).
+function _xlDropEditor(){
+  const ae = document.activeElement;
+  if(ae && ae.classList && ae.classList.contains('xin')){ ae.onblur = null; ae.blur(); }
+}
 function laSheetKeyInInput(e, id, inp){
   if(e.key === 'Enter' || e.key === 'Tab'){
     e.preventDefault();
@@ -14305,12 +14346,13 @@ function laSheetKeyInInput(e, id, inp){
     laSheetPut(id, inp.value);
   } else if(e.key === 'Escape'){
     e.stopPropagation();
+    _xlDropEditor();
     renderLaSheet(); renderCellLineage();
     _xlRefocus(id, null);
   }
 }
 function _xlRefocus(id, dir){
-  const td = document.querySelector(`.xc[data-cid="${CSS.escape(id)}"]`);
+  const td = _xlCellEl(id);
   if(!td) return;
   if(dir){ _xlFocusCell(td); _xlMove(td, dir); } else _xlFocusCell(td);
 }
@@ -14385,7 +14427,11 @@ async function laSheetPut(id, value){
     const d = _laDateIn(cell, v);
     if(!d.ok){
       ackSave(addr, d.why, true);
-      if(!_xlRestoreCell(id)){ renderLaSheet(); renderCellLineage(); }
+      // Both views redrawn: the editor closes on the cell's old value in the Workbook tab
+      // too - left open, the next entry was typed onto the refused one (live check, 101).
+      _xlDropEditor();
+      renderLaSheet(); renderCellLineage();
+      if(_xlFocus && _xlFocus.id === id){ const f = _xlFocus; _xlFocus = null; _xlRefocus(f.id, null); }
       return;
     }
     v = d.v;
@@ -14407,7 +14453,7 @@ async function laSheetPut(id, value){
   // The report stage is a different screen; re-render it only when it is showing.
   if(_onScreen('repSum')) renderReportStage();
   ackSave(addr, v ? 'Saved' : 'Cleared - machine value restored');
-  const td = document.querySelector(`.xc[data-hint^="${CSS.escape(addr)} - "]`);
+  const td = Array.from(document.querySelectorAll(`.xc[data-hint^="${CSS.escape(addr)} - "]`)).find(_xlShown);
   if(td){ td.classList.add('xsaved'); setTimeout(() => td.classList.remove('xsaved'), 1200); }
   // keyboard flow: return focus to where the user was and carry the move
   if(_xlFocus && _xlFocus.id === id){ const f = _xlFocus; _xlFocus = null; _xlRefocus(f.id, f.dir); }
@@ -14508,7 +14554,7 @@ function _xlTableSection(sec){
         `<th class="xlbl" title="${escAttr(it.l)}">${escapeHtml(it.l)}</th>`).join('')}</tr>`;
   const body = active.map(r => `<tr><th class="xg tnum">${r}</th>`
     + sec.it.map(it => _xlCellHtml(sec, {it, addr: it.a + r, row: r})).join('') + `</tr>`).join('');
-  const add = sec.k === 'financial_highlights' ? '' : `<tr class="xaddr"><th class="xg"></th><td class="xc xadd" colspan="${colArr.length}">`
+  const add = sec.k === 'financial_highlights' ? '' : `<tr class="xaddr"><th class="xg"></th><td class="xadd" colspan="${colArr.length}">`
     + `<button class="xaddbtn" onclick="laAddRow('${escJsAttr(sec.k)}')" title="Add a row under this table; it is written into the downloaded LA under the template's rows">+ Add row</button></td></tr>`;
   return `<table class="xtab">${head}${body}${add}${_xlTotalRow(sec)}</table>`;
 }
@@ -14528,7 +14574,8 @@ function laAddRow(k){
   const sec = LA_SECTIONS.find(s => s.k === k); if(!sec) return;
   flow.addRows = flow.addRows || {};
   flow.addRows[k] = Math.max(..._xlShownRows(sec)) + 1;
-  cvInvalidate(); flowSave(); renderLaSheet();
+  // Both views of the sheet: the LA step's and the Workbook tab's.
+  cvInvalidate(); flowSave(); renderLaSheet(); renderCellLineage();
   ackSave(sec.t, 'Row added');
 }
 function _laSheetHtml(){
@@ -14572,7 +14619,7 @@ function laSheetNav(name){ laSheetTab = name; renderLaSheet(); renderCellLineage
 // so the user can tab, tab, tab'). The same editable cells as the sheet: what is typed
 // here is the sheet's value. An item leaves the list on the next visit once filled.
 let laFillMode = false;
-function laFillToggle(){ laFillMode = !laFillMode; renderLaSheet(); }
+function laFillToggle(){ laFillMode = !laFillMode; renderLaSheet(); renderCellLineage(); }
 function _xlFillList(secs){
   let rows = '', n = 0;
   for(const sec of secs){
