@@ -12,13 +12,13 @@ phases:
       - echo Logging in to Amazon ECR...
       - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
       - REPO_URI=$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO
-      - echo "SOURCE-CHECK $PROJECT/web/index.html:"; wc -c $PROJECT/web/index.html; grep -c inp.onblur = null; inp.blur $PROJECT/web/index.html || true
+      - echo "SOURCE-CHECK $PROJECT/web/index.html:"; wc -c $PROJECT/web/index.html; grep -c inp.onblur $PROJECT/web/index.html || true
   build:
     commands:
       - echo Building image with tag $IMAGE_TAG ...
       - REPO_URI=$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO
       - docker build --no-cache --platform linux/arm64 -f deploy/aws/Dockerfile.project --build-arg PROJECT=$PROJECT -t $REPO_URI:$IMAGE_TAG .
-      - echo "IMAGE-CHECK rb5:"; docker run --rm --entrypoint sh $REPO_URI:$IMAGE_TAG -c "grep -c inp.onblur = null; inp.blur /project/web/index.html" || true
+      - echo "IMAGE-CHECK rb5:"; docker run --rm --entrypoint sh $REPO_URI:$IMAGE_TAG -c "grep -c inp.onblur /project/web/index.html" || true
   post_build:
     commands:
       - REPO_URI=$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO
