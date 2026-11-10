@@ -8313,7 +8313,240 @@ async def main(ctx, event):
         return await handle_cases_delete(ctx, event)
     if event.type == "la.workbook":
         return await la_workbook(event.payload or {})
+    if event.type in ("uat.status", "uat.import", "uat.baseline", "uat.retest"):
+        return await handle_uat(ctx, event)
     return await handle_message(ctx, event)
+
+
+# ---- Testing status: every UAT point, retested on this release -------------------------
+# The bank's UAT tracker, imported as it stands, and a one-click retest that replays each
+# case's STORED reads through the release now running (tools/uat_replay.js - the page's own
+# LA logic under node) and checks that each fixed point still gives the value it gave when
+# the baseline was accepted. Nothing is re-read by a model, so the same release gives the
+# same answer every time. The tracker, the baseline and the results hold customer names
+# and figures, so they live in la_cache, never in the repository or the image. Admins only
+# (CLIP_UAT_ADMINS: comma-separated sign-in emails), because a retest reads every tester's
+# cases, across workspaces.
+_UAT_KEYS = {"issues": "uat:issues", "baseline": "uat:baseline", "last": "uat:last"}
+
+
+def _uat_admin(ctx):
+    allowed = {x.strip().lower() for x in os.environ.get("CLIP_UAT_ADMINS", "").split(",") if x.strip()}
+    ident = getattr(ctx, "identity", None)
+    if not ident or not allowed:
+        return False
+    who = {str(ident.sub or "").lower(), str(getattr(ident, "email", "") or "").lower()}
+    return bool(allowed & who)
+
+
+def _uat_get(name):
+    rows = _exec("SELECT v FROM la_cache WHERE k = %s", (_UAT_KEYS[name],), fetch=True) or []
+    try:
+        return json.loads(rows[0][0]) if rows else None
+    except Exception:
+        return None
+
+
+def _uat_put(name, value):
+    _exec("INSERT INTO la_cache (k, v) VALUES (%s, %s) ON CONFLICT (k) DO UPDATE SET v = excluded.v",
+          (_UAT_KEYS[name], json.dumps(value, default=str)))
+
+
+def _uat_cif(raw):
+    m = re.search(r"\d{6,9}", str(raw or ""))
+    return m.group(0) if m else ""
+
+
+# The LA cells a point names in its own words ("F59 blank", "OD limit in A29"). The point
+# number itself is not read - 'A7', 'B8' are the tester's numbering, not cells.
+_UAT_CELL = re.compile(r"(?<![A-Za-z0-9])([A-L])([1-9]\d{0,2})(?![A-Za-z0-9])")
+
+
+def _uat_cells(issue):
+    text = " ".join(str(issue.get(k) or "") for k in ("obs", "remark"))
+    out = []
+    for col, row in _UAT_CELL.findall(text):
+        a = col + row
+        if 2 <= int(row) <= 360 and a not in out:
+            out.append(a)
+    return out
+
+
+def _uat_read_tracker(blob):
+    """The 'Item status' sheet of the bank's UAT tracker, one dict per point."""
+    wb = _xl_open(blob)
+    if wb is None or "Item status" not in wb.sheetnames:
+        raise ValueError("The file has no 'Item status' sheet - is it the UAT tracker?")
+    ws = wb["Item status"]
+    rows = list(ws.iter_rows(values_only=True))
+    if not rows:
+        raise ValueError("The 'Item status' sheet is empty.")
+    head = [str(h or "").strip().lower() for h in rows[0]]
+
+    def col(*names):
+        for i, h in enumerate(head):
+            if any(h.startswith(n) for n in names):
+                return i
+        return None
+    ix = {"date": col("date"), "by": col("raised"), "cif": col("cif"), "point": col("point"),
+          "obs": col("observation"), "status": col("clip status"), "remark": col("clip remark"),
+          "type": col("type")}
+    if ix["cif"] is None or ix["status"] is None:
+        raise ValueError("The 'Item status' sheet has no CIF or CLIP status column.")
+    issues = []
+    for r in rows[1:]:
+        g = {k: (r[i] if i is not None and i < len(r) else None) for k, i in ix.items()}
+        if not any(v not in (None, "") for v in g.values()):
+            continue
+        g = {k: ("" if v is None else (v.strftime("%d-%b-%Y") if hasattr(v, "strftime") else str(v).strip()))
+             for k, v in g.items()}
+        g["key"] = "|".join([g["date"], g["by"], g["cif"], g["point"], g["obs"][:60]])
+        g["cells"] = _uat_cells(g)
+        issues.append(g)
+    return issues
+
+
+def _uat_case_for(cif):
+    """The newest case of a CIF that holds extractions."""
+    rows = _exec("SELECT c.case_id FROM la_cases c WHERE (c.cif = %s OR c.cif = %s) AND EXISTS "
+                 "(SELECT 1 FROM la_extractions e WHERE e.case_id = c.case_id) ORDER BY c.created_at DESC",
+                 (cif, cif.lstrip("0")), fetch=True) or []
+    return rows[0][0] if rows else None
+
+
+def _uat_intake(cif):
+    if not DB_URL:
+        return {}
+    try:
+        rows = _exec("SELECT data->'kv'->%s FROM rya_memory WHERE scope = 'agent' AND data->'kv' ? %s",
+                     ("case:" + cif, "case:" + cif), fetch=True) or []
+    except Exception:
+        return {}
+    for (v,) in rows:
+        d = v if isinstance(v, dict) else (json.loads(v) if v else {})
+        if isinstance(d, dict) and d.get("intake"):
+            return d["intake"]
+    return {}
+
+
+async def _uat_replay(case_ids):
+    """{caseId: {values} | {error}} for each case, under this release's own LA logic."""
+    import tempfile
+    import asyncio as _aio
+    cases = {}
+    for cid in case_ids:
+        ex = {}
+        for dt, data in (_exec("SELECT doc_type, data FROM la_extractions WHERE case_id = %s", (cid,), fetch=True) or []):
+            try:
+                ex[dt] = json.loads(data) if isinstance(data, str) else data
+            except Exception:
+                pass
+        cif = (_exec("SELECT cif FROM la_cases WHERE case_id = %s", (cid,), fetch=True) or [[""]])[0][0]
+        cases[cid] = {"extractions": ex, "intake": _uat_intake(str(cif))}
+    runner = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "uat_replay.js")
+    with tempfile.TemporaryDirectory() as td:
+        ip, op = os.path.join(td, "in.json"), os.path.join(td, "out.json")
+        with open(ip, "w") as fh:
+            json.dump({"cases": cases}, fh, default=str)
+        proc = await _aio.create_subprocess_exec("node", runner, ip, op, stdout=_aio.subprocess.PIPE,
+                                                 stderr=_aio.subprocess.PIPE)
+        _, err = await _aio.wait_for(proc.communicate(), timeout=1200)
+        if proc.returncode != 0:
+            raise RuntimeError("Replay failed: " + err.decode("utf-8", "replace")[-400:])
+        with open(op) as fh:
+            return json.load(fh).get("cases") or {}
+
+
+async def _uat_suite():
+    """The automated regression suite shipped with this release: one result per test file."""
+    import asyncio as _aio
+    import sys
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    tdir = os.path.join(root, "tests")
+    out = []
+    if not os.path.isdir(tdir):
+        return out
+    for fn in sorted(os.listdir(tdir)):
+        if fn.endswith(".test.js"):
+            cmd = ["node", os.path.join(tdir, fn)]
+        elif fn.startswith("test_") and fn.endswith(".py"):
+            cmd = [sys.executable, "-c", "import importlib.util,sys;p=sys.argv[1];s=importlib.util.spec_from_file_location('t',p);"
+                   "m=importlib.util.module_from_spec(s);s.loader.exec_module(m);"
+                   "[getattr(m,k)() for k in dir(m) if k.startswith('test_') and callable(getattr(m,k))]",
+                   os.path.join(tdir, fn)]
+        else:
+            continue
+        try:
+            proc = await _aio.create_subprocess_exec(*cmd, cwd=root, stdout=_aio.subprocess.PIPE,
+                                                     stderr=_aio.subprocess.PIPE)
+            _, err = await _aio.wait_for(proc.communicate(), timeout=300)
+            ok = proc.returncode == 0
+            last = (err or b"").decode("utf-8", "replace").strip().splitlines()[-1:]
+            msg = "" if ok else (last[0][:200] if last else "failed")
+        except Exception as e:
+            ok, msg = False, str(e)[:200]
+        out.append({"file": fn, "ok": ok, "error": msg})
+    return out
+
+
+def _uat_judge(issue, base_case, now_case):
+    """One point against its baseline: pass, changed, review (case-level), na or nocase."""
+    if str(issue.get("status") or "").strip().lower() != "fixed":
+        return {"r": "na"}
+    if not base_case or not now_case:
+        return {"r": "nocase"}
+    if now_case.get("error"):
+        return {"r": "error", "error": now_case["error"]}
+    was, now = base_case.get("values") or {}, now_case.get("values") or {}
+    cells = issue.get("cells") or []
+    if cells:
+        diffs = [{"cell": a, "was": was.get(a), "now": now.get(a)} for a in cells
+                 if str(was.get(a, "")) != str(now.get(a, ""))]
+        return {"r": "changed" if diffs else "pass", "cells": cells, "diffs": diffs}
+    diffs = [{"cell": a, "was": was.get(a), "now": now.get(a)} for a in sorted(set(was) | set(now))
+             if str(was.get(a, "")) != str(now.get(a, ""))]
+    return {"r": "review" if diffs else "pass_case", "changed": len(diffs), "diffs": diffs[:12]}
+
+
+async def handle_uat(ctx, event):
+    if not _uat_admin(ctx):
+        return {"ok": True, "admin": False}
+    who = str(getattr(ctx.identity, "email", "") or ctx.identity.sub)
+    release = os.environ.get("CLIP_RELEASE", "")
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    p = event.payload or {}
+    if event.type == "uat.import":
+        try:
+            blob = await ctx.files.read(p.get("fileId"))
+            issues = _uat_read_tracker(blob)
+        except Exception as e:
+            return {"ok": False, "error": str(e)[:300]}
+        _uat_put("issues", {"at": now, "by": who, "file": p.get("name") or "", "issues": issues})
+        return {"ok": True, "admin": True, "count": len(issues)}
+    tracker = _uat_get("issues") or {}
+    issues = tracker.get("issues") or []
+    if event.type == "uat.baseline":
+        cifs = sorted({_uat_cif(i.get("cif")) for i in issues} - {""})
+        by_cif = {c: _uat_case_for(c) for c in cifs}
+        vals = await _uat_replay(sorted({v for v in by_cif.values() if v}))
+        _uat_put("baseline", {"at": now, "by": who, "release": release, "byCif": by_cif,
+                              "cases": {k: v for k, v in vals.items() if not v.get("error")}})
+        return {"ok": True, "admin": True, "cases": len(vals)}
+    if event.type == "uat.retest":
+        base = _uat_get("baseline")
+        if not base:
+            return {"ok": False, "admin": True, "error": "No baseline yet - accept one first."}
+        vals = await _uat_replay(sorted({v for v in (base.get("byCif") or {}).values() if v}))
+        results = {}
+        for i in issues:
+            cid = (base.get("byCif") or {}).get(_uat_cif(i.get("cif")))
+            results[i["key"]] = dict(_uat_judge(i, (base.get("cases") or {}).get(cid), vals.get(cid)), case=cid)
+        suite = await _uat_suite()
+        _uat_put("last", {"at": now, "by": who, "release": release, "results": results, "suite": suite})
+    base = _uat_get("baseline") or {}
+    return {"ok": True, "admin": True, "release": release, "tracker": {k: tracker.get(k) for k in ("at", "by", "file")},
+            "issues": issues, "baseline": {k: base.get(k) for k in ("at", "by", "release", "byCif")},
+            "last": _uat_get("last")}
 
 
 async def handle_db_maintenance(ctx, event):

@@ -11,7 +11,9 @@ WORKDIR /app
 # jbig2dec: decodes JBIG2-compressed scanned pages (bank offer letters arrive
 # this way) so pdfscan can hand them to the model instead of counting them
 # unread. Pillow (below) supplies JPEG 2000 via its bundled OpenJPEG.
-RUN apt-get update && apt-get install -y --no-install-recommends jbig2dec libgomp1 libglib2.0-0 \
+# nodejs: the Testing status retest replays stored case data through the page's own LA
+# logic (examples/loan-renewal/tools/uat_replay.js) and runs the shipped test suite.
+RUN apt-get update && apt-get install -y --no-install-recommends jbig2dec libgomp1 libglib2.0-0 nodejs \
     && rm -rf /var/lib/apt/lists/*
 COPY pyproject.toml README.md ./
 COPY src ./src

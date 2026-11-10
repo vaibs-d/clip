@@ -1389,6 +1389,20 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
   opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease)}
 .savetoast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .savetoast.warn svg{stroke:#ff9b8f}
+.uatacts{display:flex;gap:6px;align-items:center}
+.uatmeta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--ink-4);margin:-8px 0 12px}
+.uattiles{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.uattile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);font:500 11.5px Inter,sans-serif;color:var(--ink-3);cursor:pointer;min-width:96px}
+.uattile b{font-size:18px;color:var(--ink)}.uattile.on{border-color:var(--ink-3);box-shadow:var(--sh-xs)}
+.uattile.ok b{color:var(--pos)}.uattile.bad b{color:var(--red)}.uattile.warn b{color:var(--warn)}
+.uatsuite{margin-left:auto;font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px}
+.uatsuite.ok{color:var(--pos);background:var(--pos-bg)}.uatsuite.bad{color:var(--red);background:var(--red-bg)}
+.uatfind{display:flex;align-items:center;gap:10px;margin-bottom:10px}.uatq{flex:1;max-width:420px;height:34px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;font:13px Inter,sans-serif}
+.uattab{width:100%;border-collapse:collapse;font-size:12.5px}.uattab th{text-align:left;font-weight:600;color:var(--ink-4);padding:10px 12px;border-bottom:1px solid var(--line)}
+.uattab td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}.uatw{white-space:nowrap}.uatobs{max-width:520px}
+.uatsub{font-size:11px;color:var(--ink-4);margin-top:2px}.uatdet{font-size:11px;color:var(--ink-3);margin-top:4px;font-family:ui-monospace,Menlo,monospace}
+.uatb{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:100px;white-space:nowrap}
+.uatb.ok{color:var(--pos);background:var(--pos-bg)}.uatb.bad{color:var(--red);background:var(--red-bg)}.uatb.warn{color:var(--warn);background:var(--warn-bg)}.uatb.mute{color:var(--ink-4);background:var(--line)}
 .fdgact{display:flex;justify-content:flex-end;margin:6px 0}
 .fdgbtn{font:inherit;font-size:12px;padding:4px 12px;border:1px solid var(--line,#d0d5dd);border-radius:6px;background:#fff;cursor:pointer}
 .fdgbtn:hover{background:#f3f5f8}
@@ -2124,6 +2138,9 @@ h1,h2,h3,.xt,.sect b{letter-spacing:-.011em}
     <button class="navitem" id="nav-approvals" onclick="location.hash='#/approvals'">
       <svg class="ic" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
       Approvals<span class="cnt zero" id="aprCount">0</span></button>
+    <button class="navitem" id="nav-testing" hidden onclick="location.hash='#/testing'">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 14h9"/></svg>
+      Testing status</button>
     <button class="navitem" id="nav-workflow" hidden onclick="location.hash='#/workflow'">
       <svg class="ic" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.4"/><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="12" r="2.4"/><path d="M6 8.4v7.2M8.3 6.9l7.4 4.2M8.3 17.1l7.4-4.2"/></svg>
       How it works</button>
@@ -3638,12 +3655,15 @@ async function route(){
     location.hash = '#/login'; return loginView();
   }
   if(h === '#/login') return loginView();
+  // Once per sign-in: whether this user is a UAT admin, for the Testing status nav item.
+  if(_uatAdmin === null){ _uatAdmin = false; uatNavCheck(); }
   if(h.startsWith('#/report/')) return reportView(decodeURIComponent(h.slice(9)));
   if(h.startsWith('#/case/')) return caseView(decodeURIComponent(h.slice(7)));
   if(h.startsWith('#/cases/')) return casesView(decodeURIComponent(h.slice(8)));
   // Dashboard, Decision Engine, Policy & Rules, Directory and How it works are
   // retired from the navigation (bank, 23 Oct); their links land on Applications.
   if(h === '#/approvals') return approvalsView();
+  if(h === '#/testing') return testingView();
   return casesView();
 }
 window.addEventListener('hashchange', route);
@@ -3998,6 +4018,128 @@ async function casesView(presetFilter){
 }
 
 /* ================= approvals view ================= */
+// ---- Testing status (UAT admins) -------------------------------------------------------
+// Every point raised in UAT, with a one-click retest: the server replays each case's stored
+// reads through the release now running and checks each fixed point against the baseline
+// the admins accepted (handle_uat, tools/uat_replay.js). The nav item shows only for admins.
+let _uatAdmin = null, _uatData = null, _uatFilter = 'all', _uatQ = '';
+async function _uatCall(type, payload, wait){
+  const r = await apiFetch('/agents/loan-renewal/events', {method: 'POST',
+    headers: {'content-type': 'application/json'}, body: JSON.stringify({type, payload: payload || {}})});
+  const {runId} = await r.json();
+  const run = await runResult(runId, wait || 120000);
+  if(run.status === 'failed') throw new Error(((run.error || {}).message) || 'The run failed.');
+  if(run.status !== 'completed') throw new Error('Still running - open this page again in a minute.');
+  return run.output || {};
+}
+async function uatNavCheck(){
+  try{ const o = await _uatCall('uat.status'); _uatAdmin = !!o.admin; }catch(e){ _uatAdmin = false; }
+  const b = $('nav-testing'); if(b) b.hidden = !_uatAdmin;
+}
+const UAT_R = {pass: ['Still fixed', 'ok'], pass_case: ['Case unchanged', 'ok'], changed: ['Changed', 'bad'],
+  review: ['Case changed - review', 'warn'], error: ['Could not replay', 'bad'], nocase: ['No case data', 'mute'],
+  na: ['Not retested', 'mute']};
+async function testingView(){
+  nav('nav-testing');
+  $('view').innerHTML = `<div class="page"><div class="pagehead">
+      <div><h1>Testing status</h1><div class="sub">Every point raised in UAT and whether it still holds on the release now running.
+        A retest replays each case's stored reads through this release - no document is read again - and checks each fixed point against the accepted baseline.</div></div>
+      <div class="spacer"></div>
+      <div class="uatacts"><button class="quiet" onclick="uatImport()">Import tracker</button>
+        <button class="quiet" onclick="uatBaseline()">Accept as baseline</button>
+        <button class="pos" id="uatRun" onclick="uatRetest()">Run retest</button></div></div>
+    <div id="uatBody"><div class="listcard"><div class="listempty">Loading...</div></div></div></div>`;
+  try{ _uatData = await _uatCall('uat.status'); }
+  catch(e){ $('uatBody').innerHTML = `<div class="listcard"><div class="listempty">Could not reach the agent: ${escapeHtml(e.message)}</div></div>`; return; }
+  if(!_uatData.admin){
+    $('uatBody').innerHTML = `<div class="listcard"><div class="listempty">Testing status is open to UAT admins only.</div></div>`;
+    document.querySelectorAll('.uatacts button').forEach(x => x.disabled = true);
+    return;
+  }
+  uatRender();
+}
+function _uatWhen(at){ if(!at) return ''; const d = new Date(at); return isNaN(d) ? String(at) : _docDay(at) + ' ' + d.toTimeString().slice(0, 5); }
+function _uatVal(v){ return v == null || v === '' ? 'blank' : String(v).length > 40 ? String(v).slice(0, 40) + '...' : String(v); }
+function uatRender(){
+  const d = _uatData || {}, issues = d.issues || [], last = d.last || {}, res = last.results || {};
+  if(!issues.length){
+    $('uatBody').innerHTML = `<div class="listcard"><div class="listempty">No tracker yet. Import the UAT tracker (the workbook with the 'Item status' sheet), accept a baseline, then run the retest.</div></div>`;
+    return;
+  }
+  const rOf = i => (res[i.key] || {}).r || (last.at ? 'na' : '');
+  const n = {}; for(const i of issues){ const r = rOf(i); n[r] = (n[r] || 0) + 1; }
+  const suite = last.suite || [], sOk = suite.filter(s => s.ok).length;
+  const meta = [
+    d.tracker && d.tracker.at ? `Tracker: ${escapeHtml(d.tracker.file || 'imported')} by ${escapeHtml(d.tracker.by || '')}, ${_uatWhen(d.tracker.at)}` : '',
+    d.baseline && d.baseline.at ? `Baseline: ${escapeHtml(d.baseline.release || 'release')} by ${escapeHtml(d.baseline.by || '')}, ${_uatWhen(d.baseline.at)}` : 'No baseline yet - accept one before the first retest',
+    last.at ? `Last retest: ${escapeHtml(last.release || 'release')} by ${escapeHtml(last.by || '')}, ${_uatWhen(last.at)}` : 'Not retested yet'].filter(Boolean);
+  const tile = (k, label, cls) => `<button class="uattile ${cls}${_uatFilter === k ? ' on' : ''}" onclick="_uatFilter='${k}';uatRender()"><b>${n[k] || 0}</b>${label}</button>`;
+  const head = `<div class="uatmeta">${meta.map(m => `<span>${m}</span>`).join('')}</div>`
+    + (last.at ? `<div class="uattiles"><button class="uattile${_uatFilter === 'all' ? ' on' : ''}" onclick="_uatFilter='all';uatRender()"><b>${issues.length}</b>All points</button>`
+      + tile('pass', 'Still fixed', 'ok') + tile('pass_case', 'Case unchanged', 'ok') + tile('changed', 'Changed', 'bad')
+      + tile('review', 'Case changed - review', 'warn') + tile('nocase', 'No case data', 'mute') + tile('na', 'Not retested (not fixed)', 'mute')
+      + `<span class="uatsuite ${suite.length && sOk === suite.length ? 'ok' : 'bad'}" title="${escAttr(suite.filter(s => !s.ok).map(s => s.file + ': ' + s.error).join('\n'))}">Automated checks: ${sOk} of ${suite.length} passing</span></div>` : '');
+  const q = _uatQ.toLowerCase();
+  const shown = issues.filter(i => (_uatFilter === 'all' || rOf(i) === _uatFilter)
+    && (!q || [i.cif, i.by, i.point, i.obs, i.status, i.remark].join(' ').toLowerCase().includes(q)));
+  const badge = i => {
+    const x = res[i.key]; if(!x) return last.at ? '' : '<span class="uatb mute">-</span>';
+    const [t, cls] = UAT_R[x.r] || [x.r, 'mute'];
+    const det = (x.diffs || []).map(f => `${f.cell}: ${_uatVal(f.was)} &rarr; ${_uatVal(f.now)}`).join('<br>');
+    const sub = x.r === 'pass' ? (x.cells || []).join(', ') : x.r === 'review' ? x.changed + ' cell' + (x.changed === 1 ? '' : 's') + ' changed in ' + escapeHtml(x.case || '')
+      : x.r === 'error' ? escapeHtml(x.error || '') : x.r === 'pass_case' ? escapeHtml(x.case || '') : '';
+    return `<span class="uatb ${cls}">${t}</span>${sub ? `<div class="uatsub">${sub}</div>` : ''}${det ? `<div class="uatdet">${det}</div>` : ''}`;
+  };
+  const rows = shown.map(i => `<tr><td class="uatw">${escapeHtml(i.date)}<div class="uatsub">${escapeHtml(i.by)}</div></td>
+      <td>${escapeHtml(i.cif)}<div class="uatsub">${escapeHtml(i.point)}</div></td>
+      <td class="uatobs">${escapeHtml(i.obs)}<div class="uatsub">${escapeHtml(i.remark).slice(0, 220)}</div></td>
+      <td class="uatw">${escapeHtml(i.status)}</td><td class="uatres">${badge(i)}</td></tr>`).join('');
+  $('uatBody').innerHTML = head + `<div class="uatfind"><input class="uatq" placeholder="Search CIF, tester, point or wording..." value="${escAttr(_uatQ)}"
+      oninput="_uatQ=this.value;clearTimeout(window._uatT);window._uatT=setTimeout(()=>{uatRender();const i=document.querySelector('.uatq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250)">
+      <span class="uatsub">${shown.length} of ${issues.length}</span></div>`
+    + `<div class="listcard"><table class="uattab"><thead><tr><th>Raised</th><th>Case / point</th><th>Observation and CLIP remark</th><th>Tracker status</th><th>Retest</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="listempty">Nothing matches.</td></tr>'}</tbody></table></div>`;
+}
+async function _uatBusy(btn, label, work){
+  const b = typeof btn === 'string' ? $(btn) : btn, was = b ? b.textContent : '';
+  if(b){ b.disabled = true; b.textContent = label; }
+  try{ await work(); }catch(e){ ackSave('', e.message, true); }
+  finally{ if(b){ b.disabled = false; b.textContent = was; } }
+}
+function uatImport(){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx';
+  inp.onchange = () => _uatBusy(null, '', async () => {
+    const f = inp.files && inp.files[0]; if(!f) return;
+    const buf = await f.arrayBuffer();
+    const out = await apiJsonReq(`/files?name=${encodeURIComponent(f.name)}&tag.cif=uat-tracker&event=false`,
+      {method: 'POST', headers: {'content-type': f.type || 'application/octet-stream'}, body: buf});
+    const id = (out.file || {}).id || out.id;
+    const o = await _uatCall('uat.import', {fileId: id, name: f.name});
+    if(!o.ok) throw new Error(o.error || 'Import failed.');
+    ackSave('', `Imported ${o.count} points`);
+    _uatData = await _uatCall('uat.status'); uatRender();
+  });
+  inp.click();
+}
+async function uatBaseline(){
+  const ok = await confirmAction({title: 'Accept this release as the baseline?',
+    body: 'Each case\'s values on the release now running become what later retests compare against. Do this after the fixes on this release have been checked.',
+    confirmLabel: 'Accept as baseline'});
+  if(!ok) return;
+  await _uatBusy(document.querySelector('.uatacts .quiet:nth-child(2)'), 'Recording...', async () => {
+    const o = await _uatCall('uat.baseline', {}, 1200000);
+    if(!o.ok) throw new Error(o.error || 'Could not record the baseline.');
+    ackSave('', `Baseline recorded for ${o.cases} cases`);
+    _uatData = await _uatCall('uat.status'); uatRender();
+  });
+}
+async function uatRetest(){
+  await _uatBusy('uatRun', 'Retesting...', async () => {
+    const o = await _uatCall('uat.retest', {}, 1800000);
+    if(!o.ok) throw new Error(o.error || 'The retest failed.');
+    _uatData = o; uatRender();
+    ackSave('', 'Retest complete');
+  });
+}
 async function approvalsView(){
   nav('nav-approvals');
   $('view').innerHTML = `<div class="page"><div class="pagehead">
