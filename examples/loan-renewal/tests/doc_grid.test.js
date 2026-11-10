@@ -60,10 +60,12 @@ assert.strictEqual(cellOf(m, 'aecb', 'coborrower').state, 'miss');           // 
 assert.strictEqual(cellOf(m, 'photographs', 'coborrower').state, '');        // blank, not required: no colour
 assert.strictEqual(cellOf(m, 'networth', 'guarantor').state, 'have');
 assert.strictEqual(cellOf(m, 'aecb', 'guarantor').state, 'miss');
-// Personal IDs share the Trade Licence row, as in the bank's example.
+// A person's passport / visa / EID has its own row: on the licence row the guarantor read
+// as holding a trade licence and MOA (UAT call 10 Nov, Pradeep).
 assert.strictEqual(cellOf(m, 'trade_licence', 'borrower').state, 'have');
 assert.strictEqual(cellOf(m, 'trade_licence', 'coborrower').state, 'miss');
-assert.strictEqual(cellOf(m, 'trade_licence', 'guarantor').state, 'have');
+assert.strictEqual(cellOf(m, 'trade_licence', 'guarantor').state, '');
+assert.strictEqual(cellOf(m, 'personal_id', 'guarantor').state, 'have');
 assert.ok(!m.groups.flatMap(g => g.rows).some(r => r.key === 'id'));
 // A co-borrower's financials sit on the one Financials row, in its own column.
 assert.strictEqual(cellOf(m, 'financials', 'coborrower').state, 'have');
@@ -81,8 +83,8 @@ assert.ok(/Document availability by party/.test(h) && /class="have"/.test(h) && 
 f.files.push(file('x.pdf', 'aecb', 'related', '<img src=x>'));
 assert.ok(T._partiesTableHtml().indexOf('<img') < 0);
 f.files.pop();
-// The bank's template, row for row and in its order.
-const TEMPLATE = {'Entity / Legal': ['Trade Licence / MOA', 'MOL & MOL Status', 'WPS Report (Salary Proofs & Payments)', 'Ejari / Tenancy Contract', 'Photographs of Premises', 'Call Report / Site Visit Report', 'Key Fact Statement (KFS)', 'Account Opening Application (Barcode)', 'Customer Consent Form', 'FTS Statement'],
+// The bank's template, row for row and in its order, plus the personal ID row under the licence.
+const TEMPLATE = {'Entity / Legal': ['Trade Licence / MOA', 'Passport / Visa / Emirates ID', 'MOL & MOL Status', 'WPS Report (Salary Proofs & Payments)', 'Ejari / Tenancy Contract', 'Photographs of Premises', 'Call Report / Site Visit Report', 'Key Fact Statement (KFS)', 'Account Opening Application (Barcode)', 'Customer Consent Form', 'FTS Statement'],
   'Financial': ['Financial Spread / CLR', 'CLR - Credit Rating', 'Audited Financial Statements', 'Bank Statements / Perfios Analysis', 'Corporate Tax Returns', 'VAT Returns', 'VAT Registration Certificate', 'Invoices', 'Receivables Ageing', 'Inventory Ageing', 'Insurance'],
   'Checks & Reports': ['Dedupe / System Checks', 'AECB Consent Form', 'AECB Credit Report', 'RB5 Checklist', 'RB5 Report', 'ALOC Clearance', 'BBG Customer Monitoring Report (CMR)', 'RAKBANK Exposure Reports'],
   'Individual / Structure': ['Personal Net Worth Statement', 'Proposed Structure and Security Sheet']};

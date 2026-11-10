@@ -1388,6 +1388,22 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
   background:var(--ink);color:#fff;font-size:12px;font-weight:500;box-shadow:var(--sh-md);
   opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease)}
 .savetoast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.savetoast.warn svg{stroke:#ff9b8f}
+.fdgact{display:flex;justify-content:flex-end;margin:6px 0}
+.fdgbtn{font:inherit;font-size:12px;padding:4px 12px;border:1px solid var(--line,#d0d5dd);border-radius:6px;background:#fff;cursor:pointer}
+.fdgbtn:hover{background:#f3f5f8}
+.fdghist{margin:6px 0 4px;font-size:12px}.fdghist summary{cursor:pointer;font-weight:600;padding:4px 0}
+.fdghd{font-weight:600;margin:8px 0 2px;color:var(--ink-2,#3c4043)}.fdghd span{font-weight:400;color:#80868b;margin-left:4px}
+.fdghist-t{border-collapse:collapse;width:100%}.fdghist-t td{padding:3px 8px;border-top:1px solid #eef0f3;vertical-align:top}
+.fdghist-t td:first-child{word-break:break-all;width:46%}
+.xchkintro{font-size:12px;line-height:1.45;color:var(--ink-2,#3c4043);max-width:1040px;margin:4px 0 10px}
+.xchkintro p{margin:0 0 6px}.xchkt{font-weight:600;font-size:13px;margin-bottom:6px}.xchknote{font-style:italic}
+.xchkgrp td{background:#eef1f5;font-weight:600;padding:6px 8px;white-space:normal}
+.xfill .xfltxt{white-space:normal;min-width:320px;max-width:560px;line-height:1.35}
+.xchk .xchktxt{white-space:normal;min-width:380px;max-width:640px;line-height:1.35;vertical-align:top}
+.xaddr .xadd{background:transparent;border-color:transparent}
+.xaddbtn{font:inherit;font-size:11px;color:#0b57d0;background:none;border:1px dashed #9db8e8;border-radius:4px;padding:2px 10px;cursor:pointer}
+.xaddbtn:hover{background:#eef3fd}
 .savetoast svg{width:13px;height:13px;stroke:#7ed4a2;stroke-width:2.5;fill:none;
   stroke-linecap:round;stroke-linejoin:round}
 .savetoast .stk{font-family:ui-monospace,Menlo,monospace;font-size:11px;opacity:.65;font-weight:400}
@@ -2433,6 +2449,7 @@ async function ensureCaseFilesIndexed(){
         if(state.filesByName[f.name]) continue;                // keep the case's own id
       }
       if(f.name && f.id) state.filesByName[f.name] = f.id;
+      if(f.name && f.createdAt) (state.fileAdded = state.fileAdded || {})[f.name] = f.createdAt;
       if(tg.docType && f.id && !state.fileIds[tg.docType]) state.fileIds[tg.docType] = f.id;
       if(tg.docType) _addDocFile(tg.docType, f.name || tg.docType, f.size || null, f.id || null);
     }
@@ -2721,6 +2738,7 @@ async function reportView(caseId){
     for(const f of files){
       const tg = f.tags || {};
       if(tg.cif === cif){ state.filesByName[f.name] = f.id; if(tg.docType) state.fileIds[tg.docType] = f.id; }
+      if(f.name && f.createdAt && (tg.cif === cif || state.filesByName[f.name] === f.id)) (state.fileAdded = state.fileAdded || {})[f.name] = f.createdAt;
     }
     // Staged uploads carry a "stg..." tag, not the CIF: index them from the
     // case's own received list so every citation can open its file.
@@ -10104,7 +10122,7 @@ function flowSave(){
     localStorage.setItem(_flowKey(), JSON.stringify({
       ts: Date.now(),
       step: flow.step, product: flow.product, intake: flow.intake,
-      quiz: flow.quiz || null, declaredCif: flow.declaredCif || null,
+      quiz: flow.quiz || null, declaredCif: flow.declaredCif || null, addRows: flow.addRows || null,
       declaredName: flow.declaredName || null, laRef: flow.laRef || null,
       // What the classified pack said the case is. Lost on reload before, so
       // a case declared by LA reference alone opened under a minted CIF.
@@ -10145,6 +10163,7 @@ function flowRestore(){
     flow.intake = Object.assign(flow.intake, s.intake || {});
     if(s.quiz) flow.quiz = Object.assign(flow.quiz || {}, s.quiz);
     if(s.declaredCif) flow.declaredCif = s.declaredCif;
+    if(s.addRows) flow.addRows = s.addRows;
     if(s.detectedCif) flow.detectedCif = s.detectedCif;
     if(s.detectedName) flow.detectedName = s.detectedName;
     if(s.laRef){ flow.laRef = s.laRef; const _lr = $('fLaRefIn'); if(_lr && !_lr.value) _lr.value = s.laRef; }
@@ -11604,7 +11623,7 @@ function _fileRow(f, rows){
 // colour when a blank is not required. A co-borrower's financials sit on the one
 // Financials row under that co-borrower's own column.
 const DOC_GRID_GROUPS = [
-  ['Entity / Legal', [['trade_licence', 'Trade Licence / MOA'], ['mol', 'MOL & MOL Status'], ['wps', 'WPS Report (Salary Proofs & Payments)'],
+  ['Entity / Legal', [['trade_licence', 'Trade Licence / MOA'], ['personal_id', 'Passport / Visa / Emirates ID'], ['mol', 'MOL & MOL Status'], ['wps', 'WPS Report (Salary Proofs & Payments)'],
     ['tenancy_contract', 'Ejari / Tenancy Contract'], ['photographs', 'Photographs of Premises'], ['call_report', 'Call Report / Site Visit Report'],
     ['kfs', 'Key Fact Statement (KFS)'], ['account_opening', 'Account Opening Application (Barcode)'],
     ['customer_consent', 'Customer Consent Form'], ['fts_statement', 'FTS Statement']]],
@@ -11631,6 +11650,12 @@ function _docGridTypes(f){
     else if(/consent/.test(custom)) types.add('customer_consent');
     else if(/(^|_)fts(_|$)/.test(custom)) types.add('fts_statement');
     else types.add(DOC_GRID_ALIAS[t] || t);
+  }
+  // A person's passport, visa or Emirates ID is not a company's licence: on the licence row
+  // the guarantor read as holding a trade licence and MOA (UAT call 10 Nov, Pradeep).
+  const lic = /trade\s*lice?n[cs]e|(^|[^a-z])(tl|moa|aoa)([^a-z]|$)/i.test(f.name || '');
+  if(!lic && (f.key === 'id' || /(^|[^a-z])(pp|passport|eid|emirates[\s_-]*id|visa|residen(ce|cy))([^a-z]|$)/i.test(f.name || ''))){
+    types.delete('trade_licence'); types.add('personal_id');
   }
   const cat = _docCategory(f.name);
   if(/^fts[_ ]*statement/i.test(cat)) types.add('fts_statement');
@@ -11798,7 +11823,59 @@ function _partiesTableHtml(){
   return `<div class="fparties"><div class="fcph">Document availability by party`
     + (m.missing ? ` <span style="color:var(--red)">(${m.missing} required document${m.missing === 1 ? '' : 's'} missing)</span>` : '')
     + `</div><div class="fdgkey"><span><i class="have"></i>Available</span><span><i class="miss"></i>Required, missing</span><span><i></i>Blank: not required</span></div>
-    <div class="fdgwrap"><table class="fdg"><thead><tr><th class="fdgdoc" scope="col">Parties &rarr;<br>Documents available &darr;</th>${head}<th scope="col" class="fdgc"><span class="fdgn">No. of parties with document</span></th></tr></thead><tbody>${body}</tbody></table></div></div>`;
+    <div class="fdgwrap"><table class="fdg"><thead><tr><th class="fdgdoc" scope="col">Parties &rarr;<br>Documents available &darr;</th>${head}<th scope="col" class="fdgc"><span class="fdgn">No. of parties with document</span></th></tr></thead><tbody>${body}</tbody></table></div>`
+    + `<div class="fdgact"><button class="fdgbtn" onclick="docGridDownload()" title="The grid above and every document with the date it was added, as one spreadsheet (CSV)">Download</button></div>`
+    + _docHistoryHtml() + `</div>`;
+}
+// When each document came in (UAT call 10 Nov, Pradeep: once the classification is trusted,
+// this page is what gets reviewed - with a dated record of what was added later). The date
+// is the upload's own, as the case's file store holds it.
+function _docAddedRows(){
+  const when = (state && state.fileAdded) || {};
+  return _docGridFiles().map(f => ({f, at: when[f.name] || '', types: [..._docGridTypes(f)]}))
+    .sort((a, b) => String(b.at).localeCompare(String(a.at)) || String(a.f.name).localeCompare(String(b.f.name)));
+}
+function _docDay(at){
+  if(!at) return 'Date not recorded';
+  const d = new Date(at);
+  return isNaN(d) ? String(at).slice(0, 10) : d.getDate() + '-' + MONTHS_TITLE[d.getMonth()] + '-' + String(d.getFullYear()).slice(2);
+}
+function _docTypeLabel(t){
+  for(const g of DOC_GRID_GROUPS) for(const r of g[1]) if(r[0] === t) return r[1];
+  return gateLabel(t);
+}
+function _docHistoryHtml(){
+  const rows = _docAddedRows();
+  if(!rows.length) return '';
+  const days = [];
+  for(const r of rows){ const d = _docDay(r.at); let g = days.find(x => x.d === d); if(!g) days.push(g = {d, rows: []}); g.rows.push(r); }
+  const who = f => { const fp = FLOW_PARTIES.find(p => p.k === f.party); return (fp ? fp.t : (f.party || '')) + (f.subject ? ' - ' + f.subject : ''); };
+  return `<details class="fdghist"><summary>Upload history - ${rows.length} document${rows.length === 1 ? '' : 's'} over ${days.length} day${days.length === 1 ? '' : 's'}</summary>`
+    + days.map((g, i) => { const dated = days.filter(x => x.rows[0].at), j = dated.indexOf(g);
+        const tag = dated.length > 1 && j === 0 ? ' (latest)' : dated.length > 1 && j === dated.length - 1 ? ' (first upload)' : '';
+        return `<div class="fdghd">${escapeHtml(g.d)}${tag} <span>${g.rows.length}</span></div>`
+      + `<table class="fdghist-t">${g.rows.map(r => `<tr><td>${escapeHtml(r.f.name)}</td><td>${escapeHtml(r.types.map(_docTypeLabel).join(', '))}</td><td>${escapeHtml(who(r.f))}</td></tr>`).join('')}</table>`; }).join('')
+    + `</details>`;
+}
+function docGridDownload(){
+  if(!flow) return;
+  const m = _docGridModel();
+  const q = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const line = a => a.map(q).join(',');
+  const out = [line(['Document availability by party', (typeof caseName === 'function' && caseName()) || '', 'CIF ' + ((state && state.cif) || ''), 'as at ' + _docDay(new Date().toISOString())]), ''];
+  out.push(line(['Document'].concat(m.cols.map(c => c.role + (c.name ? ' - ' + c.name : '')), ['No. of parties with document'])));
+  const word = {have: 'Available', miss: 'Required, missing', case: 'In case - check'};
+  for(const g of m.groups){
+    out.push(line([g.title]));
+    for(const r of g.rows) out.push(line([r.label].concat(r.cells.map(c => word[c.state] || ''), [r.count])));
+  }
+  out.push(line(['Total documents available'].concat(m.totals, [m.total])), '', line(['Added on', 'File', 'Document type', 'Party']));
+  for(const r of _docAddedRows()) out.push(line([_docDay(r.at), r.f.name, r.types.map(_docTypeLabel).join('; '), (FLOW_PARTIES.find(p => p.k === r.f.party) || {}).t || r.f.party || '']));
+  const url = URL.createObjectURL(new Blob(['\ufeff' + out.join('\r\n')], {type: 'text/csv'}));
+  const a = document.createElement('a');
+  a.href = url; a.download = 'Documents - ' + ((state && state.caseId) || 'case') + ' - ' + _docDay(new Date().toISOString()) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 // Content-based classification. Each file is stored WITHOUT firing the upload
 // workflow first (uploadForClassify), so a wrong guess never attaches anything
@@ -12370,7 +12447,26 @@ function _fhBlocks(){
   return rows;
 }
 let _secR1Busy = false;
-function _secR1(sec){
+// Rows the reviewer adds under a table's own (UAT call 10 Nov, Pradeep: a new deviation
+// is a new row typed in CLIP, so it flows back - not one added in the downloaded file).
+// The workbook writer inserts them under the template's rows, like any overflow.
+// The last row the reviewer opened with 'Add row' (UAT call 10 Nov, Pradeep: a new
+// deviation is a new row typed in CLIP, so it flows back - not one added in the download).
+// Rows typed into below the template's own count on any browser: the edits are saved
+// with the case, the click only in this browser. The workbook writer inserts rows past
+// the template's last one under it, like any overflow.
+function _rowsTo(k){
+  if(typeof flow === 'undefined' || !flow) return 0;
+  let n = (flow.addRows && +flow.addRows[k]) || 0;
+  if(flow.edits) for(const id in flow.edits){
+    if(id.indexOf(k + '!') !== 0) continue;
+    const r = +((id.split('!')[1] || '').replace(/^[A-Z]+/, ''));
+    if(r > n) n = r;
+  }
+  return n;
+}
+function _secR1(sec){ return Math.max(_secR1Base(sec), _rowsTo(sec.k)); }
+function _secR1Base(sec){
   if(sec.k === 'financial_highlights'){
     if(_secR1Busy || typeof state === 'undefined' || !state) return sec.r1;
     _secR1Busy = true;
@@ -14263,12 +14359,37 @@ document.addEventListener('keydown', e => {
     if(q){ e.preventDefault(); q.focus(); q.select(); }
   }
 });
+// A typed date in the bank's form: D-MMM-YY, or the month alone (May'21) where the
+// template asks for one (Effective LOB since). NA stands for a date that does not apply.
+// A cell that holds a sentence around its date (Receivables as at) is not checked.
+function _laDateIn(cell, v){
+  const s = String(v).trim();
+  if(/^(na|n\/a)$/i.test(s)) return {ok: true, v: 'NA'};
+  if(/[a-z]{4,}.*\d|as\s+at/i.test(s) && !/^\d{1,2}[\s-]+[a-z]+[\s-]+\d{2,4}$/i.test(s)) return {ok: true, v: s};
+  const f = String(_xf(s, 'excel_date', null, {}) || '');
+  const m = f.match(/^(\d{1,2})-([A-Z][a-z]{2})-(\d{2})$/);
+  const mo = m ? MONTHS_TITLE.indexOf(m[2]) : -1;
+  if(!m || mo < 0 || new Date(Date.UTC(2000 + (+m[3]), mo, +m[1])).getUTCDate() !== +m[1])
+    return {ok: false, why: 'Not a date - type it as DD-MMM-YY, e.g. 10-Nov-26'};
+  if(/^L(6[6-9]|70)$/.test(cell.addr)) return {ok: true, v: m[2] + "'" + m[3]};
+  return {ok: true, v: f};
+}
 async function laSheetPut(id, value){
   const [secKey, addr] = id.split('!');
   const sec = LA_SECTIONS.find(s => s.k === secKey);
   const cell = secCells(sec).find(c => c.addr === addr);
   const cur = cellValue(sec, cell);
-  const v = String(value || '').trim();
+  let v = String(value || '').trim();
+  // A date is typed as a date (UAT call 10 Nov, Pradeep: 'here I can type anything').
+  if(v && cell.it.ty === 'date'){
+    const d = _laDateIn(cell, v);
+    if(!d.ok){
+      ackSave(addr, d.why, true);
+      if(!_xlRestoreCell(id)){ renderLaSheet(); renderCellLineage(); }
+      return;
+    }
+    v = d.v;
+  }
   if(v === String(cur.v == null ? '' : cur.v)){
     // Nothing changed: restore just this cell. A full rebuild here destroyed
     // whatever the user was clicking next and swallowed the click.
@@ -14296,19 +14417,21 @@ async function laSheetPut(id, value){
 // The save toast: fixed element reused across saves, shown ~1.6s. An edit that
 // commits without any acknowledgement reads as an edit that might not have.
 let _saveToast = null, _saveToastT = 0;
-function ackSave(addr, msg){
+function ackSave(addr, msg, warn){
   if(!_saveToast){
     _saveToast = document.createElement('div');
     _saveToast.className = 'savetoast';
     document.body.appendChild(_saveToast);
   }
-  _saveToast.innerHTML = `<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>`
+  _saveToast.classList.toggle('warn', !!warn);
+  _saveToast.innerHTML = (warn ? `<svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/></svg>` : `<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>`)
     + `${escapeHtml(msg || 'Saved')}<span class="stk">${escapeHtml(addr || '')}</span>`;
   _saveToast.classList.add('on');
   clearTimeout(_saveToastT);
   _saveToastT = setTimeout(() => _saveToast.classList.remove('on'), 1600);
 }
 function _xlFormSection(sec){
+  if(_CHECKLIST_SECS.has(sec.k) && CHECKLIST_TEXT[sec.k]) return _xlChecklistSection(sec);
   // group the declared cells by template row and lay them on the section's real columns
   const cells = secCells(sec);
   const rows = {};
@@ -14332,6 +14455,31 @@ function _xlFormSection(sec){
   return `<table class="xtab${serial ? ' xtabchk' : ''}">${head}${body}</table>`;
 }
 const _CHECKLIST_SECS = new Set(['sicr_checklist', 'utp_checklist']);
+// The checklists as the template lays them out (UAT call 10 Nov, Pradeep: 'what SICR is,
+// what the criteria are, let it be in the platform' - so a new RM reads the bank's own
+// guidance, its two indicator groups and its numbering). Text read off la-template.xlsx.
+const CHECKLIST_TEXT = {"sicr_checklist": {"title": "Significant Increase in Credit Risk (SICR) \u2013 Checklist for Wholesale Obligors", "intro": ["Significant Increase in Credit Risk \u201cSICR\u201d is defined as material deterioration in credit worthiness of a Credit Facility since its initial recognition. Identification of SICR must incorporate (but is not limited to) the below indicators as defined in the CBUAE Credit Risk Management Standards. It should be based on all available, reasonable and supportable information including forward looking information. It may not be possible to identify a single event rather the combined effect of several events can cause SICR.", "The indicators employed for the identification of SICR must be regarded as Early Warning indicators to the obligor\u2019s unlikeliness to pay. Obligors exhibiting SICR will move to Stage 2 and credit rating will be adjusted as per policy.", "Identification of SICR can be at the level of each financial asset or at the portfolio level. If SICR criteria is applied at the level of group of financial assets, the assets within that group must have similar credit risk drivers. Criteria can be applied at different levels of granularity e.g Credit facility level, Obligor level and /or Group level.", "Exceptions: Where it has been determined that no SICR has occurred despite being triggered by the indicators, such evidence must be evaluated and agreed upon by the CCO and CRO before being approved by the Management Credit Committee or Management Credit Provisions Committee where relevant. Please fill in comments below for such cases."], "note": "Please fill comments only if Criteria met is filled as Yes", "cols": ["No", "SICR Criteria", "Criteria Met (Y/N)", "Comments if Yes"], "groups": {"11": "Deferral indicator", "15": "Other Indicators for Wholesale Banking"}, "rows": {"11": ["1", "Any individual credit facility, subject to 3 or more deferrals of instalments due in a rolling 24-month period"], "12": ["2", "Obligor has 3 or more deferrals of consecutive instalments, then the days-past-due counter commences from the original due date of the first deferred instalment."], "13": ["3", "Days Past Due: Credit facilities with repayments more than 30 days past due must be identified as deteriorating assets"], "15": ["4", "Deterioration of financial performance, including but not limited to, actual or expected decline in revenues or margins, increase in operating risks, deficiencies in working capital, breaching/deterioration of quantitative Credit facility covenants and/or rising liquidity risks."], "16": ["5", "Deterioration in the value, quality or income-producing ability of the obligor's assets, increase in balance sheet leverage and/or negative equity. Deterioration in the ability of the obligor to utilize its assets, for instance caused by the loss or damage of these assets."], "17": ["6", "Deterioration in the competitive position of the obligor. Disruption in the position of the obligor vis-a-vis its clients and/or suppliers. Disruption in the business and/or economic conditions, in particular, bankruptcy of a counterparty, economic difficulty in the sector in which the obligor operates, particularly when taking into account the obligor's position in that sector."], "18": ["7", "Ineffective governance, sudden management changes, sudden change in the scope of business or organizational structure (such as the discontinuance of a segment of the business) that can result in a significant change in the obligor\u2019s ability to meet its obligations"], "19": ["8", "Downgrade of the credit facility in publically available information from external parties, such as rating agencies and/or a credit bureau."], "20": ["9", "Unavailable/inadequate financial information and/or financial statements"], "21": ["10", "Qualified report by external auditors"], "22": ["11", "Significant contingent liabilities"], "23": ["12", "Pending litigation resulting in a detrimental impact"], "24": ["13", "Loss of key staff critical to the organization"], "25": ["14", "Increase in operational risk and higher occurrence of fraudulent activities which are material to impact repayment of facilities"], "26": ["15", "Continued delay and non-cooperation by the obligor in providing key relevant documentation"], "27": ["16", "Any other evidence that full repayment of interest and principal without realization of collateral is unlikely"], "28": ["17", "Where the majority owning parent is showing stress such as SICR or worse, then there is a risk of diversion of funds from the obligor, who should also be considered as subject to SICR."], "29": ["18", "Economic Environment: Analyze and document the relation between macroeconomic conditions and obligors\u2019 credit risk drivers for the purpose of SICR assessment. Include implications of a material geopolitical, environmental and operating risks"]}}, "utp_checklist": {"title": "Unlikeliness to Pay (UTP) - Checklist", "intro": ["Indicators of unlikeliness to pay may include, but are not limited to, the indicators listed below.", "The classification of UTP is not automatic, must be based on holistic evaluation of creditworthiness (current and forward looking) backed by factual evidence, prior to forming an overall conclusion on the unlikeliness to pay. If an account exhibits signs of UTP it will be considered as event of default and classified as Stage 3 and credit rating will be adjusted as per policy.", "For not considering as UTP, any applicable criteria below should be justified by the business unit and approved by the appropriate holder of Delegated Approval Authority."], "note": "", "cols": ["No", "General Indicators", "Criteria Met (Y/N)", "Comments"], "groups": {"8": "General Indicators", "21": "Additional Criteria for Wholesale Obligors. A material decline in creditworthiness evidenced by the below, unless justified by BU and approved by DLA holder."}, "rows": {"8": ["a", "The LFI makes an account-specific provision due to a significant decline in credit worthiness of the Obligor, subsequent to the origination of the Credit Facility."], "9": ["b", "The Interest and/or fee relating to the Credit Facility is Past Due more than 90 days."], "10": ["c", "The bank sells part of a Credit Facility at an economic loss exceeding 30% of the amount which is the greater of the current outstanding balance and the net present value of the Credit Facility."], "11": ["d", "The bank has filed for the Obligor\u2019s bankruptcy or a similar order with respect to the Obligor\u2019s obligation to the bank. Alternatively, the Obligor has become insolvent, has sought voluntary liquidation, or has been placed into bankruptcy by any other party"], "12": ["e", "The Obligor is classified as defaulted by another bank. In this case, move to Stage 3 after 30 days (to give time to see if there are any reporting errors)"], "13": ["f", "There is evidence that the Obligor is capable but unwilling to meet its contractual credit obligations"], "14": ["g", "The bank has to liquidate collateral due to a decline in the Obligor\u2019s credit worthiness"], "15": ["h", "The Obligor is classified in the default grade by approved credit rating agencies included in the Capital Adequacy Regulations"], "16": ["i", "Material concessions to the Credit Facility\u2019s original contractual obligations have been granted formally in writing, or informally, in the context of a restructuring, including but not limited to a bullet Repayment, significant grace periods, payment holidays or low Repayment at the beginning of the Repayment schedule [This point is not applicable for FIGP product for which Sr. no. (h) of the subsequent table would be applicable instead of above]."], "17": ["j", "For Wholesale Obligors based in the UAE, one of the owners of the company has left the UAE without a clear rationale, for a period greater than 6 months. Unless a Power of Attorney (POA) is held by another person or other shareholders who are in the country."], "21": ["a", "A significant deterioration in financial performance of the Obligor leading to financial difficulty,"], "22": ["b", "A high likelihood that the Obligor will enter bankruptcy or other material financial reorganisation,"], "23": ["c", "Crisis in the Obligor\u2019s sector,"], "24": ["d", "A breach of a material covenant included in the Credit Facility structure,"], "25": ["e", "Repeated restructurings granted to the Obligor due to financial difficulties faced by the Obligor,"], "26": ["f", "The Obligor\u2019s sources of income to repay the Obligor\u2019s Credit Facility are no longer existent or are distressed,"], "27": ["g", "A significant deterioration in the quality of Obligor\u2019s operating assets leading to an inability to operate these assets efficiently. For asset-based Lending, this should include the ability of the assets to generate sufficient cash flows,"], "28": ["h", "A significant deterioration in the value of collateral, \u2022 LTV > 100%, \u2022 Rental coverage falling below 1x (for FIGP customers) \u2022 past dues remaining over 60 days for more than 6 months All 3 conditions to be met for considering under UTP."], "29": ["i", "Pending litigations or regulatory changes resulting in material negative consequences,"], "30": ["j", "The Default of a Subsidiary for which the Obligor provides a guarantee,"], "31": ["k", "A loss of key staff to the Obligor\u2019s organisation,"], "32": ["l", "Breach of major terms and conditions of the Facility and/or practice of non-payment on due dates,"], "33": ["m", "For Wholesale Obligors, maintaining a material overdraft constantly up to or above limits with limited and irregular inflows, or"], "34": ["n", "Other circumstances and external factor that would affect the Obligor\u2019s ability to repay."]}}};
+function _xlChecklistSection(sec){
+  const T = CHECKLIST_TEXT[sec.k];
+  // Drawn as table cells: the criterion sits in its own column, not repeated in the cell.
+  const s2 = Object.assign({}, sec, {sh: 't'});
+  const byRow = {};
+  for(const c of secCells(sec)){
+    const m = c.addr.match(/^([A-Z]+)(\d+)$/);
+    if(m) (byRow[m[2]] = byRow[m[2]] || {})[m[1]] = c;
+  }
+  const cell = c => c ? _xlCellHtml(s2, c) : `<td class="xc xoff"></td>`;
+  const intro = `<div class="xchkintro"><div class="xchkt">${escapeHtml(T.title)}</div>${T.intro.map(p => `<p>${escapeHtml(p)}</p>`).join('')}`
+    + (T.note ? `<p class="xchknote">${escapeHtml(T.note)}</p>` : '') + `</div>`;
+  const head = `<tr><th class="xg">${escapeHtml(T.cols[0])}</th>${T.cols.slice(1).map(h => `<th class="xlbl">${escapeHtml(h)}</th>`).join('')}</tr>`;
+  let body = '';
+  for(const r of Object.keys(T.rows).map(Number).sort((a, b) => a - b)){
+    if(T.groups[r]) body += `<tr class="xchkgrp"><td colspan="4">${escapeHtml(T.groups[r])}</td></tr>`;
+    const [no, text] = T.rows[r], cs = byRow[r] || {};
+    body += `<tr><th class="xg tnum" title="Row ${r}">${escapeHtml(no)}</th><td class="xc xchktxt">${escapeHtml(text)}</td>${cell(cs.D)}${cell(cs.E)}</tr>`;
+  }
+  return intro + `<table class="xtab xtabchk xchk">${head}${body}</table>`;
+}
 // The template's total row, in the table it totals (UAT Nov, items 8 and 21). Where
 // the section map has a cell for it (Banking Conduct) that cell is shown, editable as
 // ever; otherwise the band's sum, which the workbook computes for itself on open.
@@ -14354,14 +14502,34 @@ function _xlTotalRow(sec){
 function _xlTableSection(sec){
   const colArr = sec.it.map(it => it.a);
   const active = [];
-  for(let r = sec.r0, last = _secR1(sec); r <= last; r++) if(_rowActive(sec, r)) active.push(r);
-  if(!active.length) active.push(sec.r0);
+  active.push(..._xlShownRows(sec));
   const head = `<tr><th class="xg"></th>${colArr.map(l => `<th class="xh">${l}</th>`).join('')}</tr>`
     + `<tr><th class="xg tnum">${sec.hdr || ''}</th>${sec.it.map(it =>
         `<th class="xlbl" title="${escAttr(it.l)}">${escapeHtml(it.l)}</th>`).join('')}</tr>`;
   const body = active.map(r => `<tr><th class="xg tnum">${r}</th>`
     + sec.it.map(it => _xlCellHtml(sec, {it, addr: it.a + r, row: r})).join('') + `</tr>`).join('');
-  return `<table class="xtab">${head}${body}${_xlTotalRow(sec)}</table>`;
+  const add = sec.k === 'financial_highlights' ? '' : `<tr class="xaddr"><th class="xg"></th><td class="xc xadd" colspan="${colArr.length}">`
+    + `<button class="xaddbtn" onclick="laAddRow('${escJsAttr(sec.k)}')" title="Add a row under this table; it is written into the downloaded LA under the template's rows">+ Add row</button></td></tr>`;
+  return `<table class="xtab">${head}${body}${add}${_xlTotalRow(sec)}</table>`;
+}
+// The rows a table shows: every row holding a value, then one open row under the last
+// filled one so the next entry has somewhere to go (a table showed only its filled rows,
+// and a second deviation had no row to type in), and any rows opened with 'Add row'.
+function _xlShownRows(sec){
+  const out = [];
+  let lastUsed = sec.r0 - 1;
+  for(let r = sec.r0, last = _secR1(sec); r <= last; r++) if(_rowActive(sec, r)){ out.push(r); lastUsed = r; }
+  const to = Math.max(lastUsed + 1 <= _secR1(sec) ? lastUsed + 1 : lastUsed, _rowsTo(sec.k), sec.r0);
+  for(let r = lastUsed + 1; r <= to; r++) out.push(r);
+  return out;
+}
+function laAddRow(k){
+  if(!flow) return;
+  const sec = LA_SECTIONS.find(s => s.k === k); if(!sec) return;
+  flow.addRows = flow.addRows || {};
+  flow.addRows[k] = Math.max(..._xlShownRows(sec)) + 1;
+  cvInvalidate(); flowSave(); renderLaSheet();
+  ackSave(sec.t, 'Row added');
 }
 function _laSheetHtml(){
   const sheets = [];
@@ -14375,11 +14543,13 @@ function _laSheetHtml(){
   const cur = sheets.find(s => s.name === laSheetTab);
   const tabs = `<div class="xtabs">${sheets.map(s =>
     `<button class="xtb${s.name === laSheetTab ? ' on' : ''}" onclick="laSheetNav('${escJsAttr(s.name)}')">${escapeHtml(s.name)}</button>`).join('')}
+    <button class="xtb${laFillMode ? ' on' : ''}" onclick="laFillToggle()" title="Every cell still to fill on this sheet, one per line - Tab moves straight down the list">Fill list</button>
     <button class="xtb xfsbtn" onclick="xlFullToggle(this)" title="Expand the sheet to fill the screen. Esc or the same button brings it back.">Full screen</button>
     <span class="xkey"><span class="xsw"></span> populated <span class="xswm"></span> fill manually <span class="xswb"></span> bank system <span class="xswn"></span> not in document <span class="xswd"></span> dropdown
       <span class="xkm">\u0192 auto-calc</span>
       <span class="xkm" style="color:#0b57d0;font-weight:600">amended</span>
       <span class="xkm" title="Tab / Shift+Tab and arrow keys move between cells. Enter or F2 edits, typing starts an edit, Delete clears, Escape cancels. On a dropdown cell type the option's first letter (Y / N) to pick it, or Alt+Down to open the list.">\u2328 Tab / arrows to move \u00b7 Enter to edit</span></span></div>`;
+  if(laFillMode) return `<div class="xlwrap">` + tabs + `<div class="xscroll">${_xlFillList(cur.secs)}</div></div>`;
   // Banking Conduct's totals now sit in their own tables.
   const secsHtml = cur.secs.filter(sec => sec.k !== 'la_conduct_totals').map(sec => {
     let f = 0, t = 0;
@@ -14397,6 +14567,32 @@ function _laSheetHtml(){
   return `<div class="xlwrap">` + tabs + `<div class="xscroll">${secsHtml}</div></div>`;
 }
 function laSheetNav(name){ laSheetTab = name; renderLaSheet(); renderCellLineage(); }
+// One line per item still to fill (UAT call 10 Nov, Pradeep: the cover sheet spreads its
+// items across the grid with blanks between, 'design it so every item comes in one row
+// so the user can tab, tab, tab'). The same editable cells as the sheet: what is typed
+// here is the sheet's value. An item leaves the list on the next visit once filled.
+let laFillMode = false;
+function laFillToggle(){ laFillMode = !laFillMode; renderLaSheet(); }
+function _xlFillList(secs){
+  let rows = '', n = 0;
+  for(const sec of secs){
+    if(sec.k === 'la_conduct_totals') continue;
+    const s2 = Object.assign({}, sec, {sh: 't'});
+    let part = '';
+    const shown = sec.sh === 't' ? new Set(_xlShownRows(sec)) : null;
+    for(const c of secCells(sec)){
+      if(c.it.kd === 'derive' || _condLock(sec.k + '!' + c.addr)) continue;
+      if(shown && !shown.has(c.row)) continue;
+      const v = cellValue(sec, c);
+      if(v.v != null && v.v !== '' && !v.edited) continue;
+      n++;
+      part += `<tr><th class="xg tnum">${escapeHtml(c.addr)}</th><td class="xc xfltxt">${escapeHtml(c.it.l)}</td>${_xlCellHtml(s2, c)}</tr>`;
+    }
+    if(part) rows += `<tr class="xchkgrp"><td colspan="3">${escapeHtml(sec.t)}</td></tr>` + part;
+  }
+  return n ? `<table class="xtab xchk xfill"><tr><th class="xg">Cell</th><th class="xlbl">Item</th><th class="xlbl">Value</th></tr>${rows}</table>`
+           : `<div class="xchkintro">Nothing left to fill on this sheet.</div>`;
+}
 /* Full-screen toggle for the embedded sheet. The class rides on the wrapper that
    survives re-renders (#laSheet host, or the xlwrap inside #cellsBox), so edits
    made while expanded repaint in place without dropping out of full screen. */
@@ -16586,6 +16782,35 @@ function _conductGrouped(arr, ex, months){
   const sasLabels = p => new Set(arr.filter(x => x && x._party === p).map(x => String(x.bank_name || '').trim().toUpperCase()).filter(Boolean));
   const sasBorrower = sasMode ? sasLabels('borrower') : new Set();
   const sasClash = sasMode && [...sasLabels('coborrower')].some(x => sasBorrower.has(x));
+  // Account codes that name the party ('RAK-LPS' / 'RAK-OF', 'DU_RAK_AED_7001' / 'DM_...'):
+  // on a joint case each block gets its party heading, as the packs that print one do
+  // (co-borrower sweep, 10 Nov). A code counts only when its letters spell, in order, the
+  // initials of ONE declared borrower's or co-borrower's name, or it is a word of one name
+  // alone; the borrower and a co-borrower must both be found, or nothing changes.
+  const codeRole = (() => {
+    // One co-borrower named twice - as typed and as its CIF resolves ('OKAVIA FZ', 'OKAVIA FZE').
+    const cobs = [];
+    for(const n of _rosterNames('coBorrowerNames').filter(n => !/^cif\b/i.test(n))){
+      const k = _nameKey(n);
+      if(k && !cobs.some(c => { const ck = _nameKey(c); return ck.indexOf(k) === 0 || k.indexOf(ck) === 0; })) cobs.push(n);
+    }
+    const bn = (typeof caseName === 'function' && caseName()) || '';
+    if(!cobs.length || !bn) return null;
+    const parties = [{role: 'borrower', name: bn}].concat(cobs.map((n, i) => ({role: i ? 'co' + (i + 1) : 'co', name: n})));
+    const words = s => String(s).toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+    const BANKW = /^(RAK|RAKBANK|BANK|AED|USD|EUR|GBP|CAD|SAR|INR|CNY|ENBD|NBD|ADCB|FAB|DIB|ADIB|CBD|CBI|MASHREQ|HSBC|NBF|EIB|AAIB|ARAB|ABK|BBF|UAB|NBQ|SIB|SCB|SC|CITI|HBL|BOB|AJMAN|CA|ACCOUNT|ACC|AC|\d+)$/;
+    const spells = (t, ini) => { if(t.length < 2 || t[0] !== ini[0]) return false; let j = 0; for(const ch of ini) if(ch === t[j]) j++; return j === t.length; };
+    const hit = label => {
+      const toks = words(label).filter(t => !BANKW.test(t));
+      if(!toks.length) return null;
+      const found = parties.filter(p => { const ws = words(p.name), ini = ws.map(w => w[0]).join('');
+        return toks.every(t => (t.length >= 3 && ws.includes(t)) || spells(t, ini)); });
+      return found.length === 1 ? found[0].role : null;
+    };
+    const roles = arr.map(r => r ? hit(r.bank_name || r.account_holder || '') : null);
+    if(!roles.includes('borrower') || !roles.some(x => x && x !== 'borrower')) return null;
+    return {map: new Map(arr.map((r, i) => [r, roles[i]])), parties};
+  })();
   // Numbered accounts first, so an un-numbered row of the same bank can find its
   // account. Banks with no numbered account are unaffected.
   const numbered = {};
@@ -16621,6 +16846,7 @@ function _conductGrouped(arr, ex, months){
     // the workbook's party tag keeps them apart, or the co-borrower's row replaced the
     // borrower's 14.98M CTO with its own 541K (UAT 3 Nov, Mustufa 2, CIF 9874995).
     let role = _rowRole(r.bank_name || r.account_holder || r.entity);
+    if(role === 'other' && codeRole && codeRole.map.get(r)) role = codeRole.map.get(r);
     if(role === 'other' && sasClash) role = String(r._party || '') === 'coborrower' ? 'co' : String(r._party || '') === 'borrower' ? 'borrower' : role;
     const bank = _bankTag(r.bank_name || r.account_holder || r.entity);
     if(!bank) continue;
@@ -16693,7 +16919,10 @@ function _conductGrouped(arr, ex, months){
   // order can't say which is which.
   const sasWho = role => !sasClash ? '' : (Object.keys(pick).filter(k => k.indexOf(role + '|') === 0).map(k => pick[k]._subject).find(Boolean) || '');
   const borrower = sasWho('borrower') || entities[0] || '';
-  const coborrower = sasWho('co') || entities[1] || _rosterCifs('coBorrowerNames').map(_cifName).filter(Boolean)[0] || 'Co-borrower';
+  // A party found by its account code is headed with its licence's spelling where one matches.
+  const asLicensed = n => entities.find(e => _nameKey(e) === _nameKey(n) || _coNameNear(e, n)
+    || (_nameKey(n).length >= 6 && _nameKey(e).indexOf(_nameKey(n)) === 0)) || n;
+  const coborrower = (codeRole && asLicensed(codeRole.parties[1].name)) || sasWho('co') || entities[1] || _rosterCifs('coBorrowerNames').map(_cifName).filter(Boolean)[0] || 'Co-borrower';
   // The analysts order each block RAKBANK first, then the other banks by their
   // credit turnover, largest first - the order the reviewer reads significance in.
   const keysInOrder = keys => sasMode ? keys : keys.slice().sort((a, b) => {
@@ -16746,6 +16975,7 @@ function _conductGrouped(arr, ex, months){
   // own label row every bank sits one row above where the analyst's sheet puts it.
   emit('borrower', borrower ? borrower + ' -Borrower' : null);
   emit('co', coborrower === 'Co-borrower' ? 'Co-Borrower' : coborrower + '-Co-Borrower');
+  if(codeRole) for(const p of codeRole.parties.slice(2)) emit(p.role, asLicensed(p.name) + '-Co-Borrower');
   // Ungrouped rows follow the same order.
   const okeys = Object.keys(pick).filter(k => k.indexOf('other|') === 0);
   for(const k of keysInOrder(okeys))

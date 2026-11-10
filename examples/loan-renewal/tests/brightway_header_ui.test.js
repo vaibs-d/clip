@@ -24,8 +24,8 @@ const env = {
 };
 const names = Object.keys(env);
 const code = [grabLine(/const _RESTRUCTURE_DEPS = .*/), grabLine(/const _K_DEFAULT = .*/),
-  grabLine(/const _CHECKLIST_SECS = .*/),
-  ...['_restructureLocked', 'laListFor', '_manualNoPy', '_cbrbReported', '_xlCellHtml', '_xlFormSection', 'laSheetKeyInSelect'].map(grab)].join('\n');
+  grabLine(/const _CHECKLIST_SECS = .*/), grabLine(/const CHECKLIST_TEXT = .*/),
+  ...['_restructureLocked', 'laListFor', '_manualNoPy', '_cbrbReported', '_xlCellHtml', '_xlFormSection', '_xlChecklistSection', 'laSheetKeyInSelect'].map(grab)].join('\n');
 const moves = [];
 const T = new Function(...names, '_xlMove', code
   + '\nreturn {laListFor, _xlCellHtml, _xlFormSection, laSheetKeyInSelect};')(
@@ -75,8 +75,11 @@ const sh = T._xlFormSection(sicr);
 const gut = [...sh.matchAll(/<th class="xg tnum"[^>]*>(\d+)<\/th>/g)].map(m => +m[1]);
 assert.deepStrictEqual(gut, Array.from({length: 18}, (_, i) => i + 1));
 assert.ok(sh.includes('title="Row 11">1<') && sh.includes('data-cid="sicr_checklist!D11"'));
-const ug = [...T._xlFormSection(utp).matchAll(/<th class="xg tnum"[^>]*>(\d+)<\/th>/g)].map(m => +m[1]);
-assert.strictEqual(ug[0], 1); assert.strictEqual(ug.length, 24);
+// UTP keeps the template's lettering, a-j then a-n (UAT call 10 Nov: the checklist as the template has it).
+const ug = [...T._xlFormSection(utp).matchAll(/<th class="xg tnum"[^>]*>([a-z])<\/th>/g)].map(m => m[1]);
+assert.strictEqual(ug[0], 'a'); assert.strictEqual(ug.length, 24);
+// The template's guidance and its two indicator groups are on the screen.
+assert.ok(sh.includes('Significant Increase in Credit Risk') && sh.includes('Deferral indicator') && sh.includes('Other Indicators for Wholesale Banking'));
 // The LA sheet keeps its row numbers.
 assert.ok(/<th class="xg tnum">4<\/th>/.test(T._xlFormSection(hdr)));
 
