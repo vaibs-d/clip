@@ -11472,13 +11472,18 @@ function renderQuiz(){
   box.innerHTML = `<div class="fqh" style="display:flex;align-items:center">TWC BBG decision tree`
     + `<span class="fqprog">${nDone} of ${QS.length} answered</span></div>`
     + rows.join('')
-    + (warn ? `<div class="fqwarn">${warn}</div>` : '');
+    + ((warn || _declareGap()) ? `<div class="fqwarn">${escapeHtml(_declareGap() || '')}${_declareGap() && warn ? ' ' : ''}${warn || ''}</div>` : '');
   // The step's own chip and CTA track the tree: the button leads while questions
   // remain, and flips to a plain continue once the route is fully declared.
   const stat = $('quizStat');
   if(stat) stat.textContent = `${nDone} of ${QS.length}`;
   const go = $('quizGo');
-  if(go) go.textContent = nDone < QS.length ? 'Continue to upload' : 'Route declared - upload the pack';
+  const gap = _declareGap();
+  if(go){
+    go.textContent = nDone < QS.length ? 'Continue to upload' : 'Route declared - upload the pack';
+    go.disabled = !!gap && !flow.committed;
+    go.title = gap;
+  }
   const qn = $('quizNote');
   if(qn && nDone === QS.length){
     const route = q.latype === 'financial' ? 'financial-backed - audit report route'
@@ -11490,6 +11495,15 @@ function renderQuiz(){
       + (q.guarantors === 'yes' ? ', guarantor AECB & net worth expected' : '')
       + (q.corpGuarantors === 'yes' ? ', corporate guarantor AECB & CBRB expected' : '') + '.';
   }
+}
+// A joint limit with no co-borrower named lets the case through with nowhere to put the
+// co-borrower's ownership block or CBRB row (sweep 10 Nov, S4: 9412141, 9704903). The
+// Declare step does not continue, and the pack is not approved, until one is named.
+function _declareGap(){
+  const q = (flow && flow.quiz) || {};
+  if(q.limit === 'joint' && !_partyNames('coBorrowerNames').length)
+    return 'Joint limit declared: add at least one co-borrower (name, or name and CIF) before continuing.';
+  return '';
 }
 function flowQuizEdit(grp){
   if(!flow) return;
@@ -12732,6 +12746,8 @@ async function flowApproveDocs(){
   // are re-attachable; a row with neither bytes nor fileId cannot be uploaded.
   const picked = flow.files.filter(f => f.key && (f.buf || f.fileId));
   if(!picked.length) return;
+  const gap = !flow.committed && _declareGap();
+  if(gap){ const n = $('classNote'); if(n) n.textContent = gap + ' Open the Declare step to add one.'; return; }
   const go = $('classGo'); const label = go ? go.textContent : '';
   if(go) go.disabled = true;
   try{
@@ -18310,7 +18326,36 @@ function _seatEl(tab, arr, sec, row){
 // The element of a joined column's array that belongs to this row, or null. Null
 // is the right answer when nothing matches: the LA cell stays blank rather than
 // borrowing a figure that belongs to a different bank.
+// A name that ends in another country ("LE PRISME SOCIETE MARKETING LLCKSA", "... (Oman)")
+// is a company of its own there: no looser match lets the UAE company's licence answer
+// for it (UAT 10 Nov, sweep S7: the KSA company took the UAE licence's partner and activity).
+const _CTRY_TAIL = /(?:\b|LLC|L\.L\.C\.?|LTD|FZE|FZCO|CO)\s*\(?\s*(KSA|SAUDI(?:\s*ARABIA)?|OMAN|QATAR|BAHRAIN|KUWAIT|EGYPT|JORDAN|INDIA|PAKISTAN|UK|USA)\s*\)?\.?\s*$/i;
+function _ctryTail(s){
+  const m = String(s == null ? '' : s).trim().match(_CTRY_TAIL);
+  return m ? m[1].toUpperCase().replace(/^SAUDI.*/, 'KSA') : '';
+}
+// Only where the case also declares the same name without the tag (the UAE company
+// beside its KSA namesake): a foreign company with no UAE namesake ("Zenith Interactive
+// Technologies Private Limited India", "CMYKME EGYPT") is read off its own foreign
+// papers, which do not repeat the country.
+function _ctrySibling(name){
+  const t = _ctryTail(name);
+  if(!t) return false;
+  const base = _nameKey(String(name).trim().replace(/\s*\(?\s*(KSA|SAUDI(?:\s*ARABIA)?|OMAN|QATAR|BAHRAIN|KUWAIT|EGYPT|JORDAN|INDIA|PAKISTAN|UK|USA)\s*\)?\.?\s*$/i, ''));
+  const it = (typeof flow !== 'undefined' && flow && flow.intake) || {};
+  const names = [(typeof caseName === 'function' && caseName()) || '', it.borrowerName || '']
+    .concat(['coBorrowerNames', 'guarantorNames', 'corpGuarantorNames', 'relatedPartyNames'].flatMap(k => _partyNames(k)));
+  return !!base && names.some(n => n && n !== name && !_ctryTail(n) && _nameKey(n) === base);
+}
 function _joinEl(col, row, ex){
+  const r = _joinElBase(col, row, ex);
+  const nm = col && col.joinOn && _dig(row, col.joinOn.rowPath), t = _ctryTail(nm);
+  if(!t || !r || !_ctrySibling(nm)) return r;
+  const ok = el => _ctryTail(_dig(el, col.joinOn.elPath)) === t;
+  if(Array.isArray(r)){ const k = r.filter(ok); return k.length ? k : null; }
+  return ok(r) ? r : null;
+}
+function _joinElBase(col, row, ex){
   const arr = _dig(_exDoc(ex, col.doc), col.arr);
   if(!Array.isArray(arr)) return null;
   const want = _nameKey(_dig(row, col.joinOn.rowPath));

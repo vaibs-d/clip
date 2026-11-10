@@ -146,4 +146,28 @@ assert.strictEqual(run(`_dgFull`), false);
 // Full screen lifts the grid above the sticky case tabs: the tab's fade-in is off meanwhile.
 assert.ok(/body\.dgfull \.tabpanel\.on\{animation:none\}/.test(html));
 
+// Sweep S7: a company named with another country's tag never takes a UAE print's figures.
+assert.strictEqual(run(`['LE PRISME SOCIETE MARKETING LLCKSA', 'X Trading LLC (Oman)', 'Ajmal Perfume (UK) Limited', 'LE PRISME SOCIETE MARKETING L.L.C'].map(_ctryTail).join(',')`), 'KSA,OMAN,,');
+load({borrowerName: 'ALPHA LLC', relatedParties: 'yes', relatedPartyNames: 'ALPHA LLCKSA'}, {
+  'trade_licence#part0': {_file: 'ALPHA-TL.pdf', _party: 'borrower', entities: [{name: 'ALPHA L.L.C', activity_detail: 'Trading'}],
+                          partners: [{name: 'Mr A', entity_name: 'ALPHA L.L.C', shareholding_pct: 100}]}});
+const ksa = run(`(() => { const s = LA_SECTIONS.find(x => x.k === 'related_party_details'); const r = _xlShownRows(s).find(r => /KSA/.test(cellValue(s, {it: s.it.find(i => i.a === 'A'), addr: 'A' + r, row: r}).v || ''));
+  return ['C', 'F'].map(a => (cellValue(s, {it: s.it.find(i => i.a === a), addr: a + r, row: r}) || {}).v || '').join('|'); })()`);
+assert.strictEqual(ksa, '|', 'KSA row: ' + ksa);
+// A foreign company with no UAE namesake declared still reads its own foreign papers.
+load({borrowerName: 'ALPHA LLC', relatedParties: 'yes', relatedPartyNames: 'Zen Tech Private Limited India'}, {
+  'trade_licence#part0': {_file: 'ZEN-COI.pdf', _party: 'related', entities: [{name: 'Zen Tech Private Limited', activity_detail: 'Software'}]}});
+assert.strictEqual(run(`_ctrySibling('Zen Tech Private Limited India')`), false);
+
+// Sweep S4: a joint limit cannot continue past Declare, or have its pack approved, with no co-borrower.
+run(`flow = {quiz: {limit: 'joint'}, intake: {}, files: [{key: 'trade_licence', fileId: 'f1'}], committed: false}`);
+assert.ok(/co-borrower/.test(run(`_declareGap()`)));
+run(`window.__started = 0; ensureCaseStarted = async () => { window.__started++; }`);
+run(`flowApproveDocs()`);
+assert.strictEqual(run(`window.__started`), 0);
+run(`flow.intake.coBorrowerNames = 'BETA FZE'`);
+assert.strictEqual(run(`_declareGap()`), '');
+run(`flow.quiz.limit = 'individual'; flow.intake.coBorrowerNames = ''`);
+assert.strictEqual(run(`_declareGap()`), '');
+
 console.log('ok uat_lps_10nov: EMI bank, utilisation, ageing, PY 6m, CMR-only summary, call report versions, roster, citations, layout');
