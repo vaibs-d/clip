@@ -1274,6 +1274,10 @@ EXTRACTION_SCHEMAS = {
             # worked out: the page says so beside the cells it fills.
             # layout: columns | rows | invoice_list | none
             "layout": {}, "total_computed": {}, "currency": {}, "amount_note": {},
+            # An invoice list's own lines (date and amount still due): the page ages
+            # them against as_at_date itself (UAT 10 Nov, Pradeep 23).
+            "invoices": {"type": "array", "items": {"type": "object", "properties": {
+                "date": {}, "due_date": {}, "age_days": {}, "amount_aed": {}}}},
             # Kept so a case extracted before 23 Oct still reads its old figures.
             **{n: {} for n in ("as_at_date", "current_receivables_aed",
                                "bucket_0_30_aed", "bucket_31_60_aed",
@@ -2401,7 +2405,9 @@ EXTRACTION_PROMPTS = {
                  "invoices or customer balances with dates but NO ageing buckets is not an "
                  "ageing schedule - set `layout` to 'invoice_list', return `buckets` empty, "
                  "`total_aed` = its printed total if any, and say in `amount_note` what the "
-                 "document is; do not invent buckets from the dates. "
+                 "document is; do not invent buckets from the dates. Instead list each "
+                 "invoice in `invoices`: its invoice `date`, its `due_date` and `age_days` if "
+                 "printed, and the `amount_aed` still outstanding, one entry per line, exactly as printed. "
                  "CHECK before answering: each bucket's total should equal its column's (or "
                  "row's) customer figures added up; if one does not, you have read the wrong "
                  "column - re-read. The buckets should add up to `total_aed` (apart from "
