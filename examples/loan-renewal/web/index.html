@@ -1389,19 +1389,34 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
   opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease)}
 .savetoast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .savetoast.warn svg{stroke:#ff9b8f}
-.uatacts{display:flex;gap:6px;align-items:center}
-.uatmeta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--ink-4);margin:-8px 0 12px}
-.uattiles{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-.uattile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);font:500 11.5px Inter,sans-serif;color:var(--ink-3);cursor:pointer;min-width:96px}
-.uattile b{font-size:18px;color:var(--ink)}.uattile.on{border-color:var(--ink-3);box-shadow:var(--sh-xs)}
-.uattile.ok b{color:var(--pos)}.uattile.bad b{color:var(--red)}.uattile.warn b{color:var(--warn)}
-.uatsuite{margin-left:auto;font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px}
+.uatacts{display:flex;gap:4px;align-items:center;flex-wrap:nowrap}.uatacts button{white-space:nowrap}
+.uatverdict{padding:14px 18px;border-radius:12px;font-size:13.5px;line-height:1.5;margin:-6px 0 10px;border:1px solid}
+.uatverdict b{font-weight:650}.uatverdict.ok{background:var(--pos-bg);border-color:#cfe5dd;color:#0b5c51}
+.uatverdict.bad{background:var(--red-bg);border-color:#f3c7cd;color:#8c0a20}.uatverdict.mute{background:var(--surface);border-color:var(--line-2);color:var(--ink-3)}
+.uatmeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-size:11.5px;color:var(--ink-4);margin-bottom:16px}
+.uatsuite{margin-left:auto;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:100px}
 .uatsuite.ok{color:var(--pos);background:var(--pos-bg)}.uatsuite.bad{color:var(--red);background:var(--red-bg)}
-.uatfind{display:flex;align-items:center;gap:10px;margin-bottom:10px}.uatq{flex:1;max-width:420px;height:34px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;font:13px Inter,sans-serif}
-.uattab{width:100%;border-collapse:collapse;font-size:12.5px}.uattab th{text-align:left;font-weight:600;color:var(--ink-4);padding:10px 12px;border-bottom:1px solid var(--line)}
-.uattab td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}.uatw{white-space:nowrap}.uatobs{max-width:520px}
-.uatsub{font-size:11px;color:var(--ink-4);margin-top:2px}.uatdet{font-size:11px;color:var(--ink-3);margin-top:4px;font-family:ui-monospace,Menlo,monospace}
-.uatb{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:100px;white-space:nowrap}
+.uatgroups{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:14px;margin-bottom:16px}
+@media (max-width:1100px){.uatgroups{grid-template-columns:1fr}}
+.uatgroup{background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-card);padding:12px 14px;box-shadow:var(--sh-xs)}
+.uatgh{font-size:12px;font-weight:650;color:var(--ink-2);margin-bottom:10px}.uatgh span{color:var(--ink-4);font-weight:500;margin-left:4px}
+.uatgh i{font-style:normal;font-weight:400;color:var(--ink-4);margin-left:6px}
+.uattiles{display:flex;flex-wrap:wrap;gap:6px}
+.uattile{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 11px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);font:500 11px Inter,sans-serif;color:var(--ink-3);cursor:pointer;min-width:84px;text-align:left}
+.uattile b{font-size:17px;line-height:1.2;color:var(--ink)}.uattile em{font-style:normal;color:var(--warn);font-weight:600;margin-left:3px}
+.uattile:hover{border-color:var(--ink-4)}.uattile.on{border-color:var(--ink-2);box-shadow:0 0 0 1px var(--ink-2) inset}
+.uattile.ok b{color:var(--pos)}.uattile.bad b{color:var(--red)}.uattile.warn b{color:var(--warn)}.uattile.mute b{color:var(--ink-3)}
+.uatfind{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.uatq{flex:1;min-width:220px;max-width:380px;height:36px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;font:13px Inter,sans-serif;background:var(--surface)}
+.uatchk{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-3);cursor:pointer}
+.uattab{width:100%;border-collapse:collapse;font-size:12.5px}
+.uattab th{text-align:left;font-weight:600;font-size:11px;letter-spacing:.02em;text-transform:uppercase;color:var(--ink-4);padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface)}
+.uattab td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:top}.uattab tr.uatbad td{background:var(--red-bg)}
+.uatw{white-space:nowrap}.uatobs{min-width:280px;max-width:560px}.uato{color:var(--ink);font-weight:500}
+.uatrem{font-size:11.5px;color:var(--ink-4);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.uatsub{font-size:11px;color:var(--ink-4);margin-top:3px}.uatdet{font-size:11px;color:var(--ink-2);margin-top:5px;font-family:ui-monospace,Menlo,monospace;line-height:1.5}
+.uatb,.uatst{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:100px;white-space:nowrap}
+.uatst{font-weight:500;background:transparent;border:1px solid var(--line-2);color:var(--ink-3)}.uatst.ok{color:var(--pos);border-color:#cfe5dd}.uatst.warn{color:var(--warn);border-color:#f0d9c2}
 .uatb.ok{color:var(--pos);background:var(--pos-bg)}.uatb.bad{color:var(--red);background:var(--red-bg)}.uatb.warn{color:var(--warn);background:var(--warn-bg)}.uatb.mute{color:var(--ink-4);background:var(--line)}
 .fdgact{display:flex;justify-content:flex-end;margin:6px 0}
 .fdgbtn{font:inherit;font-size:12px;padding:4px 12px;border:1px solid var(--line,#d0d5dd);border-radius:6px;background:#fff;cursor:pointer}
@@ -4037,18 +4052,28 @@ async function uatNavCheck(){
   try{ const o = await _uatCall('uat.status'); _uatAdmin = !!o.admin; }catch(e){ _uatAdmin = false; }
   const b = $('nav-testing'); if(b) b.hidden = !_uatAdmin;
 }
-const UAT_R = {pass: ['Still fixed', 'ok'], pass_case: ['Case unchanged', 'ok'], changed: ['Changed', 'bad'],
-  review: ['Case changed - review', 'warn'], error: ['Could not replay', 'bad'], nocase: ['No case data', 'mute'],
-  na: ['Not retested', 'mute']};
+// Retest results. A FIXED point passes or fails; a point still open is replayed too and only
+// says whether its case moved since the baseline.
+const UAT_R = {pass: ['Still fixed', 'ok'], pass_case: ['Still fixed', 'ok'], changed: ['Changed', 'bad'],
+  review: ['Case changed', 'bad'], error: ['Could not replay', 'bad'], nocase: ['No case data', 'mute'],
+  open_same: ['No change', 'mute'], open_moved: ['Moved since baseline', 'warn'], na: ['Not retested', 'mute']};
+// The tracker's open statuses, in the order a reader asks about them, and what each one waits on.
+const UAT_OPEN = [['Open', 'Open defect', 'Not fixed yet'], ['Please check', 'Please check', 'Waiting on the tester to confirm or say more'],
+  ['Stakeholder input needed', 'Stakeholder input', 'Waiting on a decision or answer from the bank'],
+  ['Document needed', 'Document needed', 'Needs a document not in the pack'],
+  ['Leave as manual', 'Leave as manual', 'Manual template cell or a new feature - out of scope'],
+  ['Not a defect', 'Not a defect', 'Works as designed; answered in the remark']];
+let _uatTester = '', _uatOnlyMoved = false;
 async function testingView(){
   nav('nav-testing');
-  $('view').innerHTML = `<div class="page"><div class="pagehead">
-      <div><h1>Testing status</h1><div class="sub">Every point raised in UAT and whether it still holds on the release now running.
-        A retest replays each case's stored reads through this release - no document is read again - and checks each fixed point against the accepted baseline.</div></div>
+  $('view').innerHTML = `<div class="page uatpage"><div class="pagehead">
+      <div><h1>Testing status</h1><div class="sub">Every point raised in UAT, checked again on the release now running.</div></div>
       <div class="spacer"></div>
-      <div class="uatacts"><button class="quiet" onclick="uatImport()">Import tracker</button>
-        <button class="quiet" onclick="uatBaseline()">Accept as baseline</button>
-        <button class="pos" id="uatRun" onclick="uatRetest()">Run retest</button></div></div>
+      <div class="uatacts">
+        <button class="quiet" onclick="uatImport()" title="Load the UAT tracker workbook (its Item status sheet)">Import tracker</button>
+        <button class="quiet" id="uatBase" onclick="uatBaseline()" title="Record this release's values as the ones later retests compare against">Accept baseline</button>
+        <button class="quiet" onclick="uatDownload()" title="The list below, with each point's retest result, as a spreadsheet (CSV)">Download</button>
+        <button class="pos" id="uatRun" onclick="uatRetest()" title="Replay every case's stored reads through this release and check each point - no document is read again">Run retest</button></div></div>
     <div id="uatBody"><div class="listcard"><div class="listempty">Loading...</div></div></div></div>`;
   try{ _uatData = await _uatCall('uat.status'); }
   catch(e){ $('uatBody').innerHTML = `<div class="listcard"><div class="listempty">Could not reach the agent: ${escapeHtml(e.message)}</div></div>`; return; }
@@ -4059,46 +4084,123 @@ async function testingView(){
   }
   uatRender();
 }
-function _uatWhen(at){ if(!at) return ''; const d = new Date(at); return isNaN(d) ? String(at) : _docDay(at) + ' ' + d.toTimeString().slice(0, 5); }
+function _uatWhen(at){ if(!at) return ''; const d = new Date(at); return isNaN(d) ? String(at) : _docDay(at) + ', ' + d.toTimeString().slice(0, 5); }
 function _uatVal(v){ return v == null || v === '' ? 'blank' : String(v).length > 40 ? String(v).slice(0, 40) + '...' : String(v); }
+// The tracker's Excel dates come as month-first text ('10/26/2026') beside '09-Nov-2026'.
+function _uatDate(s){
+  const m = String(s || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if(m) return +m[2] + '-' + MONTHS_TITLE[+m[1] - 1] + '-' + m[3].slice(2);
+  const n = String(s || '').match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
+  return n ? +n[1] + '-' + n[2] + '-' + n[3].slice(2) : String(s || '');
+}
+function _uatRes(i){ const l = (_uatData || {}).last || {}; return ((l.results || {})[i.key]) || null; }
+function _uatIsFixed(i){ return String(i.status || '').trim().toLowerCase() === 'fixed'; }
+function _uatMatch(i, f){
+  const x = _uatRes(i), r = x ? x.r : '';
+  if(f === 'all') return true;
+  if(f === 'fixed') return _uatIsFixed(i);
+  if(f === 'open') return !_uatIsFixed(i);
+  if(f === 'bad') return /^(changed|review|error)$/.test(r);
+  if(f === 'pass') return r === 'pass' || r === 'pass_case';
+  if(f.indexOf('st:') === 0) return i.status === f.slice(3);
+  return r === f;
+}
+function _uatShown(){
+  const issues = (_uatData || {}).issues || [], q = _uatQ.toLowerCase();
+  return issues.filter(i => _uatMatch(i, _uatFilter) && (!_uatTester || i.by === _uatTester)
+    && (!_uatOnlyMoved || /^(changed|review|error|open_moved)$/.test((_uatRes(i) || {}).r || ''))
+    && (!q || [i.cif, i.by, i.point, i.obs, i.status, i.remark].join(' ').toLowerCase().includes(q)));
+}
 function uatRender(){
-  const d = _uatData || {}, issues = d.issues || [], last = d.last || {}, res = last.results || {};
+  const d = _uatData || {}, issues = d.issues || [], last = d.last || {};
   if(!issues.length){
     $('uatBody').innerHTML = `<div class="listcard"><div class="listempty">No tracker yet. Import the UAT tracker (the workbook with the 'Item status' sheet), accept a baseline, then run the retest.</div></div>`;
     return;
   }
-  const rOf = i => (res[i.key] || {}).r || (last.at ? 'na' : '');
-  const n = {}; for(const i of issues){ const r = rOf(i); n[r] = (n[r] || 0) + 1; }
-  const suite = last.suite || [], sOk = suite.filter(s => s.ok).length;
-  const meta = [
-    d.tracker && d.tracker.at ? `Tracker: ${escapeHtml(d.tracker.file || 'imported')} by ${escapeHtml(d.tracker.by || '')}, ${_uatWhen(d.tracker.at)}` : '',
-    d.baseline && d.baseline.at ? `Baseline: ${escapeHtml(d.baseline.release || 'release')} by ${escapeHtml(d.baseline.by || '')}, ${_uatWhen(d.baseline.at)}` : 'No baseline yet - accept one before the first retest',
-    last.at ? `Last retest: ${escapeHtml(last.release || 'release')} by ${escapeHtml(last.by || '')}, ${_uatWhen(last.at)}` : 'Not retested yet'].filter(Boolean);
-  const tile = (k, label, cls) => `<button class="uattile ${cls}${_uatFilter === k ? ' on' : ''}" onclick="_uatFilter='${k}';uatRender()"><b>${n[k] || 0}</b>${label}</button>`;
-  const head = `<div class="uatmeta">${meta.map(m => `<span>${m}</span>`).join('')}</div>`
-    + (last.at ? `<div class="uattiles"><button class="uattile${_uatFilter === 'all' ? ' on' : ''}" onclick="_uatFilter='all';uatRender()"><b>${issues.length}</b>All points</button>`
-      + tile('pass', 'Still fixed', 'ok') + tile('pass_case', 'Case unchanged', 'ok') + tile('changed', 'Changed', 'bad')
-      + tile('review', 'Case changed - review', 'warn') + tile('nocase', 'No case data', 'mute') + tile('na', 'Not retested (not fixed)', 'mute')
-      + `<span class="uatsuite ${suite.length && sOk === suite.length ? 'ok' : 'bad'}" title="${escAttr(suite.filter(s => !s.ok).map(s => s.file + ': ' + s.error).join('\n'))}">Automated checks: ${sOk} of ${suite.length} passing</span></div>` : '');
-  const q = _uatQ.toLowerCase();
-  const shown = issues.filter(i => (_uatFilter === 'all' || rOf(i) === _uatFilter)
-    && (!q || [i.cif, i.by, i.point, i.obs, i.status, i.remark].join(' ').toLowerCase().includes(q)));
+  // A filter this page no longer offers (an older release's 'na') would empty the list.
+  if(!/^(all|fixed|open|bad|pass|nocase|st:.+)$/.test(_uatFilter)) _uatFilter = 'all';
+  const fixed = issues.filter(_uatIsFixed), open = issues.filter(i => !_uatIsFixed(i));
+  const cnt = (list, f) => list.filter(i => _uatMatch(i, f)).length;
+  const bad = cnt(fixed, 'bad'), held = cnt(fixed, 'pass'), noCase = fixed.filter(i => (_uatRes(i) || {}).r === 'nocase').length;
+  const moved = open.filter(i => (_uatRes(i) || {}).r === 'open_moved').length;
+  const suite = last.suite || [], sOk = suite.filter(s => s.ok).length, suiteOk = suite.length && sOk === suite.length;
+  // The answer first: does everything that was fixed still hold on this release?
+  let verdict;
+  if(!d.baseline || !d.baseline.at) verdict = `<div class="uatverdict mute"><b>No baseline yet.</b> Accept a baseline on a release whose fixes have been checked; every retest after it compares against it.</div>`;
+  else if(!last.at) verdict = `<div class="uatverdict mute"><b>Not retested yet.</b> Run the retest to check every point on ${escapeHtml(d.release || 'this release')}.</div>`;
+  else if(bad || !suiteOk) verdict = `<div class="uatverdict bad"><b>${bad ? bad + ' fixed point' + (bad === 1 ? '' : 's') + ' changed' : 'Automated checks failing'}</b> on ${escapeHtml(last.release || '')}`
+      + `${bad && !suiteOk ? ', and automated checks failing' : ''}. Review the rows marked in red below.</div>`;
+  else verdict = `<div class="uatverdict ok"><b>No regressions on ${escapeHtml(last.release || 'this release')}.</b> All ${held} fixed points with case data still hold`
+      + `${noCase ? ` (${noCase} ha${noCase === 1 ? 's' : 've'} no case to check)` : ''}, and the ${suite.length} automated checks pass.`
+      + `${moved ? ` ${moved} open point${moved === 1 ? '' : 's'} moved since the baseline - worth a look.` : ''}</div>`;
+  const meta = [last.at ? `Retested ${_uatWhen(last.at)} by ${escapeHtml(last.by || '')}` : '',
+    d.baseline && d.baseline.at ? `Baseline ${escapeHtml(d.baseline.release || '')}, ${_uatWhen(d.baseline.at)}` : '',
+    d.tracker && d.tracker.at ? `Tracker ${escapeHtml(d.tracker.file || '')}, imported ${_uatWhen(d.tracker.at)}` : '']
+    .filter(Boolean).map(m => `<span>${m}</span>`).join('');
+  const tile = (f, n, label, sub, cls) => `<button class="uattile ${cls || ''}${_uatFilter === f ? ' on' : ''}" onclick="_uatFilter='${f}';uatRender()" title="${escAttr(sub || '')}">`
+    + `<b>${n}</b><span>${label}</span></button>`;
+  const fixedTiles = tile('fixed', fixed.length, 'All fixed', 'Every point the tracker marks Fixed')
+    + tile('pass', held, 'Still fixed', 'The cells the point names, or its whole case, match the baseline', 'ok')
+    + tile('bad', bad, 'Changed', 'Moved since the baseline - a possible regression', bad ? 'bad' : '')
+    + (noCase ? tile('nocase', noCase, 'No case data', 'The tracker row names no case CLIP holds', 'mute') : '');
+  const openTiles = tile('open', open.length, 'All open', 'Points the tracker does not mark Fixed')
+    + UAT_OPEN.filter(([s]) => open.some(i => i.status === s)).map(([s, label, sub]) => {
+        const n = open.filter(i => i.status === s).length, mv = open.filter(i => i.status === s && (_uatRes(i) || {}).r === 'open_moved').length;
+        return tile('st:' + s, n, label + (mv ? ` <em>${mv} moved</em>` : ''), sub, s === 'Open' ? 'warn' : 'mute');
+      }).join('');
+  const groups = `<div class="uatgroups">
+      <div class="uatgroup"><div class="uatgh">Fixed points <span>${fixed.length}</span></div><div class="uattiles">${fixedTiles}</div></div>
+      <div class="uatgroup"><div class="uatgh">Open points <span>${open.length}</span> <i>not fixed by design or waiting on someone - replayed only to spot change</i></div><div class="uattiles">${openTiles}</div></div>
+    </div>`;
+  const testers = [...new Set(issues.map(i => i.by).filter(Boolean))].sort();
+  const shown = _uatShown();
   const badge = i => {
-    const x = res[i.key]; if(!x) return last.at ? '' : '<span class="uatb mute">-</span>';
+    const x = _uatRes(i);
+    if(!x) return last.at ? '<span class="uatb mute">Not retested</span>' : '<span class="uatb mute">-</span>';
     const [t, cls] = UAT_R[x.r] || [x.r, 'mute'];
-    const det = (x.diffs || []).map(f => `${f.cell}: ${_uatVal(f.was)} &rarr; ${_uatVal(f.now)}`).join('<br>');
-    const sub = x.r === 'pass' ? (x.cells || []).join(', ') : x.r === 'review' ? x.changed + ' cell' + (x.changed === 1 ? '' : 's') + ' changed in ' + escapeHtml(x.case || '')
-      : x.r === 'error' ? escapeHtml(x.error || '') : x.r === 'pass_case' ? escapeHtml(x.case || '') : '';
+    const det = (x.diffs || []).slice(0, 6).map(f => `<div>${escapeHtml(f.cell)}: ${escapeHtml(_uatVal(f.was))} &rarr; ${escapeHtml(_uatVal(f.now))}</div>`).join('');
+    const sub = (x.r === 'pass' || ((x.r === 'open_same' || x.r === 'changed') && (x.cells || []).length)) ? 'cells ' + (x.cells || []).join(', ')
+      : x.r === 'pass_case' || x.r === 'open_same' ? 'whole case unchanged'
+      : x.r === 'review' || x.r === 'open_moved' ? x.changed + ' cell' + (x.changed === 1 ? '' : 's') + ' moved'
+      : x.r === 'error' ? escapeHtml(x.error || '') : x.r === 'nocase' ? 'no case for this CIF' : '';
     return `<span class="uatb ${cls}">${t}</span>${sub ? `<div class="uatsub">${sub}</div>` : ''}${det ? `<div class="uatdet">${det}</div>` : ''}`;
   };
-  const rows = shown.map(i => `<tr><td class="uatw">${escapeHtml(i.date)}<div class="uatsub">${escapeHtml(i.by)}</div></td>
-      <td>${escapeHtml(i.cif)}<div class="uatsub">${escapeHtml(i.point)}</div></td>
-      <td class="uatobs">${escapeHtml(i.obs)}<div class="uatsub">${escapeHtml(i.remark).slice(0, 220)}</div></td>
-      <td class="uatw">${escapeHtml(i.status)}</td><td class="uatres">${badge(i)}</td></tr>`).join('');
-  $('uatBody').innerHTML = head + `<div class="uatfind"><input class="uatq" placeholder="Search CIF, tester, point or wording..." value="${escAttr(_uatQ)}"
-      oninput="_uatQ=this.value;clearTimeout(window._uatT);window._uatT=setTimeout(()=>{uatRender();const i=document.querySelector('.uatq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250)">
-      <span class="uatsub">${shown.length} of ${issues.length}</span></div>`
-    + `<div class="listcard"><table class="uattab"><thead><tr><th>Raised</th><th>Case / point</th><th>Observation and CLIP remark</th><th>Tracker status</th><th>Retest</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="listempty">Nothing matches.</td></tr>'}</tbody></table></div>`;
+  const stCls = s => s === 'Fixed' ? 'ok' : s === 'Open' ? 'warn' : 'mute';
+  const rows = shown.map(i => {
+    const x = _uatRes(i) || {};
+    return `<tr class="${/^(changed|review|error)$/.test(x.r || '') ? 'uatbad' : ''}">
+      <td class="uatw">${escapeHtml(_uatDate(i.date))}<div class="uatsub">${escapeHtml(i.by)}</div></td>
+      <td class="uatw">${escapeHtml(i.cif)}<div class="uatsub">Point ${escapeHtml(i.point)}${x.case ? ' · ' + escapeHtml(x.case) : ''}</div></td>
+      <td class="uatobs"><div class="uato">${escapeHtml(i.obs)}</div>${i.remark ? `<div class="uatrem" title="${escAttr(i.remark)}">${escapeHtml(i.remark)}</div>` : ''}</td>
+      <td class="uatw"><span class="uatst ${stCls(i.status)}">${escapeHtml(i.status)}</span></td>
+      <td class="uatres">${badge(i)}</td></tr>`;
+  }).join('');
+  $('uatBody').innerHTML = verdict + `<div class="uatmeta">${meta}${suite.length ? `<span class="uatsuite ${suiteOk ? 'ok' : 'bad'}" title="${escAttr(suite.filter(s => !s.ok).map(s => s.file + ': ' + s.error).join('\n'))}">Automated checks ${sOk} of ${suite.length} passing</span>` : ''}</div>`
+    + groups
+    + `<div class="uatfind"><input class="uatq" placeholder="Search CIF, point or wording..." value="${escAttr(_uatQ)}"
+        oninput="_uatQ=this.value;clearTimeout(window._uatT);window._uatT=setTimeout(()=>{uatRender();const i=document.querySelector('.uatq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250)">
+        <select class="sortsel" onchange="_uatTester=this.value;uatRender()"><option value="">All testers</option>${testers.map(t => `<option${t === _uatTester ? ' selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
+        <label class="uatchk"><input type="checkbox"${_uatOnlyMoved ? ' checked' : ''} onchange="_uatOnlyMoved=this.checked;uatRender()"> Changes only</label>
+        <span class="uatsub">${shown.length} of ${issues.length}${_uatFilter !== 'all' || _uatTester || _uatOnlyMoved || _uatQ ? ` · <a href="#" onclick="_uatFilter='all';_uatTester='';_uatOnlyMoved=false;_uatQ='';uatRender();return false">clear filters</a>` : ''}</span></div>`
+    + `<div class="listcard"><table class="uattab"><thead><tr><th>Raised</th><th>Case</th><th>Point and CLIP remark</th><th>Tracker</th><th>Retest</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="listempty">Nothing matches.</td></tr>'}</tbody></table></div>`;
+}
+function uatDownload(){
+  const rows = _uatShown();
+  if(!rows.length){ ackSave('', 'Nothing to download', true); return; }
+  const q = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const last = (_uatData || {}).last || {};
+  const out = [['Testing status', (last.release || ''), last.at ? 'retested ' + _uatWhen(last.at) : 'not retested'].map(q).join(','), '',
+    ['Raised', 'Tester', 'CIF', 'Point', 'Observation', 'CLIP remark', 'Tracker status', 'Retest', 'Case', 'Cells checked', 'What moved'].map(q).join(',')];
+  for(const i of rows){
+    const x = _uatRes(i) || {};
+    out.push([_uatDate(i.date), i.by, i.cif, i.point, i.obs, i.remark, i.status, x.r ? (UAT_R[x.r] || [x.r])[0] : '', x.case || '',
+      (x.cells || []).join(' '), (x.diffs || []).map(f => f.cell + ': ' + _uatVal(f.was) + ' -> ' + _uatVal(f.now)).join('; ')].map(q).join(','));
+  }
+  const url = URL.createObjectURL(new Blob(['﻿' + out.join('\r\n')], {type: 'text/csv'}));
+  const a = document.createElement('a');
+  a.href = url; a.download = 'Testing status - ' + (last.release || 'CLIP') + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 async function _uatBusy(btn, label, work){
   const b = typeof btn === 'string' ? $(btn) : btn, was = b ? b.textContent : '';
@@ -4126,7 +4228,7 @@ async function uatBaseline(){
     body: 'Each case\'s values on the release now running become what later retests compare against. Do this after the fixes on this release have been checked.',
     confirmLabel: 'Accept as baseline'});
   if(!ok) return;
-  await _uatBusy(document.querySelector('.uatacts .quiet:nth-child(2)'), 'Recording...', async () => {
+  await _uatBusy('uatBase', 'Recording...', async () => {
     const o = await _uatCall('uat.baseline', {}, 1200000);
     if(!o.ok) throw new Error(o.error || 'Could not record the baseline.');
     ackSave('', `Baseline recorded for ${o.cases} cases`);

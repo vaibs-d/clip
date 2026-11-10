@@ -49,15 +49,20 @@ ctx.__d = {admin: true, release: 'release104', tracker: {at: '2026-11-10T10:00:0
            {key: 'k3', date: '09-Nov-2026', by: 'Ruwani', cif: '0956930', point: '2', obs: 'Mortgage', status: 'Please check', remark: ''}],
   last: {at: '2026-11-10T12:00:00Z', by: 'admin@x', release: 'release104', suite: [{file: 'a.test.js', ok: true}, {file: 'b.test.js', ok: false, error: 'x'}],
     results: {k1: {r: 'changed', cells: ['A29'], diffs: [{cell: 'A29', was: 400000, now: 0}], case: 'LA-9095276'},
-              k2: {r: 'pass_case', case: 'LA-9095276'}, k3: {r: 'na'}}}};
+              k2: {r: 'pass_case', case: 'LA-9095276'}, k3: {r: 'open_same', cells: [], changed: 0, diffs: []}}}};
 run(`_uatData = __d; _uatFilter = 'all'; _uatQ = ''; uatRender();`);
 const page = ctx.__els.uatBody.innerHTML;
 assert.ok(page.includes('A29: 400000 &rarr; 0'), 'the changed cell, was and now');
-assert.ok(page.includes('Case unchanged') && page.includes('Not retested'));
-assert.ok(page.includes('Automated checks: 1 of 2 passing'));
-assert.strictEqual((page.match(/<tr><td class="uatw">/g) || []).length, 3);
-run(`_uatFilter = 'changed'; uatRender();`);
-assert.strictEqual((ctx.__els.uatBody.innerHTML.match(/<tr><td class="uatw">/g) || []).length, 1);
+assert.ok(page.includes('whole case unchanged') && page.includes('1 fixed point changed'));
+assert.ok(page.includes('Automated checks 1 of 2 passing'));
+assert.ok(page.includes('Please check') && page.includes('Open points'));
+assert.strictEqual((page.match(/<tr class="[a-z]*">/g) || []).length, 3);
+run(`_uatFilter = 'bad'; uatRender();`);
+assert.strictEqual((ctx.__els.uatBody.innerHTML.match(/<tr class="uatbad">/g) || []).length, 1);
+run(`_uatFilter = 'all'; _uatTester = 'Ruwani'; uatRender();`);
+assert.strictEqual((ctx.__els.uatBody.innerHTML.match(/<tr class="[a-z]*">/g) || []).length, 1);
+run(`_uatTester = ''; uatRender();`);
+assert.strictEqual(run(`_uatDate('10/26/2026') + ' ' + _uatDate('11/3/2026') + ' ' + _uatDate('09-Nov-2026')`), '26-Oct-26 3-Nov-26 9-Nov-26');
 
 ctx.document = realDoc;
 
@@ -73,4 +78,7 @@ const got = JSON.parse(fs.readFileSync(out, 'utf8')).cases['LA-1234567'];
 assert.ok(!got.error, got.error);
 assert.strictEqual(got.values.A29, 250000);
 fs.rmSync(dir, {recursive: true, force: true});
+// A stale filter from an older page resets rather than emptying the list.
+run(`_uatFilter = 'na'; uatRender();`);
+assert.strictEqual((ctx.__els.uatBody.innerHTML.match(/<tr class="[a-z]*">/g) || []).length, 3);
 console.log('ok uat_status: page rows and tiles, retest results, replay runner');

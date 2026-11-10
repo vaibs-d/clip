@@ -47,8 +47,9 @@ def test_judge():
     assert j({"status": "Fixed", "cells": []}, base, now)["r"] == "pass_case"
     r = j({"status": "Fixed", "cells": []}, base, moved)
     assert r["r"] == "review" and r["changed"] == 1
-    # Not fixed, or no stored case: nothing to retest.
-    assert j({"status": "Leave as manual", "cells": ["A29"]}, base, now)["r"] == "na"
+    # A point still open is replayed too, and says whether its case moved - never pass / fail.
+    assert j({"status": "Leave as manual", "cells": ["A29"]}, base, now)["r"] == "open_same"
+    assert j({"status": "Please check", "cells": []}, base, moved)["r"] == "open_moved"
     assert j({"status": "Fixed", "cells": ["A29"]}, None, now)["r"] == "nocase"
     assert j({"status": "Fixed", "cells": ["A29"]}, base, {"error": "boom"})["r"] == "error"
 

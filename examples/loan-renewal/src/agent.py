@@ -8500,21 +8500,25 @@ async def _uat_suite():
 
 
 def _uat_judge(issue, base_case, now_case):
-    """One point against its baseline: pass, changed, review (case-level), na or nocase."""
-    if str(issue.get("status") or "").strip().lower() != "fixed":
-        return {"r": "na"}
+    """One point against its baseline. A FIXED point passes or fails: pass / changed on the
+    cells it names, pass_case / review on its whole case where it names none. A point still
+    open (please check, waiting on a document or the bank, left manual) is not pass or fail -
+    its case is replayed all the same and the page says whether anything moved since the
+    baseline (open_same / open_moved), so a change on it is seen too. nocase: no stored case."""
+    fixed = str(issue.get("status") or "").strip().lower() == "fixed"
     if not base_case or not now_case:
         return {"r": "nocase"}
     if now_case.get("error"):
         return {"r": "error", "error": now_case["error"]}
     was, now = base_case.get("values") or {}, now_case.get("values") or {}
     cells = issue.get("cells") or []
-    if cells:
-        diffs = [{"cell": a, "was": was.get(a), "now": now.get(a)} for a in cells
-                 if str(was.get(a, "")) != str(now.get(a, ""))]
-        return {"r": "changed" if diffs else "pass", "cells": cells, "diffs": diffs}
-    diffs = [{"cell": a, "was": was.get(a), "now": now.get(a)} for a in sorted(set(was) | set(now))
+    pick = cells if cells else sorted(set(was) | set(now))
+    diffs = [{"cell": a, "was": was.get(a), "now": now.get(a)} for a in pick
              if str(was.get(a, "")) != str(now.get(a, ""))]
+    if not fixed:
+        return {"r": "open_moved" if diffs else "open_same", "cells": cells, "changed": len(diffs), "diffs": diffs[:12]}
+    if cells:
+        return {"r": "changed" if diffs else "pass", "cells": cells, "diffs": diffs}
     return {"r": "review" if diffs else "pass_case", "changed": len(diffs), "diffs": diffs[:12]}
 
 
