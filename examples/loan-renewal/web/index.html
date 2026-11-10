@@ -1429,7 +1429,7 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 .uatst{font-weight:500;background:transparent;border:1px solid var(--line-2);color:var(--ink-3)}.uatst.ok{color:var(--pos);border-color:#cfe5dd}.uatst.warn{color:var(--warn);border-color:#f0d9c2}
 .uatb.ok{color:var(--pos);background:var(--pos-bg)}.uatb.bad{color:var(--red);background:var(--red-bg)}.uatb.warn{color:var(--warn);background:var(--warn-bg)}.uatb.mute{color:var(--ink-4);background:var(--line)}
 .fdgact{display:flex;justify-content:flex-end;gap:6px;margin:6px 0}
-.fparties.fdgfull{position:fixed;inset:0;z-index:900;background:var(--surface);padding:16px 20px;overflow:auto;margin:0}
+.fparties.fdgfull{position:fixed;inset:0;z-index:10000;background:var(--surface);padding:16px 20px;overflow:auto;margin:0}
 .fparties.fdgfull .fdgwrap{max-height:calc(100vh - 150px)}
 .fdgbtn{font:inherit;font-size:12px;padding:4px 12px;border:1px solid var(--line,#d0d5dd);border-radius:6px;background:#fff;cursor:pointer}
 .fdgbtn:hover{background:#f3f5f8}
@@ -11911,7 +11911,11 @@ function _declaredRows(){
   const ik = flow.intake || {};
   const names = v => String(v || '').split(';').map(x => x.trim()).filter(Boolean);
   const rows = [];
-  const push = (role, k, nm) => { const key = _nameKey(nm); rows.push({role, k, name: nm, key, id: k + '|' + key}); };
+  // The declared CIF rides on the row, so a file whose subject is "CIF 9598308" finds it.
+  const pc = ik.partyCifs || {};
+  const push = (role, k, nm) => { const cif = String(pc[_nameKey(nm)] || '').replace(/\D/g, '').replace(/^0+/, '');
+    if(k !== 'borrower') nm = _rosterName(nm);
+    const key = _nameKey(nm); rows.push({role, k, name: nm, key, cif, id: k + '|' + key}); };
   if(flow.declaredName || ik.borrowerName) push('Borrower', 'borrower', flow.declaredName || ik.borrowerName);
   for(const n of names(ik.coBorrowerNames)) push('Co-borrower', 'coborrower', n);
   for(const n of names(ik.guarantorNames)) push('Personal guarantor', 'guarantor', n);
@@ -11929,6 +11933,12 @@ function _declaredRows(){
 // null = belongs to no declared row (an undeclared entity, or a role with
 // several names and no subject to pick between them).
 function _fileRow(f, rows){
+  const cm = String(f.subject || '').match(/^\s*CIF\s*(\d{5,})\s*$/i);
+  if(cm){
+    const c = cm[1].replace(/^0+/, ''), p = f.party || guessParty(f.name, f.key);
+    const hit = rows.filter(r => r.cif && r.cif === c).sort((a, b) => (b.k === p) - (a.k === p))[0];
+    if(hit) return hit;
+  }
   const sk = _nameKey(f.subject || '');
   if(sk){
     const exact = rows.find(r => r.key === sk);
@@ -12371,15 +12381,17 @@ function _cifName(cif){
 // CIF-typed entry replaced by the name the pack's prints give that CIF.
 function _rosterNames(key){
   const it = (typeof flow !== 'undefined' && flow && flow.intake) || {};
-  const pc = it.partyCifs || {};
-  return String(it[key] || '').split(/[;\n]/).map(x => x.trim()).filter(Boolean).map(n => {
-    const m = n.match(_CIF_DECL_RE);
-    if(m) return _cifName(m[1]) || n;
-    // A typed name cut short of what its CIF's prints say ("OKAVIA FZ", CIF beside it,
-    // for "OKAVIA FZE") is that printed name (UAT 10 Nov, Pradeep 7).
-    const k = _nameKey(n), c = pc[k], pn = c && _cifName(c);
-    return pn && k.length >= 6 && _nameKey(pn) !== k && _nameKey(pn).startsWith(k) ? pn : n;
-  });
+  return String(it[key] || '').split(/[;\n]/).map(x => x.trim()).filter(Boolean).map(_rosterName);
+}
+// One declared entry as the pack's prints name it: a CIF-typed entry takes its CIF's
+// name, and a typed name cut short of what its CIF's prints say ("OKAVIA FZ", CIF
+// beside it, for "OKAVIA FZE") takes the printed name (UAT 10 Nov, Pradeep 7).
+function _rosterName(n){
+  const it = (typeof flow !== 'undefined' && flow && flow.intake) || {};
+  const m = n.match(_CIF_DECL_RE);
+  if(m) return _cifName(m[1]) || n;
+  const k = _nameKey(n), c = (it.partyCifs || {})[k], pn = c && _cifName(c);
+  return pn && k.length >= 6 && _nameKey(pn) !== k && _nameKey(pn).startsWith(k) ? pn : n;
 }
 // The CIFs a roster declares: typed as the entry itself, or recorded beside the
 // name on the Declare step (intake.partyCifs, keyed by the entry's name key).

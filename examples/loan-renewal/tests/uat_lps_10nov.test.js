@@ -116,6 +116,9 @@ assert.strictEqual(run(`flow.intake.coBorrowerNames`), 'OKAVIA FZ');
 assert.strictEqual(run(`flow.intake.partyCifs.okaviafz`), '9598308');
 assert.strictEqual(run(`flow.intake.relatedPartyNames`), 'Plexum Inc LLC');
 assert.strictEqual(run(`(() => { const it = {coBorrowerNames: 'OKAVIA FZ; CIF 9598308', partyCifs: {}}; _healPartyNames(it); return it.coBorrowerNames + '|' + it.partyCifs.okaviafz; })()`), 'OKAVIA FZ|9598308');
+// The document grid: a file whose subject is the CIF lands in that party's one column.
+run(`flow = {intake: {coBorrowerNames: 'OKAVIA FZ', partyCifs: {okaviafz: '9598308'}}, files: []}`);
+assert.strictEqual(run(`(_fileRow({subject: 'CIF 9598308', party: 'coborrower', name: 'SC-OF.docx', key: 'screening'}, _declaredRows()) || {}).id`), 'coborrower|okaviafz');
 
 // 28: a joined licence column cites the licence it was read off, not the type's first file.
 load({borrowerName: 'ALPHA LLC', relatedParties: 'yes', relatedPartyNames: 'GAMMA LLC'}, {
