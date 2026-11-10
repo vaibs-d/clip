@@ -17,12 +17,13 @@ def _agent_funcs(*names):
     tree = ast.parse(SRC)
     keep = [n for n in tree.body if (isinstance(n, ast.FunctionDef) and n.name in names)
             or (isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "_UAT_CELL" for t in n.targets))]
-    ns = {"re": re, "json": json}
+    import os
+    ns = {"re": re, "json": json, "os": os}
     exec(compile(ast.Module(body=keep, type_ignores=[]), "agent.py", "exec"), ns)
     return ns
 
 
-F = _agent_funcs("_uat_cif", "_uat_cells", "_uat_judge")
+F = _agent_funcs("_uat_cif", "_uat_cells", "_uat_judge", "_uat_ws", "_uat_admin")
 
 
 def test_cif_and_cells_from_the_wording():
@@ -50,3 +51,20 @@ def test_judge():
     assert j({"status": "Leave as manual", "cells": ["A29"]}, base, now)["r"] == "na"
     assert j({"status": "Fixed", "cells": ["A29"]}, None, now)["r"] == "nocase"
     assert j({"status": "Fixed", "cells": ["A29"]}, base, {"error": "boom"})["r"] == "error"
+
+
+def test_admin_by_workspace_or_user():
+    import os
+    from types import SimpleNamespace as NS
+    os.environ["CLIP_UAT_ADMINS"] = "ws_admin, Boss@Bank.ae"
+    try:
+        # A multi-workspace deployment: no user identity, the workspace key is who asks.
+        assert F["_uat_admin"](NS(identity=None, store=NS(_ws="ws_admin"), run={}))
+        assert not F["_uat_admin"](NS(identity=None, store=NS(_ws="ws_tester"), run={}))
+        assert F["_uat_admin"](NS(identity=None, store=None, run={"workspaceId": "ws_admin"}))
+        # Where users are verified, their email or id counts too.
+        assert F["_uat_admin"](NS(identity=NS(sub="u9", email="boss@bank.ae"), store=NS(_ws="ws_x"), run={}))
+        os.environ["CLIP_UAT_ADMINS"] = ""
+        assert not F["_uat_admin"](NS(identity=None, store=NS(_ws="ws_admin"), run={}))
+    finally:
+        os.environ.pop("CLIP_UAT_ADMINS", None)

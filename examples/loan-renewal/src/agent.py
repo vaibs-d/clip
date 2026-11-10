@@ -8325,18 +8325,28 @@ async def main(ctx, event):
 # the baseline was accepted. Nothing is re-read by a model, so the same release gives the
 # same answer every time. The tracker, the baseline and the results hold customer names
 # and figures, so they live in la_cache, never in the repository or the image. Admins only
-# (CLIP_UAT_ADMINS: comma-separated sign-in emails), because a retest reads every tester's
-# cases, across workspaces.
+# (CLIP_UAT_ADMINS: comma-separated workspace ids, or sign-in emails / user ids where the
+# deployment verifies users), because a retest reads every tester's cases, across workspaces.
 _UAT_KEYS = {"issues": "uat:issues", "baseline": "uat:baseline", "last": "uat:last"}
+
+
+def _uat_ws(ctx):
+    """The caller's workspace: in a multi-workspace deployment the request is authenticated
+    by its workspace key and carries no per-user identity, so the workspace is who asks."""
+    store = getattr(ctx, "store", None)
+    run = getattr(ctx, "run", None) or {}
+    return str(getattr(store, "_ws", "") or (run.get("workspaceId") if isinstance(run, dict) else "") or "")
 
 
 def _uat_admin(ctx):
     allowed = {x.strip().lower() for x in os.environ.get("CLIP_UAT_ADMINS", "").split(",") if x.strip()}
-    ident = getattr(ctx, "identity", None)
-    if not ident or not allowed:
+    if not allowed:
         return False
-    who = {str(ident.sub or "").lower(), str(getattr(ident, "email", "") or "").lower()}
-    return bool(allowed & who)
+    ident = getattr(ctx, "identity", None)
+    who = {_uat_ws(ctx).lower()}
+    if ident is not None:
+        who |= {str(ident.sub or "").lower(), str(getattr(ident, "email", "") or "").lower()}
+    return bool(allowed & (who - {""}))
 
 
 def _uat_get(name):
@@ -8511,7 +8521,9 @@ def _uat_judge(issue, base_case, now_case):
 async def handle_uat(ctx, event):
     if not _uat_admin(ctx):
         return {"ok": True, "admin": False}
-    who = str(getattr(ctx.identity, "email", "") or ctx.identity.sub)
+    ident = getattr(ctx, "identity", None)
+    # Shown on the page as who imported / accepted / ran; the page sends its signed-in email.
+    who = str((ident and (getattr(ident, "email", "") or ident.sub)) or (event.payload or {}).get("by") or _uat_ws(ctx))[:120]
     release = os.environ.get("CLIP_RELEASE", "")
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     p = event.payload or {}

@@ -4025,7 +4025,8 @@ async function casesView(presetFilter){
 let _uatAdmin = null, _uatData = null, _uatFilter = 'all', _uatQ = '';
 async function _uatCall(type, payload, wait){
   const r = await apiFetch('/agents/loan-renewal/events', {method: 'POST',
-    headers: {'content-type': 'application/json'}, body: JSON.stringify({type, payload: payload || {}})});
+    headers: {'content-type': 'application/json'},
+    body: JSON.stringify({type, payload: Object.assign({by: (auth && auth.email) || ''}, payload || {})})});
   const {runId} = await r.json();
   const run = await runResult(runId, wait || 120000);
   if(run.status === 'failed') throw new Error(((run.error || {}).message) || 'The run failed.');
