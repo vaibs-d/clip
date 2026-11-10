@@ -90,4 +90,11 @@ load({borrowerName: 'LE PRISME SOCIETE MARKETING LLC', coBorrowerNames: 'OKAVIA 
     {bank_name: 'RAK-OF', months_covered: 12, credit_turnover_aed: 900000, average_balance_aed: 20000}]}});
 const heads = [97, 98, 99, 100].map(r => cell('banking_conduct_12m!A' + r));
 assert.ok(/-Borrower$/.test(heads[0]) && heads[1] === 'RAK-LPS' && /-Co-Borrower$/.test(heads[2]) && heads[3] === 'RAK-OF', JSON.stringify(heads));
+// Enter / Tab let go of the editor before saving: its blur saved again after focus had moved
+// and the redraw dropped the focus (live check, release 102).
+ctx.__c = [];
+run(`laSheetPut = (id, v) => { __c.push([id, v]); };`);
+const inp = run(`(() => { const i = {value: '123', onblur: () => __c.push(['blur']), blur(){ if(this.onblur) this.onblur(); }}; laSheetKeyInInput({key: 'Tab', shiftKey: false, preventDefault(){}}, 'facility_snapshot!G25', i); return i; })()`);
+assert.deepStrictEqual(JSON.parse(JSON.stringify(ctx.__c)), [['facility_snapshot!G25', '123']]);
+assert.strictEqual(inp.onblur, null);
 console.log('ok uat_call_10nov: rows, dates, checklists, fill list, documents page, conduct headings');

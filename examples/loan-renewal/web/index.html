@@ -14343,7 +14343,11 @@ function laSheetKeyInInput(e, id, inp){
   if(e.key === 'Enter' || e.key === 'Tab'){
     e.preventDefault();
     _xlFocus = {id, dir: e.key === 'Tab' ? (e.shiftKey ? 'prev' : 'next') : 'down'};
-    laSheetPut(id, inp.value);
+    // Let go of the editor first: its blur saved a second time once focus had moved on, and
+    // that redraw dropped the focus - Tab left the reviewer nowhere (live check, 102).
+    const v = inp.value;
+    inp.onblur = null; inp.blur();
+    laSheetPut(id, v);
   } else if(e.key === 'Escape'){
     e.stopPropagation();
     _xlDropEditor();
