@@ -165,7 +165,7 @@ assert.ok(/co-borrower/.test(run(`_declareGap()`)));
 run(`window.__started = 0; ensureCaseStarted = async () => { window.__started++; }`);
 run(`flowApproveDocs()`);
 assert.strictEqual(run(`window.__started`), 0);
-run(`flow.intake.coBorrowerNames = 'BETA FZE'`);
+run(`flow.intake.coBorrowerNames = 'BETA FZE'; flow.intake.partyCifs = {[_nameKey('BETA FZE')]: '2700001'}`);
 assert.strictEqual(run(`_declareGap()`), '');
 run(`flow.quiz.limit = 'individual'; flow.intake.coBorrowerNames = ''`);
 assert.strictEqual(run(`_declareGap()`), '');

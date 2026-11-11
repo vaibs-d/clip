@@ -886,6 +886,12 @@ html{scroll-behavior:smooth}
 .frow .fchg.need{color:var(--warn);border-color:var(--warn)}
 .frow.flash{outline:2px solid var(--warn);outline-offset:-2px;transition:outline-color .3s}
 .fpchip .fpcif{font-size:10px;color:var(--ink-4);margin-left:6px;font-variant-numeric:tabular-nums}
+.fpcifin{width:82px;margin-left:6px;padding:2px 7px;border:1px solid var(--line-2);border-radius:100px;
+  font:inherit;font-size:11px;font-variant-numeric:tabular-nums;background:transparent;color:var(--ink)}
+.fpcifin.need{border-color:var(--amber,#b45309);border-style:dashed}
+.fpcifin:focus{outline:none;border-color:var(--blue);border-style:solid}
+.fpadd.fpaddcif{width:96px;font-variant-numeric:tabular-nums}
+.fpnote{flex-basis:100%;font-size:11px;color:var(--ink-4);margin-top:2px}
 .fgrp .fgp{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
   color:var(--ink)}
 .fgrp .fgw{font-size:12.5px;font-weight:600;color:var(--ink-2)}
@@ -11502,7 +11508,20 @@ function renderQuiz(){
 function _declareGap(){
   const q = (flow && flow.quiz) || {};
   if(q.limit === 'joint' && !_partyNames('coBorrowerNames').length)
-    return 'Joint limit declared: add at least one co-borrower (name, or name and CIF) before continuing.';
+    return 'Joint limit declared: add at least one co-borrower, with its CIF, before continuing.';
+  if(q.limit === 'joint'){
+    const names = _partyNames('coBorrowerNames');
+    const miss = names.filter(n => !_coCif(n));
+    if(miss.length)
+      return `Add the CIF for ${miss.length === 1 ? 'co-borrower ' + miss[0] : 'each co-borrower (' + miss.join(', ') + ')'} before continuing.`;
+    const k = c => String(c || '').replace(/\D/g, '').replace(/^0+/, '');
+    const own = k(flow && flow.declaredCif);
+    const cs = names.map(n => k(_coCif(n)));
+    const same = names.filter((n, i) => own && cs[i] === own);
+    if(same.length)
+      return `${same[0]} has the borrower's own CIF (${own}). Enter the co-borrower's CIF.`;
+    if(new Set(cs).size < cs.length) return 'Two co-borrowers have the same CIF. Each co-borrower needs its own.';
+  }
   return '';
 }
 function flowQuizEdit(grp){
@@ -11546,8 +11565,15 @@ function _partyListHtml(key, label, addLabel){
   const names = _partyNames(key);
   const cifOf = n => ((flow.intake && flow.intake.partyCifs) || {})[_nameKey(n)] || '';
   const licOf = n => ((flow.intake && flow.intake.partyLicences) || {})[_nameKey(n)] || '';
+  // A co-borrower is asked for its CIF in a box of its own: two companies can share
+  // one name (UAT 11 Nov, Lumora Lighting Sharjah and Dubai), and the CIF is
+  // what tells their papers apart. Other parties keep the optional 'Name CIF n'.
+  const coCif = key === 'coBorrowerNames';
+  const cifBox = (n, i) => /^CIF\s*\d{6,9}$/i.test(n) ? ''
+    : `<input class="fpcifin${_coCif(n) ? '' : ' need'}" value="${escAttr(cifOf(n))}" placeholder="CIF" inputmode="numeric" maxlength="12"`
+      + ` title="${escAttr(n)}: CIF" aria-label="${escAttr(n)} CIF" onchange="flowSetPartyCif('${key}',${i},this.value)">`;
   const chips = names.map((n, i) =>
-    `<span class="fpchip">${escapeHtml(n)}${cifOf(n) ? `<span class="fpcif" title="CIF">CIF ${escapeHtml(cifOf(n))}</span>` : ''}${licOf(n) ? `<span class="fpcif" title="Trade licence">TL ${escapeHtml(licOf(n))}</span>` : ''}<button onclick="flowDropParty('${key}',${i})" title="Remove">&times;</button></span>`).join('');
+    `<span class="fpchip">${escapeHtml(n)}${coCif ? cifBox(n, i) : cifOf(n) ? `<span class="fpcif" title="CIF">CIF ${escapeHtml(cifOf(n))}</span>` : ''}${licOf(n) ? `<span class="fpcif" title="Trade licence">TL ${escapeHtml(licOf(n))}</span>` : ''}<button onclick="flowDropParty('${key}',${i})" title="Remove">&times;</button></span>`).join('');
   // A corporate guarantor is usually one of the related entities already named:
   // offer each as a one-click add instead of asking for the name twice.
   const SUGGEST = {corpGuarantorNames: 'relatedPartyNames', relatedPartyNames: 'corpGuarantorNames'};
@@ -11558,18 +11584,26 @@ function _partyListHtml(key, label, addLabel){
     : '';
   return `<div class="fqdone fplist"><span class="fqdl">${label}</span>`
     + chips
-    + `<input id="fpadd-${key}" class="fpadd" placeholder="${escAttr(addLabel)}"`
+    + `<input id="fpadd-${key}" class="fpadd" placeholder="${escAttr(coCif ? 'Co-borrower name' : addLabel)}"`
     + ` title="Type a name and press Enter - add the CIF after it when you have one (e.g. 'Name CIF 1234567'), and the trade licence number where two companies share a name (e.g. 'Name TL 12345'); paste several separated by semicolons or new lines"`
     + ` onkeydown="if(event.key==='Enter'){flowAddParty('${key}');event.preventDefault()}"`
     + ` onpaste="flowPasteParty(event, '${key}')">`
+    + (coCif ? `<input id="fpaddcif-${key}" class="fpadd fpaddcif" placeholder="CIF" inputmode="numeric" maxlength="12" aria-label="Co-borrower CIF"`
+      + ` onkeydown="if(event.key==='Enter'){flowAddParty('${key}');event.preventDefault()}">` : '')
     + `<button class="fpplus" onclick="flowAddParty('${key}')" title="${escAttr(addLabel)}">+</button>`
+    + (coCif ? `<span class="fpnote">Each co-borrower needs its CIF. Two companies can share a name, and the CIF is how their papers are told apart.</span>` : '')
     + (sugg ? `<span class="fpsuggs"><span class="fpsl">${key === 'corpGuarantorNames' ? 'From the related entities:' : 'From the corporate guarantors:'}</span>${sugg}</span>` : '')
     + `</div>`;
 }
 function flowAddParty(key, text){
   if(!flow) return;
   const inp = $('fpadd-' + key);
-  const raw = text != null ? String(text) : (inp ? String(inp.value || '') : '');
+  let raw = text != null ? String(text) : (inp ? String(inp.value || '') : '');
+  // The co-borrower CIF box goes beside the one name typed in the name box.
+  const cin = text == null ? $('fpaddcif-' + key) : null;
+  const cv = cin ? String(cin.value || '').replace(/\D/g, '') : '';
+  if(cv && raw.trim() && !/[\n;,]/.test(raw)) raw = raw.trim() + ' CIF ' + cv;
+  if(cin) cin.value = '';
   // One name, or several pasted from an email or the CBRB list: split on
   // newlines, semicolons and commas, drop blanks and names already on the list.
   const have = new Set(_partyNames(key).map(n => _nameKey(n)));
@@ -11613,6 +11647,22 @@ function flowAddParty(key, text){
   _healPartyNames(flow.intake);
   flowSave(); renderQuiz();
   const again = $('fpadd-' + key); if(again) again.focus();
+}
+// The CIF typed in a co-borrower's own box.
+function flowSetPartyCif(key, i, v){
+  if(!flow) return;
+  const n = _partyNames(key)[i]; if(!n) return;
+  const cifs = flow.intake.partyCifs = flow.intake.partyCifs || {};
+  const c = String(v || '').replace(/\D/g, '');
+  if(c) cifs[_nameKey(n)] = c; else delete cifs[_nameKey(n)];
+  flowSave(); renderQuiz();
+}
+// A co-borrower's CIF: the one beside its name, or the name itself when it was
+// declared by CIF alone. '' when there is none of 6 to 9 digits.
+function _coCif(n){
+  const m = String(n || '').match(/^CIF\s*(\d{6,9})$/i);
+  const c = m ? m[1] : String(((flow && flow.intake && flow.intake.partyCifs) || {})[_nameKey(n)] || '').replace(/\D/g, '');
+  return /^\d{6,9}$/.test(c) ? c : '';
 }
 // A paste of several names (one per line, or comma / semicolon separated) goes
 // straight onto the list: an <input> would have flattened the line breaks into
@@ -11930,7 +11980,10 @@ function _declaredRows(){
   const rows = [];
   // The declared CIF rides on the row, so a file whose subject is "CIF 9598308" finds it.
   const pc = ik.partyCifs || {};
-  const push = (role, k, nm) => { const cif = String(pc[_nameKey(nm)] || '').replace(/\D/g, '').replace(/^0+/, '');
+  // The borrower's CIF is the case's: a co-borrower of the same name (UAT 11 Nov,
+  // Lumora Lighting Sharjah and Dubai) keys the same partyCifs entry.
+  const own = String(flow.declaredCif || (typeof state !== 'undefined' && state && state.cif) || '').replace(/\D/g, '').replace(/^0+/, '');
+  const push = (role, k, nm) => { const cif = k === 'borrower' ? own : String(pc[_nameKey(nm)] || '').replace(/\D/g, '').replace(/^0+/, '');
     if(k !== 'borrower') nm = _rosterName(nm);
     const key = _nameKey(nm); rows.push({role, k, name: nm, key, cif, id: k + '|' + key}); };
   if(flow.declaredName || ik.borrowerName) push('Borrower', 'borrower', flow.declaredName || ik.borrowerName);
@@ -11958,7 +12011,18 @@ function _fileRow(f, rows){
   }
   const sk = _nameKey(f.subject || '');
   if(sk){
-    const exact = rows.find(r => r.key === sk);
+    const exacts = rows.filter(r => r.key === sk);
+    // A borrower and a co-borrower can share one name across two emirates (UAT 11
+    // Nov, Lumora Lighting): the CIF the file prints picks the row, then its
+    // borrower / co-borrower tag. Other roles keep the first declared row.
+    if(exacts.length > 1){
+      const fc = String(f.cif || '').replace(/\D/g, '').replace(/^0+/, '');
+      const p = f.party || guessParty(f.name, f.key);
+      const hit = (fc && exacts.find(r => r.cif === fc))
+        || ((p === 'borrower' || p === 'coborrower') && exacts.find(r => r.k === p));
+      if(hit) return hit;
+    }
+    const exact = exacts[0];
     if(exact) return exact;
     const inSubj = rows.filter(r => r.key && sk.indexOf(r.key) >= 0).sort((a, b) => b.key.length - a.key.length)[0];
     if(inSubj) return inSubj;
@@ -24842,11 +24906,19 @@ async function loadSnapshot(){
         flow.files.push({name: it.name, buf: null, size: it.size || 0,
           key: it.docType, party: null, src: 'ai', conf: null,
           fileId: it.fileId || null});
-      for(const it of missingUnc)
-        flow.files.push({name: it.name, buf: null, size: it.size || 0,
+      for(const it of missingUnc){
+        const f = {name: it.name, buf: null, size: it.size || 0,
           key: it.aiType || null, party: null,
           src: it.aiType ? 'ai' : null, conf: it.aiConfidence || null,
-          fileId: it.fileId || null});
+          fileId: it.fileId || null};
+        // The AI's party and subject come back with the file, so a case reopened
+        // elsewhere sorts its files under the declared parties again (UAT 11 Nov).
+        if(it.aiParty && FLOW_PARTIES.some(p => p.k === it.aiParty)) f.party = it.aiParty;
+        if(it.aiSubject) f.subject = it.aiSubject;
+        if(it.aiCif) f.cif = String(it.aiCif).replace(/\D/g, '');
+        if(Array.isArray(it.aiCovers) && it.aiCovers.length > 1) f.covers = it.aiCovers.slice(0, 12);
+        flow.files.push(f);
+      }
       if(missing.length){
         flow.committed = true; flow.aiRun = true;
         if(flow.step === 'declare' || flow.step === 'intake' || flow.step === 'classify'){

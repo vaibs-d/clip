@@ -5567,6 +5567,13 @@ def _roster_party(roster, subj, subj_cif, party):
     # The borrower's own paper often prints a co-borrower's CIF too (a call
     # report lists both): a subject that IS the declared borrower stays put.
     own = bool(subj) and any(_same_entity(subj, n) for n in borrower)
+    # Unless a co-borrower carries the borrower's very name (two emirates, two
+    # CIFs): then the printed CIF is the only thing telling them apart (UAT 11
+    # Nov, Lumora Lighting Sharjah and Dubai).
+    if own and ck and by_cif.get(ck) == "coborrower" and any(
+            _ent_tokens(n) == _ent_tokens(m) for n in borrower
+            for m in _roster_names(roster, "coBorrowerNames")):
+        own = False
     if ck and ck in by_cif and not own:
         hit = by_cif[ck]
         # The case CIF printed on a PERSON's paper (a partner's screen run under
@@ -5584,6 +5591,18 @@ def _roster_party(roster, subj, subj_cif, party):
         if ts and any(_ent_tokens(n) == ts for n in borrower) \
                 and not any(_ent_tokens(n) == ts for n in cg):
             return "borrower"
+    # A co-borrower is often ALSO listed among the related parties and as a
+    # corporate guarantor - the bank's forms name every sister concern. Its own
+    # papers belong on its co-borrower column, so a subject that is exactly a
+    # declared co-borrower's name goes there whatever list the model picked
+    # (UAT 11 Nov, Lumora Lighting, 9011441: 12 of Lavorini's 27 files - its
+    # DIB and ADIB statements, VAT returns, tenancy, MOL - were filed as a related
+    # party's). Exact names only: a branch ("... Branch of Abu Dhabi") stays put.
+    if party in ("related", "corp_guarantor") and subj and not own:
+        ts = _ent_tokens(subj)
+        cob = [n for n in _roster_names(roster, "coBorrowerNames") if not _CIF_ONLY.match(n)]
+        if ts and any(_ent_tokens(n) == ts for n in cob):
+            return "coborrower"
     if party not in ("borrower", "related") or not subj:
         return party
     if not borrower:
@@ -9004,6 +9023,15 @@ async def handle_case_snapshot(ctx, event):
                                  "size": f.get("size"),
                                  "aiType": (ai.get("docType") or "") if ai.get("status") == "done" else "",
                                  "aiConfidence": ai.get("confidence"),
+                                 # The party and subject too: a case reopened from
+                                 # here lost them, and the Classify grid showed
+                                 # every file in an unnamed 'not declared' column
+                                 # (UAT 11 Nov, Lumora Lighting, 9011441).
+                                 **({"aiParty": ai.get("party") or "",
+                                     "aiSubject": ai.get("subjectName") or "",
+                                     "aiCif": str(ai.get("subjectCif") or ""),
+                                     "aiCovers": ai.get("coveredNames") or []}
+                                    if ai.get("status") == "done" else {}),
                                  "uncommitted": True})
                 seen.add(("", fid))
             # Historical and bulk-path files may have no docType tag on the
