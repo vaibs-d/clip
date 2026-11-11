@@ -11297,7 +11297,7 @@ def locate_figures(report: str, violations: list) -> list:
     to use ('61 Mn') is not searched for - the gate works on the figures it parsed out
     of the text, so anything it flagged is present in one of these two spellings.
     """
-    out = []
+    out, seen = [], []
     lines = report.splitlines()
     for v in violations:
         try:
@@ -11310,12 +11310,44 @@ def locate_figures(report: str, violations: list) -> list:
         whole = int(n)
         forms = ([f"{whole:,}", str(whole)] if n == whole
                  else [f"{n:,}", str(n), f"{whole:,}"])
-        hit = next((ln.strip() for ln in lines
-                    if any(f in ln for f in forms)), None)
-        out.append(f"{v}: " + (hit[:220] if hit
+        # Every line it is printed on: a figure in a table row AND its remark is two
+        # places to correct, and naming only the first left the second standing
+        # through every repair (UAT 10 Nov, Le Prisme 9745040: the PY CBRB limits).
+        hits = []
+        for ln in lines:
+            if any(f in ln for f in forms) and ln.strip()[:220] not in hits:
+                hits.append(ln.strip()[:220])
+        if (f"{v}: ", hits) in seen:
+            continue
+        seen.append((f"{v}: ", hits))
+        out.append(f"{v}: " + (" || ".join(hits) if hits
                                else "printed nowhere the line scan could find it, "
                                     "which usually means the gate normalised a "
                                     "spelling this scan does not reproduce"))
+    return out
+
+
+def unscale_thousands(report: str, violations: list) -> str:
+    """The report with each blocked figure that is a whole thousand written as the
+    thousands figure it was scaled from: 'AED 2,294,000' becomes "AED 2,294 ('000)".
+
+    The composer keeps converting figures a document states in AED '000 into
+    dirhams, and the gate rightly blocks the converted number. Restoring the
+    printed figure is mechanical, so it is done here rather than asked of a model.
+    It proves nothing by itself: the caller re-gates, and keeps this only if every
+    figure then passes."""
+    out = report
+    for v in dict.fromkeys(violations or []):
+        try:
+            n = float(v)
+        except (TypeError, ValueError):
+            continue
+        if n < 1000 or n != int(n) or int(n) % 1000:
+            continue
+        k = int(n) // 1000
+        for form in (f"{int(n):,}", str(int(n))):
+            out = re.sub(r"(AED\s*)?(?<![\d,.])" + re.escape(form) + r"(?![\d,]|\.\d)",
+                         lambda m: (m.group(1) or "") + f"{k:,} ('000)", out)
     return out
 
 
@@ -11403,6 +11435,11 @@ async def repair_grounding(ctx, report: str, verdict: dict, data: dict):
         if not isinstance(e, dict):
             continue
         find, repl = str(e.get("find") or ""), str(e.get("replace") or "")
+        # An edit that changes nothing is a model agreeing with itself: on Le Prisme the
+        # first pass returned the blocked sentence unchanged, as 'verbatim in the data'.
+        if find == repl:
+            missed.append(find[:120])
+            continue
         if not find or find not in out:
             missed.append(find[:120])
             continue
@@ -11426,6 +11463,15 @@ async def repair_grounding(ctx, report: str, verdict: dict, data: dict):
     ctx.logs.info("grounding repair applied", ok=again.get("ok"),
                   applied=applied, notFoundInReport=missed,
                   remaining=again.get("violations"))
+    if not again.get("ok"):
+        # What is left is most often a thousands figure the composer scaled up.
+        scaled = unscale_thousands(out, again.get("violations") or [])
+        if scaled != out:
+            third = ctx.guard.check_grounding(scaled)
+            ctx.logs.info("grounding thousands restored", ok=third.get("ok"),
+                          remaining=third.get("violations"))
+            if third.get("ok"):
+                return scaled, third
     return (out, again) if again.get("ok") else (report, verdict)
 
 
@@ -12477,6 +12523,10 @@ async def compose_report(ctx, job):
         # decides: repair_grounding returns the original report and the original
         # verdict unless its edits satisfy check_grounding outright.
         report, verdict = await repair_grounding(ctx, report, verdict, filtered)
+        if not verdict["ok"]:
+            # A second pass sees what the first left: an edit to one place can leave
+            # the same figure printed in another.
+            report, verdict = await repair_grounding(ctx, report, verdict, filtered)
     if not verdict["ok"]:
         # An unsourced financial figure is a hard stop, not a warning. Carry the line
         # each figure was printed on: the number alone does not say whether the
