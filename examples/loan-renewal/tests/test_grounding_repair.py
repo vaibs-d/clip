@@ -14,7 +14,13 @@ for n in _tree.body:
 REPORT = ("| CBRB as per PY LA | FL: AED 2,294,000 / FO: AED 1,943,000 / Banks: 2 |\n"
           "| Remarks on CBRB | Funded limit increased from AED 2,294,000 (PY) to AED 2,422,000 (CY) |\n")
 # The runtime's own gate, read from its source: a stand-in would decide what passes.
-_g = open(os.path.join(HERE, "..", "..", "..", "src", "rya", "guard.py"), encoding="utf8").read()
+# In the repo that is src/rya/guard.py; in the deployed image only the installed rya
+# package is there (the Testing status suite runs this file in the image).
+_gp = os.path.join(HERE, "..", "..", "..", "src", "rya", "guard.py")
+if not os.path.exists(_gp):
+    import importlib.util
+    _gp = os.path.join(importlib.util.find_spec("rya").submodule_search_locations[0], "guard.py")
+_g = open(_gp, encoding="utf8").read()
 _G = {"re": re}
 exec(_g[_g.index("_MONEY_RE = re.compile("):_g.index("def grounding_check")], _G)
 exec(_g[_g.index("def grounding_check"):].split("\n\n\n")[0], _G)

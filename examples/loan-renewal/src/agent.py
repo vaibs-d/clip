@@ -8550,8 +8550,16 @@ def _uat_judge(issue, base_case, now_case):
     was, now = base_case.get("values") or {}, now_case.get("values") or {}
     cells = issue.get("cells") or []
     pick = cells if cells else sorted(set(was) | set(now))
+    # The cover's Date (A5) is the day the LA is drawn up, so it moves every day: a retest
+    # the day after its baseline flagged every case on it (11 Nov, 222 points). Its form is
+    # compared (a date, as printed), not the day.
+    def same(a, x, y):
+        if a in ("A5", "header!A5"):
+            shape = lambda v: re.sub(r"[A-Za-z]", "X", re.sub(r"\d", "9", str(v if v is not None else "")))
+            return shape(x) == shape(y)
+        return str(x) == str(y)
     diffs = [{"cell": a, "was": was.get(a), "now": now.get(a)} for a in pick
-             if str(was.get(a, "")) != str(now.get(a, ""))]
+             if not same(a, was.get(a, ""), now.get(a, ""))]
     if not fixed:
         return {"r": "open_moved" if diffs else "open_same", "cells": cells, "changed": len(diffs), "diffs": diffs[:12]}
     if cells:

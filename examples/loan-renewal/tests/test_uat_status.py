@@ -52,6 +52,12 @@ def test_judge():
     assert j({"status": "Please check", "cells": []}, base, moved)["r"] == "open_moved"
     assert j({"status": "Fixed", "cells": ["A29"]}, None, now)["r"] == "nocase"
     assert j({"status": "Fixed", "cells": ["A29"]}, base, {"error": "boom"})["r"] == "error"
+    # The cover Date (A5) is today's: a new day is not a change, a lost or misprinted date is.
+    b5, n5 = {"values": {"A5": "10-Nov-26", "A29": 1}}, {"values": {"A5": "11-Nov-26", "A29": 1}}
+    assert j({"status": "Fixed", "cells": []}, b5, n5)["r"] == "pass_case"
+    assert j({"status": "Fixed", "cells": ["A5"]}, b5, n5)["r"] == "pass"
+    assert j({"status": "Fixed", "cells": ["A5"]}, b5, {"values": {"A5": "", "A29": 1}})["r"] == "changed"
+    assert j({"status": "Fixed", "cells": []}, b5, {"values": {"A5": "2026-11-11", "A29": 1}})["r"] == "review"
 
 
 def test_admin_by_workspace_or_user():
