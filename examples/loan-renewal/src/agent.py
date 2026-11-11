@@ -11387,6 +11387,34 @@ def unscale_thousands(report: str, violations: list) -> str:
     return out
 
 
+def keep_thousands_unit(find: str, repl: str, violations: list) -> str:
+    """A repair edit's replacement, with any thousands figure it wrote labelled as one.
+
+    Asked to restore 'AED 2,294,000' to the data's figure, the model writes the
+    digits back as '2,294' and drops both the currency and the unit, so the remark
+    read "increased from 2,294 (PY) to AED 2,422,000 (CY)" - a prior year in
+    thousands beside a current year in dirhams, which reads as a thousandfold jump
+    (UAT 11 Nov, Le Prisme 9745040). Only edits that took a blocked whole-thousand
+    figure out are touched, and only the thousands figure it was scaled from."""
+    for v in dict.fromkeys(violations or []):
+        try:
+            n = float(v)
+        except (TypeError, ValueError):
+            continue
+        if n < 1000 or n != int(n) or int(n) % 1000:
+            continue
+        big = (f"{int(n):,}", str(int(n)))
+        if not any(b in find for b in big) or any(b in repl for b in big):
+            continue
+        k = int(n) // 1000
+        aed = "AED " if re.search(r"AED\s*(?:" + "|".join(map(re.escape, big)) + ")", find) else ""
+        for form in (f"{k:,}", str(k)):
+            repl = re.sub(r"(AED\s*)?(?<![\d,.])" + re.escape(form)
+                          + r"(?![\d,]|\.\d|\s*\('000\))",
+                          lambda m: (m.group(1) or aed) + f"{k:,} ('000)", repl)
+    return repl
+
+
 def _warn(ctx, msg, **fields):
     """Log a warning through the runtime's logger, which has `info` and `error` and
     no `warn`.
@@ -11429,6 +11457,15 @@ async def repair_grounding(ctx, report: str, verdict: dict, data: dict):
     where = locate_figures(report, verdict.get("violations") or [])
     _warn(ctx, "grounding gate blocked figures, attempting repair",
           violations=verdict.get("violations"), printedOn=where)
+    # The usual block is a figure stated in AED '000 and printed in dirhams. Put
+    # back mechanically, it reads the same on every line it was printed on; the
+    # model's version of the same fix dropped the unit on some of them.
+    scaled = unscale_thousands(report, verdict.get("violations") or [])
+    if scaled != report:
+        first = ctx.guard.check_grounding(scaled)
+        if first.get("ok"):
+            ctx.logs.info("grounding thousands restored", ok=True, remaining=[])
+            return scaled, first
     try:
         fix = await ctx.llm.respond(
             route="compose",
@@ -11479,6 +11516,7 @@ async def repair_grounding(ctx, report: str, verdict: dict, data: dict):
         if not find or find not in out:
             missed.append(find[:120])
             continue
+        repl = keep_thousands_unit(find, repl, verdict.get("violations") or [])
         out = out.replace(find, repl)
         applied.append({"find": find[:160], "replace": repl[:160],
                         "why": str(e.get("why") or "")[:160]})

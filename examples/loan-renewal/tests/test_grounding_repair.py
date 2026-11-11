@@ -8,7 +8,8 @@ _tree = ast.parse(open(os.path.join(HERE, "..", "src", "agent.py"), encoding="ut
 NS = {"re": re, "json": json}
 for n in _tree.body:
     if isinstance(n, ast.AsyncFunctionDef) and n.name == "repair_grounding" or \
-            isinstance(n, ast.FunctionDef) and n.name in ("locate_figures", "unscale_thousands", "_warn"):
+            isinstance(n, ast.FunctionDef) and n.name in ("locate_figures", "unscale_thousands",
+                                                          "keep_thousands_unit", "_warn"):
         exec(compile(ast.Module([n], []), "agent", "exec"), NS)
 
 REPORT = ("| CBRB as per PY LA | FL: AED 2,294,000 / FO: AED 1,943,000 / Banks: 2 |\n"
@@ -56,14 +57,37 @@ def test_unscale_only_whole_thousands():
     assert NS["unscale_thousands"]("AED 1,234,567", [1234567.0]) == "AED 1,234,567"
 
 
-def test_no_op_edit_then_thousands_restored():
-    ctx = Ctx([{"find": "Remarks on CBRB", "replace": "Remarks on CBRB"}])
-    v = gate(REPORT)
-    out, verdict = asyncio.run(NS["repair_grounding"](ctx, REPORT, v, {}))
+def test_thousands_restored_without_the_model():
+    ctx = Ctx([])
+    out, verdict = asyncio.run(NS["repair_grounding"](ctx, REPORT, gate(REPORT), {}))
     assert verdict["ok"], verdict
-    assert "2,294,000" not in out and "AED 2,294 ('000)" in out
-    assert "Remarks on CBRB | Funded limit increased" in out
+    assert ctx.seen == []
+    assert "2,294,000" not in out
+    assert "FL: AED 2,294 ('000) / FO: AED 1,943 ('000)" in out
+    assert "from AED 2,294 ('000) (PY) to AED 2,422,000 (CY)" in out
+
+
+def test_no_op_edit_then_thousands_restored():
+    # Padded so deleting the total row stays under the repair's 10% removal limit.
+    bad = REPORT + "| Note | Limits reviewed against the CBRB report. |\n" * 6 + "| Total | AED 4,237,000 |\n"
+    ctx = Ctx([{"find": "Remarks on CBRB", "replace": "Remarks on CBRB"},
+               {"find": "| Total | AED 4,237,000 |\n", "replace": ""}])
+    out, verdict = asyncio.run(NS["repair_grounding"](ctx, bad, gate(bad), {}))
+    assert verdict["ok"], verdict
+    assert "2,294,000" not in out and "AED 2,294 ('000)" in out and "Total" not in out
     assert "|| " in json.dumps(ctx.seen[0]["printedOn"])
+
+
+def test_model_edit_keeps_the_unit():
+    # The Le Prisme edit, 11 Nov: the digits came back, the currency and unit did not.
+    find = "Funded limit increased from AED 2,294,000 (PY) to AED 2,422,000 (CY)"
+    repl = "Funded limit increased from 2,294 (PY) to AED 2,422,000 (CY)"
+    out = NS["keep_thousands_unit"](find, repl, [2294000.0, 1943000.0])
+    assert out == "Funded limit increased from AED 2,294 ('000) (PY) to AED 2,422,000 (CY)"
+    assert NS["keep_thousands_unit"](find, out, [2294000.0]) == out
+    # An edit that left the blocked figure in, or never had it, is not touched.
+    assert NS["keep_thousands_unit"](find, find, [2294000.0]) == find
+    assert NS["keep_thousands_unit"]("FO 1,943", "FO 1,943", [2294000.0]) == "FO 1,943"
 
 
 def test_an_invented_figure_still_fails():
