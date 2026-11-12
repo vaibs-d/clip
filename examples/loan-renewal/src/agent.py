@@ -9129,6 +9129,15 @@ async def handle_case_snapshot(ctx, event):
     except Exception as e:
         ctx.logs.error("case.snapshot could not count queued extraction units", error=str(e))
 
+    # The reviewer's party tag rides with each committed file, so every browser
+    # shows the case's own parties, not its saved copy (UAT 11 Nov, item 6).
+    fparty = case.get("fileParty") or {}
+    for it in received:
+        pm = fparty.get(str(it.get("fileId") or "")) if it.get("docType") else None
+        if pm:
+            it["party"] = pm.get("party") or ""
+            it["subject"] = pm.get("subject") or ""
+
     return {"found": True, "caseId": case.get("caseId"), "cif": cif,
             "extractions": case.get("extractions") or {},
             "received": received,

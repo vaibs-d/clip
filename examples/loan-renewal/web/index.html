@@ -1050,6 +1050,8 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 .fclscnt .cnt{font-size:11.5px;color:var(--ink-3);border:1px solid var(--line);border-radius:100px;padding:3px 10px}
 .fclscnt .cnt b{color:var(--ink);font-weight:600;margin-right:3px}
 .fclscnt .cnt.warnc{border-color:var(--warn);color:var(--warn)}
+.fclscnt .cnt.okc{border-color:var(--pos);color:var(--pos);background:var(--pos-bg)}
+.fclscnt .cnt.okc b{color:var(--pos)}
 .fclscnt .ovr{font-size:11px;font-weight:600;border-radius:100px;padding:3px 10px;letter-spacing:.02em}
 .fclscnt .ovr.prog{background:var(--blue-bg);color:var(--blue)}
 .fclscnt .ovr.done{background:var(--pos-bg);color:var(--pos)}
@@ -4521,10 +4523,10 @@ function workspaceHtml(){
               <input id="fLaRefIn" placeholder="e.g. ER/SME/2026/795" oninput="if(flow) flow.laRef = this.value.trim()"></label>
             <label class="fdf"><span>CIF number <small>optional</small></span>
               <input id="fCifIn" placeholder="Read from the documents" inputmode="numeric" oninput="flowSetCif(this.value)"></label>
-            <label class="fdf grow"><span>Customer name <small>optional</small></span>
-              <input id="fNameIn" placeholder="Read from the documents" oninput="if(flow){flow.declaredName = this.value.trim(); flow.intake = flow.intake || {}; flow.intake.borrowerName = flow.declaredName; flowSave();}"></label>
+            <label class="fdf grow"><span>Customer name</span>
+              <input id="fNameIn" placeholder="As on the trade licence" required oninput="if(flow){flow.declaredName = this.value.trim(); flow.intake = flow.intake || {}; flow.intake.borrowerName = flow.declaredName; flowSave(); renderQuiz();}"></label>
           </div>
-          <div class="fnote" id="fCifNote" style="margin:-4px 0 12px">The LA reference is all the case needs from you. The CIF and customer name are read off the documents when they are classified - fill them only if you have them to hand.</div>
+          <div class="fnote" id="fCifNote" style="margin:-4px 0 12px">Enter the LA reference and the customer name. The CIF is read off the documents when they are classified - fill it only if you have it to hand.</div>
           <span id="fProdNote" style="display:none"></span>
           <div class="fquiz" id="fQuiz"></div>
           <div class="flowfoot">
@@ -4555,8 +4557,7 @@ function workspaceHtml(){
           <div class="secfilter fclsflt" style="margin:8px 0 2px">
             <button class="sfchip on" data-cls="all" onclick="setClsFilter('all')">All</button>
             <button class="sfchip" data-cls="review" onclick="setClsFilter('review')">Needs review</button>
-            <button class="sfchip" data-cls="unassigned" onclick="setClsFilter('unassigned')">Unassigned</button>
-            <button class="sfchip" data-cls="skip" onclick="setClsFilter('skip')">Skipped</button>
+            <button class="sfchip" data-cls="unassigned" onclick="setClsFilter('unassigned')" title="Files with no type - they are left out of extraction">Unclassified</button>
             <select id="clsTypeSel" class="fparty fpsel" style="margin-left:auto" title="Show only one document type" onchange="setClsType(this.value)"></select>
             <select id="clsPartySel" class="fparty fpsel" title="Show only the documents of one party" onchange="setClsParty(this.value)"></select>
           </div>
@@ -8551,11 +8552,11 @@ function showBulkPreview(entries){
   _bulkEntries = entries.map(e => ({...e, key: classifyDocType(e.name)}));
   const opts = keySel => DOCS.map(d =>
       `<option value="${d.key}"${d.key===keySel?' selected':''}>${escapeHtml(d.label)}</option>`).join('')
-    + `<option value=""${keySel?'':' selected'}>- Skip this file -</option>`;
+    + `<option value=""${keySel?'':' selected'}>- Unclassified -</option>`;
   const rows = _bulkEntries.map((e, i) => {
     const guessed = e.key
       ? `<span class="bguess">auto</span>`
-      : `<span class="bguess none">unassigned</span>`;
+      : `<span class="bguess none">unclassified</span>`;
     return `<div class="bulk-row${e.key?'':' skip'}" id="brow${i}">
       <span class="bname" title="${escapeHtml(e.name)}">${escapeHtml(e.name)}</span>
       <span class="bsize">${fmtKb(e.bytes.byteLength)}</span>
@@ -10842,7 +10843,7 @@ function flowSetCif(v){
     const odd = d && (!/^\d+$/.test(d) ? 'A CIF is digits only' : d.length < 6 ? 'That looks short for a CIF (usually 6 to 8 digits)' : '');
     note.textContent = d
       ? `The case will open under CIF ${d}.` + (odd ? ` ${odd} - check it before continuing.` : '')
-      : 'The LA reference is all the case needs from you. The CIF and customer name are read off the documents when they are classified - fill them only if you have them to hand.';
+      : 'Enter the LA reference and the customer name. The CIF is read off the documents when they are classified - fill it only if you have it to hand.';
     note.style.color = odd ? 'var(--warn)' : '';
   }
 }
@@ -11088,7 +11089,7 @@ function renderClassify(){
       ? `<option value="${escAttr(sel)}" selected>${escapeHtml(docLabel(sel))}</option>` : '';
     return items + custom
       + `<option value="__custom__">+ New custom category...</option>`
-      + `<option value=""${sel ? '' : ' selected'}>- Skip this file -</option>`;
+      + `<option value=""${sel ? '' : ' selected'}>- Unclassified -</option>`;
   };
   const partyOpts = sel => FLOW_PARTIES.map(p =>
       `<option value="${p.k}"${(sel || 'borrower') === p.k ? ' selected' : ''}>${p.t}</option>`).join('');
@@ -11097,7 +11098,7 @@ function renderClassify(){
     if(f.uploadErr) return `<span class="fsrc review" title="${escAttr(f.uploadErr)}">upload failed</span>`;
     if(!f.key) return flow.aiRun && !flow.aiBusy
       ? '<span class="fsrc review" title="The AI could not place this file - pick its type by hand">needs manual review</span>'
-      : '<span class="fsrc none">unassigned</span>';
+      : '<span class="fsrc none">unclassified</span>';
     if(f.src === 'human') return '<span class="fsrc human">you</span>';
     if(f.src === 'ai'){
       const pct = f.conf != null ? Math.round(f.conf * 100) : null;
@@ -11105,7 +11106,7 @@ function renderClassify(){
         return `<span class="fsrc review" title="Low-confidence classification - confirm or correct it">AI ${pct}% - review</span>`;
       return `<span class="fsrc ai">AI${pct != null ? ' ' + pct + '%' : ''}</span>`;
     }
-    return '<span class="fsrc none">unassigned</span>';
+    return '<span class="fsrc none">unclassified</span>';
   };
   // Version groups: for working documents where the pipeline uses the latest
   // uploaded version (structure / term sheet / credit memo / spread), badge the
@@ -11295,6 +11296,7 @@ function flowSetParty(i, party){
 }
 function setClsFilter(f){
   if(!flow) return;
+  if(f === 'skip') f = 'unassigned';   // one Unclassified filter (UAT 11 Nov, item 4)
   flow.clsFilter = f;
   document.querySelectorAll('[data-cls]').forEach(b => b.classList.toggle('on', b.dataset.cls === f));
   renderClassify();
@@ -11510,6 +11512,11 @@ function renderQuiz(){
 // Declare step does not continue, and the pack is not approved, until one is named.
 function _declareGap(){
   const q = (flow && flow.quiz) || {};
+  // UAT 11 Nov change log, item 1: a new case does not continue without the
+  // customer's name. An open case already has one.
+  if(flow && !(state && state.caseId)
+     && !String(flow.declaredName || (flow.intake && flow.intake.borrowerName) || '').trim())
+    return 'Enter the customer name before continuing.';
   if(q.limit === 'joint' && !_partyNames('coBorrowerNames').length)
     return 'Joint limit declared: add at least one co-borrower, with its CIF, before continuing.';
   if(q.limit === 'joint'){
@@ -11842,6 +11849,10 @@ function renderCoverage(){
     cts.innerHTML = (scoped.on ? `<span class="ovr prog">${escapeHtml(scoped.label)}</span>` : `<span class="ovr ${ovrCls}">${escapeHtml(ovr)}</span>`)
       + `<span class="cnt"><b>${total}</b>${scoped.on ? 'files for this party' : 'files'}</span>`
       + (pending ? `<span class="cnt"><b>${pending}</b>being classified</span>` : '')
+      // Upload state of its own, apart from classification (UAT 11 Nov, item 3).
+      + (scoped.on || !total ? '' : files.every(f => f.fileId)
+        ? `<span class="cnt okc" title="Every file is stored on the server"><b>\u2713</b>Upload complete</span>`
+        : `<span class="cnt"><b>${files.filter(f => f.fileId).length} of ${total}</b>uploaded</span>`)
       // Which files, not only how many (UAT 7 Nov, Lily: "1 Needs Check" and no way to find it).
       + (needsReview ? `<span class="cnt warnc" role="button" style="cursor:pointer" onclick="flowJumpCheck()" title="${escapeHtml(checkList.map(f => f.name).join('\n'))}"><b>${needsReview}</b>need your check</span>` : '')
       + (classified !== total && classified ? `<span class="cnt"><b>${classified}</b>classified</span>` : '')
@@ -12743,6 +12754,14 @@ async function flowRunAi(resume, newOnly){
       }
     }));
     queuing = false;
+    // UAT 11 Nov change log, item 3: say when the upload itself is finished -
+    // every file is on the server and the window can close, even while the AI
+    // is still reading them.
+    const stored = flow.files.filter(f => f.fileId).length, bad = flow.files.filter(f => f.uploadErr).length;
+    stepToast(bad
+      ? `<b>Upload finished with ${bad} failure${bad === 1 ? '' : 's'}</b> - ${stored} of ${flow.files.length} files are stored. The failed ones are marked in the list.`
+      : `<b>Upload complete</b> - all ${stored} files are stored. You can close this window; the classification carries on.`);
+    _deb('clsAi', renderClassify);
   })() : (todo.forEach(f => { f.src = 'work'; ready.push(f); }), _deb('clsAi', renderClassify), Promise.resolve());
   // Reading lanes sized to the worker fleet (8 tasks) keep polling spread
   // without a stampede. The jobs themselves run regardless of this loop.
@@ -24907,7 +24926,8 @@ async function loadSnapshot(){
     if(flow && state.caseId && (missing.length || missingUnc.length)){
       for(const it of missing)
         flow.files.push({name: it.name, buf: null, size: it.size || 0,
-          key: it.docType, party: null, src: 'ai', conf: null,
+          key: it.docType, party: FLOW_PARTIES.some(p => p.k === it.party) ? it.party : null,
+          subject: it.subject || null, src: 'ai', conf: null,
           fileId: it.fileId || null});
       for(const it of missingUnc){
         const f = {name: it.name, buf: null, size: it.size || 0,
@@ -24946,6 +24966,31 @@ async function loadSnapshot(){
       renderFlowRail(); renderClassify();
       if(flow.step === 'build') renderBuild();
       if(flow.step === 'extracted') renderExtracted();
+    }
+    // UAT 11 Nov change log, item 6: two reviewers on one case saw different
+    // screens (one had 6 files needing a recheck). Each browser rebuilt the file
+    // list from its own saved copy, with its own types, parties and AI scores.
+    // A file the case has committed takes its type and party from the case, and
+    // is confirmed - so every browser shows the same thing.
+    if(flow && state.caseId && srv.length){
+      const types = new Map(), first = new Map();
+      for(const it of srv){
+        const id = String(it.fileId || ''); if(!id) continue;
+        (types.get(id) || types.set(id, new Set()).get(id)).add(it.docType);
+        if(!first.has(id)) first.set(id, it);
+      }
+      let synced = 0;
+      for(const f of (flow.files || [])){
+        const id = String(f.fileId || ''), it = id && first.get(id);
+        if(!it) continue;
+        const was = JSON.stringify([f.key, f.conf, f.party, f.subject]);
+        if(!types.get(id).has(f.key)) f.key = it.docType;
+        f.conf = null;
+        if(FLOW_PARTIES.some(p => p.k === it.party)) f.party = it.party;
+        if(it.subject) f.subject = it.subject;
+        if(JSON.stringify([f.key, f.conf, f.party, f.subject]) !== was) synced++;
+      }
+      if(synced){ flowSave(); renderClassify(); }
     }
   }catch(e){ /* rehydration is best-effort; the tabs still work */ }
   return true;
