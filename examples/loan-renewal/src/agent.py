@@ -8813,6 +8813,33 @@ def _case_deleted(case_id):
         return False
 
 
+def _case_opened_at(case_id):
+    """When the case was opened (la_cases.created_at), or None."""
+    if not case_id:
+        return None
+    try:
+        r = _exec("SELECT created_at FROM la_cases WHERE case_id = %s", (case_id,), fetch=True)
+        return r[0][0] if r and r[0][0] else None
+    except Exception:
+        return None
+
+
+def _before(at, ref):
+    """True when timestamp `at` is earlier than `ref`. Either may be a datetime or an
+    ISO string; anything unreadable is never 'before', so a file is not dropped on a
+    bad date."""
+    def dt(x):
+        if isinstance(x, datetime):
+            return x if x.tzinfo else x.replace(tzinfo=timezone.utc)
+        try:
+            v = datetime.fromisoformat(str(x).strip().replace("Z", "+00:00"))
+            return v if v.tzinfo else v.replace(tzinfo=timezone.utc)
+        except Exception:
+            return None
+    a, r = dt(at), dt(ref)
+    return bool(a and r and a < r)
+
+
 async def handle_cases_delete(ctx, event):
     """Delete one or more renewal cases and everything scoped to them.
 
@@ -9006,11 +9033,18 @@ async def handle_case_snapshot(ctx, event):
             for cdt in (got or {}):
                 for cfid in _file_ids(got, cdt):
                     committed_dt.setdefault(str(cfid), str(cdt))
+            # A file sent to this CIF before this case was opened belongs to an
+            # earlier case - one that was deleted and started again keeps its uploads
+            # in the file store, and they joined the new case's tray (UAT 12 Nov,
+            # Lumora Lighting: 205 uploaded to the new case, 206 shown).
+            opened = _case_opened_at(case_id or case.get("caseId"))
             for f in listed:
                 tags = f.get("tags") or {}
                 fid = str(f.get("id") or "").strip()
                 nm = str(f.get("name") or "")
                 if not fid or str(tags.get("docType") or "").strip():
+                    continue
+                if opened and not committed_dt.get(fid) and _before(f.get("createdAt"), opened):
                     continue
                 if re.search(r"\.p\d+-\d+\.pdf$", nm, re.IGNORECASE):
                     continue
