@@ -15,7 +15,7 @@ from typing import Optional
 HERE = pathlib.Path(__file__).resolve()
 AGENT = HERE.parents[1] / "src" / "agent.py"
 YAML = HERE.parents[1] / "rya.agent.yaml"
-LLM = HERE.parents[3] / "src" / "rya" / "providers" / "llm.py"
+LLM = HERE.parents[min(3, len(HERE.parents) - 1)] / "src" / "rya" / "providers" / "llm.py"
 if not LLM.exists():  # inside the image the runtime is installed, not beside the project
     import importlib.util
     LLM = pathlib.Path(importlib.util.find_spec("rya").origin).parent / "providers" / "llm.py"
