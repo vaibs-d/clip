@@ -291,6 +291,7 @@ aside .foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;
 .fdg td.have{background:color-mix(in srgb,var(--pos) 24%,transparent);color:var(--pos);font-weight:700}
 .fdg td.miss{background:color-mix(in srgb,var(--red) 24%,transparent)}
 .fdg td.incase{color:var(--ink-3);font-size:11px}
+.fdg td.have .fdgnum{font-size:11px;font-weight:600;margin-left:4px;vertical-align:1px}
 /* Drawn: the tick character rendered as a speaker-like glyph on the bank's Windows machines. */
 .fdgtick{width:14px;height:14px;display:inline-block;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .fdgkey{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:12px;color:var(--ink-3);font-weight:400;margin-top:4px}
@@ -12240,7 +12241,7 @@ function _partiesTableHtml(){
   if(!m.cols.length) return '';
   const cell = (c, r, col) => {
     const who = (col.name || col.role) + ', ' + r.label;
-    if(c.state === 'have') return `<td class="have" title="${escAttr(c.names.join('\n'))}" aria-label="${escAttr(who + ': available')}"><svg class="fdgtick" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></td>`;
+    if(c.state === 'have') return `<td class="have" title="${escAttr(c.names.join('\n'))}" aria-label="${escAttr(who + ': available')}"><svg class="fdgtick" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>${c.names.length > 1 ? `<span class="fdgnum">${c.names.length}</span>` : ''}</td>`;
     if(c.state === 'miss') return `<td class="miss" title="Required for this party, not in the pack yet" aria-label="${escAttr(who + ': required, missing')}"></td>`;
     if(c.state === 'case') return `<td class="incase" title="Not tagged to this party. The case holds this document; check that it covers this party." aria-label="${escAttr(who + ': check the case document')}">in case</td>`;
     return `<td aria-label="${escAttr(who + ': not required')}"></td>`;
@@ -12252,10 +12253,10 @@ function _partiesTableHtml(){
     + `<tr class="fdgt"><th scope="row" class="fdgdoc">Total documents available</th>${m.totals.map(n => `<td>${n}</td>`).join('')}<td>${m.total}</td></tr>`;
   return `<div class="fparties${_dgFull ? ' fdgfull' : ''}"><div class="fcph">Document availability by party`
     + (m.missing ? ` <span style="color:var(--red)">(${m.missing} required document${m.missing === 1 ? '' : 's'} missing)</span>` : '')
-    + `</div><div class="fdgkey"><span><i class="have"></i>Available</span><span><i class="miss"></i>Required, missing</span><span><i></i>Blank: not required</span></div>
+    + `</div><div class="fdgkey"><span><i class="have"></i>Available (a number = that many files)</span><span><i class="miss"></i>Required, missing</span><span><i></i>Blank: not required</span></div>
     <div class="fdgwrap"><table class="fdg"><thead><tr><th class="fdgdoc" scope="col">Parties &rarr;<br>Documents available &darr;</th>${head}<th scope="col" class="fdgc"><span class="fdgn">No. of parties with document</span></th></tr></thead><tbody>${body}</tbody></table></div>`
     + `<div class="fdgact"><button class="fdgbtn" onclick="docGridFull()" title="${_dgFull ? 'Back to the page (Esc)' : 'Show the grid on the whole screen'}">${_dgFull ? 'Exit full screen' : 'Full screen'}</button>`
-    + `<button class="fdgbtn" onclick="docGridDownload()" title="The grid above and every document with the date it was added, as one spreadsheet (CSV)">Download</button></div>`
+    + `<button class="fdgbtn" onclick="docGridDownload()" title="The grid as it reads here, and every document with the date it was added, as an Excel workbook">Download (Excel)</button></div>`
     + _docHistoryHtml() + `</div>`;
 }
 // When each document came in (UAT call 10 Nov, Pradeep: once the classification is trusted,
@@ -12327,25 +12328,121 @@ function docGridFull(on){
   });
 }
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && _dgFull) docGridFull(false); });
+// UAT 11 Nov change log, item 7: the download is the grid as it reads on screen - the
+// same columns, red header, green Available and red Missing cells, group rows and the
+// totals line - as an Excel workbook, with the upload history on a second sheet. A CSV
+// carried none of that. Built here, without a library: a stored (uncompressed) zip of
+// the few XML parts an .xlsx needs.
 function docGridDownload(){
   if(!flow) return;
   const m = _docGridModel();
-  const q = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const line = a => a.map(q).join(',');
-  const out = [line(['Document availability by party', (typeof caseName === 'function' && caseName()) || '', 'CIF ' + ((state && state.cif) || ''), 'as at ' + _docDay(new Date().toISOString())]), ''];
-  out.push(line(['Document'].concat(m.cols.map(c => c.role + (c.name ? ' - ' + c.name : '')), ['No. of parties with document'])));
   const word = {have: 'Available', miss: 'Required, missing', case: 'In case - check'};
+  const S = {title: 1, head: 2, doc: 3, group: 4, have: 5, miss: 6, case: 7, blank: 8, total: 9, note: 10, num: 11, totalDoc: 12};
+  const title = ['Document availability by party', (typeof caseName === 'function' && caseName()) || '',
+    'CIF ' + ((state && state.cif) || ''), 'as at ' + _docDay(new Date().toISOString())].filter(Boolean).join('  ·  ');
+  const grid = [[{v: title, s: S.title}], [{v: 'Available = the pack holds it (number of files in brackets when more than one). Required, missing = needed for this party and not in the pack. Blank = not required.', s: S.note}], [],
+    [{v: 'Documents', s: S.head}].concat(m.cols.map(c => ({v: (c.declared ? c.role : c.role + (c.party === 'shared' ? '' : ' - not declared')) + (c.name ? '\n' + c.name : ''), s: S.head})),
+      [{v: 'No. of parties with document', s: S.head}])];
   for(const g of m.groups){
-    out.push(line([g.title]));
-    for(const r of g.rows) out.push(line([r.label].concat(r.cells.map(c => word[c.state] || ''), [r.count])));
+    grid.push([{v: g.title, s: S.group}].concat(m.cols.map(() => ({v: '', s: S.group})), [{v: '', s: S.group}]));
+    for(const r of g.rows) grid.push([{v: r.label, s: S.doc}].concat(r.cells.map(c => ({
+      v: c.state === 'have' ? 'Available' + (c.names.length > 1 ? ' (' + c.names.length + ')' : '') : word[c.state] || '',
+      s: S[c.state] || S.blank})), [{v: r.count, s: S.num}]));
   }
-  out.push(line(['Total documents available'].concat(m.totals, [m.total])), '', line(['Added on', 'File', 'Document type', 'Party']));
-  for(const r of _docAddedRows()) out.push(line([_docDay(r.at), r.f.name, r.types.map(_docTypeLabel).join('; '), (FLOW_PARTIES.find(p => p.k === r.f.party) || {}).t || r.f.party || '']));
-  const url = URL.createObjectURL(new Blob(['\ufeff' + out.join('\r\n')], {type: 'text/csv'}));
+  grid.push([{v: 'Total documents available', s: S.totalDoc}].concat(m.totals.map(n => ({v: n, s: S.total})), [{v: m.total, s: S.total}]));
+  const hist = [[{v: 'Upload history', s: S.title}], [],
+    ['Added on', 'File', 'Document type', 'Party'].map(v => ({v, s: S.head}))];
+  for(const r of _docAddedRows()) hist.push([_docDay(r.at), r.f.name, r.types.map(_docTypeLabel).join('; '),
+    ((FLOW_PARTIES.find(p => p.k === r.f.party) || {}).t || r.f.party || '') + (r.f.subject ? ' - ' + r.f.subject : '')].map(v => ({v, s: S.doc})));
+  const bytes = _xlsxBytes([
+    {name: 'Documents by party', rows: grid, widths: [44].concat(m.cols.map(() => 22), [16]), freeze: {row: 4, col: 1}, heights: {4: 42}},
+    {name: 'Upload history', rows: hist, widths: [14, 70, 34, 34], freeze: {row: 3, col: 0}}]);
+  const url = URL.createObjectURL(new Blob([bytes], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   const a = document.createElement('a');
-  a.href = url; a.download = 'Documents - ' + ((state && state.caseId) || 'case') + ' - ' + _docDay(new Date().toISOString()) + '.csv';
+  a.href = url; a.download = 'Documents - ' + ((state && state.caseId) || 'case') + ' - ' + _docDay(new Date().toISOString()) + '.xlsx';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+// A minimal .xlsx: inline strings, one style sheet matching the grid's colours, column
+// widths and frozen panes. sheets: [{name, rows: [[{v, s}]], widths, freeze, heights}].
+function _xlsxBytes(sheets){
+  const x = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const col = n => { let s = ''; n++; while(n){ const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const sheetXml = sh => {
+    const fr = sh.freeze ? `<sheetViews><sheetView workbookViewId="0"><pane${sh.freeze.col ? ` xSplit="${sh.freeze.col}"` : ''} ySplit="${sh.freeze.row}" topLeftCell="${col(sh.freeze.col)}${sh.freeze.row + 1}" activePane="bottomRight" state="frozen"/></sheetView></sheetViews>` : '';
+    const cols = (sh.widths || []).map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('');
+    const rows = sh.rows.map((r, i) => `<row r="${i + 1}"${(sh.heights || {})[i + 1] ? ` ht="${sh.heights[i + 1]}" customHeight="1"` : ''}>`
+      + r.map((c, j) => {
+        const ref = col(j) + (i + 1), s = c.s ? ` s="${c.s}"` : '';
+        return typeof c.v === 'number' ? `<c r="${ref}"${s}><v>${c.v}</v></c>`
+          : `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${x(c.v == null ? '' : c.v)}</t></is></c>`;
+      }).join('') + '</row>').join('');
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${fr}${cols ? '<cols>' + cols + '</cols>' : ''}<sheetData>${rows}</sheetData></worksheet>`;
+  };
+  const font = (b, c, sz) => `<font>${b ? '<b/>' : ''}<sz val="${sz || 11}"/><color rgb="FF${c || '1F2328'}"/><name val="Calibri"/></font>`;
+  const fill = c => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`;
+  const xf = (f, fl, al, bd) => `<xf numFmtId="0" fontId="${f}" fillId="${fl}" borderId="${bd ? 1 : 0}" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${al}/></xf>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">`
+    + `<fonts count="6">${font(0)}${font(1, '1F2328', 14)}${font(1, 'FFFFFF')}${font(1, '0F7B6C')}${font(0, '6B7280', 10)}${font(1, '1F2328')}</fonts>`
+    + `<fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill('C8102E')}${fill('D7EEEA')}${fill('F6CFD5')}${fill('F1F1EF')}${fill('FBE7EA')}</fills>`
+    + `<borders count="2"><border/><border><left style="thin"><color rgb="FFDDDDDD"/></left><right style="thin"><color rgb="FFDDDDDD"/></right><top style="thin"><color rgb="FFDDDDDD"/></top><bottom style="thin"><color rgb="FFDDDDDD"/></bottom></border></borders>`
+    + `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="13">`
+    + `<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>`
+    + xf(1, 0, 'vertical="center"')                                         // 1 title
+    + xf(2, 2, 'horizontal="center" vertical="center" wrapText="1"', 1)    // 2 header
+    + xf(0, 0, 'vertical="center" wrapText="1"', 1)                        // 3 document / text
+    + xf(5, 5, 'vertical="center"', 1)                                     // 4 group row
+    + xf(3, 3, 'horizontal="center" vertical="center"', 1)                 // 5 available
+    + xf(0, 4, 'horizontal="center" vertical="center"', 1)                 // 6 required, missing
+    + xf(4, 0, 'horizontal="center" vertical="center"', 1)                 // 7 in case
+    + xf(0, 0, 'horizontal="center" vertical="center"', 1)                 // 8 blank
+    + xf(5, 6, 'horizontal="center" vertical="center"', 1)                 // 9 total
+    + xf(4, 0, 'vertical="center"')                                        // 10 note
+    + xf(0, 0, 'horizontal="center" vertical="center"', 1)                 // 11 count
+    + xf(5, 6, 'vertical="center"', 1)                                     // 12 total label
+    + `</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const files = [
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>`
+      + sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + `</Types>`],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>`
+      + sheets.map((s, i) => `<sheet name="${x(s.name.slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + `</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`
+      + sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')
+      + `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', styles]
+  ].concat(sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s)]));
+  return _zipStore(files.map(([n, t]) => [n, new TextEncoder().encode(t)]));
+}
+// A zip with every entry stored (no compression) - enough for an .xlsx.
+function _zipStore(entries){
+  const crcT = _zipStore.t || (_zipStore.t = Array.from({length: 256}, (_, n) => {
+    let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; }));
+  const crc = d => { let c = 0xFFFFFFFF; for(const b of d) c = crcT[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const parts = [], central = [];
+  let off = 0;
+  for(const [name, data] of entries){
+    const nm = new TextEncoder().encode(name), c = crc(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, 0, true);
+    h.setUint32(14, c, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true);
+    parts.push(new Uint8Array(h.buffer), nm, data);
+    const d = new DataView(new ArrayBuffer(46));
+    d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true);
+    d.setUint32(16, c, true); d.setUint32(20, data.length, true); d.setUint32(24, data.length, true);
+    d.setUint16(28, nm.length, true); d.setUint32(42, off, true);
+    central.push(new Uint8Array(d.buffer), nm);
+    off += 30 + nm.length + data.length;
+  }
+  const cs = central.reduce((a, p) => a + p.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, entries.length, true); e.setUint16(10, entries.length, true);
+  e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  const all = parts.concat(central, [new Uint8Array(e.buffer)]);
+  const out = new Uint8Array(all.reduce((a, p) => a + p.length, 0));
+  let o = 0; for(const p of all){ out.set(p, o); o += p.length; }
+  return out;
 }
 // Content-based classification. Each file is stored WITHOUT firing the upload
 // workflow first (uploadForClassify), so a wrong guess never attaches anything
@@ -13362,11 +13459,11 @@ function renderBuild(){
         <span class="exhero-eta">${live && eta ? eta : (!live && elapsed) ? 'took ' + _fmtDur(elapsed) : ''}</span>
       </div>
       <div class="exhero-bar"><i style="width:${pctAll}%"></i></div>
-      <div class="exhero-meta">
+      ${(live || reconnecting) ? `<div class="exhero-meta">
         <span><b>${pctAll}%</b> \u00b7 ${Math.min(jd.fin, jd.total)} of ${jd.total || '?'} parts read</span>
         <span>${jd.filesDone} of ${jd.files} documents done</span>
         ${live ? `<span id="exheroEl">${elapsed ? _fmtDur(elapsed) + ' elapsed' : ''}</span>` : ''}
-      </div>
+      </div>` : ''}
       ${reconnecting ? `<div class="fnote" style="padding:8px 2px 0">The documents are still being read on the server; only this page's progress feed is interrupted. It reconnects on its own - nothing is lost.</div>` : ''}
       ${stalled ? `<div class="fnote" style="padding:8px 2px 0">No new parts have landed for a few minutes. The server may be busy on one document - it keeps working in the background, and you can continue to the next step.</div>` : ''}
     </div>`;

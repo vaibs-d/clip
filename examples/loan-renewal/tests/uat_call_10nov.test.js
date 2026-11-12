@@ -79,7 +79,10 @@ let csv = '';
 run(`URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {};`);
 ctx.Blob = function(p){ csv = p[0]; };
 run(`docGridDownload()`);
-assert.ok(csv.includes('Passport / Visa / Emirates ID') && csv.includes('12-Oct-26,MOA.pdf,Trade Licence / MOA,Borrower'), csv.slice(0, 300));
+// An Excel workbook since the 11 Nov change log (item 7): the strings sit in its sheet XML.
+const xl = Buffer.from(csv).toString('utf8');
+const row = '<t xml:space="preserve">12-Oct-26</t></is></c><c r="B4" s="3" t="inlineStr"><is><t xml:space="preserve">MOA.pdf</t></is></c><c r="C4" s="3" t="inlineStr"><is><t xml:space="preserve">Trade Licence / MOA</t></is></c><c r="D4" s="3" t="inlineStr"><is><t xml:space="preserve">Borrower';
+assert.ok(xl.includes('Passport / Visa / Emirates ID') && xl.includes(row), xl.slice(0, 300));
 
 // Conduct blocks: account codes that spell a declared party's initials head their block.
 load({borrowerName: 'LE PRISME SOCIETE MARKETING LLC', coBorrowerNames: 'OKAVIA FZ'}, {
