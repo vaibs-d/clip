@@ -1254,6 +1254,12 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
   color:var(--ink);text-decoration:underline;cursor:pointer}
 /* Excel-style LA sheet */
 .xlwrap{margin:14px 0;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);overflow:hidden}
+.xbankbar{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:12px;color:var(--ink-2);border-bottom:1px solid var(--line-2);background:var(--bg)}
+.xbankbar span{flex:1}
+.xbank{padding:10px 12px;overflow:auto;background:#fff;color:#000}
+.xbank table{border-collapse:collapse;font-size:11px;font-family:Verdana,Arial,sans-serif}
+.xbank td{padding:2px 5px;vertical-align:bottom}
+.xbank font[size="4"]{font-size:14px}
 .xtabs{display:flex;align-items:center;gap:2px;padding:8px 10px 0;border-bottom:1px solid var(--line-2);background:var(--bg);flex-wrap:wrap}
 .xtb{border:1px solid var(--line-2);border-bottom:0;border-radius:7px 7px 0 0;background:var(--bg);
   padding:5px 13px;font:inherit;font-size:11.5px;color:var(--ink-3);cursor:pointer;position:relative;top:1px}
@@ -15104,7 +15110,7 @@ function _xlFormSection(sec){
   const serial = _CHECKLIST_SECS.has(sec.k);
   const body = Object.keys(rows).map(Number).sort((a, b) => a - b).map((r, i) => {
     const byCol = {}; for(const e of rows[r]) byCol[e.col] = e.c;
-    const gutter = serial ? `<tr><th class="xg tnum" title="Row ${r}">${i + 1}</th>` : `<tr><th class="xg tnum">${r}</th>`;
+    const gutter = serial ? `<tr><th class="xg tnum" title="Row ${_xr(sec, r)}">${i + 1}</th>` : `<tr><th class="xg tnum">${_xr(sec, r)}</th>`;
     // A remark alone on its row (the receivables comment, the pre-screening remarks)
     // takes the rest of the row and wraps, as its merged range does in the template.
     const only = rows[r].length === 1 && rows[r][0].c.it && rows[r][0].c.it.ty === 'prose' ? rows[r][0] : null;
@@ -15161,7 +15167,7 @@ function _xlTotalRow(sec){
     }
     return i === 0 ? `<td class="xc xtot">Total</td>` : `<td class="xc xoff"></td>`;
   }).join('');
-  return any ? `<tr><th class="xg tnum">${sec.tr}</th>${cells}</tr>` : '';
+  return any ? `<tr><th class="xg tnum">${_xr(sec, sec.tr)}</th>${cells}</tr>` : '';
 }
 // Last year's 6-month CTO and average balance, under the 6-month total as row 108
 // sits under the 12-month one. The template has no row for it, so it is written
@@ -15184,14 +15190,32 @@ function _xlPy6mRow(sec){
     ? `<td class="xc${typeof py[it.a] === 'number' ? ' xnum' : ''} xtot" title="${escAttr(t)}">${escapeHtml(typeof py[it.a] === 'number' ? py[it.a].toLocaleString('en-US') : py[it.a])}</td>`
     : `<td class="xc xoff"></td>`).join('') + `</tr>`;
 }
+// The section map is in the July 2026 LA layout; the bank's template is June's,
+// the same sheet without the co-borrower Corporate Tax block, so every row from
+// 163 down sits ten rows higher (sme_la._jun_row). The download already writes June
+// rows; the review screen now numbers them the same way (UAT 12 Nov).
+function laJunRow(r){
+  r = +r;
+  if(!(r > 152)) return r;
+  return r <= 162 ? null : r - 10;
+}
+function _xr(sec, r){
+  if(sec.s && sec.s !== 'LA') return r;
+  const j = laJunRow(r);
+  return j == null ? '\u2013' : j;
+}
+function _xaddr(sec, addr){
+  if(sec.s && sec.s !== 'LA') return addr;
+  return String(addr).replace(/([A-Z]+)(\d+)/g, (m, c, r) => { const j = laJunRow(r); return j == null ? c + '\u2013' : c + j; });
+}
 function _xlTableSection(sec){
   const colArr = sec.it.map(it => it.a);
   const active = [];
   active.push(..._xlShownRows(sec));
   const head = `<tr><th class="xg"></th>${colArr.map(l => `<th class="xh">${l}</th>`).join('')}</tr>`
-    + `<tr><th class="xg tnum">${sec.hdr || ''}</th>${sec.it.map(it =>
+    + `<tr><th class="xg tnum">${sec.hdr ? _xr(sec, sec.hdr) : ''}</th>${sec.it.map(it =>
         `<th class="xlbl" title="${escAttr(it.l)}">${escapeHtml(it.l)}</th>`).join('')}</tr>`;
-  const body = active.map(r => `<tr><th class="xg tnum">${r}</th>`
+  const body = active.map(r => `<tr><th class="xg tnum">${_xr(sec, r)}</th>`
     + sec.it.map(it => _xlCellHtml(sec, {it, addr: it.a + r, row: r})).join('') + `</tr>`).join('');
   const add = sec.k === 'financial_highlights' ? '' : `<tr class="xaddr"><th class="xg"></th><td class="xadd" colspan="${colArr.length}">`
     + `<button class="xaddbtn" onclick="laAddRow('${escJsAttr(sec.k)}')" title="Add a row under this table; it is written into the downloaded LA under the template's rows">+ Add row</button></td></tr>`;
@@ -15217,6 +15241,59 @@ function laAddRow(k){
   cvInvalidate(); flowSave(); renderLaSheet(); renderCellLineage();
   ackSave(sec.t, 'Row added');
 }
+// Sheets whose figures are formulas over the LA (UAT 12 Nov: "the format of these
+// sheets needs to be followed in the LA we build and show in UI"). The server fills
+// the bank's template from this LA, calculates it with the bank's own formulas and
+// returns each sheet laid out as the template lays it out (la.sheets). They are
+// read-only here: change the LA and they recalculate.
+const LINKED_SHEETS = ['CAM', 'ROA', 'Credit Tracker', 'Call Report Scheduler', 'Simplified Questionnaire'];
+let bankSheets = {key: null, sheets: {}, busy: false, err: '', want: null, at: 0};
+let laSheetCells = false;        // a linked sheet's own cells to fill, instead of the bank sheet
+function _bankKey(){
+  const {values, overflow} = laWorkbookValues();
+  return JSON.stringify([state && state.caseId, values, overflow]);
+}
+async function loadBankSheets(force){
+  if(!state || !state.caseId) return;
+  const key = _bankKey();
+  if(!force && (bankSheets.busy || key === bankSheets.key)) return;
+  if(bankSheets.busy){ bankSheets.want = key; return; }
+  const {values, overflow, held} = laWorkbookValues();
+  if(!held){ bankSheets = {...bankSheets, key, sheets: {}, err: 'Nothing on the LA yet to calculate from.'}; renderLaSheet(); return; }
+  bankSheets.busy = true; bankSheets.err = ''; renderLaSheet();
+  try{
+    const r = await apiFetch('/agents/loan-renewal/events', {method: 'POST',
+      headers: {'content-type': 'application/json'},
+      body: JSON.stringify({type: 'la.sheets', payload: {
+        caseId: state.caseId, cif: state.cif, customerName: caseName(), values, overflow,
+        sheets: LINKED_SHEETS}})});
+    const {runId} = await r.json();
+    const out = ((await runResult(runId)) || {}).output || {};
+    if(out.ok) bankSheets = {...bankSheets, key, sheets: out.sheets || {}, err: '', at: Date.now()};
+    else bankSheets = {...bankSheets, key, err: out.error || 'The sheets could not be calculated.'};
+  }catch(e){ bankSheets = {...bankSheets, key, err: 'The sheets could not be calculated: ' + e.message}; }
+  finally{
+    bankSheets.busy = false;
+    const again = bankSheets.want; bankSheets.want = null;
+    renderLaSheet();
+    if(again && again !== bankSheets.key) loadBankSheets();
+  }
+}
+function _bankSheetView(name, hasCells){
+  const s = bankSheets.sheets[name];
+  const stale = bankSheets.key !== null && bankSheets.key !== _bankKey();
+  const say = bankSheets.busy ? 'Calculating with the bank\u2019s formulas\u2026'
+    : bankSheets.err ? bankSheets.err
+    : stale ? 'The LA changed since this was calculated.'
+    : 'Calculated by the bank\u2019s own formulas from this LA' + (bankSheets.at ? ' at ' + new Date(bankSheets.at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) : '') + '. Read-only: change the LA and recalculate.';
+  const bar = `<div class="xbankbar"><span>${escapeHtml(say)}</span>`
+    + `<button class="quiet" onclick="loadBankSheets(true)"${bankSheets.busy ? ' disabled' : ''}>Recalculate</button>`
+    + (hasCells ? `<button class="quiet" onclick="laSheetCellsToggle()">Cells to fill</button>` : '') + `</div>`;
+  const body = s ? `<div class="xbank">${s}</div>`
+    : `<div class="xchkintro">${bankSheets.busy ? 'Calculating\u2026' : escapeHtml(bankSheets.err || 'Not calculated yet.')}</div>`;
+  return bar + body;
+}
+function laSheetCellsToggle(){ laSheetCells = !laSheetCells; renderLaSheet(); }
 function _laSheetHtml(){
   const sheets = [];
   for(const sec of LA_SECTIONS){
@@ -15225,6 +15302,7 @@ function _laSheetHtml(){
     if(!g) sheets.push(g = {name: sh, secs: []});
     g.secs.push(sec);
   }
+  for(const n of LINKED_SHEETS) if(!sheets.find(s => s.name === n)) sheets.push({name: n, secs: []});
   if(!sheets.find(s => s.name === laSheetTab)) laSheetTab = 'LA';
   const cur = sheets.find(s => s.name === laSheetTab);
   const tabs = `<div class="xtabs">${sheets.map(s =>
@@ -15235,7 +15313,11 @@ function _laSheetHtml(){
       <span class="xkm">\u0192 auto-calc</span>
       <span class="xkm" style="color:#0b57d0;font-weight:600">amended</span>
       <span class="xkm" title="Tab / Shift+Tab and arrow keys move between cells. Enter or F2 edits, typing starts an edit, Delete clears, Escape cancels. On a dropdown cell type the option's first letter (Y / N) to pick it, or Alt+Down to open the list.">\u2328 Tab / arrows to move \u00b7 Enter to edit</span></span></div>`;
-  if(laFillMode) return `<div class="xlwrap">` + tabs + `<div class="xscroll">${_xlFillList(cur.secs)}</div></div>`;
+  if(LINKED_SHEETS.includes(cur.name) && !(laSheetCells && cur.secs.length))
+    return `<div class="xlwrap">` + tabs + `<div class="xscroll">${_bankSheetView(cur.name, cur.secs.length > 0)}</div></div>`;
+  const back = LINKED_SHEETS.includes(cur.name)
+    ? `<div class="xbankbar"><span>This sheet\u2019s cells to fill.</span><button class="quiet" onclick="laSheetCellsToggle()">Show the bank sheet</button></div>` : '';
+  if(laFillMode) return `<div class="xlwrap">` + tabs + `<div class="xscroll">${back}${_xlFillList(cur.secs)}</div></div>`;
   // Banking Conduct's totals now sit in their own tables.
   const secsHtml = cur.secs.filter(sec => sec.k !== 'la_conduct_totals').map(sec => {
     let f = 0, t = 0;
@@ -15246,13 +15328,13 @@ function _laSheetHtml(){
       if(v.v != null && v.v !== '') f++;
     }
     const gap = t - f;
-    return `<div class="xsec"><div class="xsech">${escapeHtml(sec.t)}<span class="xrng tnum">${escapeHtml(sec.rows || '')}</span>`
+    return `<div class="xsec"><div class="xsech">${escapeHtml(sec.t)}<span class="xrng tnum">${escapeHtml(_xaddr(sec, sec.rows || ''))}</span>`
       + `<span class="xfilln tnum${gap ? '' : ' done'}">${f}/${t}${gap ? ` \u00b7 ${gap} to fill` : ' \u00b7 complete'}</span></div>`
       + `<div class="xsecsc">` + (sec.sh === 't' ? _xlTableSection(sec) : _xlFormSection(sec)) + `</div></div>`;
   }).join('');
-  return `<div class="xlwrap">` + tabs + `<div class="xscroll">${secsHtml}</div></div>`;
+  return `<div class="xlwrap">` + tabs + `<div class="xscroll">${back}${secsHtml}</div></div>`;
 }
-function laSheetNav(name){ laSheetTab = name; renderLaSheet(); renderCellLineage(); }
+function laSheetNav(name){ laSheetTab = name; laSheetCells = false; renderLaSheet(); renderCellLineage(); }
 // One line per item still to fill (UAT call 10 Nov, Pradeep: the cover sheet spreads its
 // items across the grid with blanks between, 'design it so every item comes in one row
 // so the user can tab, tab, tab'). The same editable cells as the sheet: what is typed
@@ -15272,7 +15354,7 @@ function _xlFillList(secs){
       const v = cellValue(sec, c);
       if(v.v != null && v.v !== '' && !v.edited) continue;
       n++;
-      part += `<tr><th class="xg tnum">${escapeHtml(c.addr)}</th><td class="xc xfltxt">${escapeHtml(c.it.l)}</td>${_xlCellHtml(s2, c)}</tr>`;
+      part += `<tr><th class="xg tnum">${escapeHtml(_xaddr(sec, c.addr))}</th><td class="xc xfltxt">${escapeHtml(c.it.l)}</td>${_xlCellHtml(s2, c)}</tr>`;
     }
     if(part) rows += `<tr class="xchkgrp"><td colspan="3">${escapeHtml(sec.t)}</td></tr>` + part;
   }
@@ -15308,8 +15390,10 @@ function renderLaSheet(){
   // Same tab already on screen: patch only what changed. Replacing the whole
   // sheet (5,000+ nodes) on every edit froze the page for a second and threw the
   // reviewer back to the top of the sheet.
+  const bank = LINKED_SHEETS.includes(laSheetTab);
   const sameTab = host.dataset.tab === laSheetTab && host.firstElementChild;
-  if(sameTab && _morphSheet(host.firstElementChild, html)){ _paintVerify(); return; }
+  // A bank sheet is calculated markup with no editable cells: always replace it.
+  if(sameTab && !bank && _morphSheet(host.firstElementChild, html)){ _paintVerify(); return; }
   const sc = sameTab ? host.querySelector('.xscroll') : null;
   const keep = sc ? {top: sc.scrollTop, left: sc.scrollLeft, y: window.scrollY} : null;
   host.innerHTML = html;
@@ -15324,6 +15408,9 @@ function renderLaSheet(){
     if(b) b.textContent = 'Exit full screen';
   }
   _paintVerify();
+  // Opening a bank sheet calculates it the first time and after the LA changes.
+  if(bank && !(laSheetCells) && !bankSheets.busy && bankSheets.key !== _bankKey())
+    setTimeout(() => loadBankSheets(), 0);
 }
 
 // Patch a rendered sheet to new HTML without rebuilding it: same structure (same

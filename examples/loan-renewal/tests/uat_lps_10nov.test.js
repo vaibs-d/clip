@@ -132,11 +132,12 @@ const rel = run(`(() => { const s = LA_SECTIONS.find(x => x.k === 'related_party
       if(c && c.v != null && c.v !== '' && c.cite && c.cite.file) out.push(a.v + '>' + c.cite.file); } } return out.join(';'); })()`);
 assert.ok(/GAMMA LLC>GAMMA-TL\.pdf/.test(rel) && !/GAMMA LLC>ALPHA-TL\.pdf/.test(rel), 'citations: ' + rel);
 
-// 24 / 27: a remark alone on its row spans the row and wraps.
+// 24 / 27: a remark alone on its row spans the row and wraps. The screen numbers
+// rows as the bank's June template does (Jul A171 is June row 161, UAT 12 Nov).
 const rec = run(`_xlFormSection(LA_SECTIONS.find(s => s.k === 'receivables'))`);
-assert.ok(/<th class="xg tnum">171<\/th><td colspan="12" class="xc xwide/.test(rec), 'A171 spans');
+assert.ok(/<th class="xg tnum">161<\/th><td colspan="12" class="xc xwide/.test(rec), 'A171 spans');
 const pre = run(`_xlFormSection(LA_SECTIONS.find(s => s.k === 'pre_screening'))`);
-assert.ok(/<th class="xg tnum">236<\/th>(<td class="xc xoff"><\/td>)*<td colspan="\d+" class="xc xwide/.test(pre), 'C236 spans');
+assert.ok(/<th class="xg tnum">226<\/th>(<td class="xc xoff"><\/td>)*<td colspan="\d+" class="xc xwide/.test(pre), 'C236 spans (June row 226)');
 
 // 2: the document grid has a full-screen switch.
 run(`_dgFull = false; docGridFull()`);

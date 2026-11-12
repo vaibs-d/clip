@@ -3805,6 +3805,20 @@ async def la_workbook(input: dict) -> dict:
     except Exception as exc:                       # a malformed template
         return {"ok": False, "error": f"the template could not be filled ({exc})"}
 
+    # Store each formula's result in the file (UAT 12 Nov): CAM, ROA, Credit
+    # Tracker, Call Report Scheduler and the Simplified Questionnaire are formulas
+    # over the LA, and a preview or an importing system that does not recalculate
+    # saw them blank. The bank's formulas calculate them; the file stays ours.
+    if not input.get("_noCalc"):
+        try:
+            import la_calc as _calc
+            if _calc.soffice():
+                out, report["calculated"] = await asyncio.to_thread(_calc.cache_values, out)
+            else:
+                report["calcNote"] = "LibreOffice is not on this runtime; Excel calculates on open"
+        except Exception as exc:
+            report["calcNote"] = f"stored results were not added ({exc})"[:300]
+
     cif = str(input.get("cif") or "").strip()
     name = re.sub(r"[^A-Za-z0-9 ._-]", "", str(input.get("customerName") or "")).strip()
     stem = " ".join(p for p in ("LA", name, cif and "CIF" + cif) if p) or "LA"
@@ -3817,6 +3831,32 @@ async def la_workbook(input: dict) -> dict:
             # that wrote all of them, and the cells it refused are exactly the
             # ones a reviewer needs to know about.
             "report": report}
+
+
+@agent.tool("la.sheets")
+async def la_sheets(input: dict) -> dict:
+    """The sheets whose figures are formulas over the LA (CAM, ROA, Credit Tracker,
+    Call Report Scheduler, Simplified Questionnaire), calculated by the bank's own
+    formulas from this case's LA and laid out as the template lays them out, for the
+    review screen (UAT 12 Nov: "the format of these sheets needs to be followed in
+    the LA we build and show in UI").
+
+    input:  the la.workbook payload, plus sheets? ([names])
+    output: {ok, sheets: {name: table html}} or {ok: false, error}
+    """
+    filled = await la_workbook({**input, "_noCalc": True})
+    if not filled.get("ok"):
+        return filled
+    import base64 as _b64
+    import la_calc as _calc
+    if not _calc.soffice():
+        return {"ok": False, "error": "the sheet calculator (LibreOffice) is not on this runtime"}
+    names = [n for n in (input.get("sheets") or _calc.LINKED_SHEETS) if n in _calc.LINKED_SHEETS]
+    try:
+        sheets = await asyncio.to_thread(_calc.sheets_html, _b64.b64decode(filled["base64"]), names)
+    except Exception as exc:
+        return {"ok": False, "error": f"the sheets could not be calculated ({exc})"[:300]}
+    return {"ok": True, "sheets": sheets, "order": [n for n in names if n in sheets]}
 
 
 @agent.tool("analysis.get_financial")
@@ -8338,6 +8378,8 @@ async def main(ctx, event):
         return await handle_cases_delete(ctx, event)
     if event.type == "la.workbook":
         return await la_workbook(event.payload or {})
+    if event.type == "la.sheets":
+        return await la_sheets(event.payload or {})
     if event.type in ("uat.status", "uat.import", "uat.baseline", "uat.retest"):
         return await handle_uat(ctx, event)
     return await handle_message(ctx, event)

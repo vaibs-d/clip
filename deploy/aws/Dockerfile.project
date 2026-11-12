@@ -13,7 +13,11 @@ WORKDIR /app
 # unread. Pillow (below) supplies JPEG 2000 via its bundled OpenJPEG.
 # nodejs: the Testing status retest replays stored case data through the page's own LA
 # logic (examples/loan-renewal/tools/uat_replay.js) and runs the shipped test suite.
+# libreoffice-calc-nogui: calculates the filled LA workbook with the bank's own
+# formulas, so CAM, ROA and the other sheets built on the LA carry their figures in
+# the download and show on the review screen in the template's layout (la_calc.py).
 RUN apt-get update && apt-get install -y --no-install-recommends jbig2dec libgomp1 libglib2.0-0 nodejs \
+    libreoffice-calc-nogui \
     && rm -rf /var/lib/apt/lists/*
 COPY pyproject.toml README.md ./
 COPY src ./src
