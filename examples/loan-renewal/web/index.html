@@ -25121,16 +25121,22 @@ async function loadSnapshot(){
     // A file the case has committed takes its type and party from the case, and
     // is confirmed - so every browser shows the same thing.
     if(flow && state.caseId && srv.length){
-      const types = new Map(), first = new Map();
+      const types = new Map(), first = new Map(), byName = new Map();
       for(const it of srv){
         const id = String(it.fileId || ''); if(!id) continue;
         (types.get(id) || types.set(id, new Set()).get(id)).add(it.docType);
         if(!first.has(id)) first.set(id, it);
+        if(it.name && !byName.has(it.name)) byName.set(it.name, it);
       }
       let synced = 0;
       for(const f of (flow.files || [])){
-        const id = String(f.fileId || ''), it = id && first.get(id);
+        // By id, else by name: a browser that kept yesterday's copy of a re-uploaded
+        // pack holds yesterday's file ids, and the case committed today's (UAT 12 Nov:
+        // 6 to check here, 2 for Pradeep - the 4 extra were committed files).
+        let it = f.fileId && first.get(String(f.fileId));
+        if(!it && f.name && byName.has(f.name)){ it = byName.get(f.name); f.fileId = it.fileId; }
         if(!it) continue;
+        const id = String(it.fileId);
         const was = JSON.stringify([f.key, f.conf, f.party, f.subject]);
         if(!types.get(id).has(f.key)) f.key = it.docType;
         f.conf = null;

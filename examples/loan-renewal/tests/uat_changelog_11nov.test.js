@@ -72,6 +72,11 @@ assert.deepStrictEqual([f[0].key, f[0].conf, f[0].party], ['bank_statement', nul
 assert.deepStrictEqual([f[1].key, f[1].conf, f[1].party], ['bank_statement', null, 'borrower']);
 // A file the case has not committed keeps what this browser has.
 assert.deepStrictEqual([f[2].key, f[2].conf], ['tl', 0.3]);
+// A copy from an earlier upload (another file id, same name) is matched by name (UAT 12 Nov).
+run(`flow = {files: [{name: 'b.pdf', fileId: 'old2', key: 'aecb_consent', conf: 0.72, src: 'ai', party: 'borrower'}]};`);
+run(sync[0].replace(/\r?\n  \}catch$/, ''));
+assert.deepStrictEqual(JSON.parse(run(`JSON.stringify([flow.files[0].fileId, flow.files[0].key, flow.files[0].conf])`)), ['f2', 'bank_statement', null]);
+assert.strictEqual(run(`flow.files.filter(_flowNeedsCheck).length`), 0);
 
 // 2. 205 uploaded, 206 shown: a file sent to the CIF the day before keeps its first
 // date for the history, and its latest date says it was not in today's upload.
