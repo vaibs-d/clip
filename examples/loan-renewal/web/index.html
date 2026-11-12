@@ -13039,20 +13039,48 @@ function _fhBlocks(){
     if(party === 'coborrower' && !parties.includes(who)) parties.push(who);
   }
   if(!parties.length) return [];
-  const line = (yr, x, note) => ({A: "FYE'" + yr, B: Math.round(x.sales / 1000), C: Math.round(x.np / x.sales * 10000) / 10000, note});
-  const rows = [], total = {};
-  const add = (yr, x) => { const t = total[yr] = total[yr] || {sales: 0, np: 0}; t.sales += x.sales; t.np += x.np; };
-  Object.entries(years['borrower|'] || {}).forEach(([y, x]) => add(y, x));
+  // The blocks follow the ladder above them (UAT 12 Nov: "why is there 24 in the last
+  // two rows"): the same years, labelled the same way, a co-borrower's year left
+  // empty when its pack has no filing for it - and the group total adds the ladder's
+  // own borrower figures, so it reconciles with the rows it sits under. It used to
+  // list whatever years the filings held ("FYE'2024") and sum every filing tagged to
+  // the borrower, which disagreed with the ladder.
+  const sec = LA_SECTIONS.find(s => s.k === 'financial_highlights');
+  const ladder = [];
+  if(sec) for(let row = sec.r0; row < sec.r0 + 3; row++){
+    const cv = a => { const it = sec.it.find(i => i.a === a); return it ? cellValue(sec, {it, addr: a + row, row}).v : null; };
+    const label = String(cv('A') || ''), m = label.match(/FYE\s*'?\s*(\d{2})(?!\d)/i);
+    if(!m) continue;
+    const sales = Number(cv('B')), c = Number(cv('C'));
+    ladder.push({yr: '20' + m[1], label, sales: cv('B') == null || cv('B') === '' || !isFinite(sales) ? null : sales,
+                 margin: cv('C') == null || cv('C') === '' || !isFinite(c) ? null : c});
+  }
+  if(!ladder.length) return [];
+  const rows = [];
+  const cob = who => years['coborrower|' + who] || {};
   for(const who of parties){
     rows.push({A: 'Co-borrower: ' + who});
-    Object.keys(years['coborrower|' + who]).sort().forEach(y => {
-      const x = years['coborrower|' + who][y];
-      add(y, x);
-      rows.push(line(y, x, 'Sales and net profit margin per ' + who + "'s " + y + ' corporate tax filing.'));
-    });
+    for(const L of ladder){
+      const x = cob(who)[L.yr];
+      rows.push(x ? {A: L.label, B: Math.round(x.sales / 1000), C: Math.round(x.np / x.sales * 10000) / 10000,
+                     note: 'Sales and net profit margin per ' + who + "'s " + L.yr + ' corporate tax filing.'}
+                  : {A: L.label, note: 'No ' + L.yr + ' corporate tax filing for ' + who + ' in the pack.'});
+    }
   }
   rows.push({A: 'Group total (Borrower + Co-borrower)'});
-  Object.keys(total).sort().forEach(y => rows.push(line(y, total[y], 'Sum of every borrower\'s ' + y + ' corporate tax filing; margin on the summed figures.')));
+  for(const L of ladder){
+    const xs = parties.map(w => cob(w)[L.yr]);
+    if(L.sales == null || L.margin == null || xs.some(x => !x)){
+      rows.push({A: L.label, note: 'Not totalled: ' + [L.sales == null || L.margin == null ? 'the borrower’s ' + L.label + ' row' : '']
+        .concat(parties.filter((w, i) => !xs[i]).map(w => w + '’s ' + L.yr + ' filing')).filter(Boolean).join(' and ') + ' is not in the pack.'});
+      continue;
+    }
+    // The ladder holds sales in AED '000 and the margin; net profit follows from them.
+    const sales = L.sales * 1000 + xs.reduce((a, x) => a + x.sales, 0);
+    const np = L.sales * 1000 * L.margin + xs.reduce((a, x) => a + x.np, 0);
+    rows.push({A: L.label, B: Math.round(sales / 1000), C: Math.round(np / sales * 10000) / 10000,
+               note: 'The borrower’s ' + L.label + ' row above plus each co-borrower’s ' + L.yr + ' corporate tax filing; margin on the summed figures.'});
+  }
   return rows;
 }
 let _secR1Busy = false;

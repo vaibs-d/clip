@@ -134,10 +134,18 @@ console.log('uat_repeatable rows ok');
   const out = run(`laWorkbookValues().overflow.find(t => t.r1 === 91)`);
   assert.strictEqual(out.below, true);
   const rows = Object.keys(out.rows).sort((a, b) => a - b).map(r => out.rows[r]);
+  // The blocks follow the ladder (UAT 12 Nov): its three years, its labels, a year the
+  // co-borrower has no filing for left empty, and a total that adds the ladder's rows.
   assert.strictEqual(rows[0].A, 'Co-borrower: ALPHA GENERAL TRADING LLC');
-  assert.deepStrictEqual([rows[1].A, rows[1].B, rows[1].C], ["FYE'2025", 1000, 0.05]);
-  assert.strictEqual(rows[2].A, 'Group total (Borrower + Co-borrower)');
-  assert.deepStrictEqual([rows[3].B, rows[3].C], [3000, 0.03]);
+  const lad = [87, 88, 89].map(r => cell('financial_highlights!A' + r));
+  assert.deepStrictEqual(rows.slice(1, 4).map(r => r.A), lad);
+  assert.deepStrictEqual([rows[1].B, rows[2].B], [undefined, undefined]);
+  assert.deepStrictEqual([rows[3].B, rows[3].C], [1000, 0.05]);
+  assert.strictEqual(rows[4].A, 'Group total (Borrower + Co-borrower)');
+  assert.deepStrictEqual(rows.slice(5, 8).map(r => r.A), lad);
+  assert.deepStrictEqual([rows[5].B, rows[6].B], [undefined, undefined]);
+  assert.deepStrictEqual([rows[7].B, rows[7].C], [3000, 0.03]);
+  assert.ok(!rows.some(r => /FYE'20\d\d/.test(r.A || '')), 'a four-digit year label');
   // An added row's number is not the next section's cell: the 12M total still reads its own rows.
   assert.ok(!run(`addrIndex()['B92'] && addrIndex()['B92'].sec.k === 'financial_highlights'`));
   // A single borrower: nothing added.
