@@ -4581,7 +4581,7 @@ function workspaceHtml(){
             <span class="fnote grow">Each section pulls from its own source documents, then the template formulas derive the rest.</span>
             <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button>
             <button onclick="flowGo('classify')">Back</button>
-            <button class="primary" id="buildGo" onclick="flowGo('review')" disabled>Open the LA sheet</button>
+            <button class="primary" id="buildGo" onclick="flowGo('summaries')" disabled>Open the summaries</button>
           </div>
         </div>
         <div class="card flowstep" id="fstep-extracted">
@@ -4595,8 +4595,8 @@ function workspaceHtml(){
           <div class="flowfoot">
             <span class="fnote grow">Every value here is verbatim from the named document and page. Nothing is computed at this stage.</span>
             <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button>
-            <button onclick="flowGo('review')">Back to the LA sheet</button>
-            <button class="primary" onclick="flowGo('review')">Done - back to the LA sheet</button>
+            <button onclick="flowGo('report')">Back to the LA report</button>
+            <button class="primary" onclick="flowGo('report')">Done - back to the LA report</button>
           </div>
         </div>
         <div class="card flowstep" id="fstep-review">
@@ -4636,8 +4636,8 @@ function workspaceHtml(){
           <div class="flowfoot">
             <span class="fnote grow">The template's own formulas, from sourced inputs only. A missing input leaves the figure blank, never zero.</span>
             <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button>
-            <button onclick="flowGo('review')">Back to the LA sheet</button>
-            <button class="primary" onclick="flowGo('review')">Done - back to the LA sheet</button>
+            <button onclick="flowGo('report')">Back to the LA report</button>
+            <button class="primary" onclick="flowGo('report')">Done - back to the LA report</button>
           </div>
         </div>
         <div class="card flowstep" id="fstep-trace">
@@ -4646,26 +4646,27 @@ function workspaceHtml(){
           <div class="flowfoot">
             <span class="fnote grow">Every number the workbook will hold and where it came from. This is the record the report stands on.</span>
             <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button>
-            <button onclick="flowGo('review')">Back to the LA sheet</button>
-            <button class="primary" onclick="flowGo('report')">Go to the report</button>
+            <button class="primary" onclick="flowGo('report')">Back to the LA report</button>
           </div>
         </div>
         <div class="card flowstep" id="fstep-summaries">
           <div id="dsStepHost"></div>
           <div class="flowfoot">
             <span class="fnote grow">Committee-ready one-page briefs of the key pack documents, built only from extracted, cited data.</span>
-            <button onclick="flowGo('review')">Back</button>
-            <button class="primary" onclick="flowGo('report')">Go to the report</button>
+            <button onclick="flowGo('build')">Back</button>
+            <button class="primary" onclick="flowGo('report')">Go to the LA report</button>
           </div>
         </div>
         <div class="card flowstep" id="fstep-report">
-          <h2>${IC_FILE}Approve<span class="tail chip tnum" id="repStat"></span></h2>
+          <h2>${IC_FILE}LA report<span class="tail chip tnum" id="repStat"></span></h2>
           <div class="repsum" id="repSum"></div>
           <div class="xlwrap" id="laSheet"></div>
           <div class="flowfoot" style="border-top:0;padding-top:0">
             <span class="fnote grow" id="repNote"></span>
             <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button>
-            <button onclick="flowGo('review')">Back</button>
+            <button class="quiet" onclick="flowGo('extracted')" title="Every value each document yielded, verbatim, before any mapping">What each document said</button>
+            <button class="quiet" onclick="flowGo('calcs')" title="Every template formula with its inputs">Calculations</button>
+            <button onclick="flowGo('summaries')">Back</button>
             <button id="revXlsx" onclick="downloadLaWorkbook()">Download filled LA (xlsx)</button>
             <button class="primary" id="revGo" onclick="flowFinish()">Prepare for approval</button>
           </div>
@@ -8880,14 +8881,15 @@ const FLOW_STEPS = [
   {k:'intake',    t:'Upload',   d:'Drop the whole pack in'},
   {k:'classify',  t:'Classify', d:'Confirm each document'},
   {k:'build',     t:'Extract',  d:'The agent reads the pack'},
-  {k:'review',    t:'LA sheet', d:'Validate values and sources'},
   {k:'summaries', t:'Summaries', d:'Per-document briefs'},
-  {k:'report',    t:'Approve',  d:'Sign off and download'},
+  {k:'report',    t:'LA report', d:'Check, sign off and download'},
 ];
-// The deep-dive screens (what each document said, calculations, trace) left the
-// rail - they are reachable from the LA sheet step and the Records tab, and
-// highlight the LA sheet step while open.
-const RAIL_ALIAS = {extracted:'review', calcs:'review', trace:'review'};
+// UAT 11 Nov (item 9): the LA sheet step left the rail - the LA report shows the
+// filled sheet, and the Workbook tab keeps the section-by-section view. The
+// deep-dive screens (what each document said, calculations, trace) are reached
+// from the LA report and highlight it while open. An old 'review' step (a saved
+// flow, a stale link) lands on the LA report.
+const RAIL_ALIAS = {extracted:'report', calcs:'report', trace:'report', review:'report'};
 // The document types the LA sheet actually feeds from, in checklist order.
 // LA_DOC_LABELS also names non-document sources (bank systems, template
 // formulas, RM entry) - those are never something you upload, so they are
@@ -10508,7 +10510,7 @@ function flowRestore(){
     // Never land on a step the restored facts cannot support (e.g. classify with
     // no files) - fall back one step at a time until one is reachable.
     const order = ['declare','intake','classify','build','extracted','review','calcs','trace','report'];
-    let at = order.indexOf(s.step); if(at < 0) at = 0;
+    let at = order.indexOf(s.step === 'review' ? 'report' : s.step); if(at < 0) at = 0;
     while(at > 0){
       const k = order[at];
       const ok = k === 'intake' || (k === 'declare' ? !(state && state.caseId)
@@ -10600,7 +10602,7 @@ function renderFlowRail(){
     calcs: 'The template\u2019s own formulas, computed from sourced inputs only.',
     trace: 'Every number the workbook will hold and where it came from.',
     summaries: 'One-page briefs of the key pack documents, built only from extracted, cited figures - preview or download each.',
-    report: 'Prepare the case, check the key figures, then approve.'
+    report: 'The LA report - check the filled sheet and its key figures, then prepare for approval.'
   };
   const hint = $('flowHint');
   if(hint){
@@ -10745,6 +10747,7 @@ function flowExtracting(){
 let _extrMemo = {t: 0, v: null};
 function _extrMemoReset(){ _extrMemo = {t: 0, v: null}; }
 function flowGo(step){
+  if(step === 'review') step = 'report';
   if(!flow || !flowReachable(step)) return;
   flow.step = step;
   flowSave();
@@ -23727,7 +23730,7 @@ async function flowRefresh(){
     if(flow.step === 'intake'){
       let busy = false;
       try{ busy = flowExtracting(); }catch(e){}
-      flow.step = busy ? 'build' : 'review';
+      flow.step = busy ? 'build' : 'report';
     }
   }
   await loadReviewState();
@@ -24928,7 +24931,7 @@ async function loadSnapshot(){
           // the last section lands.
           let busy = false;
           try{ busy = flowExtracting(); }catch(e){}
-          flow.step = haveEx && !busy ? 'review' : 'build';
+          flow.step = haveEx && !busy ? 'report' : 'build';
         }
       } else {
         // Only uncommitted files: the pack is uploaded, classification was in
