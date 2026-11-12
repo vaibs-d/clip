@@ -8971,6 +8971,7 @@ async def handle_case_snapshot(ctx, event):
     # received fileIds; files.list supplies stable name/size metadata for those
     # ids without reading the bytes.
     received = []
+    old_files = {}   # fileId -> name: sent to this CIF before the case was opened
     live_intake = None
     try:
         live = await ctx.memory.get(f"case:{cif}", scope="agent") or {}
@@ -9038,6 +9039,14 @@ async def handle_case_snapshot(ctx, event):
             # in the file store, and they joined the new case's tray (UAT 12 Nov,
             # Lumora Lighting: 205 uploaded to the new case, 206 shown).
             opened = _case_opened_at(case_id or case.get("caseId"))
+            # A case shows only the files uploaded to it (UAT 12 Nov). Only files
+            # filed under this CIF count here: a pack staged before its case opened
+            # carries a temporary tag, never the CIF, so it is never one of these.
+            for f in (listed if opened else []):
+                fid = str(f.get("id") or "").strip()
+                if fid and str((f.get("tags") or {}).get("cif") or "") == str(cif) \
+                        and _before(f.get("createdAt"), opened):
+                    old_files[fid] = str(f.get("name") or "")
             for f in listed:
                 tags = f.get("tags") or {}
                 fid = str(f.get("id") or "").strip()
@@ -9163,6 +9172,14 @@ async def handle_case_snapshot(ctx, event):
     except Exception as e:
         ctx.logs.error("case.snapshot could not count queued extraction units", error=str(e))
 
+    # Files from before the case was opened leave the list, committed or not (an
+    # earlier case's upload approved into this one before release 118). A name the
+    # case also holds a later copy of stays, under that copy.
+    if old_files:
+        received = [it for it in received if str(it.get("fileId") or "") not in old_files]
+    kept_names = {str(it.get("name") or "") for it in received}
+    not_this_case = sorted({n for n in old_files.values() if n and n not in kept_names})
+
     # The reviewer's party tag rides with each committed file, so every browser
     # shows the case's own parties, not its saved copy (UAT 11 Nov, item 6).
     fparty = case.get("fileParty") or {}
@@ -9175,6 +9192,7 @@ async def handle_case_snapshot(ctx, event):
     return {"found": True, "caseId": case.get("caseId"), "cif": cif,
             "extractions": case.get("extractions") or {},
             "received": received,
+            "notThisCase": not_this_case,
             "extractQueue": extract_queue,
             # The declared route (LA type, structure, related parties, simplified
             # eligibility) travels with the case: without it a user returning on a

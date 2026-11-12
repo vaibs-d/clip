@@ -47,6 +47,21 @@ def test_the_snapshot_skips_only_uncommitted_files():
     assert "not committed_dt.get(fid) and _before(f.get(\"createdAt\"), opened)" in block
 
 
+def test_committed_files_from_before_the_case_leave_the_list():
+    i = SRC.index("if old_files:")
+    block = SRC[i:i + 600]
+    assert 'received = [it for it in received if str(it.get("fileId") or "") not in old_files]' in block
+    assert "not_this_case" in block
+    j = SRC.index("opened = _case_opened_at(")
+    assert 'get("cif") or "") == str(cif)' in SRC[j:j + 900], "only files filed under the CIF are dropped"
+    assert '"notThisCase": not_this_case' in SRC
+
+
+def test_the_page_lets_go_of_them():
+    html = (AGENT.parents[1] / "web" / "index.html").read_text(encoding="utf-8")
+    assert "const notHere = new Set(out.notThisCase || []);" in html
+
+
 if __name__ == "__main__":
     for k, f in list(globals().items()):
         if k.startswith("test_"):

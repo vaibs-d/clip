@@ -25040,6 +25040,15 @@ async function loadSnapshot(){
     // was in progress but never committed). Rebuild them into the classify tray -
     // with the AI's stored suggestion where the worker already produced one - so
     // clearing the browser mid-classification costs nothing.
+    // Files sent to this CIF before the case was opened are not this case's (UAT 12 Nov:
+    // a case restarted with 205 files showed 206). The case names them; a browser that
+    // kept one in its saved list lets it go, so the count is the case's uploads only.
+    const notHere = new Set(out.notThisCase || []);
+    if(flow && state.caseId && notHere.size){
+      const n0 = flow.files.length;
+      flow.files = flow.files.filter(f => !notHere.has(f.name));
+      if(flow.files.length !== n0){ flowSave(); try{ renderClassify(); }catch(e){} }
+    }
     const unc = (out.received || []).filter(it => it && !it.docType && it.uncommitted && it.name);
     // Merge, not just fill-on-empty: a stale localStorage flow saved before a
     // fix (or from a partial session) can hold a handful of files while the
