@@ -13071,8 +13071,9 @@ function _fhBlocks(){
   for(const L of ladder){
     const xs = parties.map(w => cob(w)[L.yr]);
     if(L.sales == null || L.margin == null || xs.some(x => !x)){
-      rows.push({A: L.label, note: 'Not totalled: ' + [L.sales == null || L.margin == null ? 'the borrower’s ' + L.label + ' row' : '']
-        .concat(parties.filter((w, i) => !xs[i]).map(w => w + '’s ' + L.yr + ' filing')).filter(Boolean).join(' and ') + ' is not in the pack.'});
+      const gone = [L.sales == null || L.margin == null ? 'the borrower’s ' + L.label + ' row' : '']
+        .concat(parties.filter((w, i) => !xs[i]).map(w => w + '’s ' + L.yr + ' filing')).filter(Boolean);
+      rows.push({A: L.label, note: 'Not totalled: ' + gone.join(' and ') + (gone.length > 1 ? ' are' : ' is') + ' not in the pack.'});
       continue;
     }
     // The ladder holds sales in AED '000 and the margin; net profit follows from them.
