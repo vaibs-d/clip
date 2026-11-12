@@ -2505,7 +2505,7 @@ async function ensureCaseFilesIndexed(){
         if(state.filesByName[f.name]) continue;                // keep the case's own id
       }
       if(f.name && f.id) state.filesByName[f.name] = f.id;
-      if(f.name && f.createdAt) (state.fileAdded = state.fileAdded || {})[f.name] = f.createdAt;
+      _noteFileDate(f.name, f.createdAt);
       if(tg.docType && f.id && !state.fileIds[tg.docType]) state.fileIds[tg.docType] = f.id;
       if(tg.docType) _addDocFile(tg.docType, f.name || tg.docType, f.size || null, f.id || null);
     }
@@ -2794,7 +2794,7 @@ async function reportView(caseId){
     for(const f of files){
       const tg = f.tags || {};
       if(tg.cif === cif){ state.filesByName[f.name] = f.id; if(tg.docType) state.fileIds[tg.docType] = f.id; }
-      if(f.name && f.createdAt && (tg.cif === cif || state.filesByName[f.name] === f.id)) (state.fileAdded = state.fileAdded || {})[f.name] = f.createdAt;
+      if(tg.cif === cif || state.filesByName[f.name] === f.id) _noteFileDate(f.name, f.createdAt);
     }
     // Staged uploads carry a "stg..." tag, not the CIF: index them from the
     // case's own received list so every citation can open its file.
@@ -11849,6 +11849,18 @@ function renderCoverage(){
     cts.classList.toggle('on', total > 0);
     cts.innerHTML = (scoped.on ? `<span class="ovr prog">${escapeHtml(scoped.label)}</span>` : `<span class="ovr ${ovrCls}">${escapeHtml(ovr)}</span>`)
       + `<span class="cnt"><b>${total}</b>${scoped.on ? 'files for this party' : 'files'}</span>`
+      // Which of them the latest upload held: the case keeps every file sent to its
+      // CIF, so 205 uploaded today read as 206 with one from yesterday (UAT 12 Nov).
+      + (() => {
+        if(scoped.on || !total) return '';
+        _fileDates();
+        const last = (state && state.fileLast) || {}, day = f => String(last[f.name] || '').slice(0, 10);
+        const latest = files.map(day).filter(Boolean).sort().pop();
+        const earlier = latest ? files.filter(f => day(f) && day(f) < latest) : [];
+        if(!earlier.length) return '';
+        return `<span class="cnt" title="${escapeHtml('From an earlier upload:\n' + earlier.map(f => f.name + ' (' + _docDay(last[f.name]) + ')').join('\n'))}">`
+          + `<b>${total - earlier.length}</b>in the latest upload (${escapeHtml(_docDay(latest))}) + <b style="margin-left:4px">${earlier.length}</b>from an earlier one</span>`;
+      })()
       + (pending ? `<span class="cnt"><b>${pending}</b>being classified</span>` : '')
       // Upload state of its own, apart from classification (UAT 11 Nov, item 3).
       + (scoped.on || !total ? '' : files.every(f => f.fileId)
@@ -12266,21 +12278,31 @@ function _partiesTableHtml(){
 // indexed them only on reopening a case, so a pack classified in this sitting read
 // 'Date not recorded' (live check, release 101).
 let _fileDatesAsk = 0;
+// Each file's FIRST upload time (the history's date) and its LATEST (which files the
+// newest upload held). A pack uploaded again to the same CIF keeps both (UAT 12 Nov:
+// 205 files uploaded, 206 shown - one came from the day before).
+function _noteFileDate(name, at){
+  if(!name || !at || !state) return false;
+  const a = state.fileAdded = state.fileAdded || {}, l = state.fileLast = state.fileLast || {};
+  let ch = false;
+  if(!a[name] || String(at) < String(a[name])){ a[name] = at; ch = true; }
+  if(!l[name] || String(at) > String(l[name])){ l[name] = at; ch = true; }
+  return ch;
+}
 function _fileDates(){
   if(!flow || !flow.files.length || Date.now() - _fileDatesAsk < 60000) return;
-  const when = (state && state.fileAdded) || {};
-  if(flow.files.every(f => when[f.name])) return;
+  const when = (state && state.fileAdded) || {}, last = (state && state.fileLast) || {};
+  if(flow.files.every(f => when[f.name] && last[f.name])) return;
   _fileDatesAsk = Date.now();
   const names = new Set(flow.files.map(f => f.name)), own = String((state && state.cif) || '');
   apiJson('/files').then(j => {
-    const w = state.fileAdded = state.fileAdded || {};
     let n = 0;
     for(const f of (j.files || [])){
       const fc = String((f.tags || {}).cif || '');
-      if(!names.has(f.name) || !f.createdAt || w[f.name] || (/^\d{4,}$/.test(fc) && fc !== own)) continue;
-      w[f.name] = f.createdAt; n++;
+      if(!names.has(f.name) || !f.createdAt || (/^\d{4,}$/.test(fc) && fc !== own)) continue;
+      if(_noteFileDate(f.name, f.createdAt)) n++;
     }
-    if(n) renderPartyCoverage();
+    if(n){ renderPartyCoverage(); if(flow.step === 'classify') renderClassify(); }
   }, () => {});
 }
 // The bank's iBPS stamp in the file name - 'AECB(2026_09_25_12_59_44)(...)' - when CLIP has no time.

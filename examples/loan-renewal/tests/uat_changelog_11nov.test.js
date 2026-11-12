@@ -73,4 +73,14 @@ assert.deepStrictEqual([f[1].key, f[1].conf, f[1].party], ['bank_statement', nul
 // A file the case has not committed keeps what this browser has.
 assert.deepStrictEqual([f[2].key, f[2].conf], ['tl', 0.3]);
 
-console.log('ok uat_changelog_11nov: customer name, upload complete, Unclassified, case wins over the browser');
+// 2. 205 uploaded, 206 shown: a file sent to the CIF the day before keeps its first
+// date for the history, and its latest date says it was not in today's upload.
+run(`state = {}`);
+run(`_noteFileDate('a.pdf', '2026-11-11T08:59:16Z'); _noteFileDate('a.pdf', '2026-11-12T12:21:28Z');
+  _noteFileDate('a.pdf', '2026-11-11T09:00:00Z'); _noteFileDate('note.docx', '2026-11-11T08:57:28Z');`);
+assert.deepStrictEqual(JSON.parse(run(`JSON.stringify([state.fileAdded, state.fileLast])`)),
+  [{'a.pdf': '2026-11-11T08:59:16Z', 'note.docx': '2026-11-11T08:57:28Z'},
+   {'a.pdf': '2026-11-12T12:21:28Z', 'note.docx': '2026-11-11T08:57:28Z'}]);
+assert.ok(/in the latest upload \(\$\{escapeHtml\(_docDay\(latest\)\)\}\)/.test(html), 'no latest-upload chip');
+
+console.log('ok uat_changelog_11nov: customer name, earlier uploads, upload complete, Unclassified, case wins over the browser');
