@@ -10497,7 +10497,7 @@ function flowRestore(){
     flow.committed = !!s.committed;
     flow.aiRun = !!s.aiRun;
     if(Array.isArray(s.files) && s.files.length && !flow.files.length)
-      flow.files = s.files.map(f => ({name: f.name, buf: null, size: f.size || 0,
+      flow.files = s.files.filter(f => !(state && state.caseId) || f.fileId).map(f => ({name: f.name, buf: null, size: f.size || 0,
         key: f.key || null, party: f.party || null, subject: f.subject || null,
         // 'work' without a fileId means the window died before the upload
         // finished - the bytes are gone, so the row must ask for the file
@@ -25043,10 +25043,13 @@ async function loadSnapshot(){
     // Files sent to this CIF before the case was opened are not this case's (UAT 12 Nov:
     // a case restarted with 205 files showed 206). The case names them; a browser that
     // kept one in its saved list lets it go, so the count is the case's uploads only.
+    // A row with no stored file and no bytes in this window was never uploaded and
+    // cannot be now (UAT 12 Nov: "205 of 235 uploaded" on a case of 205 - thirty
+    // dead rows in one browser's saved list). The count is the case's uploads only.
     const notHere = new Set(out.notThisCase || []);
-    if(flow && state.caseId && notHere.size){
+    if(flow && state.caseId){
       const n0 = flow.files.length;
-      flow.files = flow.files.filter(f => !notHere.has(f.name));
+      flow.files = flow.files.filter(f => !notHere.has(f.name) && (f.fileId || f.buf || f.src === 'work'));
       if(flow.files.length !== n0){ flowSave(); try{ renderClassify(); }catch(e){} }
     }
     const unc = (out.received || []).filter(it => it && !it.docType && it.uncommitted && it.name);

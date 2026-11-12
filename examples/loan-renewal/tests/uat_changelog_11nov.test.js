@@ -88,4 +88,14 @@ assert.deepStrictEqual(JSON.parse(run(`JSON.stringify([state.fileAdded, state.fi
    {'a.pdf': '2026-11-12T12:21:28Z', 'note.docx': '2026-11-11T08:57:28Z'}]);
 assert.ok(/in the latest upload \(\$\{escapeHtml\(_docDay\(latest\)\)\}\)/.test(html), 'no latest-upload chip');
 
+// "205 of 235 uploaded" on a case of 205 (UAT 12 Nov): on an open case a row with no
+// stored file and no bytes is dropped, on restore and when the case loads.
+assert.ok(/s\.files\.filter\(f => !\(state && state\.caseId\) \|\| f\.fileId\)/.test(html), 'restore keeps dead rows');
+const drop = html.match(/flow\.files = flow\.files\.filter\(f => !notHere\.has\(f\.name\) && \(f\.fileId \|\| f\.buf \|\| f\.src === 'work'\)\);/);
+assert.ok(drop, 'the snapshot merge keeps dead rows');
+run(`var notHere = new Set(['old.docx']); flow = {files: [{name: 'a.pdf', fileId: 'f1'}, {name: 'b.pdf', fileId: null, buf: null},
+  {name: 'c.pdf', fileId: null, buf: {}}, {name: 'old.docx', fileId: 'f0'}, {name: 'd.pdf', src: 'work'}]};`);
+run(drop[0]);
+assert.deepStrictEqual(JSON.parse(run(`JSON.stringify(flow.files.map(f => f.name))`)), ['a.pdf', 'c.pdf', 'd.pdf']);
+
 console.log('ok uat_changelog_11nov: customer name, earlier uploads, upload complete, Unclassified, case wins over the browser');
