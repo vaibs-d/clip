@@ -525,6 +525,25 @@ def _doc_blocks(documents) -> list:
 _EMIT_TOOL = "emit_result"
 
 
+# Models that refuse an explicit temperature (Opus 5 answers "`temperature` is
+# deprecated for this model"). Learned on the first refusal, then left out.
+_NO_TEMPERATURE: set = set()
+
+
+def _temperature_refused(e: Exception) -> bool:
+    msg = str(e)
+    return "temperature" in msg and "deprecated" in msg
+
+
+def _unwrap_result(js: dict, schema: Optional[dict]) -> dict:
+    """Opus 5 sometimes nests the whole tool input under one `result` key. When the
+    schema has no such property, the object inside is the answer."""
+    props = (schema or {}).get("properties") or {}
+    if set(js) == {"result"} and "result" not in props and isinstance(js["result"], dict):
+        return js["result"]
+    return js
+
+
 def _bedrock(name, system, content, temperature, max_tokens, documents=None,
              schema=None) -> dict:
     """``schema`` set: the answer is requested as the input of one forced tool whose
@@ -535,7 +554,7 @@ def _bedrock(name, system, content, temperature, max_tokens, documents=None,
     client = _bedrock_client()
     model = _bedrock_model(name)
     inference = {"maxTokens": max_tokens or 1024}
-    if temperature is not None:
+    if temperature is not None and model not in _NO_TEMPERATURE:
         inference["temperature"] = temperature
     kw = {}
     if schema is not None:
@@ -544,13 +563,22 @@ def _bedrock(name, system, content, temperature, max_tokens, documents=None,
             "name": _EMIT_TOOL, "description": "Return the structured result.",
             "inputSchema": {"json": js}}}],
             "toolChoice": {"tool": {"name": _EMIT_TOOL}}}
-    try:
-        j = client.converse(
+    def call():
+        return client.converse(
             modelId=model,
             system=[{"text": system}] if system else [],
             messages=[{"role": "user", "content": _doc_blocks(documents) + [{"text": content}]}],
             inferenceConfig=inference, **kw,
         )
+    try:
+        try:
+            j = call()
+        except Exception as e:
+            if "temperature" not in inference or not _temperature_refused(e):
+                raise
+            _NO_TEMPERATURE.add(model)
+            inference.pop("temperature")
+            j = call()
     except RyaError:
         raise
     except Exception as e:
@@ -563,7 +591,7 @@ def _bedrock(name, system, content, temperature, max_tokens, documents=None,
     for b in blocks:
         tu = b.get("toolUse")
         if tu and tu.get("name") == _EMIT_TOOL and isinstance(tu.get("input"), dict):
-            out["json"] = tu["input"]
+            out["json"] = _unwrap_result(tu["input"], schema)
             if not text:
                 out["text"] = json.dumps(tu["input"])
             break
@@ -574,15 +602,25 @@ def _bedrock_stream(name, system, content, temperature, max_tokens, on_token, do
     client = _bedrock_client()
     model = _bedrock_model(name)
     inference = {"maxTokens": max_tokens or 1024}
-    if temperature is not None:
+    if temperature is not None and model not in _NO_TEMPERATURE:
         inference["temperature"] = temperature
-    try:
-        resp = client.converse_stream(
+
+    def call():
+        return client.converse_stream(
             modelId=model,
             system=[{"text": system}] if system else [],
             messages=[{"role": "user", "content": _doc_blocks(documents) + [{"text": content}]}],
             inferenceConfig=inference,
         )
+    try:
+        try:
+            resp = call()
+        except Exception as e:
+            if "temperature" not in inference or not _temperature_refused(e):
+                raise
+            _NO_TEMPERATURE.add(model)
+            inference.pop("temperature")
+            resp = call()
         parts, usage = [], None
         for ev in resp["stream"]:
             if "contentBlockDelta" in ev:

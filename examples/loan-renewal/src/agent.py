@@ -11020,6 +11020,9 @@ async def _extract_unit_impl(ctx, job):
                      + (" Note for the record: " + scan_note if scan_note else ""))
     else:
         scan_tail = ""
+    # Imaged pages (scans, photographs, handwriting) read better on the
+    # extract_scan route - see rya.agent.yaml.
+    ext_route = "extract_scan" if scan_tail else "extract"
     # Whose document this is, per the reviewer's classify tag. On a multi-party
     # pack (borrower + co-borrowers + guarantors) same-type documents merge under
     # one docType, so attribution must not depend on the page restating the name:
@@ -11084,7 +11087,7 @@ async def _extract_unit_impl(ctx, job):
         # as their source, so the layout stays a layout and the figures stay cited
         # to a document type the mapping can address.
         prior = await ctx.llm.respond(
-            route="extract",
+            route=ext_route,
             system=EXTRACTION_PROMPTS["la_prior"] + _EVIDENCE_TAIL + scan_tail,
             input={"docType": "la_prior", "pages": pages}, documents=docs,
             schema=EXTRACTION_SCHEMAS["la_prior"],
@@ -11097,7 +11100,7 @@ async def _extract_unit_impl(ctx, job):
                 ctx, p["caseId"], p.get("cif"), pages, docs, scan_tail)
             if matches:
                 res = await ctx.llm.respond(
-                    route="extract",
+                    route=ext_route,
                     system="This is a custom support document for a credit-renewal case. "
                            "Extract ONLY the matched report support below. Return ONLY the "
                            "field keys in `fieldMap`, using null where this chunk does not "
@@ -11170,7 +11173,7 @@ async def _extract_unit_impl(ctx, job):
                 batches = _img_batches(img_docs)
                 if len(batches) <= 1:
                     res = await ctx.llm.respond(
-                        route="extract",
+                        route=ext_route,
                         system=prompt + _EVIDENCE_TAIL + scan_tail,
                         input={"docType": p["docType"], "pages": pages}, documents=docs,
                         schema=EXTRACTION_SCHEMAS.get(p["docType"], {"type": "object"}),
@@ -11187,7 +11190,7 @@ async def _extract_unit_impl(ctx, job):
                                 "this file are attached to this call; others are read in separate "
                                 "calls - report only what THESE pictures show.")
                         res = await ctx.llm.respond(
-                            route="extract",
+                            route=ext_route,
                             system=prompt + _EVIDENCE_TAIL + scan_tail + tail,
                             input={"docType": p["docType"], "pages": pages},
                             documents=text_docs + batch,

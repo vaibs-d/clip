@@ -69,6 +69,13 @@ model:
     # plus per-field `_evidence` locators can exceed a smaller budget, which
     # truncates the JSON mid-object and fails the parse.
     extract: { model: "us.anthropic.claude-sonnet-4-6", temperature: 0.0, max_tokens: 32000 }
+    # scanned paper and handwriting (a converted fax, a photographed form, a
+    # hand-filled net worth statement): read off page images. Opus 5. A/B on
+    # LA-9377818 (12 Nov): Sonnet 4.6 read the guarantor's handwritten totals
+    # as 762,000 / 152,000 where the form says 962,000 / 150,000; Opus read them
+    # right. On typed documents Opus was no better and ~30% slower, so only
+    # imaged pages route here. No temperature: Opus 5 refuses one.
+    extract_scan: { model: "us.anthropic.claude-opus-5", max_tokens: 32000 }
     # derive the report structure (EVERY section, in order) + required fields
     # from the reference report. A full LA has ~45 sections, so this needs real
     # headroom or sections get dropped at derivation time, before compose runs.
