@@ -32,6 +32,13 @@ def main():
     assert calc.get("CAM", 0) >= 500 and calc.get("Credit Tracker", 0) >= 30, out["report"]
     z = zipfile.ZipFile(BytesIO(base64.b64decode(out["base64"])))
     assert any(n.startswith("xl/worksheets/") for n in z.namelist())
+    # 13 Nov: two <v> in a cell and Excel will not open the download.
+    import xml.etree.ElementTree as ET
+    ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    for name in z.namelist():
+        if name.startswith("xl/worksheets/sheet"):
+            for c in ET.fromstring(z.read(name)).iter(ns + "c"):
+                assert len(c.findall(ns + "v")) <= 1, ("two values", name, c.get("r"))
     got = asyncio.run(agent.la_sheets(dict(PAYLOAD)))
     assert got.get("ok"), got
     assert set(got["sheets"]) == set(la_calc.LINKED_SHEETS), sorted(got["sheets"])

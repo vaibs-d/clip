@@ -134,7 +134,8 @@ def _store_results(sheet_xml, results):
         if not got or got[1] is None:
             return m.group(0)
         typ, raw = got
-        inner = re.sub(r"<v>.*?</v>|<v/>", "", inner, flags=re.S)
+        # Our writer emits an empty `<v />`; a second <v> makes Excel refuse the file.
+        inner = re.sub(r"<v\b[^>]*?/>|<v\b[^>]*>.*?</v>", "", inner, flags=re.S)
         f = _F.search(inner)
         if not f:
             return m.group(0)

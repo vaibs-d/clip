@@ -33,6 +33,25 @@ def test_a_result_is_stored_beside_its_formula_and_the_formula_kept():
     assert '<c r="G4" t="b"><f t="shared" si="0"/><v>1</v></c>' in out
 
 
+def test_the_empty_value_our_writer_emits_is_replaced_not_kept():
+    # 13 Nov: `<v />` (with a space) survived beside the new result, so every
+    # calculated cell had two <v> and Excel would not open the download.
+    sheet = '<c r="A4" s="744"><f>LA!C5</f><v /></c><c r="B4" s="1706" t="n" />'
+    out, n = la_calc._store_results(sheet, {"A4": ("n", "0")})
+    assert n == 1
+    assert out == '<c r="A4" s="744"><f>LA!C5</f><v>0</v></c><c r="B4" s="1706" t="n" />'
+
+
+def _one_value_per_cell(xlsx):
+    import xml.etree.ElementTree as ET
+    ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    z = zipfile.ZipFile(BytesIO(xlsx))
+    for name in z.namelist():
+        if name.startswith("xl/worksheets/sheet"):
+            for c in ET.fromstring(z.read(name)).iter(ns + "c"):
+                assert len(c.findall(ns + "v")) <= 1, (name, c.get("r"))
+
+
 def test_results_are_read_only_from_formula_cells():
     sheet = ('<c r="B84" s="9"><f>SUM(B74:B83)</f><v>41448</v></c>'
              '<c r="C84" s="9"><v>5</v></c><c r="D84" t="str"><f>A1</f><v></v></c>')
@@ -90,6 +109,7 @@ def test_the_template_calculates_end_to_end():
     a, b = zipfile.ZipFile(BytesIO(x)), zipfile.ZipFile(BytesIO(out))
     assert a.namelist() == b.namelist()
     assert a.read("xl/styles.xml") == b.read("xl/styles.xml")
+    _one_value_per_cell(out)
     sheets = la_calc.sheets_html(x)
     assert set(sheets) == set(la_calc.LINKED_SHEETS), sorted(sheets)
     assert "CREDIT ASSESSMENT MEMO" in sheets["CAM"]
