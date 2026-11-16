@@ -60,6 +60,9 @@ model:
     # each one to its boxed source. Sonnet: it has to read a few hundred cells and
     # keep every figure exact.
     copilot: { model: "us.anthropic.claude-sonnet-4-6", temperature: 0.1, max_tokens: 4000 }
+    # credit view (15 Nov): the case's profile and ranked concerns, written from the
+    # LA cells, the LA's own reds and the risk-bearing extracted fields, each figure cited.
+    credit: { model: "us.anthropic.claude-sonnet-4-6", temperature: 0.1, max_tokens: 6000 }
     # per-document extraction over PDF document blocks. Sonnet 4.6: bank UAT
     # flagged incomplete extraction (Financial Highlights, external borrowings,
     # group exposure figures missing or wrong), and an A/B over a dense AECB

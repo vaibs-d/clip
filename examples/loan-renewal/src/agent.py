@@ -7849,6 +7849,149 @@ CASE_ASK_SCHEMA = {
 }
 
 
+# ---- credit view (credit agent, change 2) --------------------------------------
+# One page per case that tells credit what matters: the customer at a glance and the
+# concerns, ranked, each tied to the LA cell or document page it rests on. The page
+# sends the LA cells it shows and the reds it found by the template's own rules; the
+# model reads those with the risk-bearing fields extracted from every document, and
+# may only restate what they say. The result is kept per case until refreshed.
+CREDIT_VIEW_TERMS = [
+    "adverse", "default", "write", "return", "bounce", "cheque", "overdue", "past due", "dpd",
+    "expir", "classif", "court", "legal", "case", "match", "hit", "sanction", "pep", "restructur",
+    "delay", "negative", "irregular", "settle", "suspend", "provision", "receivable", "ageing",
+    "activity", "business", "shareholder", "owner", "partner", "manager", "limit", "facility",
+    "purpose", "sales", "turnover", "profit", "bank", "exposure", "employees", "established",
+]
+CREDIT_VIEW_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "profile": {
+            "type": "object",
+            "properties": {
+                "business": {"type": "string"},
+                "ownership": {"type": "string"},
+                "request": {"type": "string"},
+                "banking": {"type": "string"},
+            },
+            "required": ["business", "ownership", "request", "banking"],
+        },
+        "concerns": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "severity": {"type": "string", "enum": ["high", "medium", "low"]},
+                    "title": {"type": "string"},
+                    "detail": {"type": "string"},
+                },
+                "required": ["severity", "title", "detail"],
+            },
+        },
+        "gaps": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["profile", "concerns", "gaps"],
+}
+
+
+async def handle_credit_view(ctx, event):
+    """case.credit_view: write, or return the kept, credit view for a case."""
+    p = event.payload or {}
+    case_id = str(p.get("caseId") or "").strip()
+    if not case_id:
+        return {"ok": False, "reason": "no case"}
+    key = f"creditview:{case_id}"
+    if not p.get("refresh"):
+        kept = await _kv_get(ctx, key)
+        if kept or p.get("keptOnly"):
+            return {"ok": bool(kept), "kept": True, **(kept or {"reason": "not written yet"})}
+    cells = [c for c in (p.get("cells") or []) if isinstance(c, dict)][:900]
+    if not cells:
+        return {"ok": False, "reason": "the case's LA cells are needed"}
+    reds = [r for r in (p.get("reds") or []) if isinstance(r, dict)][:60]
+    try:
+        facts = _case_facts(case_id, CREDIT_VIEW_TERMS, limit=260)
+    except Exception:
+        facts = []
+    res = await ctx.llm.respond(
+        route="credit", schema=CREDIT_VIEW_SCHEMA,
+        system=(
+            "You write the credit view for a bank credit analyst reviewing an SME loan renewal (the LA): "
+            "one page that tells credit what matters before they read the file. Use ONLY what is given: "
+            "the LA cells in `cells` (address a, label l, section s, value v, unit u, source src), the reds "
+            "the LA's own rules found in `reds` (severity, text, cell, whether its comment box is filled), "
+            "and fields extracted from the case's documents in `facts` (id F:n, document, field, value, file, "
+            "pages). "
+            "PROFILE: four short paragraphs of two or three sentences each - business (what the company does, "
+            "where, since when, size), ownership (shareholders and signatories with shares), request (the ask "
+            "against existing limits, facilities and purpose), banking (turnover through RAKBANK and other "
+            "banks, other bank borrowing, conduct). "
+            "CONCERNS: what credit would want explained, highest first - every item in `reds`, plus anything "
+            "in `facts` that a credit reviewer would raise (adverse bureau indicators, returned cheques, past "
+            "dues, expired licence or IDs, screening hits, a fall in sales or profit, receivables past 180 "
+            "days, a gap between figures that should agree). Severity: high where the bank's policy or a "
+            "default is involved, medium where it needs an explanation, low where it is worth a note. Where "
+            "the documents themselves give context that softens or explains a concern (a returned cheque "
+            "later cleared, a past due since settled), say so in the detail and lower the severity. Each "
+            "title is one short line; each detail two sentences at most. At most twelve concerns; merge "
+            "repeats. "
+            "GAPS: documents or figures a reviewer would expect and that are missing, one short line each. "
+            "Rules: every figure is written exactly as given and followed by its reference in square "
+            "brackets - a cell address like [B89] or a fact id like [F:12]; a cell with unit AED '000 is "
+            "written as shown with \"AED '000\" after it. Cite cells and facts one by one, never as a range. "
+            "Never recommend approving or declining and never give a risk grade of your own. Never state a "
+            "reason, motive or cause unless a cell or fact states it; do not speculate (no 'suggesting', "
+            "'likely', 'appears to'). Plain words, no em dashes, no headings, no markdown other than the "
+            "brackets. Square brackets are only for references."),
+        input={"cells": cells, "reds": reds,
+               "facts": [{"id": f"F:{i + 1}", "document": f["doc"], "field": f["field"], "value": f["value"],
+                          "file": f["file"], "pages": f["pages"]} for i, f in enumerate(facts)]},
+    )
+    out = res.json or {}
+    fixes = []
+    # A cell kept in AED '000 must read so: the model sometimes writes "6,500 AED [D284]"
+    # for a thousands cell (Lumora trial, 15 Nov). And one reference once per spot.
+    thousands = {str(c.get("a")) for c in cells if "'000" in str(c.get("u") or "")}
+
+    def units(s):
+        def fix(m):
+            return m.group(0) if m.group(3) not in thousands else f"{m.group(1)} AED '000 [{m.group(3)}]"
+        s = re.sub(r"(\d[\d,]*(?:\.\d+)?)\s*AED(?!\s*')(\s*)\[([A-Z]{1,2}\d{1,4})\]", fix, s)
+        s = re.sub(r"AED\s+(\d[\d,]*(?:\.\d+)?)\s*\[([A-Z]{1,2}\d{1,4})\]",
+                   lambda m: f"{m.group(1)} AED '000 [{m.group(2)}]" if m.group(2) in thousands else m.group(0), s)
+        return re.sub(r"(\[[^\]\n]{1,12}\])(\s*\1)+", r"\1", s)
+
+    def clean(s):
+        nonlocal fixes
+        s = str(s or "").strip().replace(" — ", ", ").replace("—", " - ")
+        s, n = _fix_citations(s, cells)
+        fixes += n
+        return units(s)
+
+    prof = out.get("profile") if isinstance(out.get("profile"), dict) else {}
+    view = {
+        "profile": {k: clean(prof.get(k)) for k in ("business", "ownership", "request", "banking")},
+        "concerns": [{"severity": c.get("severity") if c.get("severity") in ("high", "medium", "low") else "medium",
+                      "title": clean(c.get("title")), "detail": clean(c.get("detail"))}
+                     for c in (out.get("concerns") or []) if isinstance(c, dict) and c.get("title")][:12],
+        "gaps": [clean(g) for g in (out.get("gaps") or []) if str(g or "").strip()][:10],
+    }
+    text = json.dumps(view)
+    refs = {}
+    for n in sorted({int(x) for x in re.findall(r"\bF:(\d{1,3})\b", text)}):
+        if 0 < n <= len(facts):
+            f = facts[n - 1]
+            refs[f"F:{n}"] = {k: f[k] for k in ("chunk", "field", "value", "doc", "file", "fileId", "pages")}
+    import datetime as _dt
+    kept = {"view": view, "refs": refs, "ts": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
+            "by": str(p.get("by") or "")[:80], "facts": len(facts), "citeFixes": fixes,
+            "model": getattr(res, "model", None)}
+    try:
+        await _kv_set(ctx, key, kept)
+    except Exception:
+        pass
+    return {"ok": True, "kept": False, **kept}
+
+
 async def handle_case_ask(ctx, event):
     """The case copilot: answer an analyst's question from this case's LA cells.
     The page sends the cells it shows (address, label, value, unit, source); the
@@ -8350,6 +8493,8 @@ async def main(ctx, event):
         return await handle_case_verify(ctx, event)
     if event.type == "case.ask":
         return await handle_case_ask(ctx, event)
+    if event.type == "credit.view":
+        return await handle_credit_view(ctx, event)
     if event.type == "doc.page":
         return await handle_doc_page(ctx, event)
     if event.type == "case.flag":

@@ -68,4 +68,11 @@ assert.strictEqual(load({B8: 'NA'})._concerns().length, 0);
 // The card: a clean LA says so; the Insights tab leads with it.
 assert.ok(/Nothing in the LA is red/.test(load({})._concernsCard()));
 assert.ok(/_unusedDocsHtml\(\), _concernsCard\(\)\];\n\s*\/\/ The concerns list leads[^\n]*\n\s*parts\.splice\(1, 0, parts\.pop\(\)\);/.test(html));
-console.log('ok uat_credit_view_15nov: turnover limits, corporate tax base, LA reds and their comments');
+
+// The Credit view tab: its own tab after Insights, written by credit.view on request,
+// the kept one read back without a model call, the LA's reds sent along.
+assert.ok(/data-tab="credit" onclick="switchTab\('credit'\)"/.test(html) && /id="tab-credit"/.test(html));
+assert.ok(/if\(name === 'credit'\) renderCreditView\(\);/.test(html));
+assert.ok(/_evCall\('credit\.view', refresh\s*\? \{caseId: cid, refresh: true, cells: _askCellsCtx\(\), reds: _cvReds\(\), by: _who\(\)\}\s*: \{caseId: cid, keptOnly: true\}/.test(html));
+assert.ok(/<b>Reds in the LA<\/b>/.test(html));
+console.log('ok uat_credit_view_15nov: turnover limits, corporate tax base, LA reds and their comments, credit view tab');

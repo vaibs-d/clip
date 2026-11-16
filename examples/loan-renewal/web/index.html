@@ -1908,6 +1908,20 @@ td.zcell .gsrc,.cfx.assume{color:var(--warn)}
 .pybrief tr.pyf td small{color:var(--red)}
 .pybrief tr.pya td:first-child{border-left:3px solid var(--warn)}
 .pybrief tr.pya td small{color:var(--warn)}
+.cvtop{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:0 0 12px}
+.cvtop .vnote{margin:0}
+.cvsec{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:0 0 14px;padding:12px 14px}
+.cvh{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:0 0 6px}
+.cvrow,.cvc{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.cvc{grid-template-columns:72px 1fr}
+.cvh + .cvrow,.cvh + .cvc{border-top:0}
+.cvk{font-weight:600;font-size:12px}
+.cvv{font-size:12.5px;line-height:1.5}.cvv p{margin:2px 0 0}.cvv b{font-weight:600}
+.cvc .cvsev{justify-self:start;align-self:start;font-size:10.5px;font-weight:600;border-radius:100px;padding:1px 8px;background:var(--inset);color:var(--ink-3)}
+.cvc.cv-high .cvsev{background:var(--red-bg);color:var(--red)}
+.cvc.cv-medium .cvsev{background:var(--warn-bg);color:var(--warn)}
+.cverr{color:var(--red);font-size:12px;margin:0 0 10px}
+@media (max-width:640px){.cvrow,.cvc{grid-template-columns:1fr;gap:4px}.cvtop{flex-direction:column;align-items:flex-start}}
 .cvcon th:nth-child(1){width:13%}.cvcon th:nth-child(2){width:45%}.cvcon th:nth-child(3){width:12%}.cvcon th:nth-child(4){width:30%}
 .cvcon td:nth-child(2),.cvcon th:nth-child(2),.cvcon td:nth-child(4),.cvcon th:nth-child(4){text-align:left}
 .cvcon .cvsev{display:inline-block;font-size:10.5px;font-weight:600;border-radius:100px;padding:1px 8px;background:var(--inset);color:var(--ink-3)}
@@ -3646,6 +3660,7 @@ function switchTab(name){
   if(name === 'run' && flow) flowGo(flow.step);   // refresh whichever step is live
   if(name === 'extracts') renderExtractionMap();
   if(name === 'insights') renderInsights();
+  if(name === 'credit') renderCreditView();
   if(name === 'offer') renderOffer();   // reflect current approval + extraction state
   if(name === 'summaries'){   // per-document committee summaries
     // The card is shared with the workflow's Summaries step - reclaim it here.
@@ -4503,6 +4518,7 @@ function workspaceHtml(){
       <button class="ctab" data-tab="cells" onclick="switchTab('cells')"><svg class="ci" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>Workbook</button>
       <button class="ctab" data-tab="documents" onclick="switchTab('documents')"><svg class="ci" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Documents</button>
       <button class="ctab" data-tab="insights" onclick="switchTab('insights')"><svg class="ci" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Insights</button>
+      <button class="ctab" data-tab="credit" onclick="switchTab('credit')"><svg class="ci" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Credit view</button>
       <button class="ctab" data-tab="report" onclick="switchTab('report')" hidden><svg class="ci" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Approvals</button>
       <div class="ctabmore" id="ctabMore">
         <button class="ctab" id="ctabMoreBtn" type="button" aria-haspopup="menu" aria-expanded="false" onclick="toggleMoreTabs()">More
@@ -4724,6 +4740,10 @@ function workspaceHtml(){
     </div>
     <div class="tabpanel" id="tab-financial">
       <div id="finEngine"></div>
+    </div>
+    <div class="tabpanel" id="tab-credit">
+      <div class="card" id="creditCard"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Credit view</h2>
+        <div id="creditHost"></div></div>
     </div>
     <div class="tabpanel" id="tab-insights">
       <div class="card" id="insightsCard"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>Insights</h2>
@@ -14431,11 +14451,77 @@ function _concernsCard(){
     + `<td class="num">${_cvLink(c.cell)}</td>`
     + `<td>${c.done == null ? '<small>No comment box in the LA</small>'
          : c.done ? `Commented ${_cvLink(c.box)}` : `<b class="cvneed">Comment needed</b> ${_cvLink(c.box)}`}</td></tr>`);
-  return `<div class="pybrief cvcon"><div class="pyhead"><b>Concerns</b>`
+  return `<div class="pybrief cvcon"><div class="pyhead"><b>Reds in the LA</b>`
     + `<span>${list.length ? `${list.length} red${list.length === 1 ? '' : 's'} in the LA, highest first.` : 'Nothing in the LA is red.'}`
     + `${open ? ` <b class="pyflagn">${open} need a comment</b>` : list.length ? ' Every red with a comment box has one.' : ''}</span></div>`
     + (list.length ? `<table><thead><tr><th>Severity</th><th>Concern</th><th>LA cell</th><th>Comment</th></tr></thead><tbody>${rows.join('')}</tbody></table>` : '')
     + `</div>`;
+}
+/* ---- credit view (credit view, changes 2 and 8): one page per case that tells
+   credit what matters - the customer at a glance and the concerns, ranked, every
+   figure linked to its LA cell or document page. The credit agent writes it on
+   request and the case keeps it; the LA's own reds and the turnover check sit
+   under it, live. ---- */
+let _cv = {caseId: null, data: null, busy: false, loaded: false, err: ''};
+async function renderCreditView(refresh){
+  const host = $('creditHost'); if(!host) return;
+  if(!flow || !state || !state.caseId){ host.innerHTML = '<div class="emptytab">Open a case to see its credit view.</div>'; return; }
+  if(_cv.caseId !== state.caseId) _cv = {caseId: state.caseId, data: null, busy: false, loaded: false, err: ''};
+  _paintCreditView();
+  if(_cv.busy || (!refresh && _cv.loaded)) return;
+  const cid = state.caseId;
+  _cv.busy = true; _cv.err = ''; _paintCreditView();
+  try{
+    const out = await _evCall('credit.view', refresh
+      ? {caseId: cid, refresh: true, cells: _askCellsCtx(), reds: _cvReds(), by: _who()}
+      : {caseId: cid, keptOnly: true}, refresh ? 240000 : 30000);
+    if(!state || state.caseId !== cid) return;
+    _cv.loaded = true;
+    if(out && out.ok) _cv.data = out;
+    else if(refresh) _cv.err = (out && out.reason) || 'The credit view could not be written.';
+  }catch(e){
+    if(refresh) _cv.err = 'The credit view could not be written: ' + (e && e.message || e);
+    _cv.loaded = true;
+  }finally{
+    _cv.busy = false;
+    if(state && state.caseId === cid) _paintCreditView();
+  }
+}
+// The reds the LA's own rules found, as the agent reads them.
+function _cvReds(){
+  try{
+    return _concerns().map(c => ({severity: c.sev, text: c.text, cell: c.cell ? c.cell.addr : '',
+      comment: c.done == null ? 'no comment box' : (c.done ? 'commented at ' : 'comment needed at ') + c.box.addr}));
+  }catch(e){ return []; }
+}
+function _paintCreditView(){
+  const host = $('creditHost'); if(!host || !_cv.caseId) return;
+  const d = _cv.data, key = 'cv:' + _cv.caseId;
+  if(d) _copRefs[key] = d.refs || {};
+  const md = s => _copMd(s, key), inline = s => md(s).replace(/^<p>|<\/p>$/g, '');
+  const btn = `<button class="${d ? 'quiet' : 'primary'}" type="button" onclick="renderCreditView(true)"${_cv.busy ? ' disabled' : ''}>`
+    + `${_cv.busy && _cv.loaded ? 'Writing the credit view...' : d ? 'Write it again' : 'Write the credit view'}</button>`;
+  let body = '';
+  if(d && d.view){
+    const v = d.view, p = v.profile || {}, sev = {high: 'High', medium: 'Medium', low: 'Low'};
+    body = `<div class="cvsec"><div class="cvh">The customer</div>`
+      + [['Business', p.business], ['Ownership', p.ownership], ['The request', p.request], ['Banking', p.banking]]
+          .filter(x => x[1]).map(x => `<div class="cvrow"><div class="cvk">${x[0]}</div><div class="cvv">${md(x[1])}</div></div>`).join('')
+      + `</div><div class="cvsec"><div class="cvh">Concerns, ranked</div>`
+      + ((v.concerns || []).length
+          ? v.concerns.map(c => `<div class="cvc cv-${c.severity}"><span class="cvsev">${sev[c.severity] || ''}</span><div class="cvv"><b>${inline(c.title)}</b>${md(c.detail)}</div></div>`).join('')
+          : '<p class="vnote">No concerns found.</p>')
+      + `</div>`
+      + ((v.gaps || []).length ? `<div class="cvsec"><div class="cvh">Missing</div><ul class="copul">${v.gaps.map(g => `<li>${inline(g)}</li>`).join('')}</ul></div>` : '');
+  }
+  const meta = d
+    ? `Written ${escapeHtml(_docDay(d.ts) || String(d.ts || ''))}${d.by ? ' by ' + escapeHtml(d.by) : ''} from the LA and ${d.facts || 0} figures extracted from the documents. Each figure links to its cell or page - check them before relying on them.`
+    : _cv.busy && _cv.loaded ? 'Reading the LA and the documents - about a minute.'
+    : 'The customer at a glance and the concerns, ranked, written from the LA and the documents.';
+  host.innerHTML = `<div class="cvtop"><span class="vnote">${meta}</span>${btn}</div>`
+    + (_cv.err ? `<p class="cverr">${escapeHtml(_cv.err)}</p>` : '')
+    + body
+    + `<div class="insights">${_concernsCard()}${_turnoverCard()}</div>`;
 }
 function _priorBrief(){
   const ex = (state && state.extractions) || {};
