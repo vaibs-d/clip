@@ -1051,6 +1051,7 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 .fclscnt .cnt{font-size:11.5px;color:var(--ink-3);border:1px solid var(--line);border-radius:100px;padding:3px 10px}
 .fclscnt .cnt b{color:var(--ink);font-weight:600;margin-right:3px}
 .fclscnt .cnt.warnc{border-color:var(--warn);color:var(--warn)}
+.fclscnt .cnt.warnc.on{background:var(--warn-bg)}
 .fclscnt .cnt.okc{border-color:var(--pos);color:var(--pos);background:var(--pos-bg)}
 .fclscnt .cnt.okc b{color:var(--pos)}
 .fclscnt .ovr{font-size:11px;font-weight:600;border-radius:100px;padding:3px 10px;letter-spacing:.02em}
@@ -4562,9 +4563,6 @@ function workspaceHtml(){
           <div class="fclsbar" id="classBar"><i></i></div>
           <div class="fclscnt" id="classCounts"></div>
           <div class="secfilter fclsflt" style="margin:8px 0 2px">
-            <button class="sfchip on" data-cls="all" onclick="setClsFilter('all')">All</button>
-            <button class="sfchip" data-cls="review" onclick="setClsFilter('review')">Needs review</button>
-            <button class="sfchip" data-cls="unassigned" onclick="setClsFilter('unassigned')" title="Files with no type - they are left out of extraction">Unclassified</button>
             <select id="clsTypeSel" class="fparty fpsel" style="margin-left:auto" title="Show only one document type" onchange="setClsType(this.value)"></select>
             <select id="clsPartySel" class="fparty fpsel" title="Show only the documents of one party" onchange="setClsParty(this.value)"></select>
           </div>
@@ -11784,33 +11782,21 @@ function renderCoverage(){
   const reqU = req.filter(once);
   const presentN = reqU.filter(k => have.has(k)).length + [...have].filter(k => req.indexOf(k) < 0).length;
   const showAll = !!flow._covAll;
-  cov.innerHTML = reqU.filter(k => showAll || !have.has(k)).map(k => {
-    const ok = have.has(k);
-    return `<span class="fcv ${ok ? 'have' : 'miss'}">${ok ? tick : cross}${escapeHtml(gateLabel(k))}</span>`;
-  }).join('')
-   // Recommended-but-absent: dashed warning chips so a pack missing its CMR or
-   // Call Report is flagged here, where the uploader is, instead of surfacing
-   // as an inexplicably empty Group Exposure table two screens later.
-   + RECOMMENDED_KEYS.filter(k => req.indexOf(k) < 0 && !have.has(k) && once(k)).map(k =>
-      `<span class="fcv rec" title="Not a gate - the case can proceed - but sections sourced from this document will stay empty.">${cross}${escapeHtml(gateLabel(k))} - recommended</span>`).join('')
-   + (showAll ? [...have].filter(k => req.indexOf(k) < 0 && once(k)).map(k =>
-      `<span class="fcv have">${tick}${escapeHtml(gateLabel(k))}</span>`).join('') : '')
-   + (presentN ? `<button class="fcv have fcvtog" onclick="flow._covAll=!flow._covAll;renderCoverage()">${showAll ? 'Hide the present types' : tick + presentN + ' document types present - show'}</button>` : '');
+  // The type chips said what the counter row and the parties table already show
+  // (UAT 13 Nov: one or two labels on this step, no more).
+  cov.innerHTML = '';
   const missing = req.filter(k => !have.has(k));
   const assigned = files.filter(f => f.key).length;
   const stat = $('classStat');
-  // The chip is the step's status signal: while the AI pass runs it is an explicit
-  // in-progress counter with a live elapsed clock, and the moment it finishes it
-  // flips to a done state that says how long the whole pass took - so nobody is
-  // left wondering whether it is still working or how long to budget next time.
+  // The header chip is the live counter while the AI pass reads files, with an
+  // elapsed clock; once it finishes the labels below carry the state.
   if(stat) stat.innerHTML = flow.aiBusy
     ? ((flow.aiQueued || 0) < (flow.aiTotal || 0)
         ? `Sending ${flow.aiQueued || 0} of ${flow.aiTotal || 0} files to the AI, ${flow.aiDone || 0} read so far...`
         : `AI reading ${flow.aiDone || 0} of ${flow.aiTotal || 0} files...`)
       + `<span id="clsElapsed">${flow.aiT0 ? ' \u00b7 ' + _fmtDur(Date.now() - flow.aiT0) + ' elapsed' : ''}</span>`
-    : (scoped.on ? `${escapeHtml(scoped.label)}: ${assigned} of ${files.length} assigned`
-       : flow.aiRun ? `AI classification done${flow.aiMs ? ' in ' + _fmtDur(flow.aiMs) : ''} - ${assigned} of ${flow.files.length} assigned`
-                    : `${assigned} of ${flow.files.length} assigned`);
+    : '';
+  if(stat) stat.style.display = flow.aiBusy ? '' : 'none';
   // The bar under the header makes the same signal visible at a glance: filling
   // blue while the AI pass reads files, full green once every file has a type.
   const bar = $('classBar');
@@ -11823,12 +11809,8 @@ function renderCoverage(){
     bar.firstElementChild.style.width = pct + '%';
     // The figure as well as the fill (UAT 10 Nov, Pradeep 1).
     bar.title = pct + '% ' + (flow.aiBusy ? 'read' : 'assigned');
-    if(stat && (flow.aiBusy || files.length)) stat.insertAdjacentHTML('beforeend', `<span class="fclspct"> \u00b7 ${pct}%</span>`);
+    if(stat && flow.aiBusy) stat.insertAdjacentHTML('beforeend', `<span class="fclspct"> \u00b7 ${pct}%</span>`);
   }
-  // The counter panel gives the full classification ledger: every document's
-  // place in the pipeline plus one overall state. "Done" only when every file
-  // has a final status; files the AI pass could not place mark the stage as
-  // needing attention, never silently skipped.
   const cts = $('classCounts');
   if(cts){
     const total = files.length;
@@ -11837,45 +11819,40 @@ function renderCoverage(){
     const inFlight = files.filter(f => f.src === 'work').length;
     const pending = flow.aiBusy && !scoped.on
       ? Math.max(inFlight, (flow.aiTotal || 0) - (flow.aiDone || 0)) : inFlight;
-    // Disjoint buckets that SUM to the total: a low-confidence AI assignment
-    // counts as needing review, not as classified-AND-reviewable (the overlap
-    // used to make 120 "=" 107 + 14 + 0, which reads as a counting bug).
-    const lowConf = f => f.key && f.src === 'ai' && f.conf != null && f.conf < 0.75;
     const checkList = files.filter(_flowNeedsCheck);
     const needsReview = checkList.length;
-    // A typed file being re-read is pending, not classified - the buckets must stay disjoint.
-    const classified = files.filter(f => f.key && !lowConf(f) && f.src !== 'work').length;
-    const approved = flow.committed ? assigned : 0;
     const unplaced = files.filter(f => !f.key && f.src !== 'work').length;
-    let ovr, ovrCls;
-    if(flow.aiBusy || pending > 0){ ovr = 'In Progress'; ovrCls = 'prog'; }
-    else if(flow.aiRun && unplaced > 0){ ovr = `Attention - ${unplaced} unclassified`; ovrCls = 'fail'; }
-    else if(total > 0 && assigned === total){ ovr = flow.committed ? 'Done - approved' : 'Done - awaiting approval'; ovrCls = 'done'; }
-    else { ovr = 'In Progress'; ovrCls = 'prog'; }
+    const busy = flow.aiBusy || pending > 0;
+    // Two labels at most (UAT 13 Nov): the files and whether they are all placed,
+    // then the one thing that needs action - unclassified files, files to check or
+    // a missing required document - only when there is one.
+    const up = files.filter(f => f.fileId).length;
+    const nf = n => `${n} file${n === 1 ? '' : 's'}`;
+    const main = busy ? `${nf(total)} \u00b7 classifying`
+      : !scoped.on && up < total ? `${up} of ${total} uploaded`
+      : (scoped.on ? escapeHtml(scoped.label) + ': ' : '') + `${nf(total)} \u00b7 `
+        + (assigned === total ? 'all classified' : `${assigned} classified`);
+    const miss = [...new Set(missing.map(gateLabel))];
+    const btn = 'role="button" style="cursor:pointer"';
+    let act = '';
+    if(!busy){
+      if(unplaced) act = `<span class="cnt warnc${flow.clsFilter === 'unassigned' ? ' on' : ''}" ${btn} onclick="setClsFilter(flow.clsFilter === 'unassigned' ? 'all' : 'unassigned')" title="Show only these files - they are left out of extraction">${unplaced} unclassified</span>`;
+      else if(needsReview) act = `<span class="cnt warnc" ${btn} onclick="flowJumpCheck()" title="${escapeHtml(checkList.map(f => f.name).join('\n'))}">${needsReview} to check</span>`;
+      else if(miss.length) act = `<span class="cnt warnc" ${btn} onclick="flowGo('intake');flowPick()" title="${escapeHtml(miss.join('\n') + '\nExtraction runs on what is here - add it any time from the upload step.')}">Missing: ${escapeHtml(miss.length === 1 ? miss[0] : miss.length + ' documents')}</span>`;
+    }
     cts.classList.toggle('on', total > 0);
-    cts.innerHTML = (scoped.on ? `<span class="ovr prog">${escapeHtml(scoped.label)}</span>` : `<span class="ovr ${ovrCls}">${escapeHtml(ovr)}</span>`)
-      + `<span class="cnt"><b>${total}</b>${scoped.on ? 'files for this party' : 'files'}</span>`
-      // Which of them the latest upload held: the case keeps every file sent to its
-      // CIF, so 205 uploaded today read as 206 with one from yesterday (UAT 12 Nov).
-      + (() => {
-        if(scoped.on || !total) return '';
-        _fileDates();
-        const last = (state && state.fileLast) || {}, day = f => String(last[f.name] || '').slice(0, 10);
-        const latest = files.map(day).filter(Boolean).sort().pop();
-        const earlier = latest ? files.filter(f => day(f) && day(f) < latest) : [];
-        if(!earlier.length) return '';
-        return `<span class="cnt" title="${escapeHtml('From an earlier upload:\n' + earlier.map(f => f.name + ' (' + _docDay(last[f.name]) + ')').join('\n'))}">`
-          + `<b>${total - earlier.length}</b>in the latest upload (${escapeHtml(_docDay(latest))}) + <b style="margin-left:4px">${earlier.length}</b>from an earlier one</span>`;
-      })()
-      + (pending ? `<span class="cnt"><b>${pending}</b>being classified</span>` : '')
-      // Upload state of its own, apart from classification (UAT 11 Nov, item 3).
-      + (scoped.on || !total ? '' : files.every(f => f.fileId)
-        ? `<span class="cnt okc" title="Every file is stored on the server"><b>\u2713</b>Upload complete</span>`
-        : `<span class="cnt"><b>${files.filter(f => f.fileId).length} of ${total}</b>uploaded</span>`)
-      // Which files, not only how many (UAT 7 Nov, Lily: "1 Needs Check" and no way to find it).
-      + (needsReview ? `<span class="cnt warnc" role="button" style="cursor:pointer" onclick="flowJumpCheck()" title="${escapeHtml(checkList.map(f => f.name).join('\n'))}"><b>${needsReview}</b>need your check</span>` : '')
-      + (classified !== total && classified ? `<span class="cnt"><b>${classified}</b>classified</span>` : '')
-      + (approved && approved !== total ? `<span class="cnt"><b>${approved}</b>approved</span>` : '');
+    // Which files an earlier upload sent (UAT 12 Nov, 205 uploaded read as 206) is
+    // the main label's tooltip now, not a chip of its own.
+    let older = '';
+    if(!scoped.on && total){
+      _fileDates();
+      const last = (state && state.fileLast) || {}, day = f => String(last[f.name] || '').slice(0, 10);
+      const latest = files.map(day).filter(Boolean).sort().pop();
+      const earlier = latest ? files.filter(f => day(f) && day(f) < latest) : [];
+      if(earlier.length) older = `${total - earlier.length} in the latest upload (${_docDay(latest)}), ${earlier.length} from an earlier one:\n`
+        + earlier.map(f => f.name + ' (' + _docDay(last[f.name]) + ')').join('\n');
+    }
+    cts.innerHTML = `<span class="cnt${!busy && !act && total && assigned === total ? ' okc' : ''}"${older ? ` title="${escapeHtml(older)}"` : ''}>${main}</span>` + act;
   }
   // Several files in the same pipeline slot is normal (three VAT returns, six
   // bank statements): the case keeps every file per docType and extraction runs
@@ -11903,7 +11880,7 @@ function renderCoverage(){
       + `) - extraction runs on what is here; add ${missing.length === 1 ? 'it' : 'them'} any time.`
     : scoped.on ? 'This party\'s required documents are all present.' : 'All required documents present.')
    // The per-party and per-type counts used to follow here as one long sentence;
-   // the parties table and the coverage chips above already show both.
+   // the parties table already shows both.
    + '';
   const go = $('classGo');
   // With a party selected the button approves THAT party's documents only; say so
@@ -11916,28 +11893,9 @@ function renderCoverage(){
       : `Approve ${assigned} document${assigned === 1 ? '' : 's'} and extract`;
     if(typeof syncFlowNext === 'function') syncFlowNext();
   }
-  // The missing-document banner, moved here from intake: at this step every file
-  // has a confirmed type AND a party, so the gaps can be stated per entity.
+  // The missing-document box is one label in the counter row now (UAT 13 Nov).
   const nb = $('fNeedCls');
-  if(nb){
-    if(!files.length){ nb.className = ''; nb.innerHTML = ''; }
-    else if(!missing.length){
-      nb.className = 'ok';
-      nb.innerHTML = `<div class="fneed-h"><svg viewBox="0 0 24 24" stroke="currentColor"><path d="M20 6 9 17l-5-5"/></svg>
-        ${scoped.on ? escapeHtml(scoped.label) + ' - required documents present' : 'All ' + req.length + ' required documents present'}</div>
-        <div class="fneed-s">Per-entity coverage below shows each party's own set.</div>`;
-    }else{
-      const plus = '<svg viewBox="0 0 24 24" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>';
-      const warn = '<svg viewBox="0 0 24 24" stroke="currentColor"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
-      nb.className = 'warn';
-      nb.innerHTML = `<div class="fneed-h">${warn}${missing.length} required document${missing.length === 1 ? '' : 's'} missing from this pack</div>
-        <div class="fneed-s">The per-entity rows below show WHICH borrower, co-borrower or guarantor each gap belongs to. Extraction still runs on what is here - add the rest any time from the upload step.</div>
-        <div class="fneed-c">`
-        + missing.map(k =>
-          `<button class="fcv miss fcvadd" onclick="flowGo('intake');flowPick()" title="Browse for the ${escapeHtml(gateLabel(k))}">${plus}${escapeHtml(gateLabel(k))}</button>`).join('')
-        + `</div>`;
-    }
-  }
+  if(nb){ nb.className = ''; nb.innerHTML = ''; }
   renderPartyCoverage(tick, cross);
 }
 // Per-entity coverage. A joint limit means the co-borrower needs its OWN trade

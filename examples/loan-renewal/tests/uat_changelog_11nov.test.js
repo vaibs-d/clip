@@ -46,14 +46,17 @@ assert.strictEqual(run(`_declareGap()`), '');
 // 4. One Unclassified option.
 assert.ok(!/>Skipped</.test(html) && !/>Unassigned</.test(html), 'old filter chips still on the page');
 assert.ok(!/Skip this file/.test(html), 'Skip this file still offered');
-assert.ok(/data-cls="unassigned"[^>]*>Unclassified</.test(html));
+// The filter buttons went on 13 Nov (two labels at most); the 'N unclassified'
+// label filters to them instead.
+assert.ok(/unclassified<\/span>/.test(html) && /setClsFilter\(flow.clsFilter === 'unassigned'/.test(html));
 run(`flow = {files: []}; renderClassify = () => {};`);
 run(`setClsFilter('skip')`);
 assert.strictEqual(run(`flow.clsFilter`), 'unassigned');
 
 // 3. Upload complete.
 assert.ok(/<b>Upload complete<\/b>/.test(html), 'no upload-complete toast');
-assert.ok(/okc" title="Every file is stored on the server"/.test(html), 'no upload-complete chip');
+// The chip itself went on 13 Nov: the main label reads 'N of M uploaded' until all are stored.
+assert.ok(/of \$\{total\} uploaded/.test(html), 'no upload count while files are still going up');
 
 // 6. The case wins over this browser's saved copy for committed files.
 assert.ok(/UAT 11 Nov change log, item 6/.test(html));
@@ -86,7 +89,7 @@ run(`_noteFileDate('a.pdf', '2026-11-11T08:59:16Z'); _noteFileDate('a.pdf', '202
 assert.deepStrictEqual(JSON.parse(run(`JSON.stringify([state.fileAdded, state.fileLast])`)),
   [{'a.pdf': '2026-11-11T08:59:16Z', 'note.docx': '2026-11-11T08:57:28Z'},
    {'a.pdf': '2026-11-12T12:21:28Z', 'note.docx': '2026-11-11T08:57:28Z'}]);
-assert.ok(/in the latest upload \(\$\{escapeHtml\(_docDay\(latest\)\)\}\)/.test(html), 'no latest-upload chip');
+assert.ok(/in the latest upload \(\$\{_docDay\(latest\)\}\)/.test(html), 'no latest-upload note');
 
 // "205 of 235 uploaded" on a case of 205 (UAT 12 Nov): on an open case a row with no
 // stored file and no bytes is dropped, on restore and when the case loads.
