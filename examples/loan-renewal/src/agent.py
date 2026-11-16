@@ -10080,7 +10080,11 @@ async def extract_unit(ctx, job):
             tries = int(rows[0][0]) if rows else 0
         except Exception:
             pass
-        if tries < 2:
+        # A reply cut off at max_tokens is the chunk being too dense, the same on
+        # every retry (Orbit IT BO checks, UAT 13 and 16 Nov: three 32k-token
+        # attempts, then a stub). Go straight to splitting it.
+        truncated = bool(re.search(r"E_LLM_TRUNCATED|hit max_tokens", msg))
+        if tries < 2 and not truncated:
             raise
         pages = f"p{p['pages'][0]}-{p['pages'][1]}"
         # Last attempt failed. The dominant deterministic failure is the model
@@ -10091,20 +10095,34 @@ async def extract_unit(ctx, job):
         # half with its own full output budget. Halves run inline (no new jobs,
         # so the job group and compose hook are untouched); each successful
         # half saves its own part and only a half that fails again is stubbed.
-        if re.search(r"JSONDecodeError|Expecting (value|property name|',' delimiter)"
-                     r"|Unterminated string", msg):
+        if truncated or re.search(r"JSONDecodeError|Expecting (value|property name|',' delimiter)"
+                                  r"|Unterminated string", msg):
             halves = None
             try:
                 halves = await _split_unit_payloads(ctx, p)
             except Exception:
                 pass
             salvaged = 0
-            for hp in (halves or []):
+            queue = [(hp, 1) for hp in (halves or [])]
+            while queue:
+                hp, depth = queue.pop(0)
                 try:
                     await _extract_unit_impl(
                         ctx, types.SimpleNamespace(payload=hp))
                     salvaged += 1
                 except Exception as he:
+                    # Still too dense: halve this half again, a few levels deep.
+                    if depth < 3 and re.search(r"E_LLM_TRUNCATED|hit max_tokens", str(he)):
+                        try:
+                            sub = await _split_unit_payloads(ctx, hp)
+                        except Exception:
+                            sub = None
+                        if sub:
+                            # Keep part numbers unique across levels.
+                            for j, s in enumerate(sub):
+                                s["part"] = hp["part"] + 500000 * (2 ** depth) * j
+                            queue.extend((s, depth + 1) for s in sub)
+                            continue
                     hpages = (("sheet " + ", ".join(hp["sheets"]))
                               if hp.get("sheets") else
                               f"p{hp['pages'][0]}-{hp['pages'][1]}")
@@ -11853,6 +11871,131 @@ def _warn(ctx, msg, **fields):
     ctx.logs.info("WARN: " + msg, **fields)
 
 
+_MN_UNIT = r"(?:\s*(?:Mn|mn|MN|million|Million|M)\b)"
+
+
+def _grounded_numbers(ctx) -> set:
+    """Every number the gate counts as sourced in this run: the same scan of the
+    same tool outputs check_grounding makes, so a restoration below can only put
+    back a figure the gate will then accept."""
+    try:
+        from rya.guard import _all_numbers
+        out = set()
+        for o in ctx.guard._tool_outputs():
+            out |= _all_numbers(o)
+        return out
+    except Exception:
+        return set()
+
+
+def _fmt_exact(g: float) -> str:
+    return f"{int(g):,}" if g == int(g) else f"{g:,.2f}"
+
+
+def restore_exact(report: str, violations: list, grounded: set) -> str:
+    """The report with each blocked figure that is a rounding or rescaling of ONE
+    sourced figure written as that sourced figure.
+
+    The composer rounds in prose what it printed exactly in the table: the VAT
+    quarter 'AED 2,586,198.43' came back as 'AED 2,586,198' and as 'AED 2.6 Mn',
+    the in-house sales of 7.9 (millions) as 'AED 7,900,000' - and the gate blocked
+    the report each time (UAT 13 Nov, Nebula 9377818-c2: six composes, no report).
+    The model's repair then 'corrected' the right table cell and left the prose.
+    Putting the exact figure back is mechanical, so it is done here. Only a figure
+    with exactly one sourced candidate is touched; anything ambiguous is left for
+    the gate to block. The caller re-gates."""
+    out = report
+    nums = sorted(g for g in (grounded or set()) if g > 0)
+    for v in dict.fromkeys(violations or []):
+        try:
+            v = float(v)
+        except (TypeError, ValueError):
+            continue
+        if v >= 1000 and v == int(v):
+            # Whole dirhams of a figure the data states with fils.
+            c = {g for g in nums if g != int(g) and abs(g - v) < 1}
+            if len(c) == 1:
+                g = c.pop()
+                for form in (f"{int(v):,}", str(int(v))):
+                    out = re.sub(r"(?<![\d,.])" + re.escape(form) + r"(?![\d,]|\.\d)",
+                                 _fmt_exact(g), out)
+                continue
+            # Millions in the data, printed in full ('7.9' -> 'AED 7,900,000').
+            m = v / 1e6
+            if v >= 1e6 and round(m, 3) == m and m in set(nums):
+                short = (f"{m:g}") + " Mn"
+                for form in (f"{int(v):,}", str(int(v))):
+                    out = re.sub(r"(?<![\d,.])" + re.escape(form) + r"(?![\d,]|\.\d)", short, out)
+            continue
+        if v < 1000:
+            # 'AED 2.6 Mn' for a sourced 2,586,198.43.
+            txt = repr(v).rstrip("0").rstrip(".") if v != int(v) else str(int(v))
+            d = len(txt.split(".")[1]) if "." in txt else 0
+            c = {g for g in nums if g >= 100000 and round(g / 1e6, d) == v}
+            if len(c) != 1:
+                continue
+            g = c.pop()
+            out = re.sub(r"(AED\s*)" + re.escape(txt) + r"(?![\d,]|\.\d)" + _MN_UNIT,
+                         lambda mm: mm.group(1) + _fmt_exact(g), out)
+    return out
+
+
+GROUNDING_MASK = "[figure removed - not in the documents]"
+
+
+def mask_unsourced(report: str, violations: list, limit: int = 6) -> str:
+    """The report with each money figure the gate still blocks replaced by a
+    visible marker - or the report unchanged when more than `limit` figures are
+    blocked, because then the report itself is unreliable, not a few phrases.
+
+    Three stray numbers in an eighteen-thousand-character report were throwing the
+    whole report away; the RM then had nothing to review. The gate's promise is
+    that no unsourced figure is shown, and this keeps it: the figure is gone and the
+    reviewer can see that something was taken out and where."""
+    bad = set()
+    for v in violations or []:
+        try:
+            bad.add(float(v))
+        except (TypeError, ValueError):
+            pass
+    if not bad or len(bad) > limit:
+        return report
+    money = re.compile(
+        r"(?:\b(?:AED|USD|EUR|GBP|INR)\s?(\d[\d,]*(?:\.\d+)?)" + _MN_UNIT + r"?)"
+        r"|(?:\b(\d[\d,]*(?:\.\d+)?)\s?(?:AED|USD|EUR|GBP|INR)\b)"
+        r"|(?:[$€£₹]\s?(\d[\d,]*(?:\.\d+)?))")
+
+    def sub(m):
+        n = next(g for g in m.groups() if g)
+        try:
+            return GROUNDING_MASK if float(n.replace(",", "")) in bad else m.group(0)
+        except ValueError:
+            return m.group(0)
+    return money.sub(sub, report)
+
+
+def settle_grounding(ctx, report: str, verdict: dict):
+    """Last step before a blocked report is thrown away: put back exact figures,
+    then take out what is still unsourced. Returns (report, verdict); the verdict is
+    the gate's own, so a report this cannot clear still fails."""
+    v = verdict.get("violations") or []
+    fixed = restore_exact(report, v, _grounded_numbers(ctx))
+    again = ctx.guard.check_grounding(fixed) if fixed != report else verdict
+    if again.get("ok"):
+        ctx.logs.info("grounding exact figures restored", ok=True)
+        return fixed, again
+    masked = mask_unsourced(fixed, again.get("violations") or [])
+    if masked == fixed:
+        return report, verdict
+    final = ctx.guard.check_grounding(masked)
+    if final.get("ok"):
+        _warn(ctx, "grounding: unsourced figures removed from the report",
+              removed=sorted(set(again.get("violations") or [])),
+              printedOn=locate_figures(fixed, again.get("violations") or []))
+        return masked, final
+    return report, verdict
+
+
 async def repair_grounding(ctx, report: str, verdict: dict, data: dict):
     """Correct the figures the gate blocked, and re-gate. Returns (report, verdict).
 
@@ -11889,6 +12032,15 @@ async def repair_grounding(ctx, report: str, verdict: dict, data: dict):
         if first.get("ok"):
             ctx.logs.info("grounding thousands restored", ok=True, remaining=[])
             return scaled, first
+    # A rounded or rescaled sourced figure is put back exactly before the model is
+    # asked: left to the model, it edited the correct table cell instead (Nebula).
+    exact = restore_exact(report, verdict.get("violations") or [], _grounded_numbers(ctx))
+    if exact != report:
+        first = ctx.guard.check_grounding(exact)
+        if first.get("ok"):
+            ctx.logs.info("grounding exact figures restored", ok=True, remaining=[])
+            return exact, first
+        report, verdict = exact, first
     try:
         fix = await ctx.llm.respond(
             route="compose",
@@ -13024,6 +13176,10 @@ async def compose_report(ctx, job):
             # A second pass sees what the first left: an edit to one place can leave
             # the same figure printed in another.
             report, verdict = await repair_grounding(ctx, report, verdict, filtered)
+        if not verdict["ok"]:
+            # Exact figures back, then the few still unsourced taken out visibly,
+            # rather than no report at all over a handful of numbers.
+            report, verdict = settle_grounding(ctx, report, verdict)
     if not verdict["ok"]:
         # An unsourced financial figure is a hard stop, not a warning. Carry the line
         # each figure was printed on: the number alone does not say whether the

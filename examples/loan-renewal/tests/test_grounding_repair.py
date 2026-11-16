@@ -9,7 +9,12 @@ NS = {"re": re, "json": json}
 for n in _tree.body:
     if isinstance(n, ast.AsyncFunctionDef) and n.name == "repair_grounding" or \
             isinstance(n, ast.FunctionDef) and n.name in ("locate_figures", "unscale_thousands",
-                                                          "keep_thousands_unit", "_warn"):
+                                                          "keep_thousands_unit", "_warn",
+                                                          "_grounded_numbers", "_fmt_exact",
+                                                          "restore_exact", "mask_unsourced",
+                                                          "settle_grounding") or \
+            isinstance(n, ast.Assign) and any(getattr(t, "id", "") in ("_MN_UNIT", "GROUNDING_MASK")
+                                              for t in n.targets):
         exec(compile(ast.Module([n], []), "agent", "exec"), NS)
 
 REPORT = ("| CBRB as per PY LA | FL: AED 2,294,000 / FO: AED 1,943,000 / Banks: 2 |\n"
@@ -35,7 +40,7 @@ def gate(text):
 class Ctx:
     def __init__(self, edits):
         self.logs = types.SimpleNamespace(info=lambda *a, **k: None, error=lambda *a, **k: None)
-        self.guard = types.SimpleNamespace(check_grounding=gate)
+        self.guard = types.SimpleNamespace(check_grounding=gate, _tool_outputs=lambda: DATA)
         self.seen = []
 
         async def respond(**kw):
@@ -94,3 +99,65 @@ def test_an_invented_figure_still_fails():
     bad = "| Sales | AED 9,999,000 |\n"
     out, verdict = asyncio.run(NS["repair_grounding"](Ctx([]), bad, gate(bad), {}))
     assert not verdict["ok"] and out == bad
+
+
+# ---- Nebula 9377818-c2, UAT 13 Nov: six composes, every one blocked, no report ----
+GX_DATA = [{"vat_returns": [{"period": "Q4 FY25", "sales": 2586198.43, "output": 2786884.06},
+                            {"period": "Q2 FY25", "sales": 2946822.48}],
+            "questionnaire": {"sales_fye2024_mn": 7.9},
+            "statement": {"avg_monthly_credits": 764321.18},
+            "fol": [{"limit": 25000}, {"limit": 400000}]}]
+
+
+def gx_gate(text):
+    return _G["grounding_check"](text, GX_DATA)
+
+
+def test_rounded_prose_figure_is_put_back_exactly():
+    rep = ("| Q4 FY25 | AED 2,586,198.43 | AED 2,786,884.06 |\n"
+           "Quarterly sales of AED 2,586,198 and output of AED 2,786,884; average monthly "
+           "credits approximately AED 764,321.\n")
+    v = gx_gate(rep)
+    assert not v["ok"]
+    g = set(map(float, re.findall(r"\d+(?:\.\d+)?", json.dumps(GX_DATA))))
+    out = NS["restore_exact"](rep, v["violations"], g)
+    assert gx_gate(out)["ok"], gx_gate(out)
+    assert "sales of AED 2,586,198.43 and output of AED 2,786,884.06" in out
+    assert "approximately AED 764,321.18" in out
+    assert out.count("| AED 2,586,198.43 | AED 2,786,884.06 |") == 1
+
+
+def test_millions_shorthand_and_rescaled_millions():
+    g = set(map(float, re.findall(r"\d+(?:\.\d+)?", json.dumps(GX_DATA))))
+    rep = "VAT output from AED 2.6 Mn per quarter. In-house FYE 2024 sales AED 7,900,000.\n"
+    v = gx_gate(rep)
+    out = NS["restore_exact"](rep, v["violations"], g)
+    assert "AED 2,586,198.43 per quarter" in out and "AED 7.9 Mn" in out
+    assert gx_gate(out)["ok"], gx_gate(out)
+
+
+def test_ambiguous_rounding_is_left_alone():
+    g = {2586198.43, 2612000.5}
+    rep = "about AED 2.6 Mn\n"
+    assert NS["restore_exact"](rep, [2.6], g) == rep
+
+
+def test_a_few_stray_figures_are_removed_visibly_not_the_report():
+    rep = ("| Q4 FY25 | AED 2,586,198.43 |\n" + "| Note | Reviewed. |\n" * 10 +
+           "Sales consistently above AED 2.5 million per quarter. CBD FOL (AED 425,000 combined).\n")
+    ctx = Ctx([])
+    ctx.guard = types.SimpleNamespace(check_grounding=gx_gate, _tool_outputs=lambda: GX_DATA)
+    out, verdict = NS["settle_grounding"](ctx, rep, gx_gate(rep))
+    assert verdict["ok"], verdict
+    assert "2.5" not in out and "425,000" not in out
+    assert out.count(NS["GROUNDING_MASK"]) == 2
+    assert "above " + NS["GROUNDING_MASK"] + " per quarter" in out
+    assert "| AED 2,586,198.43 |" in out
+
+
+def test_too_many_unsourced_figures_still_fail():
+    rep = "".join(f"AED {i},111,111 " for i in range(1, 9))
+    ctx = Ctx([])
+    ctx.guard = types.SimpleNamespace(check_grounding=gx_gate, _tool_outputs=lambda: GX_DATA)
+    out, verdict = NS["settle_grounding"](ctx, rep, gx_gate(rep))
+    assert not verdict["ok"] and out == rep
