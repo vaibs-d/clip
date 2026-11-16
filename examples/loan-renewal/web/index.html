@@ -1904,8 +1904,16 @@ td.zcell .gsrc,.cfx.assume{color:var(--warn)}
 .pybrief td{padding:7px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 .pybrief td.num,.pybrief th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .pybrief td small{display:block;color:var(--ink-4);font-size:10.5px;margin-top:1px}
-.pybrief tr.pyf td:first-child{border-left:3px solid var(--warn)}
-.pybrief tr.pyf td small{color:var(--warn)}
+.pybrief tr.pyf td:first-child{border-left:3px solid var(--red)}
+.pybrief tr.pyf td small{color:var(--red)}
+.pybrief tr.pya td:first-child{border-left:3px solid var(--warn)}
+.pybrief tr.pya td small{color:var(--warn)}
+.cvcon th:nth-child(1){width:13%}.cvcon th:nth-child(2){width:45%}.cvcon th:nth-child(3){width:12%}.cvcon th:nth-child(4){width:30%}
+.cvcon td:nth-child(2),.cvcon th:nth-child(2),.cvcon td:nth-child(4),.cvcon th:nth-child(4){text-align:left}
+.cvcon .cvsev{display:inline-block;font-size:10.5px;font-weight:600;border-radius:100px;padding:1px 8px;background:var(--inset);color:var(--ink-3)}
+.cvcon tr.cv-high .cvsev{background:var(--red-bg);color:var(--red)}
+.cvcon tr.cv-medium .cvsev{background:var(--warn-bg);color:var(--warn)}
+.cvcon .cvneed{color:var(--red);font-weight:600}
 .pybrief tr:last-child td{border-bottom:none}
 /* The narrative report is no longer shown (bank, 23 Oct): the approval card keeps
    the coverage banners and the approve / reject bar; the key figures sit above it. */
@@ -14301,12 +14309,13 @@ const PY_FLAGS = {salesDropPct: 15, projMissPct: 10, marginDropPts: 2, limitMove
 function _pyNum(v){ const n = typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : null; }
 function _pyPct(v){ const n = _pyNum(v); return n == null ? null : (Math.abs(n) <= 1.5 ? n * 100 : n); }
 function _pyGrade(s){ const m = String(s || '').match(/R\s*(\d+)/i); return m ? Number(m[1]) : null; }
-/* ---- turnover check: audited sales against VAT sales and bank credit turnover ----
-   The template already carries the bank's own variance formulas (I151, I152) and
-   asks for a comment where a variance passes 20% (A164); this sets them beside the
-   two simpler comparisons an analyst makes by hand, every figure a link to its
-   source. Nothing is estimated: a missing input leaves its row blank. */
-const TURNOVER_FLAG = 0.20;
+/* ---- turnover check: audited sales against VAT sales, corporate tax and bank
+   credit turnover (credit view, change 4). The template already carries the bank's
+   own variance formulas (I151, I152) and asks for a comment where a variance passes
+   20% (A164); the LA colours that red. Amber from 10% warns before it does - both
+   limits are starting values for the bank to confirm. Nothing is estimated: a
+   missing input leaves its row out. */
+const TURNOVER_FLAG = 0.20, TURNOVER_AMBER = 0.10;
 function _tcCell(addr){
   const h = addrIndex()[addr]; if(!h) return null;
   const v = cellValue(h.sec, h.cell);
@@ -14314,46 +14323,119 @@ function _tcCell(addr){
   return {id: h.sec.k + '!' + addr, addr, sec: h.sec, cell: h.cell, v, n: isFinite(n) ? n : null,
           k: /'000/.test(h.cell.it.u || '') ? 1000 : 1};
 }
-function _turnoverCard(){
-  const sales = _tcCell('B89'), vat4 = _tcCell('F150'), vat2 = _tcCell('F151'), c12 = _tcCell('B107'), c6 = _tcCell('B126');
-  const i151 = _tcCell('I151'), i152 = _tcCell('I152');
-  if(!sales || sales.n == null) return '';
-  const S = sales.n * sales.k;
-  const aed = x => x == null ? '-' : _aed(Math.round(x));
-  const link = (c, txt) => c && c.n != null ? `<button class="cref" type="button" onclick="openAsk('${escJsAttr(c.id)}')" title="${escAttr(c.cell.it.l)} - show where it came from">${escapeHtml(txt)}</button>` : '';
-  const pct = x => x == null || !isFinite(x) ? '-' : (x >= 0 ? '+' : '') + Math.round(x * 100) + '%';
-  const rows = [];
-  const add = (item, fig, figCell, cmp, how) => {
-    const flag = cmp != null && isFinite(cmp) && Math.abs(cmp) > TURNOVER_FLAG;
-    rows.push(`<tr class="${flag ? 'pyf' : ''}"><td>${item}${how ? `<small>${how}</small>` : ''}</td>`
-      + `<td class="num">${escapeHtml(fig)} ${link(figCell, figCell ? figCell.addr : '')}</td>`
-      + `<td class="num">${pct(cmp)}${flag ? '<small>comment needed (A164)</small>' : ''}</td></tr>`);
-    return flag;
-  };
-  let flags = 0, n = 0;
-  const fy = _askRowTag(sales.sec, sales.cell).replace(/^\s*-\s*/, '') || 'latest year';
-  rows.push(`<tr><td>Audited sales<small>${escapeHtml(fy)}</small></td><td class="num">${aed(S)} ${link(sales, 'B89')}</td><td class="num">-</td></tr>`);
-  if(vat4 && vat4.n != null){
+function _tcLevel(cmp){
+  if(cmp == null || !isFinite(cmp)) return '';
+  return Math.abs(cmp) > TURNOVER_FLAG ? 'red' : Math.abs(cmp) > TURNOVER_AMBER ? 'amber' : '';
+}
+// The comparisons, as data: the card draws them and the concerns list reads them.
+// The base is audited sales; a pack with no audited accounts (Nebula, 15 Nov) is set
+// against the sales in its corporate tax return instead, and the template's own
+// VAT-to-turnover variance (I151) is shown whatever the base.
+function _turnoverRows(){
+  const audited = _tcCell('B89'), vat4 = _tcCell('F150'), vat2 = _tcCell('F151'), c12 = _tcCell('B107'), c6 = _tcCell('B126');
+  const ct = _tcCell('B145'), i151 = _tcCell('I151'), i152 = _tcCell('I152');
+  const has = c => c && c.n != null && c.n !== 0;
+  const sales = has(audited) ? audited : has(ct) ? ct : null;
+  const baseName = sales === audited ? 'audited sales' : 'corporate tax sales';
+  const S = sales ? sales.n * sales.k : null, rows = [];
+  const add = (item, fig, cell, cmp, how, box) => rows.push({item, fig, cell, cmp, how, box, level: _tcLevel(cmp)});
+  if(sales && sales !== ct && has(ct)){
+    const per = _tcCell('A144');
+    add('Sales in the corporate tax return', ct.n * ct.k, ct, ct.n * ct.k / S - 1,
+        (per && per.v.v ? escapeHtml(String(per.v.v)) + ' - ' : '') + 'against audited sales', 'A163');
+  }
+  if(sales && has(vat4)){
     const p1 = _tcCell('E146'), p4 = _tcCell('E149');
     const per = p1 && p4 && p1.v.v && p4.v.v ? String(p1.v.v).split(/\s+-\s+/)[0] + ' to ' + String(p4.v.v).split(/\s+-\s+/).pop() : 'last four quarters';
-    n++; if(add('VAT sales, last four quarters', aed(vat4.n * vat4.k), vat4, vat4.n * vat4.k / S - 1, escapeHtml(per) + ' - against audited sales')) flags++;
+    add('VAT sales, last four quarters', vat4.n * vat4.k, vat4, vat4.n * vat4.k / S - 1, escapeHtml(per) + ' - against ' + baseName, 'A164');
   }
-  if(c12 && c12.n != null){
-    n++; if(add('Credit turnover, 12 months', aed(c12.n * c12.k), c12, c12.n * c12.k / S - 1, 'all accounts in the 12-month table - against audited sales')) flags++;
+  if(sales && has(c12))
+    add('Credit turnover, 12 months', c12.n * c12.k, c12, c12.n * c12.k / S - 1, 'all accounts in the 12-month table - against ' + baseName, 'A164');
+  if(sales === audited && has(c6))
+    add('Credit turnover, 6 months annualised', c6.n * c6.k * 2, c6,
+        i152 && i152.n != null ? i152.n : ((c6.n / 6) * 12 - audited.n) / audited.n, 'the template\'s CTO Sales Variance (I152)', 'A164');
+  if(has(vat2) && has(c6))
+    add('VAT sales, last two quarters, against 6-month credit turnover', vat2.n * vat2.k, vat2,
+        i151 && i151.n != null ? i151.n : (vat2.n / 1000) / c6.n - 1, 'the template\'s CTO VAT Variance (I151)', 'A164');
+  return rows.length ? {sales, S, baseName, rows} : null;
+}
+function _cvLink(c, txt){
+  return c ? `<button class="cref" type="button" onclick="openAsk('${escJsAttr(c.id)}')" title="${escAttr(c.cell.it.l)} - show where it came from">${escapeHtml(txt || c.addr)}</button>` : '';
+}
+function _turnoverCard(){
+  const tr = _turnoverRows(); if(!tr || !tr.rows.length) return '';
+  const aed = x => x == null ? '-' : _aed(Math.round(x));
+  const pct = x => x == null || !isFinite(x) ? '-' : (x >= 0 ? '+' : '') + Math.round(x * 100) + '%';
+  const rows = [];
+  if(tr.sales){
+    const fy = tr.sales.addr === 'B89' ? (_askRowTag(tr.sales.sec, tr.sales.cell).replace(/^\s*-\s*/, '') || 'latest year')
+      : 'no audited accounts in the pack - the corporate tax return is the base';
+    rows.push(`<tr><td>${tr.sales.addr === 'B89' ? 'Audited sales' : 'Sales in the corporate tax return'}<small>${escapeHtml(fy)}</small></td><td class="num">${aed(tr.S)} ${_cvLink(tr.sales)}</td><td class="num">-</td></tr>`);
   }
-  if(c6 && c6.n != null){
-    const bank = i152 && i152.n != null ? i152.n : ((c6.n / 6) * 12 - sales.n) / sales.n;
-    n++; if(add('Credit turnover, 6 months annualised', aed(c6.n * c6.k * 2), c6, bank, 'the template\'s CTO Sales Variance (I152)')) flags++;
+  let red = 0;
+  for(const r of tr.rows){
+    if(r.level === 'red') red++;
+    rows.push(`<tr class="${r.level === 'red' ? 'pyf' : r.level === 'amber' ? 'pya' : ''}"><td>${r.item}${r.how ? `<small>${r.how}</small>` : ''}</td>`
+      + `<td class="num">${aed(r.fig)} ${_cvLink(r.cell)}</td>`
+      + `<td class="num">${pct(r.cmp)}${r.level === 'red' ? `<small>comment needed (${r.box})</small>` : r.level === 'amber' ? '<small>near the 20% limit</small>' : ''}</td></tr>`);
   }
-  if(vat2 && vat2.n != null && c6 && c6.n != null){
-    const bank = i151 && i151.n != null ? i151.n : (vat2.n / 1000) / c6.n - 1;
-    n++; if(add('VAT sales, last two quarters, against 6-month credit turnover', aed(vat2.n * vat2.k), vat2, bank, 'the template\'s CTO VAT Variance (I151)')) flags++;
-  }
-  if(!n) return '';
   return `<div class="pybrief tcheck"><div class="pyhead"><b>Turnover check</b>`
-    + `<span>Sales in the audited accounts set against VAT returns and bank credit turnover. The template asks for a comment where a variance passes 20% (A164); it notes variance can come from TOD and LTR facilities.`
-    + `${flags ? ` <b class="pyflagn">${flags} need a comment</b>` : ''}</span></div>`
+    + `<span>Sales in the audited accounts set against corporate tax, VAT returns and bank credit turnover. Amber above 10%, red above 20%; the template asks for a comment on a red (A164, A163) and notes variance can come from TOD and LTR facilities.`
+    + `${red ? ` <b class="pyflagn">${red} need a comment</b>` : ''}</span></div>`
     + `<table><thead><tr><th>Item</th><th>Figure</th><th>Variance</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+}
+/* ---- concerns: the LA's reds, ranked, each with its comment (credit view, changes
+   1 and 6). The rules are the template's own red formats on the LA sheet (a Yes on
+   a policy breach, SICR, UTP, past dues, name lending, overseas risk or ownership
+   change; a No on a regular group line; a restructure code; a shareholder over 65)
+   plus the turnover limits above and covenants not met. A red whose template has a
+   comment box stays open until that box is filled; the rest are listed with no box. */
+const CONCERN_SEV = {high: 0, medium: 1, low: 2};
+function _concerns(){
+  const cell = a => _tcCell(a);
+  const val = a => { const c = cell(a); return c ? String(c.v.v == null ? '' : c.v.v).trim() : ''; };
+  const yes = a => /^yes\b/i.test(val(a)), no = a => /^no\b/i.test(val(a));
+  const filled = a => val(a) !== '' && !/^na\b/i.test(val(a));
+  const out = [];
+  const add = (sev, text, at, box, done) => out.push({sev, text, cell: cell(at), box: box ? cell(box) : null,
+    done: box ? (done != null ? done : filled(box)) : null});
+  if(yes('I13')) add('high', 'Credit policy breach or deviation on this request', 'I13', 'B15',
+    [15, 16, 17, 18, 19].some(r => filled('B' + r) || filled('G' + r)));
+  const rc = val('B8');
+  if(rc && !/^na\b/i.test(rc)) add(/distressed/i.test(rc.replace(/non-distressed/i, '')) ? 'high' : 'medium', 'Restructured account - ' + rc, 'B8');
+  if(yes('B10')) add('high', 'Qualifies under SICR', 'B10');
+  if(yes('E10')) add('high', 'Qualifies under UTP', 'E10');
+  if(yes('C240')) add('high', 'Past dues on the borrower', 'C240', 'F240');
+  if(yes('C241')) add('high', 'Past dues on a related party, partner, signatory or guarantor', 'C241', 'F241');
+  const irr = [];
+  for(let r = 34; r <= 43; r++){ if(no('E' + r)) irr.push('E' + r); if(no('I' + r)) irr.push('I' + r); }
+  if(irr.length) add('high', `Group exposure not regular (${irr.length} line${irr.length === 1 ? '' : 's'})`, irr[0], 'C45');
+  if(yes('H21')) add('high', 'Name lending', 'H21');
+  if(yes('E21')) add('medium', 'Overseas risk', 'E21');
+  if(yes('K29')) add('medium', 'Ownership or signatory change since the last review', 'K29');
+  for(let r = 77; r <= 82; r++){ const n = parseFloat(val('G' + r)); if(n > 65) add('low', `Shareholder over 65 (age ${n})`, 'G' + r); }
+  for(let r = 255; r <= 265; r++) if(no('G' + r))
+    add('medium', 'Covenant not met' + (val('A' + r) ? ' - ' + val('A' + r).slice(0, 90) : ''), 'G' + r, 'I' + r);
+  const tr = _turnoverRows();
+  for(const r of (tr ? tr.rows : [])) if(r.level)
+    add(r.level === 'red' ? 'high' : 'medium', `${r.item.replace(/,.*$/, '').replace(/ against .*$/, '')} ${r.cmp > 0 ? 'above' : 'below'} ${/against 6-month/.test(r.item) ? '6-month credit turnover' : tr.baseName} by ${Math.abs(Math.round(r.cmp * 100))}%`, r.cell.addr, r.level === 'red' ? r.box : null);
+  return out.sort((a, b) => CONCERN_SEV[a.sev] - CONCERN_SEV[b.sev] || (a.done === false ? 0 : 1) - (b.done === false ? 0 : 1));
+}
+function _concernsCard(){
+  if(!state || !state.caseId) return '';
+  let list;
+  try{ list = _concerns(); }catch(e){ return ''; }
+  const open = list.filter(c => c.done === false).length;
+  const sev = {high: 'High', medium: 'Medium', low: 'Low'};
+  const rows = list.map(c => `<tr class="cv-${c.sev}"><td><span class="cvsev">${sev[c.sev]}</span></td><td>${escapeHtml(c.text)}</td>`
+    + `<td class="num">${_cvLink(c.cell)}</td>`
+    + `<td>${c.done == null ? '<small>No comment box in the LA</small>'
+         : c.done ? `Commented ${_cvLink(c.box)}` : `<b class="cvneed">Comment needed</b> ${_cvLink(c.box)}`}</td></tr>`);
+  return `<div class="pybrief cvcon"><div class="pyhead"><b>Concerns</b>`
+    + `<span>${list.length ? `${list.length} red${list.length === 1 ? '' : 's'} in the LA, highest first.` : 'Nothing in the LA is red.'}`
+    + `${open ? ` <b class="pyflagn">${open} need a comment</b>` : list.length ? ' Every red with a comment box has one.' : ''}</span></div>`
+    + (list.length ? `<table><thead><tr><th>Severity</th><th>Concern</th><th>LA cell</th><th>Comment</th></tr></thead><tbody>${rows.join('')}</tbody></table>` : '')
+    + `</div>`;
 }
 function _priorBrief(){
   const ex = (state && state.extractions) || {};
@@ -23536,9 +23618,11 @@ function _verifyBarHtml(busy){
 function renderInsights(){
   const host = $('insightsHost'); if(!host) return;
   if(!flow || !state || !state.caseId){ host.innerHTML = '<div class="emptytab">Open a case to see its insights.</div>'; return; }
-  const parts = [_verifyBarHtml(_verifyBusy ? 'Tracing figures to their source pages' : ''), _turnoverCard(), _priorBrief(), _unusedDocsHtml()];
+  const parts = [_verifyBarHtml(_verifyBusy ? 'Tracing figures to their source pages' : ''), _turnoverCard(), _priorBrief(), _unusedDocsHtml(), _concernsCard()];
+  // The concerns list leads: what credit reads first.
+  parts.splice(1, 0, parts.pop());
   host.innerHTML = `<div class="insights">${parts.join('')}</div>`
-    + (parts[1] || parts[2] ? '' : '<p class="vnote" style="margin:10px 2px 0">The turnover check and the comparison with last year appear once the financial documents and last year\'s LA are extracted.</p>');
+    + (parts[2] || parts[3] ? '' : '<p class="vnote" style="margin:10px 2px 0">The turnover check and the comparison with last year appear once the financial documents and last year\'s LA are extracted.</p>');
   loadVerify();
 }
 function _paintVerifyBar(busy){
