@@ -75,4 +75,7 @@ assert.ok(/data-tab="credit" onclick="switchTab\('credit'\)"/.test(html) && /id=
 assert.ok(/if\(name === 'credit'\) renderCreditView\(\);/.test(html));
 assert.ok(/_evCall\('credit\.view', refresh\s*\? \{caseId: cid, refresh: true, cells: _askCellsCtx\(\), reds: _cvReds\(\), by: _who\(\)\}\s*: \{caseId: cid, keptOnly: true\}/.test(html));
 assert.ok(/<b>Reds in the LA<\/b>/.test(html));
+// Questions for the RM: drafted from what is open, copied - never sent - from the page.
+assert.ok(/_evCall\('credit\.draft', \{caseId: cid, kind: 'questions', cells: _askCellsCtx\(\), \.\.\._cvOpenItems\(\)\}/.test(html));
+assert.ok(/navigator\.clipboard\.writeText\(txt\)/.test(html) && /\$\{_rmQuestionsCard\(\)\}\$\{_covenantCard\(\)\}/.test(html));
 console.log('ok uat_credit_view_15nov: turnover limits, corporate tax base, LA reds and their comments, credit view tab');

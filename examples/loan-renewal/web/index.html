@@ -1922,6 +1922,16 @@ td.zcell .gsrc,.cfx.assume{color:var(--warn)}
 .cvc.cv-medium .cvsev{background:var(--warn-bg);color:var(--warn)}
 .cverr{color:var(--red);font-size:12px;margin:0 0 10px}
 @media (max-width:640px){.cvrow,.cvc{grid-template-columns:1fr;gap:4px}.cvtop{flex-direction:column;align-items:flex-start}}
+.cvqb{display:flex;gap:8px}
+.cvql{margin:0;padding:6px 14px 10px 34px;font-size:12.5px;line-height:1.5}
+.cvql li{padding:6px 0;border-bottom:1px solid var(--line)}
+.cvql li:last-child{border-bottom:0}
+.cvql li.off{opacity:.45}
+.cvql label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.cvql input{margin-top:3px}
+.cvqk{flex:none;font-size:10.5px;font-weight:600;border-radius:100px;padding:1px 8px;background:var(--inset);color:var(--ink-3)}
+.cvqk-document{background:var(--blue-bg);color:var(--blue)}
+.cvqw{font-size:11px;color:var(--ink-4);margin:2px 0 0 26px}
 .cvdraftb{font-size:11px;padding:2px 8px;margin-left:4px}
 .cvdraft{border-top:1px solid var(--line);padding:10px 14px;background:var(--inset)}
 .cvdh{font-size:11px;font-weight:600;color:var(--ink-3);margin:0 0 4px}
@@ -14535,7 +14545,7 @@ function _paintCreditView(){
   host.innerHTML = `<div class="cvtop"><span class="vnote">${meta}</span>${btn}</div>`
     + (_cv.err ? `<p class="cverr">${escapeHtml(_cv.err)}</p>` : '')
     + body
-    + `<div class="insights">${_covenantCard()}${_concernsCard()}${_turnoverCard()}</div>`;
+    + `<div class="insights">${_rmQuestionsCard()}${_covenantCard()}${_concernsCard()}${_turnoverCard()}</div>`;
 }
 /* ---- drafts for the analyst (credit view, 16 Nov): the comment the LA asks for
    under a red, and last year's covenants checked against this year's documents.
@@ -14646,6 +14656,78 @@ function _covenantCard(){
     + `<span>${covs.length ? `${covs.length} covenant${covs.length === 1 ? '' : 's'} from last year's approval, checked against this year's documents. A mark sets the LA's Met column and, for a covenant not met, its reason.` : 'No existing covenants in the LA.'}</span></div>`
     + (st.err ? `<p class="cverr" style="margin:8px 14px">${escapeHtml(st.err)}</p>` : '')
     + (covs.length ? `<table><thead><tr><th>Covenant</th><th>LA says</th><th>CLIP finds</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>` : '')
+    + `</div>`;
+}
+/* ---- questions for the RM (credit view, 16 Nov): everything still open on the
+   case - the credit view's concerns and gaps, reds without a comment, covenants not
+   met or not settled, required documents not in the pack - as one list the analyst
+   copies into a message to the RM. CLIP drafts it; nothing is sent from here. ---- */
+const _cvQ = {};
+function _cvMissingDocs(){
+  try{
+    const files = (flow && flow.files) || [];
+    const have = new Set(files.filter(f => f.key).flatMap(f => commitDocTypes(f.key, f.name).concat(_storedTypes(f))));
+    return [...new Set(requiredKeysFor(currentProduct()).filter(k => !have.has(k)).map(gateLabel))];
+  }catch(e){ return []; }
+}
+function _cvOpenItems(){
+  const v = _cv.caseId === (state && state.caseId) && _cv.data && _cv.data.view;
+  const covs = (_cvCov[state.caseId] || {}).data || [], text = Object.fromEntries(_cvCovRows().map(c => [c.row, c.text]));
+  let reds = [];
+  try{ reds = _concerns().filter(c => c.done === false).map(c => `${c.text} (comment needed at ${c.box.addr})`); }catch(e){}
+  return {
+    concerns: v ? (v.concerns || []).map(c => `${c.severity}: ${c.title} - ${c.detail}`) : [],
+    gaps: v ? (v.gaps || []) : [],
+    reds,
+    covenants: covs.filter(c => c.status !== 'met').map(c => `${c.status === 'not_met' ? 'Not met' : 'Not settled'}: ${String(text[c.row] || '').slice(0, 300)} - ${c.evidence}`),
+    missingDocs: _cvMissingDocs(),
+  };
+}
+async function cvDraftQuestions(){
+  if(!state || !state.caseId) return;
+  const cid = state.caseId;
+  _cvQ[cid] = {busy: true}; _cvRepaint();
+  try{
+    const out = await _evCall('credit.draft', {caseId: cid, kind: 'questions', cells: _askCellsCtx(), ..._cvOpenItems()}, 180000);
+    _cvQ[cid] = out && out.ok ? {data: out.questions} : {err: (out && out.reason) || 'No questions came back.'};
+  }catch(e){ _cvQ[cid] = {err: 'The questions could not be drafted: ' + (e && e.message || e)}; }
+  if(state && state.caseId === cid) _cvRepaint();
+}
+function _cvQuestionsText(){
+  const qs = ((_cvQ[state.caseId] || {}).data || []).filter(q => !q.off);
+  const who = (typeof caseName === 'function' && caseName()) || state.caseId;
+  return `Questions on ${who} (${state.caseId}):\n\n` + qs.map((q, i) => `${i + 1}. ${q.ask}`).join('\n');
+}
+async function cvCopyQuestions(btn){
+  const txt = _cvQuestionsText();
+  try{ await navigator.clipboard.writeText(txt); }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(_){}
+    ta.remove();
+  }
+  if(btn){ btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy for the RM'; }, 1600); }
+}
+function cvToggleQuestion(i){
+  const st = _cvQ[state.caseId]; if(!st || !st.data || !st.data[i]) return;
+  st.data[i].off = !st.data[i].off; _cvRepaint();
+}
+function _rmQuestionsCard(){
+  if(!state || !state.caseId) return '';
+  const st = _cvQ[state.caseId] || {}, key = 'cvq:' + state.caseId;
+  const kinds = {document: 'Send', explanation: 'Explain', confirmation: 'Confirm'};
+  const btn = `<button class="${st.data ? 'quiet' : 'primary'}" type="button" onclick="cvDraftQuestions()"${st.busy ? ' disabled' : ''}>`
+    + `${st.busy ? 'Drafting...' : st.data ? 'Draft again' : 'Draft questions'}</button>`;
+  const on = (st.data || []).filter(q => !q.off).length;
+  const copy = st.data && on ? `<button class="primary" type="button" onclick="cvCopyQuestions(this)">Copy for the RM</button>` : '';
+  const items = (st.data || []).map((q, i) => `<li class="${q.off ? 'off' : ''}"><label><input type="checkbox"${q.off ? '' : ' checked'} onchange="cvToggleQuestion(${i})">`
+    + `<span class="cvqk cvqk-${q.kind}">${kinds[q.kind] || ''}</span><span>${escapeHtml(q.ask)}</span></label>`
+    + `${q.why ? `<div class="cvqw">${_copMd(q.why, key).replace(/^<p>|<\/p>$/g, '')}</div>` : ''}</li>`).join('');
+  return `<div class="pybrief cvq"><div class="pyhead"><div class="cvhrow"><b>Questions for the RM</b><span class="cvqb">${copy}${btn}</span></div>`
+    + `<span>What is still open on the case - the credit view, reds without a comment, covenants not settled, missing documents - as one list to send the RM. Untick what you don't need; copy puts the ticked ones on the clipboard. Nothing is sent from here.</span></div>`
+    + (st.err ? `<p class="cverr" style="margin:8px 14px">${escapeHtml(st.err)}</p>` : '')
+    + (st.busy ? '<p class="vnote" style="margin:10px 14px">Drafting from what is open on the case...</p>' : '')
+    + (items ? `<ol class="cvql">${items}</ol>` : '')
     + `</div>`;
 }
 function _priorBrief(){

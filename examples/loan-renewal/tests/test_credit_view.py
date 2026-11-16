@@ -19,7 +19,7 @@ def _ns():
     tree = ast.parse(AGENT.read_text(encoding="utf-8"))
     want = {"handle_credit_view", "handle_credit_draft", "_fix_citations", "_cv_cleaner", "_cv_refs",
             "CREDIT_VIEW_TERMS", "CREDIT_VIEW_SCHEMA", "CREDIT_FIN_TERMS", "CREDIT_COMMENT_SCHEMA",
-            "CREDIT_COVENANT_SCHEMA", "_CREDIT_CITE_RULES"}
+            "CREDIT_COVENANT_SCHEMA", "_CREDIT_CITE_RULES", "CREDIT_QUESTIONS_SCHEMA", "_cv_plain"}
     keep = [n for n in tree.body
             if (isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name in want)
             or (isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id in want for t in n.targets))]
@@ -126,6 +126,24 @@ def test_covenants_are_checked_row_by_row():
     assert [c["row"] for c in calls[0]["input"]["covenants"]] == [257, 259, 260]
     out, calls = _run({"caseId": "LA-1", "kind": "covenants", "cells": CELLS, "covenants": []}, {}, reply, "handle_credit_draft")
     assert not out["ok"] and not calls
+
+
+def test_open_items_become_questions_for_the_rm():
+    reply = {"questions": [
+        {"kind": "confirmation", "ask": "Please confirm the blacklist entry on the guarantor is cleared [C238].", "why": "Blacklist [C238]."},
+        {"kind": "document", "ask": "Please send the co-borrower's FY25 audited accounts.", "why": "Gap [F:1]."},
+        {"kind": "odd", "ask": "Please explain the 53% gap between CTO 41,448 AED [B107] and sales.", "why": "Red at A164."},
+        {"kind": "document", "ask": "  ", "why": "dropped: empty"}]}
+    out, calls = _run({"caseId": "LA-1", "kind": "questions", "cells": CELLS, "gaps": ["Co-borrower FY25 accounts"],
+                       "reds": ["Credit turnover below audited sales by 53% (comment needed at A164)"],
+                       "concerns": [], "covenants": [], "missingDocs": []}, {}, reply, "handle_credit_draft")
+    assert out["ok"] and calls[0]["route"] == "credit"
+    assert calls[0]["input"]["open"]["gaps"] == ["Co-borrower FY25 accounts"]
+    assert [q["kind"] for q in out["questions"]] == ["document", "confirmation", "confirmation"]   # documents first
+    assert all("[" not in q["ask"] for q in out["questions"])                                     # no links for the RM
+    assert out["questions"][2]["ask"] == "Please explain the 53% gap between CTO 41,448 AED '000 and sales."
+    out, calls = _run({"caseId": "LA-1", "kind": "questions", "cells": CELLS}, {}, reply, "handle_credit_draft")
+    assert not out["ok"] and out["reason"] == "nothing is open on this case" and not calls
 
 
 if __name__ == "__main__":

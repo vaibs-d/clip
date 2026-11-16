@@ -7916,6 +7916,13 @@ def _cv_cleaner(cells):
     return clean, fixes
 
 
+def _cv_plain(s):
+    """Text with its references taken out - for a reader who has no cell links."""
+    s = re.sub(r"\s*\[(?:[A-Z]{1,2}\d{1,4}|F:\d{1,3})(?:\s*[,/;]\s*(?:[A-Z]{1,2}\d{1,4}|F:\d{1,3}))*\]", "", str(s or ""))
+    s = re.sub(r"\s*\(calculation\)", "", s, flags=re.I)
+    return re.sub(r"[ \t]{2,}", " ", re.sub(r"\s+([.,;:])", r"\1", s)).strip()
+
+
 def _cv_refs(text, facts):
     """{F:n: source} for every fact reference in `text`, so the page can open it."""
     refs = {}
@@ -7935,6 +7942,14 @@ CREDIT_FIN_TERMS = ["net worth", "tnw", "equity", "liabilities", "debt", "profit
                     "audited", "financial", "statement", "insurance", "assignment", "guarantee", "dividend",
                     "related", "salary", "wps", "limit", "outstanding", "covenant"]
 CREDIT_COMMENT_SCHEMA = {"type": "object", "properties": {"comment": {"type": "string"}}, "required": ["comment"]}
+CREDIT_QUESTIONS_SCHEMA = {
+    "type": "object",
+    "properties": {"questions": {"type": "array", "items": {"type": "object", "properties": {
+        "kind": {"type": "string", "enum": ["document", "explanation", "confirmation"]},
+        "ask": {"type": "string"},
+        "why": {"type": "string"}}, "required": ["kind", "ask", "why"]}}},
+    "required": ["questions"],
+}
 CREDIT_COVENANT_SCHEMA = {
     "type": "object",
     "properties": {"covenants": {"type": "array", "items": {"type": "object", "properties": {
@@ -7956,14 +7971,52 @@ _CREDIT_CITE_RULES = (
 
 async def handle_credit_draft(ctx, event):
     """credit.draft: kind 'comment' drafts the text for one LA comment box from the reds
-    it answers; kind 'covenants' tests each existing covenant against the documents."""
+    it answers; kind 'covenants' tests each existing covenant against the documents;
+    kind 'questions' turns what is open on the case into the questions for the RM."""
     p = event.payload or {}
     case_id = str(p.get("caseId") or "").strip()
     kind = str(p.get("kind") or "")
     cells = [c for c in (p.get("cells") or []) if isinstance(c, dict)][:900]
-    if not case_id or not cells or kind not in ("comment", "covenants"):
-        return {"ok": False, "reason": "a case, its LA cells and a kind (comment or covenants) are needed"}
+    if not case_id or not cells or kind not in ("comment", "covenants", "questions"):
+        return {"ok": False, "reason": "a case, its LA cells and a kind (comment, covenants or questions) are needed"}
     clean, fixes = _cv_cleaner(cells)
+    if kind == "questions":
+        # What is open on the case, as the page holds it: the credit view's concerns and
+        # gaps, the LA's reds still without a comment, covenants not met or not settled,
+        # required documents not in the pack. The RM gets one list instead of a thread.
+        open_items = {k: [x for x in (p.get(k) or []) if x][:30]
+                      for k in ("concerns", "gaps", "reds", "covenants", "missingDocs")}
+        if not any(open_items.values()):
+            return {"ok": False, "reason": "nothing is open on this case"}
+        res = await ctx.llm.respond(
+            route="credit", schema=CREDIT_QUESTIONS_SCHEMA,
+            system=(
+                "You turn what is still open on an SME loan renewal (the LA) into the questions a bank credit "
+                "analyst sends the relationship manager (RM), who will get the answers from the customer. The "
+                "open items are in `open`: concerns and gaps from the credit view, reds in the LA without a "
+                "comment, covenants not met or not settled, required documents not in the pack. The LA cells "
+                "are in `cells` (address a, label l, value v, unit u). Each question is one line the RM can act "
+                "on without reading the file, at most 35 words, one request each: name the party, the document "
+                "and the period, and give only the one or two figures the RM needs - not every quarter or input. "
+                "A covenant shown as not met asks how it will be addressed or whether a waiver is sought, never "
+                "to confirm it is met; several covenants on one company may share one question for a compliance "
+                "certificate and its balance sheet. kind is document (send something), explanation (explain a figure or an event) or "
+                "confirmation (confirm a fact or a status). Merge items that one answer settles; leave out "
+                "anything the open items show as already answered. A question that runs past 35 words is two "
+                "questions. At most fifteen questions, documents first, "
+                "then explanations, then confirmations. `why` is one short line for the analyst on what the "
+                "question settles, with its references. The question itself is for the RM: polite and plain, "
+                "no references in `ask`. " + _CREDIT_CITE_RULES),
+            input={"open": open_items, "cells": cells})
+        qs = []
+        for q in (res.json or {}).get("questions") or []:
+            if not isinstance(q, dict) or not str(q.get("ask") or "").strip():
+                continue
+            qs.append({"kind": q.get("kind") if q.get("kind") in ("document", "explanation", "confirmation") else "confirmation",
+                       "ask": _cv_plain(clean(q.get("ask"))), "why": clean(q.get("why"))})
+        order = {"document": 0, "explanation": 1, "confirmation": 2}
+        qs = sorted(qs, key=lambda q: order[q["kind"]])[:15]
+        return {"ok": bool(qs), "kind": kind, "questions": qs, "refs": {}, "citeFixes": fixes}
     if kind == "comment":
         box = p.get("box") if isinstance(p.get("box"), dict) else {}
         reds = [r for r in (p.get("reds") or []) if isinstance(r, dict)][:20]
