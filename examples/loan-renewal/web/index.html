@@ -1922,6 +1922,18 @@ td.zcell .gsrc,.cfx.assume{color:var(--warn)}
 .cvc.cv-medium .cvsev{background:var(--warn-bg);color:var(--warn)}
 .cverr{color:var(--red);font-size:12px;margin:0 0 10px}
 @media (max-width:640px){.cvrow,.cvc{grid-template-columns:1fr;gap:4px}.cvtop{flex-direction:column;align-items:flex-start}}
+.cvdraftb{font-size:11px;padding:2px 8px;margin-left:4px}
+.cvdraft{border-top:1px solid var(--line);padding:10px 14px;background:var(--inset)}
+.cvdh{font-size:11px;font-weight:600;color:var(--ink-3);margin:0 0 4px}
+.cvdb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.cvdb .vnote{margin:0}
+.cvhrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cvcov th:nth-child(1){width:40%}.cvcov th:nth-child(2){width:10%}.cvcov th:nth-child(3){width:36%}.cvcov th:nth-child(4){width:14%}
+.cvcov td,.cvcov th{text-align:left !important}
+.cvcov .cvst{display:inline-block;font-size:10.5px;font-weight:600;border-radius:100px;padding:1px 8px;background:var(--inset);color:var(--ink-3);margin-bottom:3px}
+.cvcov tr.cvk-met .cvst{background:var(--pos-bg);color:var(--pos)}
+.cvcov tr.cvk-not_met .cvst{background:var(--red-bg);color:var(--red)}
+.cvcov tr.cvk-unknown .cvst{background:var(--warn-bg);color:var(--warn)}
 .cvcon th:nth-child(1){width:13%}.cvcon th:nth-child(2){width:45%}.cvcon th:nth-child(3){width:12%}.cvcon th:nth-child(4){width:30%}
 .cvcon td:nth-child(2),.cvcon th:nth-child(2),.cvcon td:nth-child(4),.cvcon th:nth-child(4){text-align:left}
 .cvcon .cvsev{display:inline-block;font-size:10.5px;font-weight:600;border-radius:100px;padding:1px 8px;background:var(--inset);color:var(--ink-3)}
@@ -14450,11 +14462,13 @@ function _concernsCard(){
   const rows = list.map(c => `<tr class="cv-${c.sev}"><td><span class="cvsev">${sev[c.sev]}</span></td><td>${escapeHtml(c.text)}</td>`
     + `<td class="num">${_cvLink(c.cell)}</td>`
     + `<td>${c.done == null ? '<small>No comment box in the LA</small>'
-         : c.done ? `Commented ${_cvLink(c.box)}` : `<b class="cvneed">Comment needed</b> ${_cvLink(c.box)}`}</td></tr>`);
+         : c.done ? `Commented ${_cvLink(c.box)}` : `<b class="cvneed">Comment needed</b> ${_cvLink(c.box)}`
+           + ` <button class="cvdraftb" type="button" onclick="cvDraftComment('${c.box.addr}')"${(_cvDraft(c.box.addr) || {}).busy ? ' disabled' : ''}>Draft</button>`}</td></tr>`);
   return `<div class="pybrief cvcon"><div class="pyhead"><b>Reds in the LA</b>`
     + `<span>${list.length ? `${list.length} red${list.length === 1 ? '' : 's'} in the LA, highest first.` : 'Nothing in the LA is red.'}`
     + `${open ? ` <b class="pyflagn">${open} need a comment</b>` : list.length ? ' Every red with a comment box has one.' : ''}</span></div>`
     + (list.length ? `<table><thead><tr><th>Severity</th><th>Concern</th><th>LA cell</th><th>Comment</th></tr></thead><tbody>${rows.join('')}</tbody></table>` : '')
+    + _cvDraftsHtml(list)
     + `</div>`;
 }
 /* ---- credit view (credit view, changes 2 and 8): one page per case that tells
@@ -14521,7 +14535,118 @@ function _paintCreditView(){
   host.innerHTML = `<div class="cvtop"><span class="vnote">${meta}</span>${btn}</div>`
     + (_cv.err ? `<p class="cverr">${escapeHtml(_cv.err)}</p>` : '')
     + body
-    + `<div class="insights">${_concernsCard()}${_turnoverCard()}</div>`;
+    + `<div class="insights">${_covenantCard()}${_concernsCard()}${_turnoverCard()}</div>`;
+}
+/* ---- drafts for the analyst (credit view, 16 Nov): the comment the LA asks for
+   under a red, and last year's covenants checked against this year's documents.
+   CLIP drafts both from the evidence, every figure linked; the analyst reads the
+   draft and puts it in the LA with one press - nothing is written before that. ---- */
+const _cvDrafts = {}, _cvCov = {};
+function _cvDraft(addr){ return state && state.caseId ? _cvDrafts[state.caseId + '|' + addr] : null; }
+function _cvRepaint(){
+  try{ if($('creditHost') && _cv.caseId) _paintCreditView(); }catch(e){}
+  try{ if($('insightsHost') && $('insightsHost').childElementCount) renderInsights(); }catch(e){}
+}
+// The LA cell keeps plain text: the references are for review on screen, not for the sheet.
+function _cvPlain(s){
+  return String(s || '').replace(/\s*\[(?:[A-Z]{1,2}\d{1,4}|F:\d{1,3})(?:\s*[,\/;]\s*(?:[A-Z]{1,2}\d{1,4}|F:\d{1,3}))*\]/g, '')
+    .replace(/\s*\(calculation\)/gi, '').replace(/\s+([.,;:])/g, '$1').replace(/[ \t]{2,}/g, ' ').trim();
+}
+async function cvDraftComment(addr){
+  if(!state || !state.caseId) return;
+  const cid = state.caseId, key = cid + '|' + addr, box = _tcCell(addr);
+  const reds = _concerns().filter(c => c.box && c.box.addr === addr && c.done === false)
+    .map(c => ({severity: c.sev, text: c.text, cell: c.cell ? c.cell.addr : ''}));
+  if(!box || !reds.length) return;
+  _cvDrafts[key] = {busy: true}; _cvRepaint();
+  try{
+    const out = await _evCall('credit.draft', {caseId: cid, kind: 'comment', cells: _askCellsCtx(),
+      box: {addr, label: box.cell.it.l}, reds}, 180000);
+    _cvDrafts[key] = out && out.ok ? {text: out.comment, refs: out.refs || {}} : {err: (out && out.reason) || 'No draft came back.'};
+  }catch(e){ _cvDrafts[key] = {err: 'The draft could not be written: ' + (e && e.message || e)}; }
+  if(state && state.caseId === cid) _cvRepaint();
+}
+async function cvAcceptComment(addr){
+  const d = _cvDraft(addr), c = _tcCell(addr);
+  if(!d || !d.text || !c) return;
+  await putEdit(c.sec.k, addr, _cvPlain(d.text), c.v.v == null ? null : c.v.v);
+  delete _cvDrafts[state.caseId + '|' + addr];
+  _cvRepaint();
+}
+function cvDiscard(addr){ if(state) delete _cvDrafts[state.caseId + '|' + addr]; _cvRepaint(); }
+function _cvDraftsHtml(list){
+  const boxes = [...new Set(list.filter(c => c.box && c.done === false).map(c => c.box.addr))];
+  return boxes.map(addr => {
+    const d = _cvDraft(addr); if(!d) return '';
+    const key = 'cvd:' + addr;
+    if(d.refs) _copRefs[key] = d.refs;
+    const label = (_tcCell(addr) || {cell: {it: {l: addr}}}).cell.it.l;
+    return `<div class="cvdraft"><div class="cvdh">Draft for ${escapeHtml(addr)} - ${escapeHtml(label)}</div>`
+      + (d.busy ? '<p class="vnote">Writing the draft from the LA and the documents...</p>'
+         : d.err ? `<p class="cverr">${escapeHtml(d.err)}</p><div class="cvdb"><button class="quiet" type="button" onclick="cvDiscard('${addr}')">Close</button></div>`
+         : `<div class="cvv">${_copMd(d.text, key)}</div>`
+           + `<div class="cvdb"><button class="primary" type="button" onclick="cvAcceptComment('${addr}')">Put in ${escapeHtml(addr)}</button>`
+           + `<button class="quiet" type="button" onclick="cvDraftComment('${addr}')">Draft again</button>`
+           + `<button class="quiet" type="button" onclick="cvDiscard('${addr}')">Discard</button>`
+           + `<span class="vnote">The LA gets the text without the reference links. Edit it there if needed.</span></div>`)
+      + `</div>`;
+  }).join('');
+}
+// Last year's covenants, as the LA lists them (rows 255-265).
+function _cvCovRows(){
+  const out = [];
+  for(let r = 255; r <= 265; r++){
+    const a = _tcCell('A' + r), g = _tcCell('G' + r);
+    const text = a && a.v.v != null ? String(a.v.v).trim() : '';
+    if(text) out.push({row: r, text, met: g && g.v.v != null ? String(g.v.v) : ''});
+  }
+  return out;
+}
+async function cvCheckCovenants(){
+  if(!state || !state.caseId) return;
+  const cid = state.caseId, covs = _cvCovRows();
+  if(!covs.length) return;
+  _cvCov[cid] = {busy: true}; _cvRepaint();
+  try{
+    const out = await _evCall('credit.draft', {caseId: cid, kind: 'covenants', cells: _askCellsCtx(), covenants: covs}, 240000);
+    _cvCov[cid] = out && out.ok ? {data: out.covenants, refs: out.refs || {}} : {err: (out && out.reason) || 'No check came back.'};
+  }catch(e){ _cvCov[cid] = {err: 'The covenants could not be checked: ' + (e && e.message || e)}; }
+  if(state && state.caseId === cid) _cvRepaint();
+}
+async function cvUseCovenant(row){
+  const st = state && _cvCov[state.caseId], c = st && (st.data || []).find(x => x.row === row);
+  if(!c || c.status === 'unknown') return;
+  const g = _tcCell('G' + row), i = _tcCell('I' + row);
+  if(g) await putEdit(g.sec.k, 'G' + row, c.status === 'met' ? 'Yes' : 'No', g.v.v == null ? null : g.v.v);
+  if(i && c.status === 'not_met' && c.reason) await putEdit(i.sec.k, 'I' + row, _cvPlain(c.reason), i.v.v == null ? null : i.v.v);
+  c.used = true;
+  _cvRepaint();
+}
+function _covenantCard(){
+  if(!state || !state.caseId) return '';
+  const covs = _cvCovRows(), st = _cvCov[state.caseId] || {};
+  const key = 'cvc:' + state.caseId;
+  if(st.refs) _copRefs[key] = st.refs;
+  const btn = covs.length ? `<button class="${st.data ? 'quiet' : 'primary'}" type="button" onclick="cvCheckCovenants()"${st.busy ? ' disabled' : ''}>`
+    + `${st.busy ? 'Checking...' : st.data ? 'Check again' : 'Check against the documents'}</button>` : '';
+  const lab = {met: 'Met', not_met: 'Not met', unknown: "Can't tell"};
+  const found = Object.fromEntries((st.data || []).map(c => [c.row, c]));
+  const rows = covs.map(cv => {
+    const c = found[cv.row];
+    const want = c && c.status !== 'unknown' ? (c.status === 'met' ? 'Yes' : 'No') : null;
+    const same = want && String(cv.met).toLowerCase() === want.toLowerCase();
+    return `<tr class="${c ? 'cvk-' + c.status : ''}"><td>${escapeHtml(cv.text.slice(0, 220))}${cv.text.length > 220 ? '...' : ''}<small>${_cvLink(_tcCell('A' + cv.row))}</small></td>`
+      + `<td>${escapeHtml(cv.met || '-')}</td>`
+      + `<td>${c ? `<span class="cvst">${lab[c.status]}</span><div class="cvv">${_copMd(c.evidence, key)}</div>`
+                 : st.busy ? '<small>checking</small>' : '<small>not checked</small>'}</td>`
+      + `<td>${want && !same && !c.used ? `<button class="cvdraftb" type="button" onclick="cvUseCovenant(${cv.row})">Mark ${want === 'Yes' ? 'Met' : 'Not met'}</button>`
+               : c && c.used ? '<small>in the LA</small>' : ''}</td></tr>`;
+  });
+  return `<div class="pybrief cvcov"><div class="pyhead"><div class="cvhrow"><b>Covenants</b>${btn}</div>`
+    + `<span>${covs.length ? `${covs.length} covenant${covs.length === 1 ? '' : 's'} from last year's approval, checked against this year's documents. A mark sets the LA's Met column and, for a covenant not met, its reason.` : 'No existing covenants in the LA.'}</span></div>`
+    + (st.err ? `<p class="cverr" style="margin:8px 14px">${escapeHtml(st.err)}</p>` : '')
+    + (covs.length ? `<table><thead><tr><th>Covenant</th><th>LA says</th><th>CLIP finds</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>` : '')
+    + `</div>`;
 }
 function _priorBrief(){
   const ex = (state && state.extractions) || {};

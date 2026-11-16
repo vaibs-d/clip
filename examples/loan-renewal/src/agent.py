@@ -7893,6 +7893,146 @@ CREDIT_VIEW_SCHEMA = {
 }
 
 
+def _cv_cleaner(cells):
+    """(clean, fixes): tidy what the model wrote - every cited figure checked against
+    its cell, a cell kept in AED '000 reads so (the model sometimes writes "6,500 AED
+    [D284]" for a thousands cell - Lumora trial, 15 Nov), one reference once per spot."""
+    fixes = []
+    thousands = {str(c.get("a")) for c in cells if "'000" in str(c.get("u") or "")}
+
+    def units(s):
+        def fix(m):
+            return m.group(0) if m.group(3) not in thousands else f"{m.group(1)} AED '000 [{m.group(3)}]"
+        s = re.sub(r"(\d[\d,]*(?:\.\d+)?)\s*AED(?!\s*')(\s*)\[([A-Z]{1,2}\d{1,4})\]", fix, s)
+        s = re.sub(r"AED\s+(\d[\d,]*(?:\.\d+)?)\s*\[([A-Z]{1,2}\d{1,4})\]",
+                   lambda m: f"{m.group(1)} AED '000 [{m.group(2)}]" if m.group(2) in thousands else m.group(0), s)
+        return re.sub(r"(\[[^\]\n]{1,12}\])(\s*\1)+", r"\1", s)
+
+    def clean(s):
+        s = str(s or "").strip().replace(" \u2014 ", ", ").replace("\u2014", " - ")
+        s, n = _fix_citations(s, cells)
+        fixes.extend(n)
+        return units(s)
+    return clean, fixes
+
+
+def _cv_refs(text, facts):
+    """{F:n: source} for every fact reference in `text`, so the page can open it."""
+    refs = {}
+    for n in sorted({int(x) for x in re.findall(r"\bF:(\d{1,3})\b", text)}):
+        if 0 < n <= len(facts):
+            f = facts[n - 1]
+            refs[f"F:{n}"] = {k: f[k] for k in ("chunk", "field", "value", "doc", "file", "fileId", "pages")}
+    return refs
+
+
+# ---- drafts for the analyst (credit view, 16 Nov) ------------------------------
+# The two jobs that come after reading: the comment the LA asks for under a red, and
+# the check of last year's covenants against this year's documents. CLIP drafts both
+# from the evidence; nothing reaches the LA until the analyst accepts it on the page.
+CREDIT_FIN_TERMS = ["net worth", "tnw", "equity", "liabilities", "debt", "profit", "sales", "revenue",
+                    "turnover", "credit", "routed", "dscr", "leverage", "gearing", "receivable", "stock",
+                    "audited", "financial", "statement", "insurance", "assignment", "guarantee", "dividend",
+                    "related", "salary", "wps", "limit", "outstanding", "covenant"]
+CREDIT_COMMENT_SCHEMA = {"type": "object", "properties": {"comment": {"type": "string"}}, "required": ["comment"]}
+CREDIT_COVENANT_SCHEMA = {
+    "type": "object",
+    "properties": {"covenants": {"type": "array", "items": {"type": "object", "properties": {
+        "row": {"type": "integer"},
+        "status": {"type": "string", "enum": ["met", "not_met", "unknown"]},
+        "evidence": {"type": "string"},
+        "reason": {"type": "string"}}, "required": ["row", "status", "evidence"]}}},
+    "required": ["covenants"],
+}
+_CREDIT_CITE_RULES = (
+    "Every figure is written exactly as given and followed by its reference in square brackets - a cell "
+    "address like [B89] or a fact id like [F:12]; a cell with unit AED '000 is written as shown with "
+    "\"AED '000\" after it. Only simple sums, differences, ratios or percentages of cited figures may be "
+    "computed; write each input with its reference and mark the result as a calculation. Never state a "
+    "reason, motive or cause unless a cell or fact states it; do not speculate (no 'suggesting', "
+    "'likely', 'appears to'). Never recommend approving or declining. Plain words, no em dashes, no "
+    "headings, no markdown. Square brackets are only for references.")
+
+
+async def handle_credit_draft(ctx, event):
+    """credit.draft: kind 'comment' drafts the text for one LA comment box from the reds
+    it answers; kind 'covenants' tests each existing covenant against the documents."""
+    p = event.payload or {}
+    case_id = str(p.get("caseId") or "").strip()
+    kind = str(p.get("kind") or "")
+    cells = [c for c in (p.get("cells") or []) if isinstance(c, dict)][:900]
+    if not case_id or not cells or kind not in ("comment", "covenants"):
+        return {"ok": False, "reason": "a case, its LA cells and a kind (comment or covenants) are needed"}
+    clean, fixes = _cv_cleaner(cells)
+    if kind == "comment":
+        box = p.get("box") if isinstance(p.get("box"), dict) else {}
+        reds = [r for r in (p.get("reds") or []) if isinstance(r, dict)][:20]
+        if not box.get("addr") or not reds:
+            return {"ok": False, "reason": "the comment box and the reds it answers are needed"}
+        terms = _ask_terms(" ".join([str(box.get("label") or "")] + [str(r.get("text") or "") for r in reds]))
+        try:
+            facts = _case_facts(case_id, terms + ["tod", "ltr", "trust receipt", "overdraft", "seasonal"], limit=200)
+        except Exception:
+            facts = []
+        res = await ctx.llm.respond(
+            route="credit", schema=CREDIT_COMMENT_SCHEMA,
+            system=(
+                "You draft the comment a bank credit analyst writes in one comment box of an SME loan renewal "
+                "(the LA). The box is `box` (address and the template's own label, which says what it asks for). "
+                "It answers the reds in `reds`, which the LA's own rules raised. Use ONLY the LA cells in `cells` "
+                "(address a, label l, section s, value v, unit u, source src) and the fields extracted from the "
+                "case's documents in `facts` (id F:n). Write it the way an analyst writes it in the LA: at most "
+                "90 words, one short sentence per red with its figures side by side and the variance. Add an "
+                "explanation only where a cell or fact states one in so many words (a TOD or LTR facility named "
+                "as the cause, a period stated as different); how the figures relate to each other is not an "
+                "explanation and must not be offered as one. Where nothing states the cause, end with the one "
+                "sentence 'Explanation to be confirmed with the RM.' " + _CREDIT_CITE_RULES),
+            input={"box": {"addr": box.get("addr"), "label": str(box.get("label") or "")[:300]}, "reds": reds,
+                   "cells": cells,
+                   "facts": [{"id": f"F:{i + 1}", "document": f["doc"], "field": f["field"], "value": f["value"],
+                              "file": f["file"], "pages": f["pages"]} for i, f in enumerate(facts)]})
+        draft = clean((res.json or {}).get("comment"))
+        return {"ok": bool(draft), "kind": kind, "addr": box.get("addr"), "comment": draft,
+                "refs": _cv_refs(draft, facts), "citeFixes": fixes, "facts": len(facts)}
+    covs = [c for c in (p.get("covenants") or []) if isinstance(c, dict) and str(c.get("text") or "").strip()][:15]
+    if not covs:
+        return {"ok": False, "reason": "no existing covenants in the LA"}
+    terms = _ask_terms(" ".join(str(c.get("text")) for c in covs))
+    try:
+        facts = _case_facts(case_id, terms + CREDIT_FIN_TERMS, limit=320)
+    except Exception:
+        facts = []
+    res = await ctx.llm.respond(
+        route="credit", schema=CREDIT_COVENANT_SCHEMA,
+        system=(
+            "You check last year's covenants and conditions on an SME loan renewal (the LA) against this year's "
+            "documents, for a bank credit analyst. `covenants` lists them (row, text, the status the LA holds "
+            "now). Use ONLY the LA cells in `cells` (address a, label l, section s, value v, unit u, source src) "
+            "and the fields extracted from the case's documents in `facts` (id F:n). For each covenant return its "
+            "row and a status: met where the documents show it is met (a ratio computed from cited figures within "
+            "the limit, the document it asks for present and in date), not_met where they show it is not, unknown "
+            "where the documents cannot settle it - say what would settle it. `evidence` is one or two sentences "
+            "with the figures and the calculation, at most 45 words. A covenant with a deadline (deliver within "
+            "N days, before disbursal) is met only where a document's own date shows it was met in time - "
+            "a document being in the pack is not enough; otherwise it is unknown. `reason` only for not_met: "
+            "the text for the LA's 'Reasons if not met' box, one sentence, factual. Return every covenant "
+            "given, in order. " + _CREDIT_CITE_RULES),
+        input={"covenants": [{"row": c.get("row"), "text": str(c.get("text"))[:600], "now": c.get("met")} for c in covs],
+               "cells": cells,
+               "facts": [{"id": f"F:{i + 1}", "document": f["doc"], "field": f["field"], "value": f["value"],
+                          "file": f["file"], "pages": f["pages"]} for i, f in enumerate(facts)]})
+    rows = {int(c.get("row")) for c in covs if str(c.get("row") or "").isdigit()}
+    out = []
+    for c in (res.json or {}).get("covenants") or []:
+        if not isinstance(c, dict) or c.get("row") not in rows:
+            continue
+        st = c.get("status") if c.get("status") in ("met", "not_met", "unknown") else "unknown"
+        out.append({"row": c["row"], "status": st, "evidence": clean(c.get("evidence")),
+                    "reason": clean(c.get("reason")) if st == "not_met" else ""})
+    return {"ok": bool(out), "kind": kind, "covenants": out,
+            "refs": _cv_refs(json.dumps(out), facts), "citeFixes": fixes, "facts": len(facts)}
+
+
 async def handle_credit_view(ctx, event):
     """case.credit_view: write, or return the kept, credit view for a case."""
     p = event.payload or {}
@@ -7947,25 +8087,7 @@ async def handle_credit_view(ctx, event):
                           "file": f["file"], "pages": f["pages"]} for i, f in enumerate(facts)]},
     )
     out = res.json or {}
-    fixes = []
-    # A cell kept in AED '000 must read so: the model sometimes writes "6,500 AED [D284]"
-    # for a thousands cell (Lumora trial, 15 Nov). And one reference once per spot.
-    thousands = {str(c.get("a")) for c in cells if "'000" in str(c.get("u") or "")}
-
-    def units(s):
-        def fix(m):
-            return m.group(0) if m.group(3) not in thousands else f"{m.group(1)} AED '000 [{m.group(3)}]"
-        s = re.sub(r"(\d[\d,]*(?:\.\d+)?)\s*AED(?!\s*')(\s*)\[([A-Z]{1,2}\d{1,4})\]", fix, s)
-        s = re.sub(r"AED\s+(\d[\d,]*(?:\.\d+)?)\s*\[([A-Z]{1,2}\d{1,4})\]",
-                   lambda m: f"{m.group(1)} AED '000 [{m.group(2)}]" if m.group(2) in thousands else m.group(0), s)
-        return re.sub(r"(\[[^\]\n]{1,12}\])(\s*\1)+", r"\1", s)
-
-    def clean(s):
-        nonlocal fixes
-        s = str(s or "").strip().replace(" — ", ", ").replace("—", " - ")
-        s, n = _fix_citations(s, cells)
-        fixes += n
-        return units(s)
+    clean, fixes = _cv_cleaner(cells)
 
     prof = out.get("profile") if isinstance(out.get("profile"), dict) else {}
     view = {
@@ -7975,12 +8097,7 @@ async def handle_credit_view(ctx, event):
                      for c in (out.get("concerns") or []) if isinstance(c, dict) and c.get("title")][:12],
         "gaps": [clean(g) for g in (out.get("gaps") or []) if str(g or "").strip()][:10],
     }
-    text = json.dumps(view)
-    refs = {}
-    for n in sorted({int(x) for x in re.findall(r"\bF:(\d{1,3})\b", text)}):
-        if 0 < n <= len(facts):
-            f = facts[n - 1]
-            refs[f"F:{n}"] = {k: f[k] for k in ("chunk", "field", "value", "doc", "file", "fileId", "pages")}
+    refs = _cv_refs(json.dumps(view), facts)
     import datetime as _dt
     kept = {"view": view, "refs": refs, "ts": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
             "by": str(p.get("by") or "")[:80], "facts": len(facts), "citeFixes": fixes,
@@ -8495,6 +8612,8 @@ async def main(ctx, event):
         return await handle_case_ask(ctx, event)
     if event.type == "credit.view":
         return await handle_credit_view(ctx, event)
+    if event.type == "credit.draft":
+        return await handle_credit_draft(ctx, event)
     if event.type == "doc.page":
         return await handle_doc_page(ctx, event)
     if event.type == "case.flag":

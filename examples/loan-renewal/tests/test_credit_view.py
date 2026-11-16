@@ -17,7 +17,9 @@ AGENT = HERE.parents[1] / "src" / "agent.py"
 
 def _ns():
     tree = ast.parse(AGENT.read_text(encoding="utf-8"))
-    want = {"handle_credit_view", "_fix_citations", "CREDIT_VIEW_TERMS", "CREDIT_VIEW_SCHEMA"}
+    want = {"handle_credit_view", "handle_credit_draft", "_fix_citations", "_cv_cleaner", "_cv_refs",
+            "CREDIT_VIEW_TERMS", "CREDIT_VIEW_SCHEMA", "CREDIT_FIN_TERMS", "CREDIT_COMMENT_SCHEMA",
+            "CREDIT_COVENANT_SCHEMA", "_CREDIT_CITE_RULES"}
     keep = [n for n in tree.body
             if (isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name in want)
             or (isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id in want for t in n.targets))]
@@ -41,7 +43,7 @@ REPLY = {"profile": {"business": "Trades lighting.", "ownership": "Two brothers.
          "gaps": ["Audited accounts for the co-borrower", ""]}
 
 
-def _run(payload, store):
+def _run(payload, store, reply=None, handler="handle_credit_view"):
     ns = _ns()
     calls = []
 
@@ -55,10 +57,11 @@ def _run(payload, store):
     class LLM:
         async def respond(self, **kw):
             calls.append(kw)
-            return types.SimpleNamespace(json=json.loads(json.dumps(REPLY)), model="m")
+            return types.SimpleNamespace(json=json.loads(json.dumps(reply or REPLY)), model="m")
 
-    ns.update(_kv_get=kv_get, _kv_set=kv_set, _case_facts=lambda cid, terms, limit=0: FACTS)
-    out = asyncio.run(ns["handle_credit_view"](types.SimpleNamespace(llm=LLM()),
+    ns.update(_kv_get=kv_get, _kv_set=kv_set, _case_facts=lambda cid, terms, limit=0: FACTS,
+              _ask_terms=lambda q: q.lower().split())
+    out = asyncio.run(ns[handler](types.SimpleNamespace(llm=LLM()),
                                                types.SimpleNamespace(payload=payload)))
     return out, calls
 
@@ -89,6 +92,39 @@ def test_the_kept_view_comes_back_without_a_model_call():
 
 def test_cells_are_needed_to_write():
     out, calls = _run({"caseId": "LA-1", "refresh": True, "cells": []}, {})
+    assert not out["ok"] and not calls
+
+
+def test_a_comment_is_drafted_for_one_box_from_its_reds():
+    reply = {"comment": "12-month CTO is 41,448 AED [B107] against audited sales; the AECB notes [F:1]. "
+                        "The explanation is to be confirmed with the RM."}
+    out, calls = _run({"caseId": "LA-1", "kind": "comment", "cells": CELLS,
+                       "box": {"addr": "A164", "label": "Comment on VAT and CTO"},
+                       "reds": [{"severity": "high", "text": "Credit turnover below audited sales by 53%", "cell": "B107"}]},
+                      {}, reply, "handle_credit_draft")
+    assert out["ok"] and out["addr"] == "A164" and calls[0]["route"] == "credit"
+    assert "41,448 AED '000 [B107]" in out["comment"] and out["refs"]["F:1"]["fileId"] == "file_1"
+    out, calls = _run({"caseId": "LA-1", "kind": "comment", "cells": CELLS, "box": {"addr": "A164"}, "reds": []},
+                      {}, reply, "handle_credit_draft")
+    assert not out["ok"] and not calls
+
+
+def test_covenants_are_checked_row_by_row():
+    reply = {"covenants": [
+        {"row": 257, "status": "met", "evidence": "RAKBANK CTO is 41,448 AED [B107] (calculation: 87%)."},
+        {"row": 259, "status": "not_met", "evidence": "TNW below the floor [F:1].", "reason": "TNW below AED 63m [F:1]."},
+        {"row": 260, "status": "maybe", "evidence": "x", "reason": "dropped: not a not_met"},
+        {"row": 999, "status": "met", "evidence": "not one of ours"}]}
+    covs = [{"row": 257, "text": "45% of CTO through RAKBANK", "met": ""},
+            {"row": 259, "text": "Adjusted TNW at least AED 63m", "met": "Yes"},
+            {"row": 260, "text": "Liabilities to TNW at most 1.5", "met": ""}]
+    out, calls = _run({"caseId": "LA-1", "kind": "covenants", "cells": CELLS, "covenants": covs}, {}, reply, "handle_credit_draft")
+    assert out["ok"] and [c["row"] for c in out["covenants"]] == [257, 259, 260]
+    assert [c["status"] for c in out["covenants"]] == ["met", "not_met", "unknown"]
+    assert "41,448 AED '000 [B107]" in out["covenants"][0]["evidence"]
+    assert out["covenants"][1]["reason"] and out["covenants"][2]["reason"] == ""
+    assert [c["row"] for c in calls[0]["input"]["covenants"]] == [257, 259, 260]
+    out, calls = _run({"caseId": "LA-1", "kind": "covenants", "cells": CELLS, "covenants": []}, {}, reply, "handle_credit_draft")
     assert not out["ok"] and not calls
 
 
