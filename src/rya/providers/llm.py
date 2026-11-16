@@ -494,6 +494,53 @@ def _bedrock_error(e) -> RyaError:
 IMAGE_FORMATS = ("png", "jpeg", "gif", "webp")
 
 
+#: Bedrock rejects an image with either side over 8000 px ("At least one of the
+#: image dimensions exceed max allowed size") and one over 3.75 MB. A tall scan or
+#: a long screenshot crossed it and the file was never classified (UAT 9 Nov,
+#: F N Equipment Rental 9791577: three attempts, three ValidationExceptions).
+_MAX_IMAGE_SIDE = 7900
+_MAX_IMAGE_BYTES = 3_750_000
+
+
+def _fit_image(raw: bytes, fmt: str):
+    """(bytes, format) shrunk to fit Bedrock's image limits; unchanged when it
+    already fits or when Pillow is not available to measure it."""
+    try:
+        from PIL import Image
+        import io
+        im = Image.open(io.BytesIO(raw))
+        w, h = im.size
+    except Exception:
+        return raw, fmt
+    if max(w, h) <= _MAX_IMAGE_SIDE and len(raw) <= _MAX_IMAGE_BYTES:
+        return raw, fmt
+    try:
+        import io
+        if getattr(im, "is_animated", False):
+            im.seek(0)
+        scale = min(1.0, _MAX_IMAGE_SIDE / float(max(w, h)))
+        if scale < 1.0:
+            im = im.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.LANCZOS)
+        out_fmt = fmt if fmt in ("png", "jpeg") else "png"
+        for attempt in range(6):
+            buf = io.BytesIO()
+            if out_fmt == "jpeg":
+                im.convert("RGB").save(buf, "JPEG", quality=max(50, 88 - attempt * 8), optimize=True)
+            else:
+                im.save(buf, "PNG", optimize=True)
+            data = buf.getvalue()
+            if len(data) <= _MAX_IMAGE_BYTES:
+                return data, out_fmt
+            # A PNG still too heavy becomes a JPEG; a JPEG is shrunk further.
+            if out_fmt == "png":
+                out_fmt = "jpeg"
+            else:
+                im = im.resize((max(1, int(im.width * 0.8)), max(1, int(im.height * 0.8))), Image.LANCZOS)
+        return data, out_fmt
+    except Exception:
+        return raw, fmt
+
+
 def _doc_blocks(documents) -> list:
     """[{name, format, bytes|b64|path}] -> Converse document (or image) blocks.
     Bedrock rejects names with characters outside [A-Za-z0-9 ()\\[\\]-], so
@@ -514,6 +561,7 @@ def _doc_blocks(documents) -> list:
             raise RyaError("E_VALIDATION", "document needs one of: bytes, b64, path.")
         fmt = str(d.get("format") or "pdf").lower()
         if fmt in IMAGE_FORMATS:
+            raw, fmt = _fit_image(raw, fmt)
             blocks.append({"image": {"format": fmt, "source": {"bytes": raw}}})
             continue
         name = re.sub(r"[^A-Za-z0-9 \-\(\)\[\]]", "-", str(d.get("name") or "document"))[:60] or "document"
