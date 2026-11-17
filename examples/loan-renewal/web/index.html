@@ -12626,7 +12626,12 @@ function _rosterName(n){
   const m = n.match(_CIF_DECL_RE);
   if(m) return _cifName(m[1]) || n;
   const k = _nameKey(n), c = (it.partyCifs || {})[k], pn = c && _cifName(c);
-  return pn && k.length >= 6 && _nameKey(pn) !== k && _nameKey(pn).startsWith(k) ? pn : n;
+  // Only a cut-short WORD is completed: a print that adds a whole word is a status
+  // suffix, not the name - the CMR's 'LAVORINI ... LLC UNSGN' replaced the declared
+  // 'Lavorini ... L.L.C', and its licence then seated nowhere (UAT 16 Nov, Pradeep,
+  // 9011441: co-borrower rows 60-63 empty).
+  return pn && k.length >= 6 && _nameKey(pn) !== k && _nameKey(pn).startsWith(k)
+    && _nameTokens(pn).length === _nameTokens(n).length ? pn : n;
 }
 // The CIFs a roster declares: typed as the entry itself, or recorded beside the
 // name on the Declare step (intake.partyCifs, keyed by the entry's name key).
@@ -16719,7 +16724,7 @@ function _latestLicenceOwners(arr, ex){
   }
   const byEnt = {};
   arr.forEach(el => {
-    const k = el && typeof el === 'object' ? _nameKey(_dig(el, 'entity_name') || '') : '';
+    const k = _ownerEntKey(el);
     if(k) (byEnt[k] = byEnt[k] || []).push(el);
   });
   const drop = new Set();
@@ -17287,11 +17292,16 @@ function _tabRowsRaw(tab, ex){
     if(tab.ownerParty && arr.some(el => el && _dig(el, 'entity_name'))){
       const groups = new Map();
       for(const el of arr){
-        const k = (el && typeof el === 'object') ? _nameKey(_dig(el, 'entity_name') || '') : '';
+        const k = _ownerEntKey(el);
         if(!groups.has(k)) groups.set(k, []);
         groups.get(k).push(el);
       }
       arr = [].concat(...[...groups.values()].map(g => _dedupeRows(g, tab.dedupe, own)));
+    }else if(tab.partyBand && _cobSharesBorrowerName()){
+      // The borrower's licence and its same-name co-borrower's are two rows, not
+      // one company spelt twice (UAT 16 Nov, Pradeep, 9011441).
+      const pk = el => (el && el._party === 'coborrower') ? 'co' : 'b';
+      arr = ['b', 'co'].flatMap(g => _dedupeRows(arr.filter(el => pk(el) === g), tab.dedupe, own));
     }else
     arr = _dedupeRows(arr, tab.dedupe, own);
   }
@@ -17307,9 +17317,12 @@ function _tabRowsRaw(tab, ex){
       // the RM typed none (an OCR'd licence once read "LLC" as "LLS").
       const ents = [(flow && flow.declaredName) || (typeof caseName === 'function' && caseName()) || ''].concat(cob).filter(Boolean);
       const out = [], used = new Set();
-      for(const e of ents){
+      // A co-borrower named as the borrower is: the party tag says whose block (9011441).
+      const twin = _cobSharesBorrowerName();
+      for(const [ei, e] of ents.entries()){
         const ek = _nameKey(e);
-        const mine = arr.filter((el, i) => !used.has(i) && (() => { const k = _nameKey(_dig(el, 'entity_name') || '');
+        const side = twin && ek === _nameKey(ents[0]) ? (ei === 0 ? (el => el._party !== 'coborrower') : (el => el._party === 'coborrower')) : null;
+        const mine = arr.filter((el, i) => !used.has(i) && (!side || side(el)) && (() => { const k = _nameKey(_dig(el, 'entity_name') || '');
           // 'CORVIX' is inside 'CORVIX UNITED FZCO': another declared party's own rows stay with it.
           const theirs = ents.some(x => x !== e && (_nameKey(x) === k || _coNameNear(x, _dig(el, 'entity_name'))));
           return k && (k === ek || _coNameNear(_dig(el, 'entity_name'), e) || (!theirs && (k.indexOf(ek) >= 0 || ek.indexOf(k) >= 0))); })());
@@ -17456,7 +17469,8 @@ function _tabRowsRaw(tab, ex){
       const seen = new Set();
       arr = arr.filter(r => {
         if(!r || typeof r !== 'object' || !r._subject || !['borrower', 'coborrower'].includes(r._party)) return true;
-        const k = _nameKey(r._subject);
+        // Keyed with the party: a co-borrower may share the borrower's name (9011441).
+        const k = _nameKey(r._subject) && r._party + '|' + _nameKey(r._subject);
         if(!k || !_coNameNear(_dig(r, 'name'), r._subject)) return true;
         if(seen.has(k)) return false;
         seen.add(k);
@@ -17715,6 +17729,21 @@ function _isDeclaredCoBorrower(n){
   if(!k) return false;
   const names = _rosterNames('coBorrowerNames').concat(_rosterCifs('coBorrowerNames').map(_cifName)).filter(Boolean);
   return names.some(x => _nameKey(x) === k || _coNameNear(n, x));
+}
+// A declared co-borrower carries the borrower's very name (UAT 16 Nov, Pradeep,
+// 9011441: Lumora Lighting Sharjah, CIF 9011441, and its Dubai namesake, CIF
+// 9662268). Name keys cannot tell the two apart, so the party tag (and the CIF)
+// does: rows of that name are grouped by party before anything folds them.
+function _cobSharesBorrowerName(){
+  const bk = _nameKey((typeof caseName === 'function' && caseName()) || (flow && flow.declaredName) || '');
+  return !!bk && _rosterNames('coBorrowerNames').some(n => _nameKey(n) === bk);
+}
+// An owner row's company as a key: its name, and for the borrower's same-name
+// co-borrower its party too, so its licence's partners make their own block.
+function _ownerEntKey(el){
+  const k = (el && typeof el === 'object') ? _nameKey(_dig(el, 'entity_name') || '') : '';
+  const bk = _nameKey((typeof caseName === 'function' && caseName()) || (flow && flow.declaredName) || '');
+  return k && k === bk && el._party === 'coborrower' && _cobSharesBorrowerName() ? k + '|co' : k;
 }
 function _filledScore(obj){
   let n = 0;
@@ -18968,7 +18997,9 @@ function _xf(v, xf, row, ex){
               .replace(/\(\s*\)/g, ' ').replace(/\s+/g, ' ').trim();
       return en.replace(/\bL\.\s?L\.\s?C\b\.?/gi, 'LLC')
               .replace(/\bF\.\s?Z\.\s?C\.?\s?O\b\.?/gi, 'FZCO')
-              .replace(/\bF\.\s?Z\.\s?([CE])\b\.?/gi, (m, c) => 'FZ' + c.toUpperCase());
+              .replace(/\bF\.\s?Z\.\s?([CE])\b\.?/gi, (m, c) => 'FZ' + c.toUpperCase())
+              // A licence's double space is not part of the name (9011441: 'TRADING  L.L.C').
+              .replace(/\s{2,}/g, ' ');
     }
     case 'sublimit_sign': {
       // An INNER limit (the structure sheet's own word; limit numbers 1a, 1b) is
@@ -20104,7 +20135,7 @@ function _cmrPastDueNil(){
 // never the day the business was established, so the licence's first issue date
 // counts as well.
 const _DEED_FILE_RE = /\bm\.?\s?o\.?\s?a\b|memorandum|amendment|amendmnet|updaet|addendum|\bdeed\b/i;
-function _licenceEstablished(name, ex){
+function _licenceEstablished(name, ex, party){
   const raw = (state && state.rawExtractions) || {};
   const want = _nameKey(name);
   if(!want) return null;
@@ -20112,9 +20143,9 @@ function _licenceEstablished(name, ex){
   // ("<entity> - Branch of Abu Dhabi") answers when nothing names it exactly.
   const exact = n => { const h = _nameKey(n || ''); return !!h && (h === want || _coNameNear(n, name)); };
   const near = n => { const h = _nameKey(n || ''); return !!h && (h.indexOf(want) === 0 || want.indexOf(h) === 0); };
-  return _licenceEstablishedBy(exact, ex) || _licenceEstablishedBy(near, ex);
+  return _licenceEstablishedBy(exact, ex, party) || _licenceEstablishedBy(near, ex, party);
 }
-function _licenceEstablishedBy(same, ex){
+function _licenceEstablishedBy(same, ex, party){
   const raw = (state && state.rawExtractions) || {};
   let best = null;
   for(const kind of ['trade_licence', 'id']){
@@ -20122,6 +20153,7 @@ function _licenceEstablishedBy(same, ex){
       if(k.split('#part')[0] !== kind) continue;
       const p = raw[k] || {};
       if(_DEED_FILE_RE.test(String(p._file || ''))) continue;
+      if(party && p._party !== party) continue;
       const cands = [];
       for(const e of (Array.isArray(p.entities) ? p.entities : [])){
         if(!e) continue;
@@ -20220,11 +20252,41 @@ function _receivablesBands(ex){
   if(aged) notes.push(aged.note);
   return {rows, tot, note: notes.join(' ') || undefined};
 }
+// The CIF of the co-borrower a Profile row (60-63) seats: declared beside it on the
+// Declare step, else its own CMR / CRM print's header. Not the borrower's.
+function _coRowCif(sec, row){
+  const itA = sec.it.find(i => i.a === 'A');
+  const nm = itA ? (_machineValue(sec, {it: itA, addr: 'A' + row, row}) || {}).v : null;
+  const nk = _nameKey(nm || '');
+  if(!nk) return null;
+  const caseCif = _cifDigits(state && state.cif);
+  const it = (flow && flow.intake) || {};
+  const pc = it.partyCifs || {};
+  const near = n => !!n && (_nameKey(n) === nk || _coNameNear(n, nm));
+  for(const n of String(it.coBorrowerNames || '').split(/[;\n]/).map(x => x.trim()).filter(Boolean)){
+    const m = n.match(_CIF_DECL_RE);
+    const c = _cifDigits(m ? m[1] : pc[_nameKey(n)]);
+    if(!c || c === caseCif) continue;
+    if(near(n) || near(_rosterName(n)) || near(_cifName(c)))
+      return {v: c, from: 'intake', field: 'partyCifs', note: 'The CIF declared for this co-borrower on the Declare step.'};
+  }
+  const raw = (state && state.rawExtractions) || {};
+  for(const [k, p] of Object.entries(raw)){
+    if(!p || !/^(cmr|bank_exposure)(#|$)/.test(k)) continue;
+    const c = _cifDigits(p.cif);
+    if(!c || c === caseCif || !near(p.customer_name)) continue;
+    // A namesake's own print is the co-borrower's only when it is not the borrower's.
+    return {v: c, from: /^cmr/.test(k) ? 'cmr' : 'bank_exposure', field: 'cif', raw: p.cif,
+            cite: {chunk: k, file: p._file, fileId: p._fileId || null, pages: p._pages || null},
+            note: 'CIF as this co-borrower\'s own RAKBANK print states it in its header.'};
+  }
+  return null;
+}
 // One co-borrower row's fact off that party's own documents (see _knownFact).
 // Prior-LA per-party rows first for the carry-overs (relation dates, activity,
 // LOB), the party's own CMR for industry / sector and as the fallback for the
 // banking relation (its CIF opened date), exactly as row 59 orders them.
-function _coPartyFact(k, col, row, ex){
+function _coPartyFact(k, col, row, ex, pyOnly){
   const prow = k === 'profile' ? row : row - 7;
   const ps = LA_SECTIONS.find(s => s.k === 'profile');
   const cA = ps && secCells(ps).find(c => c.addr === 'A' + prow);
@@ -20233,7 +20295,9 @@ function _coPartyFact(k, col, row, ex){
   if(!name) return null;
   const nk = _nameKey(name);
   const cif = _cifDigits(cC ? cellValue(ps, cC).v : '');
-  const same = (c, n) => (cif && _cifDigits(c) === cif) || (!!nk && _nameKey(n || '') === nk);
+  // A record that prints its CIF is matched on it alone: a namesake's (the borrower's
+  // own Abu Dhabi branch, UAT 16 Nov, Ruwani, 3607164) is another party's.
+  const same = (c, n) => (cif && _cifDigits(c)) ? _cifDigits(c) === cif : (!!nk && _nameKey(n || '') === nk);
   const PY = {profile: {H: 'banking_relation_since', I: 'borrowing_relation_since'},
               industry: {I: 'activity_in_detail', L: 'effective_lob_since', C: 'industry', E: 'sector'}}[k];
   const CMR = {profile: {H: 'cif_opened_date'}, industry: {C: 'industry', E: 'sector'}}[k];
@@ -20270,6 +20334,7 @@ function _coPartyFact(k, col, row, ex){
     }
     return null;
   };
+  if(pyOnly) return fromPy();
   // Industry and sector: the CMR first (bank, 22 Oct), as on row 66.
   if(k === 'industry' && (col === 'C' || col === 'E')) return fromCmr() || fromPy();
   const found = fromPy() || fromCmr();
@@ -20374,6 +20439,24 @@ function _knownFact(sec, cell){
   if((sec.k === 'profile' && row >= 60 && row <= 63 && (col === 'H' || col === 'I'))
      || (sec.k === 'industry' && row >= 67 && row <= 70 && /^[CEIL]$/.test(col))){
     const f = _coPartyFact(sec.k, col, row, ex);
+    if(f) return f;
+  }
+  // The borrower's row reads ITS OWN line of last year's LA (the case CIF) before the
+  // read's single value, which on a joint pack can be a co-borrower's: H59 printed
+  // 30-Sep-18, the Dubai namesake's date, where the borrower's line says 18-Sep-17
+  // (UAT 16 Nov, Pradeep, 9011441: "Banking Relation Since - source not as agreed").
+  if((sec.k === 'profile' && cell.addr === 'H59') || (sec.k === 'profile' && cell.addr === 'I59')
+     || (sec.k === 'industry' && (cell.addr === 'I66' || cell.addr === 'L66'))){
+    const f = _coPartyFact(sec.k, col, row, ex, true);
+    if(f) return f;
+  }
+  // A co-borrower row's CIF is the one the RM declared beside that co-borrower on the
+  // Declare step (UAT 16-17 Nov: Ruwani, 3607164, C60 printed the borrower's CIF for its
+  // own Abu Dhabi branch; Nuwan, 2901941, Co-borrower 2's CIF blank; Pradeep, 9011441).
+  // The exposure print's related-party list, joined by name, gave a co-borrower the
+  // borrower's CIF and nothing to one it does not list. The case's own CIF never seats.
+  if(sec.k === 'profile' && col === 'C' && row >= 60 && row <= 63){
+    const f = _coRowCif(sec, row);
     if(f) return f;
   }
   if(sec.k === 'profile' && cell.addr === 'C59'){
@@ -20498,7 +20581,11 @@ function _knownFact(sec, cell){
   if(sec.k === 'profile' && col === 'G' && row >= 59 && row <= 63){
     const aIt = sec.it.find(i => i.a === 'A');
     const nm = aIt ? (_machineValue(sec, {it: aIt, addr: 'A' + row, row}) || {}).v : null;
-    const lic = nm ? _licenceEstablished(nm, ex) : null;
+    // A co-borrower with the borrower's very name: each row reads its own party's
+    // licence (UAT 16 Nov, Pradeep, 9011441: G60 printed the Sharjah licence's 2005).
+    const bn = (typeof caseName === 'function' && caseName()) || (flow && flow.declaredName) || '';
+    const party = nm && _cobSharesBorrowerName() && _nameKey(nm) === _nameKey(bn) ? (row === 59 ? 'borrower' : 'coborrower') : '';
+    const lic = nm ? _licenceEstablished(nm, ex, party) : null;
     if(lic) return lic;
   }
   // A guarantor's CIF where no exposure report lists him among its related
@@ -20695,6 +20782,12 @@ function _knownFact(sec, cell){
       // Only a declared joint limit seats a co-borrower row; otherwise row 60 is empty.
       const lim = (flow && flow.quiz && flow.quiz.limit) || ((flow && flow.intake && flow.intake.structure) === 'joint' ? 'joint' : '');
       return lim === 'joint' ? {v:'Co-borrower', from:'intake', field:'case.party_role'} : null;
+    }
+    // The second and later co-borrowers' rows carry the role too, once a party seats
+    // there (UAT 17 Nov, Nuwan, 2901941: "Borrower/Co-borrower - not captured", row 61).
+    case 'profile!L61': case 'profile!L62': case 'profile!L63': {
+      const psec = LA_SECTIONS.find(s => s.k === 'profile'), itA = psec.it.find(i => i.a === 'A');
+      return cellValue(psec, {it: itA, addr: 'A' + row, row}).v ? {v:'Co-borrower', from:'intake', field:'case.party_role'} : null;
     }
     case 'profile!J60': {
       // A row with no party has no rating: the second MRA sat here on its own, as if it
@@ -25368,6 +25461,17 @@ function applyExtractions(exts){
       if((p === 'related' || p === 'borrower') && c && coCifs.has(c) && c !== caseCifM){ src._party = 'coborrower'; continue; }
       if(p === 'related' && subj && subj !== sk && coKeys.includes(subj) && !relKeysM.has(subj)){ src._party = 'coborrower'; continue; }
       if(p === 'borrower' && c && gCifs.has(c) && c !== caseCifM) src._party = 'guarantor';
+    }
+    // A co-borrower carrying the borrower's very name (UAT 16 Nov, Pradeep, 9011441:
+    // Lumora Lighting Sharjah the borrower, its Dubai namesake CIF 9662268 the
+    // co-borrower). A licence or ID page prints no CIF, so its name cannot tell them
+    // apart and both licences sat under the borrower: the one filed as the co-borrower's
+    // ("Co Borrower - Lumoura Dubai - Trade License") is the co-borrower's, as the
+    // tax blocks read the file name (_ctEntities).
+    if(sk && coKeys.includes(sk)) for(const k in all){
+      const src = all[k];
+      if(!src || src._byLicence || !/^(trade_licence|id)#/.test(k) || String(src._party || '') !== 'borrower' || _cifDigits(src.cif)) continue;
+      if(src._subject && _nameKey(src._subject) === sk && /co[\s._-]?borrower/i.test(String(src._file || ''))) src._party = 'coborrower';
     }
   }
   // Tax papers belong to the company whose TRN they print. A return or an FTA
