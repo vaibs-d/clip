@@ -12476,6 +12476,208 @@ def place_screening_alerts(report: str, rows: list) -> str:
     return out[:at] + table + out[at:]
 
 
+# Fields whose disagreeing values across screening documents are not a conflict.
+# Every 'clear' answer means the same thing however it is worded ("Not listed",
+# "N", "Search Results (no rows returned)"); separate checks run by different
+# people on different days have one checker and one date each, not a dispute
+# (UAT 17 Nov, Nebula 9377818-c2: Blacklist, Screened by and Screening Date all
+# printed CONFLICT - REVIEW REQUIRED over three clean results).
+_SCREEN_STATUS_FIELDS = ("firco_status", "sanctions_status", "world_check_status",
+                         "dedupe_status", "blacklist_status", "emcr_status", "aloc_status",
+                         "probe_status", "google_web_check", "adverse_media_status",
+                         "legal_cases_status", "rb5_checks_status", "overall_screening_result")
+
+
+_SOFT_CLEAR_RE = re.compile(r"^(n\b(?![-\w])|no (matching|records?|match(es)?|hits?|results?|alerts?)\b|"
+                            r"black ?listed flag\s*[:=]?\s*n\b|(search results\W*)?\(?no rows returned)", re.I)
+
+
+def _is_clear(t: str) -> bool:
+    t = str(t).strip()
+    return bool(_CLEAR_RE.match(t) or _SOFT_CLEAR_RE.match(t))
+
+
+def _screen_day(t: str):
+    """A screening date as printed, with or without a time or a spelled-out month."""
+    t = str(t).strip()
+    d = _pla_day(t) or _pla_day(t.split()[0] if t else t)
+    if d:
+        return d
+    m = re.match(r"(\d{1,2})\s+([A-Za-z]{3})[A-Za-z]*,?\s+(\d{4})", t)
+    return _pla_day(f"{m.group(1)}-{m.group(2)}-{m.group(3)}") if m else None
+
+
+def settle_soft_conflicts(doc_type: str, m: dict) -> dict:
+    """merge_extractions' result with the screening pack's false conflicts settled.
+
+    A status field whose values are all clears keeps the first and is no conflict;
+    screened_by lists every checker; screening_date keeps the latest date. A clear
+    against a hit, or two different hits, stays a conflict."""
+    if doc_type != "screening" or not m.get("conflicts"):
+        return m
+    keep = []
+    for c in m["conflicts"]:
+        fld = c.get("field")
+        vals = [v.get("value") for v in (c.get("values") or [])]
+        txt = [str(v).strip() for v in vals if v is not None and str(v).strip()]
+        if fld in _SCREEN_STATUS_FIELDS and txt and all(_is_clear(t) for t in txt):
+            continue
+        if fld == "screened_by" and txt:
+            m["fields"][fld]["value"] = "; ".join(dict.fromkeys(txt))
+            continue
+        if fld == "screening_date" and txt:
+            days = [(_screen_day(t), t) for t in txt]
+            if all(d for d, _ in days):
+                m["fields"][fld]["value"] = max(days)[1]
+                continue
+        keep.append(c)
+    m["conflicts"] = keep
+    return m
+
+
+def expired_items(extractions: dict, today=None) -> list:
+    """Trade licences, credit limits and tenancy contracts whose LATEST expiry in
+    the pack is before today - rows {item, party, expiry, file, days}.
+
+    A renewed licence beside its old copy is not expired, so each licence (by
+    number, else holder) and the limit are judged on the latest date the pack
+    prints. The limit is the CMR's Limit Expiry Date, else the prior LA's."""
+    from datetime import datetime, timezone
+    today = today or datetime.now(timezone.utc).date()
+    lic, lim_cmr, lim_pla, ten = {}, [], [], {}
+
+    def note(store, key, item, party, raw, fname):
+        d = _pla_day(raw)
+        if not d:
+            return
+        cur = store.get(key)
+        if not cur or d > cur["d"]:
+            store[key] = {"d": d, "item": item, "party": party, "raw": str(raw), "file": fname}
+
+    for key, data in (extractions or {}).items():
+        if not isinstance(data, dict):
+            continue
+        dt = key.split("#")[0]
+        fname = str(data.get("_file") or "")
+        if dt in ("id", "trade_licence"):
+            ents = list(data.get("entities") or [])
+            if data.get("license_expiry_date"):
+                ents.append({"name": data.get("legal_entity_name"),
+                             "trade_license_number": data.get("trade_license_number"),
+                             "license_expiry_date": data.get("license_expiry_date")})
+            for e in ents:
+                if not isinstance(e, dict) or not e.get("license_expiry_date"):
+                    continue
+                name = str(e.get("name") or "").strip()
+                num = re.sub(r"\W", "", str(e.get("trade_license_number") or "")).lower()
+                k = num or re.sub(r"[^a-z0-9]", "", name.lower())
+                if not k:
+                    continue
+                note(lic, k, "Trade licence" + (f" {e.get('trade_license_number')}" if num else ""),
+                     name or "Not available", e["license_expiry_date"], fname)
+        elif dt == "cmr" and data.get("limit_expiry_date"):
+            lim_cmr.append((data["limit_expiry_date"], str(data.get("customer_name") or ""), fname))
+        elif dt == "la_prior" and data.get("current_expiry_date"):
+            lim_pla.append((data["current_expiry_date"], str(data.get("customer_name") or ""), fname))
+        elif dt == "tenancy_contract" and data.get("expiry_date"):
+            note(ten, "t" + str(data.get("expiry_date")), "Tenancy contract",
+                 str(data.get("tenant_name") or data.get("tenant") or "Not available"),
+                 data["expiry_date"], fname)
+    out = []
+    lim = {}
+    for raw, who, fname in (lim_cmr or lim_pla):
+        note(lim, "limit", "Credit limit (Limit Expiry Date)", who or "Borrower", raw, fname)
+    # A tenancy renewed in the pack is the later contract; only the latest counts.
+    if ten:
+        last = max(ten.values(), key=lambda r: r["d"])
+        ten = {"t": last}
+    for store in (lim, lic, ten):
+        for r in store.values():
+            if r["d"] < today:
+                out.append({"item": r["item"], "party": r["party"], "expiry": r["raw"],
+                            "file": r["file"], "days": (today - r["d"]).days})
+    return out
+
+
+def place_expired_items(report: str, rows: list, today=None) -> str:
+    """The report with an 'Expired Documents and Limits' table under the facility
+    structure (else under the first table). Unchanged when nothing expired."""
+    if not rows:
+        return report
+    from datetime import datetime, timezone
+    today = today or datetime.now(timezone.utc).date()
+    cell = lambda s: str(s).replace("|", "/").replace("\n", " ").strip()
+    lines = ["", "### Expired Documents and Limits", "",
+             f"Past expiry on {today.strftime('%d-%b-%Y')}. A renewed licence or a limit extension should be on file before approval.", "",
+             "| Item | Party | Expiry date | Expired | Source |", "| --- | --- | --- | --- | --- |"]
+    for r in rows:
+        src = f"[source: {cell(r['file'])}]" if r.get("file") else ""
+        lines.append(f"| {cell(r['item'])} | {cell(r['party'])} | **{cell(r['expiry'])}** | "
+                     f"{r['days']} days ago | {src} |")
+    table = "\n".join(lines) + "\n"
+    h = re.search(r"^#{2,3} [^\n]*Facility Structure[^\n]*$", report, re.M | re.I)
+    if h:
+        rest = report[h.end():]
+        m = re.search(r"(\n\|[^\n]*)+\n", rest)
+        at = h.end() + (m.end() if m else 0)
+        return report[:at] + table + report[at:]
+    # Else under the report's first table (its header / identification block).
+    m = re.search(r"(^\|[^\n]*\n)+", report, re.M)
+    if m:
+        return report[:m.end()] + table + report[m.end():]
+    return report.rstrip("\n") + "\n" + table
+
+
+# Report rows the model left 'Not available' although last year's LA prints the
+# value (UAT 17 Nov review: Approved Clean Exposure (Existing), Previous Year LA
+# Ref #, Current Pricing and Islamic / Conventional blank on cases whose prior LA
+# carries each). Existing / previous-year rows only - a proposed figure is this
+# year's decision and stays the analyst's.
+_PRIOR_LA_ROWS = (
+    (r"(approved|existing|current) clean( exposure| limits?)?( \(existing\))?( \(aed\))?", "approved_clean_exposure_aed", "aed"),
+    (r"(approved|existing|current) security( exposure| limits?)?( \(existing\))?( \(aed\))?", "approved_security_aed", "aed"),
+    (r"(previous|prior|py) (year )?la ref(erence)?( no\.?| #| number)?", "la_reference_no", "t"),
+    (r"(current|existing) pricing", "pricing_current", "t"),
+    (r"islamic ?/ ?conventional", "islamic_or_conventional", "t"),
+    (r"banking relation(ship)? since", "banking_relation_since", "t"),
+    (r"borrowing relation(ship)? since", "borrowing_relation_since", "t"),
+    (r"(effective )?lob since", "effective_lob_since", "t"),
+    (r"(limit expiry date \(existing\)|(current|existing) limit expiry( date)?)", "current_expiry_date", "t"),
+)
+
+
+def fill_prior_la(report: str, prior: dict, files: dict, conflicted: set = frozenset()) -> str:
+    """'| <row> | Not available |' filled from the prior LA's own value, cited."""
+    if not prior:
+        return report
+
+    def val(fld, kind):
+        v = prior.get(fld)
+        if v in (None, "", [], {}) or f"la_prior.{fld}" in conflicted:
+            return None
+        if kind == "aed":
+            try:
+                return f"{float(v):,.0f}"
+            except (TypeError, ValueError):
+                return None
+        s = str(v).strip()
+        return None if s.lower() in ("na", "n/a", "nil", "not available") else s
+
+    def sub(m):
+        label = m.group(2).strip()
+        for rx, fld, kind in _PRIOR_LA_ROWS:
+            if re.fullmatch(rx, label, re.I):
+                v = val(fld, kind)
+                if v is None:
+                    return m.group(0)
+                f = files.get(fld)
+                src = f"Prior Year Approved LA ({f}).{fld}" if f else f"Prior Year Approved LA.{fld}"
+                return f"{m.group(1)} {v} [source: {src}] |"
+        return m.group(0)
+
+    return re.sub(r"^(\|\s*\**([^|*\n]+?)\**\s*\|)\s*Not available\s*\|(?=\s*$)", sub, report, flags=re.M)
+
+
 def filter_to_schema(extractions: dict, schema: dict) -> dict:
     """Step 6, deterministic: keep only fields the reference report needs.
     Matching is fuzzy-by-name (schema field names vs extraction keys); if the
@@ -13064,7 +13266,8 @@ async def compose_report(ctx, job):
             # two parties never meet in one merge, so they cannot become a conflict.
             entries = []
             for (role, subj), gparts in groups:
-                gm = merge_extractions([{"data": pt["data"], "source": pt["source"]} for pt in gparts])
+                gm = settle_soft_conflicts(doc_type, merge_extractions(
+                    [{"data": pt["data"], "source": pt["source"]} for pt in gparts]))
                 entries.append({"party": role or "Not available", "subject": subj or "Not available",
                                 "pages": ", ".join(dict.fromkeys(str(pt["source"]) for pt in gparts))[:200],
                                 **{k: v["value"] for k, v in gm["fields"].items()}})
@@ -13081,8 +13284,8 @@ async def compose_report(ctx, job):
                     if f"{doc_type}.{k}" not in provenance and pt["source"] not in (None, "?"):
                         provenance[f"{doc_type}.{k}"] = pt["source"]
             continue
-        m = merge_extractions([{"data": pt["data"], "source": pt["source"]}
-                               for pt in parts])
+        m = settle_soft_conflicts(doc_type, merge_extractions(
+            [{"data": pt["data"], "source": pt["source"]} for pt in parts]))
         merged[doc_type] = {k: v["value"] for k, v in m["fields"].items()}
         for k, v in m["fields"].items():
             src = v.get("source")
@@ -13519,6 +13722,15 @@ async def compose_report(ctx, job):
     # Every sanctions / blacklist alert, per party, under the screening table - in
     # code, so an alert in a co-borrower's or partner's CBRB cannot be left out.
     report = place_screening_alerts(report, screening_alerts(raw_extractions))
+    # Expired licences, limits and tenancy in code, so a lapsed item is never
+    # passed over; and existing / previous-year rows the model left blank filled
+    # from the prior LA that prints them (UAT 17 Nov review).
+    report = place_expired_items(report, expired_items(raw_extractions))
+    _pla_files = {}
+    for _pt in by_doc.get("la_prior") or []:
+        for _k in (_pt.get("data") or {}):
+            _pla_files.setdefault(_k, _pt.get("file"))
+    report = fill_prior_la(report, merged.get("la_prior") or {}, _pla_files, conflicted_fields)
     _by_party = aecb_by_party(raw_extractions)
     if _by_party:
         # Per-party rows replace the single-document counts, which read one
