@@ -9,8 +9,8 @@ NS = {"types": types, "json": json, "re": re}
 for n in _tree.body:
     if isinstance(n, (ast.AsyncFunctionDef, ast.FunctionDef)) and n.name in (
             "_respond_whole", "_warn", "aecb_by_party", "render_aecb_by_party", "_aecb_badness", "_aecb_num",
-            "_part_subject", "_party_groups") or \
-            isinstance(n, ast.Assign) and any(getattr(t, "id", "") in ("_AECB_WORST_ORDER", "_PARTY_SCOPED", "_ROLE_ORDER")
+            "_part_subject", "_party_groups", "screening_alerts", "place_screening_alerts") or \
+            isinstance(n, ast.Assign) and any(getattr(t, "id", "") in ("_AECB_WORST_ORDER", "_PARTY_SCOPED", "_ROLE_ORDER", "_CLEAR_RE")
                                               for t in n.targets):
         exec(compile(ast.Module([n], []), "agent", "exec"), NS)
 
@@ -82,6 +82,30 @@ def test_each_partys_report_merges_on_its_own():
     assert NS["_party_groups"]("vat_returns", parts) == []          # not a party-scoped type
     assert NS["_party_groups"]("aecb", parts[1:3]) == []             # one party: merge as before
     assert NS["_part_subject"]({"parties": [{"name": "X"}], "customer_name": "Y"}) == "X"
+
+
+def test_every_partys_alert_lands_under_the_screening_table():
+    # Nebula, 17 Nov: "FIRCO / Sanctions: Not available" over three pending alerts on the company.
+    ex = {"cbrb#part4": {"_party": "borrower", "subject_name": "NEBULA MIDDLE EAST TR LLC",
+                         "ofac_status_description": "Pending", "ofac_match_details": "INTERNAL_LIST: X (NG01320206)"},
+          "cbrb#part2": {"_party": "guarantor", "subject_name": "THOMAS DELUOH",
+                         "ofac_status_description": "Pending", "ofac_match_details": "WCO list (W0054XZ50)"},
+          "cbrb#part9": {"_party": "related", "subject_name": "EXTRUPLAST", "ofac_status_description": "No Hit"},
+          "screening#part1": {"_party": "borrower", "parties": [{"name": "A", "blacklist": "N"},
+                                                               {"name": "B", "blacklist": "No Data Found"},
+                                                               {"name": "C", "blacklist": "BLACKLISTED",
+                                                                "negation_reason": "Negated - different DOB"}]}}
+    rows = NS["screening_alerts"](ex)
+    assert [(r["party"], r["open"]) for r in rows] == [
+        ("NEBULA MIDDLE EAST TR LLC", True), ("THOMAS DELUOH", True), ("C", False)]
+    rep = ("## Dedupe / Screening Checks\n\n| Check | Result |\n|---|---|\n| FIRCO / Sanctions | Not available |\n"
+           "| Overall Result | Not available |\n\n**Dedupe Status:** No record found\n\n## Next\n")
+    out = NS["place_screening_alerts"](rep, rows)
+    assert "| FIRCO / Sanctions | 2 open alert(s) on NEBULA MIDDLE EAST TR LLC, THOMAS DELUOH" in out
+    assert "| Overall Result | Open alerts on NEBULA MIDDLE EAST TR LLC, THOMAS DELUOH" in out
+    i = out.index("### Sanctions / Blacklist Alerts by Party")
+    assert out.index("| Overall Result") < i < out.index("**Dedupe Status:**") and "NG01320206" in out
+    assert NS["place_screening_alerts"](rep, []) == rep
 
 
 if __name__ == "__main__":

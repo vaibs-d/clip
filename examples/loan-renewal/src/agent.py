@@ -12353,6 +12353,105 @@ def _party_groups(doc_type: str, parts: list) -> list:
     return [((k[0], names[k]), groups[k]) for k in order]
 
 
+_CLEAR_RE = re.compile(r"^(n|no|nil|none|not listed|no hit|no hits|no match|no matches|clear|cleared|"
+                       r"negated|not blacklisted|no record.*|no data found|not found|search results \(no rows returned\).*)$", re.I)
+
+
+def screening_alerts(extractions: dict) -> list:
+    """Every sanctions / OFAC / Firco / blacklist result that is not a clear, per party.
+
+    The screening table read one merged 'screening' record, while the OFAC/Firco
+    results sit in each party's CBRB report (ofac_status_description and
+    ofac_match_details), so it printed 'FIRCO / Sanctions: Not available' over a pack
+    holding three pending internal-list alerts on the company and a WCO match on a
+    partner (UAT 17 Nov, Nebula 9377818-c2; Pole Star's OFAC SDN match the same).
+    Rows are the documents' own words; nothing is judged here except clear or not."""
+    rows, seen = [], set()
+
+    def add(party, role, check, status, details):
+        party = str(party or "Not available").strip()
+        status = str(status or "").strip()
+        details = str(details or "").strip()
+        if not status and not details:
+            return
+        if _CLEAR_RE.match(status) and not details:
+            return
+        key = (re.sub(r"[^a-z0-9]", "", party.lower()), check, details.lower()[:200] or status.lower())
+        if key in seen:
+            return
+        seen.add(key)
+        s = (status + " " + details).lower()
+        is_open = not re.search(r"negat|cleared|not a match|false positive", s)
+        rows.append({"party": party, "role": role or "Not available", "check": check,
+                     "status": status or "Not stated", "details": details or "Not stated",
+                     "open": is_open})
+
+    for key, raw in sorted((extractions or {}).items()):
+        dt = str(key).split("#")[0]
+        try:
+            d = raw if isinstance(raw, dict) else json.loads(raw or "{}")
+        except Exception:
+            continue
+        role = str(d.get("_party") or "")
+        if dt == "cbrb":
+            st, det = d.get("ofac_status_description"), d.get("ofac_match_details")
+            if st or det:
+                if not (st and _CLEAR_RE.match(str(st).strip()) and not det):
+                    add(d.get("subject_name") or _part_subject(d), role, "OFAC / Firco (CBRB)", st, det)
+        elif dt == "screening":
+            for fld, label in (("firco_status", "Firco"), ("sanctions_status", "Sanctions"),
+                               ("world_check_status", "World-Check")):
+                v = d.get(fld)
+                if isinstance(v, str) and v.strip() and not _CLEAR_RE.match(v.strip()):
+                    add(_part_subject(d), role, label, v, "")
+            for pt in d.get("parties") if isinstance(d.get("parties"), list) else []:
+                if not isinstance(pt, dict):
+                    continue
+                bl = pt.get("blacklist")
+                if isinstance(bl, str) and bl.strip() and not _CLEAR_RE.match(bl.strip()):
+                    why = "; ".join(str(x) for x in (pt.get("blacklist_reason"), pt.get("negation_reason")) if x)
+                    add(pt.get("name"), role, "Blacklist", bl, why)
+    rows.sort(key=lambda r: (not r["open"], _ROLE_ORDER.get(r["role"], 5), r["party"]))
+    return rows
+
+
+def place_screening_alerts(report: str, rows: list) -> str:
+    """The report with the alerts table under its Dedupe / Screening table, and that
+    table's FIRCO / Sanctions and Overall Result cells filled where the model left
+    them 'Not available'. Unchanged when there is no alert."""
+    if not rows:
+        return report
+    cell = lambda s: str(s).replace("|", "/").replace("\n", " ").strip()
+    roles = {"borrower": "Borrower", "coborrower": "Co-borrower", "guarantor": "Guarantor",
+             "corp_guarantor": "Corporate guarantor", "related": "Related party"}
+    lines = ["", "### Sanctions / Blacklist Alerts by Party", "",
+             "| Party | Role | Check | Status | Alert details |", "| --- | --- | --- | --- | --- |"]
+    for r in rows:
+        st = ("**" + cell(r["status"]) + "**") if r["open"] else cell(r["status"])
+        lines.append(f"| {cell(r['party'])} | {roles.get(r['role'], cell(r['role']))} | {cell(r['check'])} | "
+                     f"{st} | {cell(r['details'])[:400]} |")
+    table = "\n".join(lines) + "\n"
+    opened = [r for r in rows if r["open"]]
+    names = list(dict.fromkeys(cell(r["party"]) for r in opened))
+    summary = (f"{len(opened)} open alert(s) on {', '.join(names)} - see the alerts table below"
+               if opened else "No open alert - see the alerts table below")
+    out = report
+    for label in ("FIRCO / Sanctions", "Overall Result"):
+        out = re.sub(r"(\|\s*" + re.escape(label) + r"\s*\|)\s*Not available\s*\|",
+                     lambda m: m.group(1) + " " + (summary if label == "FIRCO / Sanctions" else
+                                                    ("Open alerts on " + ", ".join(names) +
+                                                     " - to be cleared before approval") if opened
+                                                    else summary) + " |", out, count=1)
+    h = re.search(r"^#{2,3} [^\n]*Dedupe / Screening Checks[^\n]*$", out, re.M)
+    if not h:
+        return out.rstrip("\n") + "\n" + table
+    # After the section's first table: the first blank line that follows a table row.
+    rest = out[h.end():]
+    m = re.search(r"(\n\|[^\n]*)+\n", rest)
+    at = h.end() + (m.end() if m else 0)
+    return out[:at] + table + out[at:]
+
+
 def filter_to_schema(extractions: dict, schema: dict) -> dict:
     """Step 6, deterministic: keep only fields the reference report needs.
     Matching is fuzzy-by-name (schema field names vs extraction keys); if the
@@ -12650,6 +12749,9 @@ async def compose_report(ctx, job):
     # nobody read is the one gap a reader of the report cannot infer from the report,
     # so it is carried to the composer rather than left in a log.
     unread: dict = {}
+    # The loop below strips pipeline keys (_party, _file ...) in place; the per-party
+    # tables built after it read this untouched copy.
+    raw_extractions = json.loads(json.dumps(case.get("extractions") or {}, default=str))
     for key, data in case["extractions"].items():
         doc_type = key.split("#part")[0]
         # The part index is the upload-order signal: parts are numbered in the
@@ -13390,7 +13492,10 @@ async def compose_report(ctx, job):
     # while these gate-neutral computed metrics are surfaced for the reviewer).
     _aecb_rows = compute_aecb_analytics(merged.get("aecb") or {},
                                         merged.get("cbrb") or {})
-    _by_party = aecb_by_party(case.get("extractions") or {})
+    # Every sanctions / blacklist alert, per party, under the screening table - in
+    # code, so an alert in a co-borrower's or partner's CBRB cannot be left out.
+    report = place_screening_alerts(report, screening_alerts(raw_extractions))
+    _by_party = aecb_by_party(raw_extractions)
     if _by_party:
         # Per-party rows replace the single-document counts, which read one
         # merged report and contradicted the report above them.
