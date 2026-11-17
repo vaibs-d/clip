@@ -8,8 +8,10 @@ import json, re
 NS = {"types": types, "json": json, "re": re}
 for n in _tree.body:
     if isinstance(n, (ast.AsyncFunctionDef, ast.FunctionDef)) and n.name in (
-            "_respond_whole", "_warn", "aecb_by_party", "render_aecb_by_party", "_aecb_badness", "_aecb_num") or \
-            isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "_AECB_WORST_ORDER" for t in n.targets):
+            "_respond_whole", "_warn", "aecb_by_party", "render_aecb_by_party", "_aecb_badness", "_aecb_num",
+            "_part_subject", "_party_groups") or \
+            isinstance(n, ast.Assign) and any(getattr(t, "id", "") in ("_AECB_WORST_ORDER", "_PARTY_SCOPED", "_ROLE_ORDER")
+                                              for t in n.targets):
         exec(compile(ast.Module([n], []), "agent", "exec"), NS)
 
 
@@ -65,6 +67,21 @@ def test_aecb_summary_is_one_row_per_party_with_its_own_worst_status():
     assert rows[0]["active"] == "48" and rows[0]["score"] == "728" and rows[1]["adverse"] == "1"
     md = NS["render_aecb_by_party"](rows)
     assert "**Suspended**" in md and "| Co-borrower |" in md and "AED" not in md
+
+
+def test_each_partys_report_merges_on_its_own():
+    # Nebula, 17 Nov: four parties' scores printed as one CONFLICT; the company's alerts dropped.
+    pt = lambda role, name, **f: {"party": role, "subject": name, "source": "p1", "data": f}
+    parts = [pt("guarantor", "THOMAS DELUOH", credit_score=748),
+             pt("borrower", "NEBULA MIDDLE EAST TR", credit_score=626, alerts=["NG01320206"]),
+             pt("borrower", "Nebula Middle East TR LLC", active_facilities=9),
+             pt("borrower", "", worst="Active Payments")]
+    g = NS["_party_groups"]("cbrb", parts)
+    assert [k for k, _ in g] == [("borrower", "NEBULA MIDDLE EAST TR"), ("guarantor", "THOMAS DELUOH")]
+    assert len(g[0][1]) == 3            # 'LLC' variant and the unnamed part join the borrower
+    assert NS["_party_groups"]("vat_returns", parts) == []          # not a party-scoped type
+    assert NS["_party_groups"]("aecb", parts[1:3]) == []             # one party: merge as before
+    assert NS["_part_subject"]({"parties": [{"name": "X"}], "customer_name": "Y"}) == "X"
 
 
 if __name__ == "__main__":

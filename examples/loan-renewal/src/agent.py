@@ -12299,6 +12299,60 @@ def explain_divergence(seen: list, scales: dict) -> str:
                "suspect until a reviewer opens the pages)"))
 
 
+#: Reports that are each about ONE party. Several parties' copies of these in one
+#: pack are different reports, not versions of one.
+_PARTY_SCOPED = ("aecb", "cbrb", "screening", "rb5", "aloc", "networth", "corporate_tax")
+_ROLE_ORDER = {"borrower": 0, "coborrower": 1, "corp_guarantor": 2, "guarantor": 3, "related": 4}
+
+
+def _part_subject(d: dict) -> str:
+    """The party one extracted part is about, as it names it ('' when it does not)."""
+    if not isinstance(d, dict):
+        return ""
+    for pt in d.get("parties") if isinstance(d.get("parties"), list) else []:
+        if isinstance(pt, dict) and pt.get("name"):
+            return str(pt["name"]).strip()
+    for k in ("subject_name", "customer_name", "company_name", "name", "_subject"):
+        v = d.get(k)
+        if isinstance(v, str) and v.strip():
+            return v.strip()
+    return ""
+
+
+def _party_groups(doc_type: str, parts: list) -> list:
+    """[((role, subject), parts)] for a party-scoped type that holds more than one
+    party's report, borrower first; [] (merge as one) otherwise.
+
+    Every part's `_party` was dropped as pipeline metadata before the merge, so the
+    borrower's, the co-borrower's and each guarantor's AECB/CBRB/screening became one
+    document: their scores, statuses and alerts were printed as CONFLICT - REVIEW
+    REQUIRED, and only one party's value of each field reached the report (UAT 16-17
+    Nov: Nebula's own three internal-list alerts dropped, four parties' scores shown
+    as one conflict; the same in six of nine reports)."""
+    if doc_type not in _PARTY_SCOPED or len(parts) < 2:
+        return []
+    def norm(s):
+        s = re.sub(r"[^a-z0-9 ]", " ", str(s or "").lower())
+        s = re.sub(r"\bl\s*l\s*c\b", "llc", s)
+        return " ".join(t for t in s.split() if t not in ("llc", "the", "co", "fzc", "fze", "fzco", "est"))
+    groups: dict = {}
+    names: dict = {}
+    for pt in parts:
+        role = str(pt.get("party") or "")
+        key = (role, norm(pt.get("subject")))
+        names.setdefault(key, str(pt.get("subject") or ""))
+        groups.setdefault(key, []).append(pt)
+    # A part that names nobody joins the one group of its role, when there is one.
+    for key in [k for k in groups if not k[1]]:
+        same = [k for k in groups if k[0] == key[0] and k[1]]
+        if len(same) == 1:
+            groups[same[0]].extend(groups.pop(key))
+    if len(groups) < 2:
+        return []
+    order = sorted(groups, key=lambda k: (_ROLE_ORDER.get(k[0], 5), k[1]))
+    return [((k[0], names[k]), groups[k]) for k in order]
+
+
 def filter_to_schema(extractions: dict, schema: dict) -> dict:
     """Step 6, deterministic: keep only fields the reference report needs.
     Matching is fuzzy-by-name (schema field names vs extraction keys); if the
@@ -12607,7 +12661,9 @@ async def compose_report(ctx, job):
             part_no = 0
         pages = "?"
         fname = None
+        party, subject = "", ""
         if isinstance(data, dict):
+            party, subject = str(data.get("_party") or ""), _part_subject(data)
             pages = data.pop("_pages", "?")
             fname = data.pop("_file", None)
             if fname and fname not in doc_files.setdefault(doc_type, []):
@@ -12635,7 +12691,8 @@ async def compose_report(ctx, job):
             for k in [k for k in data if isinstance(k, str) and k.startswith("_")]:
                 data.pop(k, None)
         by_doc.setdefault(doc_type, []).append({"data": data, "source": pages,
-                                                "file": fname, "part": part_no})
+                                                "file": fname, "part": part_no,
+                                                "party": party, "subject": subject})
     merged, all_conflicts = {}, []
 
     # Duplicate copies of the SAME report: when a docType arrived as more than one
@@ -12874,6 +12931,30 @@ async def compose_report(ctx, job):
     conflicted_fields: set = set()  # "<docType>.<field>" that must NOT assert a
                                     # single primary value in the report
     for doc_type, parts in by_doc.items():
+        groups = _party_groups(doc_type, parts)
+        if len(groups) > 1:
+            # Each party's report merges on its own: the borrower's at the top level
+            # (what the rest of compose reads), every party's in `by_party`. Values of
+            # two parties never meet in one merge, so they cannot become a conflict.
+            entries = []
+            for (role, subj), gparts in groups:
+                gm = merge_extractions([{"data": pt["data"], "source": pt["source"]} for pt in gparts])
+                entries.append({"party": role or "Not available", "subject": subj or "Not available",
+                                "pages": ", ".join(dict.fromkeys(str(pt["source"]) for pt in gparts))[:200],
+                                **{k: v["value"] for k, v in gm["fields"].items()}})
+                for c in gm["conflicts"]:
+                    all_conflicts.append({"docType": doc_type, "party": f"{subj} ({role})", **c})
+                    fld = c.get("field") or c.get("key")
+                    if fld and role == groups[0][0][0]:
+                        conflicted_fields.add(f"{doc_type}.{fld}")
+            top = entries[0]
+            merged[doc_type] = {k: v for k, v in top.items() if k not in ("party", "subject", "pages")}
+            merged[doc_type]["by_party"] = entries
+            for pt in groups[0][1]:
+                for k in (pt["data"] or {}):
+                    if f"{doc_type}.{k}" not in provenance and pt["source"] not in (None, "?"):
+                        provenance[f"{doc_type}.{k}"] = pt["source"]
+            continue
         m = merge_extractions([{"data": pt["data"], "source": pt["source"]}
                                for pt in parts])
         merged[doc_type] = {k: v["value"] for k, v in m["fields"].items()}
@@ -13263,7 +13344,15 @@ async def compose_report(ctx, job):
                "identified from available data.' Where the data provides a full date, render "
                "it as DD-MMM-YYYY without changing the day, month or year; where the format "
                "is ambiguous, keep it verbatim. On any conflict in the evidence, follow the "
-               "most restrictive reading and surface both values.",
+               "most restrictive reading and surface both values. PARTIES: where a "
+               "document in `data` carries `by_party`, each entry is ONE party's own "
+               "report (its role, its subject name, its own fields). Report every entry, "
+               "naming the party: each screening, sanctions, OFAC/WCO, Firco, internal-list "
+               "or blacklist alert with its status and alert id, and each bureau score and "
+               "worst status. A 'Pending' alert is open and must be called out against "
+               "that party; one marked NEGATED or cleared is not open. NEVER present "
+               "values from two different entries as a conflict - different parties "
+               "differ, that is not a discrepancy.",
         input={"customer": loaded.get("archive"), "renewal": loaded.get("renewal"),
                "reportSchema": report_schema, "data": filtered,
                "provenance": provenance or "none",
