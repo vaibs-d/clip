@@ -493,25 +493,29 @@ console.log('uat_repeatable total os ok');
 }
 console.log('uat_repeatable direct debit ok');
 
-// The blank routing line takes its percentage from last year's approval email, only when
-// nothing else survives and the email states one percentage.
+// Existing Covenants come from this year's structure sheet only (bank, 17 Nov): its Internal
+// and External special covenants, each marked. Last year's LA is not read; no sheet, no rows.
 {
-  const blank = {'la_prior#part0': {_file: 'LA.xlsx', _pages: 'sheet Structure and security', covenants: [
-    {covenant: 'To route minimum ______ of annual credit turnover of the company.', internal_or_external: 'External', section: 'Special Covenants [External] - PROPOSED LIMIT'}]}};
-  const mail = (date, ...conditions) => ({_file: 'approval.msg', messages: [{date}], conditions});
-  const st = {'structure#part0': {customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower'}, 'corporate_tax#part0': {_file: 'ct.pdf', tax_period: 'FYE 2026'}};
-  const a255 = extra => { load({borrowerName: 'NOVA LLC'}, {...st, ...blank, ...extra}); return cell('existing_covenants!A255'); };
-  run(`_cycleYearReal = _cycleYear; _cycleYear = () => 2026`);
-  assert.strictEqual(a255({'correspondence#part0': mail('18 August 2025', 'Proposed routing @ 30%')}),
-    'To route minimum 30% of annual credit turnover of the company.');
-  assert.ok(!a255({}), 'no email leaves it blank');
-  assert.ok(!a255({'correspondence#part0': mail('18 August 2026', 'Proposed routing @ 30%')}), 'this cycle\'s email is not last year\'s');
-  assert.ok(!a255({'correspondence#part0': mail('18 August 2025', 'Existing routing @ 50%', 'Proposed routing @ 70%')}), 'two percentages: not ours to choose');
-  load({borrowerName: 'NOVA LLC'}, {...st, 'la_prior#part0': {_file: 'LA.xlsx', _pages: 'sheet Structure and security', covenants: [
-    {covenant: 'To route minimum ______ of turnover.', section: 'X - PROPOSED LIMIT'}, {covenant: 'To route minimum 60% of turnover.', section: 'X - PROPOSED LIMIT'}]},
-    'correspondence#part0': mail('18 August 2025', 'Proposed routing @ 30%')});
-  assert.strictEqual(cell('existing_covenants!A255'), 'To route minimum 60% of turnover.');
-  run(`_cycleYear = _cycleYearReal`);
+  const py = {'la_prior#part0': {_file: 'LA.xlsx', _pages: 'sheet Structure and security', covenants: [
+    {covenant: 'To route minimum 50% of annual credit turnover.', internal_or_external: 'External', section: 'Special Covenants [External] - PROPOSED LIMIT'}]}};
+  const sheet = (file, covenants) => ({_file: file, _fileId: file, _party: 'borrower', _pages: 'sheet Structure', covenants});
+  const rows = () => [255, 256, 257, 258].map(r => [cell('existing_covenants!A' + r), cell('existing_covenants!H' + r)]).filter(x => x[0]);
+  // The prior LA alone: blank.
+  load({borrowerName: 'NOVA LLC'}, py);
+  assert.deepStrictEqual(rows(), []);
+  // A term-sheet reading keyed by block; the prior LA beside it is ignored; dispensations are not covenants.
+  load({borrowerName: 'NOVA LLC'}, {...py,
+    'term_sheet#part1': sheet('Structure_Sheet(2026_11_12_13_38_24)(S.xlsx)', {special_covenants_internal: ['No drawdowns for related parties.'],
+      special_covenants_external: ['To route minimum 70% of the annual credit turnover through RAK Bank.'], dispensations_sought: ['Keyman policy.']})});
+  assert.deepStrictEqual(rows(), [['No drawdowns for related parties.', 'Internal'],
+    ['To route minimum 70% of the annual credit turnover through RAK Bank.', 'External']]);
+  // A typed list wins as read; only the latest sheet counts; a bare list (no block) is not used.
+  load({borrowerName: 'NOVA LLC'}, {
+    'structure#part0': sheet('Structure_Sheet(2026_09_04_11_39_18)(old.xlsx)', [{covenant: 'Old routing 40%.', internal_or_external: 'External'}]),
+    'structure#part3': sheet('Structure_Sheet(2026_09_29_14_31_13)(new.xlsx)', [{covenant: 'New routing 45%.', internal_or_external: 'External'},
+      {covenant: 'Cap each transaction at AED 500,000.', internal_or_external: 'Internal'}]),
+    'term_sheet#part0': sheet('Structure_Sheet(2026_09_29_14_31_13)(new.xlsx)', ['Total outstanding should not exceed AED 6,500,000.'])});
+  assert.deepStrictEqual(rows(), [['Cap each transaction at AED 500,000.', 'Internal'], ['New routing 45%.', 'External']]);
 }
 console.log('uat_repeatable routing covenant ok');
 

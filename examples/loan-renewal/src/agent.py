@@ -660,6 +660,11 @@ EXTRACTION_SCHEMAS = {
             "guarantors": {"type": "array", "items": {"type": "object", "properties": {
                 "name": {}, "guarantor_type": {}, "guarantee_amount_aed": {}}}},
             "general_conditions": {"type": "array", "items": {}},
+            # The Special Covenants / Conditions blocks, each line marked Internal or
+            # External - the LA's Existing Covenants section reads them from here
+            # only (bank, 17 Nov), and a bare list cannot say which block a line was in.
+            "covenants": {"type": "array", "items": {"type": "object", "properties": {
+                "covenant": {}, "internal_or_external": {}}}},
             # CROPS processing fees, per product type. The LA's block has a fixed
             # ladder of product types (TWC, CREL, FIGP) and the row a limit lands on
             # is what labels it, so the product type has to come off the document
@@ -1767,7 +1772,13 @@ EXTRACTION_PROMPTS = {
                  "for CROPS (product_type as printed - TWC, CREL or FIGP - with its limit_aed "
                  "and processing_fee_aed). Leave `product_type` out entirely rather than "
                  "guessing which product a facility belongs to. Also return "
-                 "`general_conditions` as an array of the general condition lines." + _AED_UNITS,
+                 "`general_conditions` as an array of the general condition lines. COVENANTS: "
+                 "return `covenants` as an array with one object per line printed under "
+                 "'Special Covenants / Conditions [Internal]' and '[External]' (the "
+                 "PROPOSED LIMIT blocks), each with `covenant` = the line verbatim, figures "
+                 "filled in as printed, and `internal_or_external` = Internal or External by "
+                 "the block it sits in. General conditions and dispensations sought are not "
+                 "covenants." + _AED_UNITS,
     "bank_exposure": "Extract from this RAKBANK customer exposure print-out - OUR OWN "
                      "systems' record of what this customer holds with RAKBANK. Return the "
                      "header facts as printed: `customer_name`, `cif`, `report_date`, "
