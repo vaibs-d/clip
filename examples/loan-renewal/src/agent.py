@@ -1079,7 +1079,7 @@ EXTRACTION_SCHEMAS = {
             "inward_return_detail": {"type": "array", "items": {"type": "object",
                 "properties": {
                     "instrument_type": {}, "return_date": {}, "cheque_number": {},
-                    "amount_aed": {}, "clearance_date": {},
+                    "amount_aed": {}, "reason": {}, "clearance_date": {},
                     "eod_available_balance_aed": {}}}},
             # Standing EMI debits visible in the statement. The LA reads these to
             # confirm which other-bank term loans are actually being serviced and
@@ -2200,11 +2200,16 @@ EXTRACTION_PROMPTS = {
                  "single-holder account needs neither field. "
                  "Return `inward_return_detail` as an array with one object per INWARD "
                  "cheque or direct-debit return ONLY - a cheque or DD drawn on this account "
-                 "by the CUSTOMER that this bank returned unpaid (a DEBIT-side item, reason "
-                 "such as insufficient funds). A cheque the customer DEPOSITED that came back "
-                 "from the drawer's bank is an OUTWARD return - on a raw statement it shows "
-                 "as a credit reversal / 'RETURNED CHEQUE' against an earlier deposit - and "
-                 "belongs in the outward counts, never here. Outward transfers, payment reversals (OTD), "
+                 "by the CUSTOMER that this bank returned unpaid (reason such as insufficient "
+                 "funds). A cheque the customer DEPOSITED that came back from the drawer's "
+                 "bank is an OUTWARD return. DIRECTION TEST on a raw statement (RAKBANK's "
+                 "StatementReaderReport included): a 'RETURNED CHEQUE' line on the DEBIT side "
+                 "(Part Tran Type D) reverses an earlier deposit and usually names the "
+                 "drawer's bank ('000072 UBL DXB') - that is OUTWARD; one on the CREDIT side "
+                 "(the customer's own cheque debited, then credited back) is INWARD. Apply the "
+                 "same test to the inward and outward counts in `conduct_by_bank` (UAT 17 Nov, "
+                 "Salwa: deposited cheques read as inward returns). Outward returns "
+                 "belong in the outward counts, never here. Outward transfers, payment reversals (OTD), "
                  "outward-cheque returns, refunds and charge reversals are NOT inward "
                  "returns and never go here; if the period has none, return an empty array. "
                  "Per instrument: type, date of return, cheque number, amount, the stated REASON "

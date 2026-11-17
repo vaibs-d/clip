@@ -17144,7 +17144,8 @@ function _tabRowsRaw(tab, ex){
   // run first: it cross-fills fields between rows it deems duplicates, which
   // welded a statement's raw credit total onto the SAS row's average balance -
   // a conduct row neither document printed.
-  if(tab.layout === 'conduct_grouped') return _conductGrouped(arr, ex, tab.months);
+  if(tab.layout === 'conduct_grouped')
+    return arr.some(_isSasRow) ? _conductGrouped(arr, ex, tab.months) : _perfiosNonTech(_conductGrouped(arr, ex, tab.months));
   // The Ownership table lists the BORROWER's owners only - and a co-borrower's
   // owners only when the case actually declares a co-borrower. A pack usually
   // carries the related entities' and guarantors' licences too, and their
@@ -17205,6 +17206,23 @@ function _tabRowsRaw(tab, ex){
             if(!day[amt({amount_aed: r.amount})]) day[amt({amount_aed: r.amount})] = r.date;
       arr = arr.map(x => (x && typeof x === 'object' && day[amt(x)] && /^[a-z]{3,9}\.?\s+\d{4}$/i.test(String(x.return_date || '').trim()))
         ? Object.assign({}, x, {return_date: day[amt(x)]}) : x);
+    }
+    // No SAS: Perfios' own reasons decide (UAT 17 Nov, Salwa 3027076 / 2896127). A row from a
+    // read of banks Perfios analysed stays only when its Bounced Inward Analysis lists that
+    // amount Non-Technical. A raw statement's 'RETURNED CHEQUE' debit is the customer's
+    // DEPOSIT bouncing (outward) and filled rows 134-141 with it; a Technical return is not
+    // conduct and filled 132-133.
+    if(!(_dig(_exDoc(ex, 'bank_statement'), 'conduct_by_bank') || []).some(_isSasRow)){
+      const nonTech = t => /non[\s-]*technical/i.test(String(t || ''));
+      arr = arr.filter(x => {
+        if(!x || typeof x !== 'object') return true;
+        if(/technical/i.test(String(x.reason || '')) && !nonTech(x.reason)) return false;
+        const p = ((state && state.rawExtractions) || {})[x._chunk] || {};
+        const accts = (Array.isArray(p.conduct_by_bank) ? p.conduct_by_bank : []).filter(c => c && c.bank_name)
+          .map(c => _perfiosAccount(c.bank_name, x._party));
+        if(!accts.length || accts.some(a => !a)) return true;
+        return accts.some(a => (a.inward_returns_detail || []).some(d => nonTech(d.reason) && amt({amount_aed: d.amount}) === amt(x)));
+      });
     }
     const sas = arr.filter(x => x && /(^|[^a-z])sas([^a-z]|$)/i.test(String(x._file || '')));
     const rows = sas.length ? sas : arr;
@@ -17876,6 +17894,41 @@ function _nickEntity(nick){
 function _isSasRow(r){
   return !!r && (r._summ === true
     || /bank\s*statement\s*analysis|standard\s*account\s*statement|\bsas\b/i.test(String(r._file || '')));
+}
+// Perfios' Analysis sheet counts every inward bounce, technical ones too; its Bounced Inward
+// Analysis sheet states each one's reason, and the server reads that sheet cell by cell
+// (_account_performance: inward_nontech_count per month, inward_returns_detail with the
+// reason). Where no SAS governs, the non-technical figures are the ones the LA carries: an
+// LA counted Perfios' two Technical returns as conduct (UAT 17 Nov, Salwa 3027076).
+// The one account Perfios read at that bank for the party; null when none or several.
+function _perfiosAccount(bankName, party){
+  const raw = (state && state.rawExtractions) || {}, tag = _bankTag(bankName || ''), hits = [];
+  if(!tag) return null;
+  for(const k of Object.keys(raw)){
+    const p = raw[k] || {}, ap = p._account_performance;
+    if(!ap || ap.source !== 'perfios' || (party && p._party && p._party !== party)) continue;
+    for(const a of ap.accounts || [])
+      if(a && a.inward_nontech_read && _bankTag(a.bank || '') === tag
+         && !hits.some(h => h.account_no === a.account_no)) hits.push(a);
+  }
+  return hits.length === 1 ? hits[0] : null;
+}
+// A conduct row's inward count and amount, re-taken from the non-technical months Perfios
+// read when they cover the row's whole window; the row as it was otherwise.
+function _perfiosNonTech(rows){
+  if(!Array.isArray(rows)) return rows;
+  const ym = v => (String(v || '').match(/^(\d{4}-\d{2})/) || [])[1] || null;
+  return rows.map(r => {
+    if(!r || typeof r !== 'object' || !r.bank_name) return r;
+    const a = _perfiosAccount(r.bank_name, r._party);
+    const ms = (a && Array.isArray(a.months) ? a.months : []).map(m => String(m.month)).sort();
+    const from = ym(r.period_from), to = ym(r.period_to);
+    if(!ms.length || !from || !to || ms[0] > from || ms[ms.length - 1] < to) return r;
+    const win = a.months.filter(m => String(m.month) >= from && String(m.month) <= to);
+    const n = win.reduce((s, m) => s + (+m.inward_nontech_count || 0), 0);
+    const sum = Math.round(win.reduce((s, m) => s + (+m.inward_nontech_amount || 0), 0) * 100) / 100;
+    return Object.assign({}, r, {inward_returns_count: n, inward_returns_amount_aed: sum});
+  });
 }
 // An SAS row's account label as the analyst wrote it, less the party word some
 // workbooks put in front ('Borrower RAKBANK, AED'): the party heads its own block.
