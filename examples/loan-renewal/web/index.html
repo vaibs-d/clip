@@ -9979,9 +9979,12 @@ const LA_TABLE_MAP = {
           }},
   ]},
   // Conduct of Loans (RBL / RIF takeover): the CMR's loan lines (bank, 22 Oct).
-  // The section is RBL / RIF takeovers only: an auto loan is not one (UAT 6 Nov, Nuwan A301).
+  // The section is RBL / RIF takeovers only: an auto loan is not one (UAT 6 Nov, Nuwan A301),
+  // nor a collateral-mortgage term loan, nor a paid-off line printed at O/s 0 (UAT 12 Nov,
+  // Nuwan 2160102-c2: "existing term loan details picked as RBL").
   conduct_of_loans: {doc:'bank_exposure', arr:'loans', dedupe:{path:['product', 'agreement_number']},
-    skip:{path:'product', re:'auto\\s*(credit|loan|finance)|vehicle'},
+    skip:[{path:'product', re:'^(?![\\s\\S]*(\\brbl\\b|\\brif\\b|business\\s*(loan|finance)|rak\\s*finance))'},
+          {path:'outstanding_aed', re:'^\\s*-?0+(\\.0+)?\\s*$'}],
     cols:{A:{path:'product'}, C:{path:'emis_serviced'}, D:{path:'amount_aed', k1000:true},
           E:{path:'outstanding_aed', k1000:true}, F:{path:'emi_aed', k1000:true}, G:{path:'tenor_months'}}},
   // Column D (NP margin after tax) is the template's own formula off C, and column A
@@ -17267,9 +17270,10 @@ function _tabRowsRaw(tab, ex){
       return out;
     });
   }
-  if(tab.skip && Array.isArray(arr)){
-    const re = new RegExp(tab.skip.re, 'i');
-    arr = arr.filter(el => !(el && typeof el === 'object' && re.test(String(_dig(el, tab.skip.path) || ''))));
+  if(tab.skip && Array.isArray(arr)) for(const sk of [].concat(tab.skip)){
+    const re = new RegExp(sk.re, 'i');
+    arr = arr.filter(el => { const v = el && typeof el === 'object' ? _dig(el, sk.path) : null;
+      return !(el && typeof el === 'object' && re.test(String(v == null ? '' : v))); });
   }
   if(tab.dedupe){
     // Only columns read from the ROW ITSELF score fullness - a joined column comes
@@ -19573,6 +19577,11 @@ function _ctHighlight(cell, yr, state){
 // SME, the standalone products are clean unless asset-backed (mortgage, auto).
 const _LADDER_RULES = [
   [41, /credit\s*card|\bcard\b/i],
+  // A 'COLLATERAL MORTGAGE ... -SME-' line is the company's property-backed SME loan
+  // (the CRM / CMR wording for CREL), not a home finance: Pet Corner's five CREL loans
+  // and Al Tameer's property term loan sat in Mortgage / Home Finance beside the SME
+  // total that already holds them (UAT 12-17 Nov, Salwa 3608679; Nuwan 2160102-c2 1).
+  [35, /collateral\s*mortgage/i],
   [39, /mortgage|home\s*(loan|finance)|housing/i],
   // 'AUTO CREDIT APPROVED' is how the CMR prints a company's auto loan (UAT 27 Oct, Mustufa 2).
   [40, /auto\s*(loan|finance|credit)|vehicle|car\s*(loan|finance)/i],
@@ -19991,6 +20000,12 @@ function _exposureLadder(ex){
   // one report prints 'TERMFINANCE' where the CMR prints 'TERM FINANCE CREF-ISLAMIC'.
   // A card on a partner's own CRM print is the partner's, even where the company's
   // report lists it too (UAT 4 Nov, Nuwan 6ii, CIF 9576092; 26 Oct, Pradeep 10).
+  // A supplementary card shares its primary card's first 13 digits and carries a
+  // member suffix from 1xx up (primary 0xx: ...6004 primary, ...6103 / ...6202 its
+  // add-ons). Where a report prints no Primary / Secondary slot, a card whose family
+  // holds a 0xx card is the add-on and is not exposure (UAT 17 Nov, Ruwani 3607164).
+  const fullCard = n => { const s = String(n == null ? '' : n).replace(/\s/g, ''); return /^\d{16}$/.test(s) ? s : null; };
+  const primaryFam = new Set(lines.filter(ln => ln.card && fullCard(ln.no) && fullCard(ln.no)[13] === '0').map(ln => fullCard(ln.no).slice(0, 13)));
   const heldElsewhere = new Set(lines.filter(ln => ln.card && !ln.borrowing && ln.key).map(ln => ln.key));
   for(const ln of lines) if(ln.card && ln.borrowing && heldElsewhere.has(ln.key)) ln.borrowing = false;
   const texts = {};
@@ -20022,6 +20037,8 @@ function _exposureLadder(ex){
     let amt, clean, security, how;
     if(row === 41){
       if(/secondary|supplementary|add[\s-]*on/i.test(text)) continue;
+      const fc = fullCard(ln.no);
+      if(fc && fc[13] !== '0' && primaryFam.has(fc.slice(0, 13)) && !/primary/i.test(text)) continue;
       if(/^\s*clsb\s*$/i.test(ln.status)) continue;
       amt = ln.limit;
       if(amt == null || amt === 0) continue;
@@ -20031,7 +20048,11 @@ function _exposureLadder(ex){
       if(amt == null || amt === 0) continue;
       amt = Math.abs(amt);
       if(row === 39){ clean = 0; security = amt; how = 'O/s, mortgage - all security'; }
-      else if(row === 36 || row === 40){
+      // An auto loan is secured by its vehicle: all security, as the structure ladder
+      // counts it (_LADDER_SECURED). The 50% / 70% clean split is the ABF rule only
+      // (UAT 12 Nov, Nuwan 2160102-c2 2: "should be captured under secured only").
+      else if(row === 40){ clean = 0; security = amt; how = 'O/s, auto loan - all security'; }
+      else if(row === 36){
         if(ln.tenor == null){ clean = null; security = null; how = 'O/s, tenor not printed - the clean split is the reviewer\'s'; }
         else { const pc = ln.tenor < 24 ? 0.5 : 0.7; clean = Math.round(amt * pc * 100) / 100; security = Math.round((amt - clean) * 100) / 100;
                how = 'O/s, ' + ln.tenor + '-month tenor - ' + Math.round(pc * 100) + '% clean'; }
@@ -21013,16 +21034,27 @@ function _knownFact(sec, cell){
       const slotRank = (label, p) => /primary/i.test(label) ? 3
         : !/secondary|supplementary|add[\s-]*on/i.test(label) ? (_CORP_RE.test(String(p.customer_name || '')) ? -1 : 2)
         : (Array.isArray(p.accounts) ? p.accounts : []).some(x => x && /primary/i.test([x.account_type, x.facility_type].join(' '))) ? 0 : 1;
+      // A loan every report prints at O/s 0 is paid off and no exposure; the report that
+      // prints the outstanding is the holder's - a signatory's CRM lists the company's
+      // loans at 0 (UAT 12 Nov, Nuwan 2160102-c2 5, 0480965: auto loans the customer
+      // does not have).
+      const owed = {};
+      const osOf = a => { const n = parseFloat(String(a && a.outstanding_aed != null ? a.outstanding_aed : '').replace(/,/g, '')); return isFinite(n) ? n : null; };
       for(const k of Object.keys(raw)){
         if(!/^(cmr|bank_exposure)#/.test(k)) continue;
         const p = raw[k] || {};
-        for(const a of (Array.isArray(p.loans) ? p.loans : []).concat(Array.isArray(p.accounts) ? p.accounts : [])){
+        const loans = Array.isArray(p.loans) ? p.loans : [];
+        for(const a of loans.concat(Array.isArray(p.accounts) ? p.accounts : [])){
           // Every label the report prints: a card row names its kind in account_type and
           // its holder slot in facility_type ("Primary"), so the first label alone missed
           // every card on a personal CRM (UAT 9 Nov, Anith 3, 9745040).
           const label = a ? [a.product, a.account_type, a.facility_type].filter(Boolean).join(' ') : '';
           const no = a && (a.agreement_number || a.account_number);
-          const kind = /auto|vehicle/i.test(label) ? 'Auto loan' : /card/i.test(label) ? 'Credit card' : '';
+          // RBL / RAK Finance loans are listed too (UAT 17 Nov, Nuwan 2901941: "RBL details
+          // not captured"); a trade-finance or OD line is the SME row, not one.
+          const isLoan = loans.indexOf(a) >= 0;
+          const kind = /auto|vehicle/i.test(label) ? 'Auto loan' : /card/i.test(label) ? 'Credit card'
+            : isLoan && !_SME_LINE_RE.test(label) && _ladderRow(label, '') === 38 ? 'RBL' : '';
           if(!kind || !no) continue;
           // A closed card is no exposure (the report's CLSB and CLSC; F41 counts only open ones).
           if(kind === 'Credit card' && /^CLS/i.test(String(a.status || ''))) continue;
@@ -21031,14 +21063,17 @@ function _knownFact(sec, cell){
           // full on another is one line.
           const shown = kind === 'Credit card' ? _maskCardNo(no) : String(no);
           const line = kind + ' ' + shown + (p.customer_name ? ' - ' + p.customer_name : '');
-          const head = kind + ' ' + shown, r = kind === 'Credit card' ? slotRank(label, p) : 0;
+          const os = isLoan ? osOf(a) : null;
+          const head = kind + ' ' + shown, r = kind === 'Credit card' ? slotRank(label, p) : (os ? 1 : 0);
+          if(isLoan) owed[head] = owed[head] || os == null || os !== 0;
           const at = lines.findIndex(x => x.indexOf(head) === 0);
           if(at < 0){ lines.push(line); rank[head] = r; }
           else if(r > rank[head]){ lines[at] = line; rank[head] = r; }
         }
       }
-      if(!lines.length) return null;
-      return {v: lines.join('\n'), from: 'bank_exposure', field: 'loans[].agreement_number', note: 'Auto loan agreements and card accounts on the CMR and exposure reports.'};
+      const left = lines.filter(x => !Object.keys(owed).some(h => !owed[h] && x.indexOf(h + ' - ') === 0));
+      if(!left.length) return null;
+      return {v: left.join('\n'), from: 'bank_exposure', field: 'loans[].agreement_number', note: 'Auto loan and RBL agreements and card accounts on the CMR and exposure reports.'};
     }
     case 'corporate_tax!A144': case 'corporate_tax_coborrower!A154': {
       const c = ((state && state.citations) || {})[sec.k + '.sales_aed'];

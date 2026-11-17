@@ -41,8 +41,8 @@ function cell(key){
 }
 
 // 1. Related-party credit card (primary, not CLSB) lands in F41; the borrower's
-//    B41 no longer takes a guarantor's card; the borrower's CMR auto loan is split
-//    70/30 on a 48-month tenor; a line both reports print counts once.
+//    B41 no longer takes a guarantor's card; the borrower's CMR auto loan is all
+//    security (UAT 12 Nov, Nuwan 2160102-c2 2); a line both reports print counts once.
 load('1000001', {
   'structure#part0': {_file: 'Structure_Sheet(2026_10_01_10_00_00).xlsx', _party: 'borrower', customer_name: 'ACME TRADING LLC',
     structure_date: '01-Oct-2026', total_proposed_limit_aed: 1000000, proposed_security_aed: 200000,
@@ -60,8 +60,8 @@ load('1000001', {
 assert.strictEqual(cell('group_exposure!F41'), 75);
 assert.strictEqual(cell('group_exposure!G41'), 0);
 assert.strictEqual(cell('group_exposure!B41'), null);
-assert.strictEqual(cell('group_exposure!B40'), 35);
-assert.strictEqual(cell('group_exposure!C40'), 15);
+assert.strictEqual(cell('group_exposure!B40'), 0);
+assert.strictEqual(cell('group_exposure!C40'), 50);
 assert.strictEqual(cell('group_exposure!F40'), null);
 assert.strictEqual(cell('group_exposure!B38'), null);   // trade finance is the SME row, not RBL
 assert.strictEqual(cell('pre_screening!C240'), 'No');

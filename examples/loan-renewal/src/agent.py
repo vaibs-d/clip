@@ -2582,6 +2582,14 @@ EXTRACTION_PROMPTS["bank_exposure"] += (
     " Also return `dpd` = the customer's days past due as the report prints it (DPD / Days "
     "Past Due / max DPD); 0 when the report shows no past dues, null when it prints no such "
     "field.")
+# A card's holder slot decides whether it is exposure: only the primary card's limit counts
+# (bank rule), and a CRM read that put 'Credit Card' in facility_type left the add-on cards
+# counted (UAT 17 Nov, Ruwani 3607164: "Secondary credit card details also captured").
+EXTRACTION_PROMPTS["bank_exposure"] += (
+    " CARDS: on a credit-card line `facility_type` is the card's holder slot exactly as the "
+    "print-out shows it (Primary, Secondary, Supplementary, Add-on), never the word 'Credit "
+    "Card' again; null when the print-out shows no slot. Return each card's full number as "
+    "printed in `account_number`.")
 EXTRACTION_PROMPTS["cmr"] = EXTRACTION_PROMPTS["bank_exposure"]
 # ---- Average Balance Report (bank requirement 22 Oct): utilisation averages ----
 EXTRACTION_SCHEMAS["avg_balance_report"] = {"type": "object", "properties": {

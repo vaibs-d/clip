@@ -536,16 +536,16 @@ console.log('uat_repeatable closed cards ok');
 // Group Exposure on screen adds up as the file does: blank inputs count as 0.
 {
   const cer = {_file: 'c.pdf', _party: 'borrower', customer_name: 'NOVA LLC', cif: '9007889',
-    loans: [{agreement_number: '1', product: 'AUTO CREDIT APPROVED', amount_aed: 200000, outstanding_aed: 100000, tenor_months: 36}]};
+    loans: [{agreement_number: '1', product: 'ASSET BACKED FINANCE', amount_aed: 200000, outstanding_aed: 100000, tenor_months: 36}]};
   load({borrowerName: 'NOVA LLC'}, {'structure#part0': {customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower'}, 'bank_exposure#part0': cer});
   const g = a => cell('group_exposure!' + a);
-  const B = Number(g('B40')), C = Number(g('C40'));
-  assert.ok(B > 0 && C > 0, 'auto loan split ' + B + '/' + C);
-  assert.strictEqual(Number(g('D40')), B + C);
-  assert.strictEqual(Number(g('J40')), B);
-  assert.strictEqual(Number(g('K40')), C);
-  assert.strictEqual(Number(g('L40')), B + C);
-  assert.strictEqual(Number(g('H40')), 0);
+  const B = Number(g('B36')), C = Number(g('C36'));
+  assert.ok(B > 0 && C > 0, 'ABF split ' + B + '/' + C);
+  assert.strictEqual(Number(g('D36')), B + C);
+  assert.strictEqual(Number(g('J36')), B);
+  assert.strictEqual(Number(g('K36')), C);
+  assert.strictEqual(Number(g('L36')), B + C);
+  assert.strictEqual(Number(g('H36')), 0);
   assert.strictEqual(Number(g('D39')), 0);                     // an empty row keeps its zero
   assert.strictEqual(Number(cell('exposure_summary!B48')), B + C);
   assert.strictEqual(Number(cell('exposure_summary!B49')), B);
