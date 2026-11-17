@@ -98,7 +98,10 @@ model:
     # and invented a summed AECB total row on the Glazier pack), so fewer
     # repair passes - some latency cost is bought back. The grounding gate +
     # repair pass still backstops whatever the model gets wrong.
-    compose: { model: "us.anthropic.claude-sonnet-4-6", temperature: 0.1, max_tokens: 16384 }
+    # 24000 (17 Nov): at 16384 every report on a full pack stopped mid-sentence at
+    # ~50k characters and lost its last sections (screening among them). A report
+    # that still reaches the cap is continued by _respond_whole, not cut.
+    compose: { model: "us.anthropic.claude-sonnet-4-6", temperature: 0.1, max_tokens: 24000 }
 
 memory:
   type: managed

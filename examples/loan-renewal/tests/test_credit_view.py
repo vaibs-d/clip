@@ -19,11 +19,13 @@ def _ns():
     tree = ast.parse(AGENT.read_text(encoding="utf-8"))
     want = {"handle_credit_view", "handle_credit_draft", "_fix_citations", "_cv_cleaner", "_cv_refs",
             "CREDIT_VIEW_TERMS", "CREDIT_VIEW_SCHEMA", "CREDIT_FIN_TERMS", "CREDIT_COMMENT_SCHEMA",
-            "CREDIT_COVENANT_SCHEMA", "_CREDIT_CITE_RULES", "CREDIT_QUESTIONS_SCHEMA", "_cv_plain"}
+            "CREDIT_COVENANT_SCHEMA", "_CREDIT_CITE_RULES", "CREDIT_QUESTIONS_SCHEMA", "_cv_plain",
+            "_this_case", "_before", "handle_case_flags", "handle_copilot_history"}
     keep = [n for n in tree.body
             if (isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name in want)
             or (isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id in want for t in n.targets))]
-    ns = {"json": json, "re": re}
+    from datetime import datetime, timezone
+    ns = {"json": json, "re": re, "datetime": datetime, "timezone": timezone, "_case_opened_at": lambda cid: None}
     exec(compile(ast.Module(body=keep, type_ignores=[]), str(AGENT), "exec"), ns)
     return ns
 
@@ -43,8 +45,10 @@ REPLY = {"profile": {"business": "Trades lighting.", "ownership": "Two brothers.
          "gaps": ["Audited accounts for the co-borrower", ""]}
 
 
-def _run(payload, store, reply=None, handler="handle_credit_view"):
+def _run(payload, store, reply=None, handler="handle_credit_view", opened=None):
     ns = _ns()
+    if opened:
+        ns["_case_opened_at"] = lambda cid: opened
     calls = []
 
     async def kv_get(ctx, k):
@@ -151,3 +155,22 @@ if __name__ == "__main__":
         if k.startswith("test_"):
             f()
     print("ok test_credit_view")
+
+
+def test_a_case_opened_again_does_not_show_the_deleted_packs_view():
+    # Lumora, 17 Nov: deleted and re-uploaded; the credit view from the old pack came back.
+    store = {"creditview:LA-1": {"view": {"profile": {}, "concerns": [], "gaps": []}, "refs": {},
+                                 "ts": "2026-11-16T02:07:05+00:00"},
+             "flags:LA-1": [{"id": "a", "at": "2026-11-15T10:00:00+00:00", "note": "old"},
+                            {"id": "b", "at": "2026-11-17T09:00:00+00:00", "note": "new"}],
+             "copilot:LA-1": [{"at": "2026-11-16T10:00:00+00:00", "q": "old"}]}
+    opened = "2026-11-17T07:40:15.939159+00:00"
+    out, calls = _run({"caseId": "LA-1", "keptOnly": True}, store, opened=opened)
+    assert not out["ok"] and out["reason"] == "not written yet" and not calls
+    out, _ = _run({"caseId": "LA-1"}, store, handler="handle_case_flags", opened=opened)
+    assert [f["id"] for f in out["flags"]] == ["b"]
+    out, _ = _run({"caseId": "LA-1"}, store, handler="handle_copilot_history", opened=opened)
+    assert out["turns"] == []
+    # The same case, never deleted: its view is still its own.
+    out, _ = _run({"caseId": "LA-1", "keptOnly": True}, store, opened="2026-11-12T12:19:30+00:00")
+    assert out["ok"] and out["kept"]

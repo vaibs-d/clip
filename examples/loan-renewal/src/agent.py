@@ -8095,6 +8095,8 @@ async def handle_credit_view(ctx, event):
     key = f"creditview:{case_id}"
     if not p.get("refresh"):
         kept = await _kv_get(ctx, key)
+        if kept and not _this_case(case_id, kept.get("ts")):
+            kept = None
         if kept or p.get("keptOnly"):
             return {"ok": bool(kept), "kept": True, **(kept or {"reason": "not written yet"})}
     cells = [c for c in (p.get("cells") or []) if isinstance(c, dict)][:900]
@@ -8282,7 +8284,7 @@ async def handle_case_ask(ctx, event):
     if case_id and ans and not p.get("noSave"):     # the deploy smoke test asks with noSave
         try:
             hk = f"copilot:{case_id}"
-            turns = await _kv_get(ctx, hk) or []
+            turns = [t for t in await _kv_get(ctx, hk) or [] if _this_case(case_id, t.get("at"))]
             turns.append({"at": datetime.now(timezone.utc).isoformat(), "by": str(p.get("by") or "")[:120],
                           "q": q, "answer": ans, "cited": cited[:12], "refs": refs})
             await _kv_set(ctx, hk, turns[-60:])
@@ -8305,7 +8307,7 @@ async def handle_case_flag(ctx, event):
     if not case_id:
         return {"ok": False, "reason": "caseId is required"}
     key = f"flags:{case_id}"
-    flags = await _kv_get(ctx, key) or []
+    flags = [f for f in await _kv_get(ctx, key) or [] if _this_case(case_id, f.get("at"))]
     now = datetime.now(timezone.utc).isoformat()
     if p.get("action") == "update":
         fid = str(p.get("id") or "")
@@ -8341,16 +8343,19 @@ async def handle_case_flags(ctx, event):
         out = []
         for cid in await _kv_get(ctx, "flags:index") or []:
             for f in await _kv_get(ctx, f"flags:{cid}") or []:
-                out.append({**f, "caseId": cid})
+                if _this_case(cid, f.get("at")):
+                    out.append({**f, "caseId": cid})
         return {"ok": True, "flags": out}
     case_id = str(p.get("caseId") or "").strip()
-    return {"ok": True, "flags": await _kv_get(ctx, f"flags:{case_id}") or []}
+    return {"ok": True, "flags": [f for f in await _kv_get(ctx, f"flags:{case_id}") or []
+                                  if _this_case(case_id, f.get("at"))]}
 
 
 async def handle_copilot_history(ctx, event):
     p = event.payload or {}
     case_id = str(p.get("caseId") or "").strip()
-    return {"ok": True, "turns": (await _kv_get(ctx, f"copilot:{case_id}") or [])[-30:]}
+    turns = [t for t in await _kv_get(ctx, f"copilot:{case_id}") or [] if _this_case(case_id, t.get("at"))]
+    return {"ok": True, "turns": turns[-30:]}
 
 
 async def handle_cell_evidence(ctx, event):
@@ -8373,7 +8378,8 @@ async def handle_case_verify(ctx, event):
     if not case_id:
         return {"ok": False, "reason": "case.verify needs caseId"}
     if p.get("mode") == "get":
-        return {"ok": True, **(await _kv_get(ctx, f"verify:{case_id}") or {})}
+        rec = await _kv_get(ctx, f"verify:{case_id}") or {}
+        return {"ok": True, **(rec if _this_case(case_id, rec.get("at")) else {})}
     items = p.get("items") or []
     cache, out = {}, {}
     t0 = datetime.now(timezone.utc)
@@ -9181,6 +9187,16 @@ def _case_opened_at(case_id):
         return r[0][0] if r and r[0][0] else None
     except Exception:
         return None
+
+
+def _this_case(case_id, at):
+    """True unless `at` is from before the case was opened. Deleting a case clears its
+    tables, but what is kept by key (the credit view, flags, copilot turns, the source
+    check) outlived it, and a case opened again for the same CIF showed the old pack's
+    credit view, its figure links pointing at parts that no longer exist (UAT 17 Nov,
+    Lumora 9011441: deleted 11:34, re-uploaded 11:40). Nothing is deleted here;
+    older entries are simply not this case's."""
+    return not _before(at, _case_opened_at(case_id))
 
 
 def _before(at, ref):
@@ -11740,6 +11756,105 @@ def compute_aecb_analytics(aecb: dict, cbrb: dict) -> list:
     return rows
 
 
+_AECB_WORST_ORDER = ("written off", "write off", "settled", "suspended", "legal", "default",
+                     "service disconnected", "180", "150", "120", "90", "over", "60", "30")
+
+
+def _aecb_badness(label) -> int:
+    """Rank of a worst-status label: higher is worse; 0 for 'Active Payments'/blank."""
+    s = str(label or "").lower()
+    for i, w in enumerate(_AECB_WORST_ORDER):
+        if w in s:
+            return len(_AECB_WORST_ORDER) - i
+    return 0
+
+
+def aecb_by_party(extractions: dict) -> list:
+    """One row per AECB report in the pack, from that report's own parts.
+
+    The analytics table summed or picked from a single merged 'aecb' document, so
+    every report said 'Bureau parties assessed 1 ... Adverse indicators 0 ... Active
+    Payments' right under a section naming a Suspended co-borrower and a 120-day
+    guarantor (UAT 16-17 Nov, all nine reports). Parts are grouped by the party the
+    report names (chunks of one report carry different file ids, and a pack often
+    holds the same party's report twice); two different scores for one party are
+    both shown, not one picked. Counts and labels only - no currency figure - so the
+    grounding gate is unaffected."""
+    def norm(s):
+        s = re.sub(r"[^a-z0-9 ]", " ", str(s or "").lower())
+        s = re.sub(r"\bl\s*l\s*c\b", "llc", s)
+        return " ".join(s.split())
+    groups = {}
+    for key, raw in (extractions or {}).items():
+        if not str(key).split("#")[0] == "aecb":
+            continue
+        try:
+            d = raw if isinstance(raw, dict) else json.loads(raw or "{}")
+        except Exception:
+            continue
+        nm = ""
+        for pt in d.get("parties") if isinstance(d.get("parties"), list) else []:
+            if isinstance(pt, dict) and pt.get("name"):
+                nm = str(pt["name"]).strip()
+                break
+        nm = nm or str(d.get("_subject") or "").strip() or str(d.get("_file") or key)
+        g = groups.setdefault((norm(nm), str(d.get("_party") or "")), {"parts": [], "name": nm})
+        g["parts"].append(d)
+    rows = []
+    for gk, g in groups.items():
+        name, role, scores = g["name"], "", []
+        active = defaults = bounced = None
+        worst, adverse = "", set()
+        for d in g["parts"]:
+            role = role or str(d.get("_party") or "")
+            sc = _aecb_num(d.get("credit_score"))
+            if sc is not None and int(sc) not in scores:
+                scores.append(int(sc))
+            for attr in ("active_facilities", "defaults", "bounced_cheques"):
+                v = _aecb_num(d.get(attr))
+                if v is not None:
+                    cur = {"active_facilities": active, "defaults": defaults, "bounced_cheques": bounced}[attr]
+                    v = max(int(v), cur or 0)
+                    if attr == "active_facilities":
+                        active = v
+                    elif attr == "defaults":
+                        defaults = v
+                    else:
+                        bounced = v
+            w = d.get("worst_delinquency_bucket")
+            if w and _aecb_badness(w) >= _aecb_badness(worst):
+                worst = str(w)
+            for a in d.get("adverse_indicators") if isinstance(d.get("adverse_indicators"), list) else []:
+                adverse.add(json.dumps(a, sort_keys=True, default=str)[:300])
+        if not (name or active is not None or worst):
+            continue
+        rows.append({"party": name or "Not available", "role": role or "Not available",
+                     "score": " / ".join(map(str, scores)) or "Not available",
+                     "active": "Not available" if active is None else str(active),
+                     "worst": worst or "Not available",
+                     "bounced": "Not available" if bounced is None else str(bounced),
+                     "adverse": str(len(adverse)), "_bad": _aecb_badness(worst)})
+    order = {"borrower": 0, "coborrower": 1, "corp_guarantor": 2, "guarantor": 3}
+    rows.sort(key=lambda r: (order.get(r["role"], 4), -r["_bad"], r["party"]))
+    return rows
+
+
+def render_aecb_by_party(rows: list) -> str:
+    if not rows:
+        return ""
+    lines = ["", "## AECB Bureau Summary by Party", "",
+             "One row per AECB report in the pack, each from its own report.", "",
+             "| Party | Role | Score | Active facilities | Worst status | Bounced cheques | Adverse indicators |",
+             "| --- | --- | --- | --- | --- | --- | --- |"]
+    for r in rows:
+        worst = r["worst"] if not r["_bad"] else "**" + r["worst"] + "**"
+        role = {"borrower": "Borrower", "coborrower": "Co-borrower", "guarantor": "Guarantor",
+                "corp_guarantor": "Corporate guarantor", "related": "Related party"}.get(r["role"], r["role"])
+        lines.append(f"| {r['party']} | {role} | {r['score']} | {r['active']} | {worst} | "
+                     f"{r['bounced']} | {r['adverse']} |")
+    return "\n".join(lines) + "\n"
+
+
 def render_aecb_analytics(rows: list) -> str:
     """Render the computed AECB analytics as a clearly-labelled report section.
     Returns an empty string when there is nothing to show."""
@@ -11747,8 +11862,8 @@ def render_aecb_analytics(rows: list) -> str:
         return ""
     lines = [
         "", "## AECB Bureau Analytics (computed)", "",
-        "Deterministically computed by the agent from the extracted bureau "
-        "figures. Every value below is a ratio or a count - no derived currency "
+        "Calculated from the bureau figures in the documents. "
+        "Every value below is a ratio or a count - no derived currency "
         "amount - and is provided for reviewer analysis alongside the verbatim "
         "figures cited above.", "",
         "| Metric | Value | Basis |",
@@ -12362,6 +12477,46 @@ def _file_stamp(fname):
     return re.sub(r"[._: T-]", "", m.group(0)) if m else ""
 
 
+async def _respond_whole(ctx, max_more: int = 2, **kw):
+    """ctx.llm.respond for a long free-text answer, continued when it stops at the
+    model's output cap instead of being cut.
+
+    At 16384 tokens every report on a full pack ended mid-sentence at ~50k
+    characters (UAT 16-17 Nov, all nine reports): the closing sections - screening,
+    data conflicts, the guarantors' bureau - were simply not there, and the tables
+    appended in code made the report look finished. A cut answer is continued from
+    its last complete line, with the same data, and the pieces joined here; the
+    model is never asked to repeat or summarise what it already wrote."""
+    res = await ctx.llm.respond(**kw)
+    text = res.text or ""
+    for _ in range(max_more):
+        if getattr(res, "stop_reason", None) != "max_tokens":
+            break
+        cut = text.rfind("\n")
+        text = text[:cut + 1] if cut > 0 else text
+        tail = text[-6000:]
+        more = dict(kw)
+        more["system"] = (kw.get("system") or "") + (
+            "\n\nCONTINUATION: your previous answer stopped at the output limit. "
+            "`reportSoFar` ends with the last complete lines you wrote. Continue the "
+            "report from exactly the next line: do not repeat any heading, row or "
+            "sentence already written, do not restart or summarise, and keep the same "
+            "section order, table columns and citation format. Output only the "
+            "continuation.")
+        more["input"] = {**(kw.get("input") or {}), "reportSoFar": tail}
+        res = await ctx.llm.respond(**more)
+        nxt = (res.text or "").lstrip("\n")
+        # A model that echoes the line it was given starts with it; drop the echo.
+        last = tail.rstrip("\n").rsplit("\n", 1)[-1].strip()
+        if last and nxt.startswith(last):
+            nxt = nxt[len(last):].lstrip("\n")
+        text += nxt
+    if getattr(res, "stop_reason", None) == "max_tokens":
+        _warn(ctx, "report still at the output cap after continuing", chars=len(text))
+    return types.SimpleNamespace(text=text, model=res.model,
+                                 stop_reason=getattr(res, "stop_reason", None))
+
+
 @agent.job("compose_report")
 async def compose_report(ctx, job):
     p = job.payload
@@ -12936,7 +13091,7 @@ async def compose_report(ctx, job):
         else:
             report_schema = {"sections": extra_sections}
 
-    res = await ctx.llm.respond(
+    res = await _respond_whole(ctx, 
         route="compose",
         system="Write the final credit renewal report by mirroring the reference report's "
                "structure. Emit EVERY section in `reportSchema.sections` in that EXACT order, "
@@ -13146,6 +13301,13 @@ async def compose_report(ctx, job):
     # while these gate-neutral computed metrics are surfaced for the reviewer).
     _aecb_rows = compute_aecb_analytics(merged.get("aecb") or {},
                                         merged.get("cbrb") or {})
+    _by_party = aecb_by_party(case.get("extractions") or {})
+    if _by_party:
+        # Per-party rows replace the single-document counts, which read one
+        # merged report and contradicted the report above them.
+        _aecb_rows = [r for r in _aecb_rows if r["label"] in
+                      ("Exposure utilization", "Funded-limit share")]
+        report = report + "\n" + render_aecb_by_party(_by_party)
     if _aecb_rows:
         report = report + "\n" + render_aecb_analytics(_aecb_rows)
 

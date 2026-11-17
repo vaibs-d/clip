@@ -74,6 +74,7 @@ class LLMResponse:
     model: str
     json: Optional[dict] = None      # parsed + validated object when a schema was given
     provider: Optional[str] = None
+    stop_reason: Optional[str] = None  # "max_tokens" when the answer was cut off
 
 
 def load_env(root: Path) -> Dict[str, str]:
@@ -466,7 +467,7 @@ class _LLM:
             step_data["documents"] = [d.get("name") or d.get("path") for d in documents]
         res = self._ctx._step("llm.respond", label, run, step_data)
         return LLMResponse(text=res["text"], model=res["model"], json=res.get("json"),
-                           provider=res.get("provider"))
+                           provider=res.get("provider"), stop_reason=res.get("stopReason"))
 
     async def run(self, *, input, system: str = "", tools: Optional[List[str]] = None,
                   max_steps: int = 6, route: Optional[str] = None) -> dict:
