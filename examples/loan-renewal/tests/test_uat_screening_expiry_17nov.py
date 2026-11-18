@@ -78,6 +78,17 @@ def test_expired_limit_and_licences_are_listed_on_their_latest_date():
     assert out.index("### Expired Documents and Limits") < out.index("## Next")
     assert "| Credit limit (Limit Expiry Date) | DESERT WAY | **31-08-2026** | 78 days ago | [source: cmr.pdf] |" in out
     assert NS["place_expired_items"](rep, [], TODAY) == rep
+    # The facility table's source line and the lines under it stay with that table
+    # (UAT 18 Nov, Nebula): the expired table goes at the end of the section.
+    rep2 = ("# T\n\n## Proposed Facility Structure\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n"
+            "[source: term.xlsx]\n\n**Enhancement Amount:** AED 5\n\n## Next\n")
+    out2 = NS["place_expired_items"](rep2, rows, TODAY)
+    assert out2.index("[source: term.xlsx]") < out2.index("**Enhancement Amount:**") \
+        < out2.index("### Expired Documents and Limits") < out2.index("## Next")
+    assert "\n\n## Next" in out2
+    # No later heading: the table closes the report.
+    out3 = NS["place_expired_items"]("## Facility Structure\n\n| a |\n|---|\n| 1 |\n\nnote\n", rows, TODAY)
+    assert out3.index("note") < out3.index("### Expired Documents and Limits")
     assert NS["expired_items"]({"la_prior#part0": {"current_expiry_date": "2027-01-01"}}, TODAY) == []
 
 

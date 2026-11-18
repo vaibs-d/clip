@@ -12600,8 +12600,9 @@ def expired_items(extractions: dict, today=None) -> list:
 
 
 def place_expired_items(report: str, rows: list, today=None) -> str:
-    """The report with an 'Expired Documents and Limits' table under the facility
-    structure (else under the first table). Unchanged when nothing expired."""
+    """The report with an 'Expired Documents and Limits' table at the end of the
+    facility structure section (else after the first table's block). Unchanged when
+    nothing expired."""
     if not rows:
         return report
     from datetime import datetime, timezone
@@ -12616,15 +12617,22 @@ def place_expired_items(report: str, rows: list, today=None) -> str:
                      f"{r['days']} days ago | {src} |")
     table = "\n".join(lines) + "\n"
     h = re.search(r"^#{2,3} [^\n]*Facility Structure[^\n]*$", report, re.M | re.I)
+    # Placed before the next heading, not straight under the table rows: the
+    # table's own [source: ...] line and the Enhancement / Cash Margin lines that
+    # follow it belong to the facility table, and an insert under the last row
+    # left them reading as the expired table's (UAT 18 Nov, Nebula 9377818-c2).
+    def _before_next_heading(start):
+        n = re.search(r"^#{1,3} ", report[start:], re.M)
+        if not n:
+            return report.rstrip("\n") + "\n" + table
+        at = start + n.start()
+        return report[:at].rstrip("\n") + "\n" + table + "\n" + report[at:]
     if h:
-        rest = report[h.end():]
-        m = re.search(r"(\n\|[^\n]*)+\n", rest)
-        at = h.end() + (m.end() if m else 0)
-        return report[:at] + table + report[at:]
-    # Else under the report's first table (its header / identification block).
+        return _before_next_heading(h.end())
+    # Else after the report's first table (its header / identification block).
     m = re.search(r"(^\|[^\n]*\n)+", report, re.M)
     if m:
-        return report[:m.end()] + table + report[m.end():]
+        return _before_next_heading(m.end())
     return report.rstrip("\n") + "\n" + table
 
 
