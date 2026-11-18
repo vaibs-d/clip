@@ -112,12 +112,13 @@ assert.strictEqual(cell('profile!G59'), '1-Nov-11');
 assert.strictEqual(cell('profile!G60'), '29-Sep-14');
 // C53: the co-borrower's MOL figure only; its WPS under another spelling does not add.
 assert.strictEqual(cell('exposure_summary!C53'), 'Borrower: 34; Co-Borrower: 43');
-// Ownership: both companies' blocks; a manager with no share is not a Partner.
+// Ownership: both companies' blocks; a manager with no share is not a shareholder and
+// takes no row (UAT 17 Nov, Salwa 3608679).
 assert.strictEqual(cell('ownership!A77'), 'ACME TRADING LLC');
-assert.strictEqual(cell('ownership!A80'), 'Clearspot Enviromental Cleaning LLC');
+assert.strictEqual(cell('ownership!A79'), 'Clearspot Enviromental Cleaning LLC');
+for(let r = 77; r <= 84; r++) assert.ok(!/SAMI/i.test(String(cell('ownership!A' + r) || '')), 'manager seated at A' + r);
 // Relationship type is a dropdown: left for the reviewer in phase 1 (UAT call 10 Nov).
 assert.strictEqual(cell('ownership!C78'), null);
-assert.ok(!cell('ownership!C79'), 'manager without a share is left to the reviewer');
 // External borrowings: the co-borrower keeps its row; the manager is a Signatory.
 const eb = [183, 184, 185].map(r => [cell('external_borrowings!A' + r), cell('external_borrowings!C' + r)]);
 assert.deepStrictEqual(eb.map(x => x[1]), ['Borrower', 'Signatory', 'Co-borrower'], JSON.stringify(eb));

@@ -10162,11 +10162,12 @@ const LA_TABLE_MAP = {
             // Shareholders / signatories and their % from that entity's own licence
             // or MOA (every partner the licence lists), the prior LA's row when no
             // licence for it is in the pack (bank, 22 Oct: "TL / MOA / PY LA / Manual").
-            C:[{doc:'trade_licence', arr:'partners', path:'name', joinAll:'; ',
+            // holders: a manager-only entry is left out (UAT 16 Nov, Pradeep 9011441).
+            C:[{doc:'trade_licence', arr:'partners', path:'name', joinAll:'; ', holders:true,
                 joinOn:{rowPath:'name', elPath:'entity_name', exact:true}},
                {doc:'la_prior', arr:'related_party_details', path:'shareholders',
                 joinOn:{rowPath:'name', elPath:'name'}}],
-            E:[{doc:'trade_licence', arr:'partners', path:'shareholding_pct', joinAll:' / ',
+            E:[{doc:'trade_licence', arr:'partners', path:'shareholding_pct', joinAll:' / ', holders:true,
                 joinOn:{rowPath:'name', elPath:'entity_name', exact:true}},
                {doc:'la_prior', arr:'related_party_details', path:'shareholding_pct',
                 joinOn:{rowPath:'name', elPath:'name'}}],
@@ -16659,6 +16660,15 @@ function _declaredIndividualLimit(){
 // its amendment no longer gives a share to is not an owner: where one file's shares
 // reach 100%, those people are the owners. The BBG CMR prints each holder's share and
 // signing role, which a licence printing no shares (Abu Dhabi) cannot supply.
+// A licence names its manager beside its partners; a manager with no share and no
+// stated signing authority is not a shareholder (UAT 16-17 Nov: Pradeep 9011441
+// ROMALUCE, Salwa 3608679, Anith 9152726).
+function _managerOnly(el){
+  if(!el || typeof el !== 'object') return false;
+  const t = String(el.relationship_type || '') + ' ' + String(el.role || '');
+  if(!/manag|director/i.test(t) || /shareholder|owner|proprietor|partner|signator/i.test(t)) return false;
+  return el.is_signatory !== true && !(parseFloat(el.shareholding_pct) > 0);
+}
 function _ownersTidy(arr){
   if(!Array.isArray(arr)) return arr;
   const ek = s => String(s || '').toLowerCase().replace(/\bl\s*\.?\s*l\s*\.?\s*c\b\.?/g, ' ').replace(/[^a-z0-9]/g, '');
@@ -17333,6 +17343,10 @@ function _tabRowsRaw(tab, ex){
       arr.forEach((el, i) => { if(!used.has(i)) out.push(el); });
       arr = out;
     }
+    // Ownership lists shareholders: a manager-only licence entry is not one (UAT 17 Nov,
+    // Salwa 3608679). After the headings, so a party whose licence names only its manager
+    // keeps its heading row for the reviewer to fill.
+    arr = arr.filter(el => !_managerOnly(el));
   }
   if(tab.sort){
     if(tab.sort.by === 'bank_alpha'){
@@ -19387,6 +19401,9 @@ function _colValue(col, el, tab, ex){
       // read's shares add up to the whole, only those reads name the owners. Counted
       // per read, not per file: one licence read in three parts is three wholes.
       let els = _joinEls(col, el, ex) || [];
+      // holders: the licence's shareholders and signatories, never a manager-only entry
+      // (UAT 16 Nov, Pradeep 9011441 ROMALUCE; Anith 9152726 Way Point).
+      if(col.holders) els = els.filter(x => !_managerOnly(x));
       const byRead = {};
       for(const x of els){ const f = (x && (x._chunk || x._file)) || ''; (byRead[f] = byRead[f] || []).push(x); }
       const whole = Object.keys(byRead).filter(f => {

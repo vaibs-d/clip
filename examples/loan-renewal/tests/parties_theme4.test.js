@@ -106,7 +106,8 @@ const namedPack = {
 };
 load({structure: 'joint', borrowerName: 'BETA USED CARS TRADING LLC', coBorrowerNames: 'BETA MOTORS FZCO'}, namedPack);
 assert.strictEqual(cell('ownership!A80'), 'BETA MOTORS FZCO');
-assert.ok(/omar/i.test(String(cell('ownership!A81'))));
+// Its licence names only a manager: the heading stays, the manager is no holder (UAT 17 Nov, Salwa 3608679).
+assert.ok(!/omar/i.test(String(cell('ownership!A81') || '')));
 assert.strictEqual(cell('profile!D60'), null);   // a dropdown: the reviewer's in phase 1
 // Co-borrower carry-overs from ITS row of the prior LA.
 assert.strictEqual(cell('profile!H60'), '27-Nov-23');
