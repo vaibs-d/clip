@@ -23367,10 +23367,13 @@ function secFieldRows(sec){
     // restructure they are locked at NA - the dependent dropdowns only appear
     // once A8 is set to Yes, mirroring the bank's LA behaviour.
     const manRow = it.kd === 'manual' ? ' cmanual' : '';
-    if(_restructureLocked(id)){
+    // Any held cell (restructure, NTB / 4 Mn block) shows its held value, not the
+    // extracted one (UAT 17 Nov, Nuwan 2901941).
+    const lk = _condLock(id);
+    if(lk){
       return `<div class="cellrow${manRow}" id="cr-${cssId(id)}">
         <span class="clab"><b>${escapeHtml(it.l)}</b><span>${cell.addr}</span></span>
-        <span class="cval"><span class="cv blank">NA</span><span class="cfx">Only applies when Account Restructure (A8) is Yes - set A8 first and this becomes a dropdown.</span></span>
+        <span class="cval"><span class="cv blank">${escapeHtml(lk.v)}</span><span class="cfx">${escapeHtml(lk.why)}.</span></span>
         <span class="cact">${kindBadge(it.kd, it, (typeof cell !== 'undefined' && cell) ? cell.row : undefined)}</span>
       </div>`;
     }
@@ -23442,6 +23445,26 @@ function laListFor(sec, cell){
   }
   return list;
 }
+// The NTB / clean > AED 4 Mn block applies when C5 is New, or the proposed clean
+// exposure (G25, else the approved C25) exceeds AED 4,000,000. Unknown -> closed.
+function _ntbBlockOpen(){
+  const val = (k, a) => {
+    try{
+      const sec = LA_SECTIONS.find(s => s.k === k);
+      const c = sec && secCells(sec).find(x => x.addr === a);
+      return c ? cellValue(sec, c).v : null;
+    }catch(e){ return null; }
+  };
+  if(/^(new|ntb)$/i.test(String(val('header', 'C5') || '').trim())) return true;
+  const num = v => {
+    if(typeof v === 'number') return v;
+    const s = String(v == null ? '' : v).replace(/[,\s]/g, '').replace(/^AED/i, '');
+    return s && /^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : NaN;
+  };
+  let clean = num(val('facility_snapshot', 'G25'));
+  if(!isFinite(clean)) clean = num(val('facility_snapshot', 'C25'));
+  return isFinite(clean) && clean > 4000000;
+}
 // All conditional locks in one place - the template's own dependent-dropdown
 // rules. Returns {v, why} when the cell is held at a fixed value by another
 // cell's answer, null when it is free. Used by the review rows AND the
@@ -23450,16 +23473,10 @@ function _condLock(id){
   if(_restructureLocked(id))
     return {v: 'NA', why: 'Only applies when Account Restructure (A8) is Yes - set A8 first and this becomes a dropdown'};
   // The section's own title: NTB and clean exposure above AED 4 Mn (UAT 27 Oct, Mustufa
-  // 11; 6 Nov, Nuwan A266). Open until the proposed clean exposure is known.
-  if(/^additional_info_ntb!/.test(String(id))){
-    try{
-      const sec = LA_SECTIONS.find(s => s.k === 'facility_snapshot');
-      const g25 = secCells(sec).find(c => c.addr === 'G25');
-      const clean = g25 ? parseFloat(cellValue(sec, g25).v) : NaN;
-      if(isFinite(clean) && clean <= 4000000)
-        return {v: 'NA', why: 'Only applies when the proposed clean exposure (G25) is above AED 4 Mn'};
-    }catch(e){}
-  }
+  // 11; 6 Nov, Nuwan A266; 12 Nov, Salwa 3027076; 17 Nov, Nuwan 2901941). Held BLANK
+  // unless Request Type (C5) is New or the clean exposure is known to exceed 4 Mn.
+  if(/^additional_info_ntb!/.test(String(id)) && !_ntbBlockOpen())
+    return {v: '', why: 'Only applies to NTB (Request Type New) or a proposed clean exposure (G25) above AED 4 Mn'};
   // Credit Policy Breach rows: while I13 is not Yes the template holds every
   // breach/deviation picker at "NA - Within policy parameters".
   const m = String(id).match(/^policy_breaches!([A-L])(1[5-9])$/);

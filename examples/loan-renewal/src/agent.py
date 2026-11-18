@@ -13501,6 +13501,16 @@ async def compose_report(ctx, job):
         else:
             report_schema = {"sections": extra_sections}
 
+    # The LA's 'Additional Information for NTB and Clean Exposure > AED 4Mn' block is
+    # filled only above AED 4M or for NTB (UAT 12 Nov Salwa 3027076, 17 Nov Nuwan
+    # 2901941). The clean-limit band the RM declared at intake decides it in code.
+    try:
+        _intake = (await ctx.memory.get(f"intake:{p['caseId']}", scope="agent")) or {}
+    except Exception:
+        _intake = {}
+    _band = str((_intake or {}).get("limitBand") or "").lower()
+    ntb_block = "applies" if _band == "above4m" else "does not apply"
+
     res = await _respond_whole(ctx, 
         route="compose",
         system="Write the final credit renewal report by mirroring the reference report's "
@@ -13681,8 +13691,18 @@ async def compose_report(ctx, job):
                "worst status. A 'Pending' alert is open and must be called out against "
                "that party; one marked NEGATED or cleared is not open. NEVER present "
                "values from two different entries as a conflict - different parties "
-               "differ, that is not a discrepancy.",
+               "differ, that is not a discrepancy. "
+               "NTB / CLEAN > AED 4MN BLOCK: the LA rows Acquisition RM Name, Coverage RM "
+               "Name, DSA Code/Name, Broker Name, UDC to be obtained, VP Visit done / VP "
+               "Visit Confirmation, Has the visit been recorded in LA, Date of Visit (of the "
+               "VP visit), and that block's income lines (Commission + Fees, Interest/Profit "
+               "Income, Expected PF Income, Total Expected Income, Utilization %) belong to "
+               "the 'Additional Information for NTB and Clean Exposure > AED 4Mn' block. Fill "
+               "them ONLY when `ntbBlock` is 'applies' or the data states the request type is "
+               "New (new to bank); otherwise write 'NA' in each of those rows wherever they "
+               "appear, even where a document names the RM or a UDC amount.",
         input={"customer": loaded.get("archive"), "renewal": loaded.get("renewal"),
+               "ntbBlock": ntb_block,
                "reportSchema": report_schema, "data": filtered,
                "provenance": provenance or "none",
                "docLabels": {dt: _doc_label(dt) for dt in filtered},
