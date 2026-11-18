@@ -9293,13 +9293,9 @@ const LA_CELL_MAP = {
   'facility_snapshot!B25':    {doc:'la_prior', path:'approved_security_aed'},
   'facility_snapshot!C25':    {doc:'la_prior', path:'approved_clean_exposure_aed'},
   'facility_snapshot!D25':    {doc:'la_prior', path:'current_expiry_date', xf:'excel_date'},
-  // I25 Pricing Current: the prior LA's proposed pricing (UAT 27 Oct, Lalitha 2).
-  // It was manual by the 8 Oct meeting decision; the extractor returns an approval
-  // remark's amended pricing over the LA's own where the prior LA carries one.
-  'facility_snapshot!I25':    {doc:'la_prior', path:'pricing_current'},
-  // K25 Pricing Proposed comes off the current structure sheet's interest cell.
-  'facility_snapshot!K25':    {doc:'structure', path:'facilities.0.pricing',
-                               alts:[{doc:'term_sheet', path:'facilities.0.pricing'}]},
+  // I25 Pricing Current and K25 Pricing Proposed are chosen in _machineValue
+  // (UAT 12 Nov, Zafira 0978989 / Anith 2936088): a first-wins read seated a
+  // placeholder or the structure sheet's first row.
   // Other Quantitative Info. These four sections are the only place in the LA that
   // reads the tax filings, the ageing schedule and the stock statement, and until
   // now those document types were classified and then read with no schema at all -
@@ -19787,6 +19783,88 @@ function _structureSecurity(){
 // fall on the ladder's SME (working-capital) row and are not cash-collateral
 // backed. Null when the sheet lists no facilities.
 const _NOT_TWC_RE = /\bCAC\b|cash[\s-]*(collateral|covered|backed)|fully\s+cash|against\s+(fixed\s+)?deposit/i;
+// A pricing cell that states a rate: not blank, NA, or a pointer elsewhere
+// ("Refer Structure Sheet"), and not the bare base rate a structure sheet's
+// header prints beside ROI ("SME Prime Rate", no margin).
+function _pricingText(v){
+  const t = String(v == null ? '' : v).trim();
+  if(!t || /^(na|n\/a|nil|none|-|tbd|tba)$/i.test(t)) return null;
+  if(/^(refer|see|as\s+per)\b|structure\s*sheet/i.test(t)) return null;
+  if(/^(sme\s*)?prime\s*rate\.?$|^eibor\.?$/i.test(t)) return null;
+  return t;
+}
+// K25: the pricing of the main working-capital line - the largest proposed outer
+// limit that is TWC (not a card, loan, CREL, ABF or cash-backed line); when that
+// line prints no rate, its first inner sub-limit's. Without one, the first row
+// that prints a rate. Returns {i, main} (index into fac) or null.
+function _twcMainPricing(fac){
+  const num = x => { const n = parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : null; };
+  let best = -1, bestN = -1;
+  fac.forEach((f, i) => {
+    if(!f || _isInnerLimit(f)) return;
+    const nm = String(f.name || '').trim();
+    if(!nm || /^\s*((grand|sub)[\s-]*)?total|^\s*unknown/i.test(nm)) return;
+    if(_ladderRow(nm, f.purpose) != null || _NOT_TWC_RE.test(nm)) return;
+    if(/fixed\s*deposits?\s*under\s*lien/i.test(String(f.pricing || ''))) return;
+    const n = num(f.proposed_limit_aed);
+    if(n != null && n <= 0) return;
+    if((n == null ? 0 : n) > bestN){ best = i; bestN = n == null ? 0 : n; }
+  });
+  if(best >= 0){
+    if(_pricingText(fac[best].pricing)) return {i: best, main: true};
+    const no = String(fac[best].limit_no || '').trim();
+    for(let j = best + 1; no && j < fac.length; j++){
+      const f = fac[j];
+      if(!f || !_isInnerLimit(f) || String(f.limit_no || '').trim().replace(/[a-z]+$/i, '') !== no) continue;
+      if(_pricingText(f.pricing)) return {i: j, main: true};
+    }
+  }
+  const i = fac.findIndex(f => f && _pricingText(f.pricing));
+  return i < 0 ? null : {i, main: false};
+}
+// I25: the prior-year LA's own pricing for its main facility, best printed
+// place first - its Facility Snapshot / Portfolio "Proposed Pricing", then its
+// Assessment Note working-capital rate, then its structure sheet's facility
+// line. A placeholder or the bare base rate is skipped. Next, this cycle's LA's
+// own Pricing Current column as printed, then a rate the prior LA prints
+// elsewhere (ROA / checklist ROI). Never the current structure sheet.
+function _pricingCurrent(){
+  const raw = (state && state.rawExtractions) || {};
+  const prior = Array.isArray(state && state.priorLaKeys) ? state.priorLaKeys
+    : Object.keys(raw).filter(k => /^la_prior(#|$)/.test(k));
+  const cite = (k, v) => ({chunk: k, file: v._file, fileId: v._fileId || null, pages: v._pages || null});
+  const tier = v => {
+    const s = String((v._evidence || {}).pricing_current || '') + ' ' + String((v._quotes || {}).pricing_current || '');
+    if(/facility\s*snapshot|pricing\s*proposed|proposed\s*pricing/i.test(s)) return 0;
+    if(/interest\s*rate\s*\(?\s*w\.?\s*c/i.test(s)) return 1;
+    if(/facility\s*structure|interest\s*column/i.test(s)) return 2;
+    return 4;
+  };
+  let best = null;
+  for(const k of prior){
+    const v = raw[k];
+    const t = v && _pricingText(v.pricing_current);
+    if(!t) continue;
+    const r = tier(v);
+    if(!best || r < best.r) best = {r, k, v, t, field: 'pricing_current'};
+  }
+  if(!best || best.r > 2){
+    // This cycle's LA files (left out of the prior-LA merge) print last cycle's
+    // pricing in their own Facility Snapshot Pricing Current column.
+    const cyDay = _cycleDay(raw), inPrior = new Set(prior);
+    for(const [k, v] of Object.entries(raw)){
+      if(!/^la_prior(#|$)/.test(k) || !v || inPrior.has(k)) continue;
+      if(_laExpiresThisCycle(v.current_expiry_date, cyDay)) continue;
+      const t = _pricingText(v.snapshot_pricing_current);
+      if(t){ best = {r: 3, k, v, t, field: 'snapshot_pricing_current'}; break; }
+    }
+  }
+  if(!best) return null;
+  return {v: best.t, from: 'la_prior', field: best.field, raw: best.v[best.field], cite: cite(best.k, best.v),
+          note: best.field === 'snapshot_pricing_current'
+            ? 'Pricing Current as this cycle\'s LA prints it in its own Facility Snapshot.'
+            : 'The previous year LA\'s pricing (' + String((best.v._evidence || {}).pricing_current || 'as printed') + ').'};
+}
 function _twcLimits(ex){
   const fac = _latestRows(_dig(_exDoc(ex, 'structure'), 'facilities'));
   if(!Array.isArray(fac) || !fac.length) return null;
@@ -21267,16 +21345,9 @@ function _knownFact(sec, cell){
               note: 'The fiscal year of the return the Sales figure below is read from.'};
     }
     // Pricing Current: the prior LA's pricing (UAT 27 Oct, Lalitha 2 - "to be
-    // tagged from the previous year LAF"; it was manual by the 8 Oct meeting).
-    // Without one, this cycle's LA's own Pricing Current column as printed.
-    case 'facility_snapshot!I25': {
-      if(_dig(_exDoc(ex, 'la_prior'), 'pricing_current')) return null;   // LA_CELL_MAP
-      const pa = _pyApprovedFromThisLa();
-      const pv = pa && pa.snap ? pa.pricing : null;
-      if(pv == null || String(pv).trim() === '') return null;
-      return {v: String(pv).trim(), from: 'la_prior', field: 'snapshot_pricing_current', raw: pv, cite: pa.cite,
-              note: 'Pricing Current as this cycle\'s LA prints it in its own Facility Snapshot.'};
-    }
+    // tagged from the previous year LAF"; UAT 12 Nov, Zafira 0978989 / Anith
+    // 2936088 - wrong). Never the current structure sheet. See _pricingCurrent.
+    case 'facility_snapshot!I25': return _pricingCurrent();
     case 'group_exposure!B34': {
       // Reached only when the structure ladder above had no SME row: the clean
       // portion of the proposed SME exposure = the template's own G25
@@ -21617,14 +21688,19 @@ function _knownFact(sec, cell){
       return _ctHighlight(cell, cell.addr.endsWith('87') ? '2023' : '2024', state);
     }
     case 'facility_snapshot!K25': {
+      // The main working-capital (TWC) line of the latest structure sheet, not its
+      // first row: an FD-backed overdraft listed first seated its rate over the
+      // 4.2 Mn STL's (UAT 12 Nov, Zafira 0978989). See _twcMainPricing.
       for(const doc of ['structure', 'term_sheet']){
         const fac = _latestRows(_dig(_exDoc(ex, doc), 'facilities'));
         if(!Array.isArray(fac)) continue;
-        const i = fac.findIndex(f => f && f.pricing != null && String(f.pricing).trim()
-                                      && !/^(na|n\/a|nil|none|-)$/i.test(String(f.pricing).trim()));
-        if(i < 0) continue;
-        return {v: String(fac[i].pricing).trim(), from: doc, field: 'facilities[' + i + '].pricing',
-                raw: fac[i].pricing, cite: _cite(doc, 'facilities')};
+        const hit = _twcMainPricing(fac);
+        if(!hit) continue;
+        const f = fac[hit.i];
+        return {v: String(f.pricing).trim(), from: doc, field: 'facilities[' + hit.i + '].pricing',
+                raw: f.pricing, cite: _cite(doc, 'facilities'),
+                note: hit.main ? 'Pricing of ' + String(f.name || 'the main working-capital line').trim()
+                                 + ', the largest working-capital limit on the sheet.' : undefined};
       }
       return null;
     }
@@ -25644,6 +25720,7 @@ function applyExtractions(exts){
       const f = String((exts[k] || {})._fileId || (exts[k] || {})._file || k);
       if(curFiles.has(f)) delete exts[k];
     }
+    state.priorLaKeys = _mergeOrder(exts).filter(k => /^la_prior(#|$)/.test(k));
   }
   // A structure sheet printed for another customer's CIF (see _foreignStructure)
   // is not this case's proposal: every chunk of that file, under either reading
