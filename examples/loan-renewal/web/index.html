@@ -10406,7 +10406,7 @@ const LA_TABLE_MAP = {
   // actually being paid and from when. H is therefore JOINED on the bank name
   // rather than taken from the same row position: the letter's third loan and the
   // statement's third standing debit are not the same facility.
-  other_bank_term_loans: {doc:'other_bank_fol', arr:'term_loans', dropUnsized:true, aecbClosedDrop:true,
+  other_bank_term_loans: {doc:'other_bank_fol', arr:'term_loans', dropUnsized:true, aecbClosedDrop:true, businessOnly:true,
     dedupe:{path:['bank_name','loan_type','sanctioned_amount_aed']},
     sort:{path:'bank_name', by:'bank_conduct', limit:'sanctioned_amount_aed'},
     cols:{A:{path:'bank_name', xf:'bank_short'}, C:{path:'loan_type'},
@@ -17147,6 +17147,12 @@ function _tabRowsRaw(tab, ex){
   // borrowing now (UAT 2 Nov, Ruwani, LA-9377818-c2: CBD's repaid 25K loan sat as live).
   if(tab.aecbClosedDrop && Array.isArray(arr))
     arr = arr.filter(r => { const l = _aecbLoanFor(r); return !(l && l.closed); });
+  // businessOnly: the block is the borrower's and declared co-borrowers' business loans.
+  // A retail product (an individual's car loan, personal loan, card, home loan) or a
+  // guarantor's / related party's borrowing is not one (UAT 18 Nov, LA-9572275: ADCB's
+  // "CARS PERSONAL OTHER RETAIL" sat as a term loan of the company).
+  if(tab.businessOnly && Array.isArray(arr))
+    arr = arr.filter(r => !(r && typeof r === 'object') || _obBusinessLoan(r));
   // keepBorrowing: the borrower's and a declared co-borrower's own row stays even
   // when its print states no figure - a joint case's External Borrowings without
   // the co-borrower reads as if it had none (UAT 29 Oct, Brightway 171: Bluedot's
@@ -18151,6 +18157,37 @@ function _aecbLoanFor(el){
   if(ls.length !== 1) return null;
   const l = ls[0], os = parseFloat(l.total_outstanding_aed), rem = parseFloat(l.remaining_installments);
   return Object.assign({}, l, {closed: /closed|settled/i.test(String(l.status || '')) || (os === 0 && rem === 0)});
+}
+// Is another bank's loan a business borrowing of the borrower or a declared co-borrower?
+// Out: a letter held by a guarantor, related party or individual; a type the bank marks
+// retail, consumer or personal, or a card; an auto or home loan unless the company holds
+// it; a loan whose AECB line (same approved amount) is only on an individual's report.
+function _obBusinessLoan(el){
+  const raw = (state && state.rawExtractions) || {};
+  const ch = (el._chunk && raw[el._chunk]) || {};
+  const party = String(el._party || ch._party || 'borrower');
+  const holder = String(ch.borrower_name || ch._subject || '').trim();
+  const ours = !!holder && (_isBorrowingParty(holder) || _isBorrowerBranch(holder));
+  if(!ours && (/^(guarantor|corp_guarantor|related)$/.test(party) || _looksPerson(holder))) return false;
+  const company = ours || (/^(borrower|coborrower|shared)$/.test(party) && !_looksPerson(holder));
+  const ty = String(el.loan_type || '');
+  if(/\b(retail|consumer)\b|credit\s*card|covered\s*card|\bpersonal\b(?![^,;]*guarant)/i.test(ty)) return false;
+  if(/\b(auto|cars?|vehicles?|motor|home|mortgage|housing)\b/i.test(ty) && !company) return false;
+  const amt = parseFloat(el.sanctioned_amount_aed);
+  if(amt > 0){
+    let mine = false, theirs = false;
+    for(const [k, p] of Object.entries(raw)){
+      if(k.split('#part')[0] !== 'aecb' || !p || !Array.isArray(p.providers)) continue;
+      for(const l of p.providers){
+        if(!l || l.total_installments == null || !(Math.abs(parseFloat(l.total_approved_limit_aed) - amt) <= amt * 0.005)) continue;
+        const who = String(l.party || p._subject || '');
+        if(_isBorrowingParty(who) || _isBorrowingParty(p._subject)) mine = true;
+        else if(_looksPerson(who) || /^guarantor$/.test(p._party || '')) theirs = true;
+      }
+    }
+    if(theirs && !mine) return false;
+  }
+  return true;
 }
 // The term-loan block's source row behind an LA row.
 function _obTermEl(row){
