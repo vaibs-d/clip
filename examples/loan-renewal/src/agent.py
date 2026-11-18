@@ -12654,6 +12654,50 @@ _PRIOR_LA_ROWS = (
 )
 
 
+# The model sometimes cites a stand-in for the file it did not name -
+# "AECB Credit Report (aecb docType).credit_score" - and that citation opens
+# nothing (UAT 18 Nov review: 56 of them in 2392501, 14 in Nebula).
+_DOCTYPE_STANDIN = re.compile(r"\(([a-z0-9_]+?)[ _]docType\)(?:\.([A-Za-z0-9_]+))?(\s*@\s*(p\d+-\d+))?")
+
+
+def fix_standin_sources(report: str, parts_by_doc: dict) -> str:
+    """Each '(<docType> docType)' in a citation replaced by the real file: the one
+    file of that type, else the one file whose read holds the cited field at the
+    cited pages (or anywhere, when no pages are cited). Left as it is when that
+    does not settle it - with seven CBRB files holding the same field, naming the
+    first would cite one party's report for another's line."""
+    def _files(dt):
+        out = []
+        for pt in parts_by_doc.get(dt) or []:
+            f = pt.get("file")
+            if f and f not in out:
+                out.append(f)
+        return out
+
+    def _sub(m):
+        dt, field, at, pages = m.group(1), m.group(2), m.group(3) or "", m.group(4)
+        files = _files(dt)
+        pick = files[0] if len(files) == 1 else None
+        if pick is None and field and len(files) > 1:
+            held, held_at = [], []
+            for pt in parts_by_doc.get(dt) or []:
+                v = (pt.get("data") or {}).get(field)
+                if v in (None, "", [], {}):
+                    continue
+                if pt.get("file") not in held:
+                    held.append(pt.get("file"))
+                if pages and pt.get("source") == pages and pt.get("file") not in held_at:
+                    held_at.append(pt.get("file"))
+            if len(held_at) == 1:
+                pick = held_at[0]
+            elif len(held) == 1:
+                pick = held[0]
+        if not pick:
+            return m.group(0)
+        return f"({pick})" + (f".{field}" if field else "") + at
+    return _DOCTYPE_STANDIN.sub(_sub, report)
+
+
 def fill_prior_la(report: str, prior: dict, files: dict, conflicted: set = frozenset()) -> str:
     """'| <row> | Not available |' filled from the prior LA's own value, cited."""
     if not prior:
@@ -13759,6 +13803,7 @@ async def compose_report(ctx, job):
         for _k in (_pt.get("data") or {}):
             _pla_files.setdefault(_k, _pt.get("file"))
     report = fill_prior_la(report, merged.get("la_prior") or {}, _pla_files, conflicted_fields)
+    report = fix_standin_sources(report, by_doc)
     _by_party = aecb_by_party(raw_extractions)
     if _by_party:
         # Per-party rows replace the single-document counts, which read one

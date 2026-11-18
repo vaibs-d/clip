@@ -24701,6 +24701,8 @@ function startLnEdit(id){
   const ctl = Array.isArray(list)
     ? `<select class="cin" id="${inId}"><option value=""></option>`
       + list.map(o => `<option${o === cur ? ' selected' : ''}>${escapeHtml(o)}</option>`).join('') + `</select>`
+    : _multiLineCell(cell.it, cur)
+    ? `<textarea class="cin" id="${inId}" onkeydown="if(event.key==='Escape') renderCellLineage()">${escapeHtml(cur)}</textarea>`
     : `<input class="cin" id="${inId}" value="${escAttr(cur)}"`
       + ` placeholder="${cell.it.ty === 'date' ? 'DD-MMM-YYYY' : cell.it.ty === 'money' ? (cell.it.u || 'AED') : cell.it.ty === 'percent' ? '%' : ''}"`
       + ` onkeydown="if(event.key==='Enter') commitLnEdit('${escJsAttr(id)}'); if(event.key==='Escape') renderCellLineage()">`;
@@ -24716,9 +24718,7 @@ async function commitLnEdit(id){
   const [secKey, addr] = id.split('!');
   const sec = LA_SECTIONS.find(s => s.k === secKey);
   const cell = secCells(sec).find(c => c.addr === addr);
-  if(value) await putEdit(secKey, addr, value, _machineValue(sec, cell).v);
-  else if(flow.edits[id]) await clearEdit(secKey, addr);
-  ackSave(addr, value ? 'Saved' : 'Cleared - machine value restored');
+  ackSave(addr, await _saveCellValue(sec, cell, value));
   renderCellLineage();
 }
 function startCellEdit(id){
@@ -24746,7 +24746,7 @@ function startCellEdit(id){
       + `</select>`;
   }else if(it.ty === 'date'){
     control = `<input class="cin" id="in-${cssId(id)}" type="text" value="${escapeHtml(cur)}" placeholder="DD-MMM-YYYY">`;
-  }else if(it.ty === 'text' && cur.length > 90){
+  }else if(_multiLineCell(it, cur)){
     control = `<textarea class="cin" id="in-${cssId(id)}">${escapeHtml(cur)}</textarea>`;
   }else{
     control = `<input class="cin" id="in-${cssId(id)}" value="${escapeHtml(cur)}"`
@@ -24797,6 +24797,23 @@ function cancelCellEdit(id){
   const [secKey] = id.split('!');
   toggleSec(secKey); toggleSec(secKey);        // re-render the open body
 }
+// A remark spans lines (one per party in RB5 / ALOC remarks). A one-line box drops
+// the breaks, and the saved remark ran every party together (UAT 17 Nov, Shamira C236).
+function _multiLineCell(it, cur){
+  return it.ty === 'prose' || (it.ty === 'text' && cur.length > 90) || cur.includes('\n');
+}
+// One save for the cell editors. Save with nothing changed stores nothing: an entry
+// equal to the machine value pins the cell, so a later fix to what the agent reads
+// never reaches it (UAT 17 Nov: 'No -> No', 'Partner -> Partner'). Back to the
+// machine value clears an earlier entry.
+async function _saveCellValue(sec, cell, value){
+  const id = sec.k + '!' + cell.addr;
+  const was = _machineValue(sec, cell).v;
+  const same = !!value && was != null && value === String(was).trim();
+  if(value && !same){ await putEdit(sec.k, cell.addr, value, was); return 'Saved'; }
+  if(flow.edits[id]){ await clearEdit(sec.k, cell.addr); return 'Cleared - machine value restored'; }
+  return same ? 'No change' : 'Cleared - machine value restored';
+}
 async function commitCellEdit(id, move){
   const inp = $('in-' + cssId(id)); if(!inp) return;
   const nextId = move ? _nextEditId(id, move) : null;
@@ -24804,9 +24821,7 @@ async function commitCellEdit(id, move){
   const [secKey, addr] = id.split('!');
   const sec = LA_SECTIONS.find(s => s.k === secKey);
   const cell = secCells(sec).find(c => c.addr === addr);
-  if(value) await putEdit(secKey, addr, value, _machineValue(sec, cell).v);
-  else if(flow.edits[id]) await clearEdit(secKey, addr);
-  ackSave(addr, value ? 'Saved' : 'Cleared - machine value restored');
+  ackSave(addr, await _saveCellValue(sec, cell, value));
   if(flow && flow.step === 'calcs'){ renderCalcs(); return; }
   // An edit that feeds a template formula or gates other cells (A8, I13, C5)
   // changes values OUTSIDE this section - re-render the whole list so derived
