@@ -20095,6 +20095,55 @@ function _maskCardNo(no){
   const m = s.match(/^(\d{4})[\dX*]{4,10}(\d{4})$/i);
   return m ? m[1] + ' xxxx xxxx ' + m[2] : String(no == null ? '' : no);
 }
+// B25:D25 are the CURRENT approved position (UAT 16 Nov, Anith, LA-9152726-c2: last
+// year's LA's 1,000,000 / 4,000,000 / 30-Jun-26 printed while this cycle's LA showed the
+// 1,300,000 / 5,200,000 / 30-Aug-26 a mid-year enhancement approved). The LA files in the
+// pack are ranked newest first by their own reference (year, then number), file stamp as
+// tiebreak. A file that is the application being prepared now (its reference is the one
+// declared at intake, or with none declared, a file kept out of the prior-LA merge) answers
+// with its own Facility Snapshot Approved / Current columns; any other LA with its own
+// proposed (approved) figures and Proposed Limit Expiry. Only a pair adding up to the latest
+// structure sheet's existing limits is taken. Null when none does.
+function _currentApprovedLa(ex){
+  const n = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(f) ? f : null; };
+  const raw = (state && state.rawExtractions) || {};
+  const fac = _latestRows(_dig(_exDoc(ex, 'structure'), 'facilities'));
+  let existing = (Array.isArray(fac) ? fac : []).reduce((s, f) => s + (f && !_isInnerLimit(f) && n(f.existing_limit_aed) != null ? n(f.existing_limit_aed) : 0), 0);
+  if(!(existing > 0)) existing = n(_dig(_exDoc(ex, 'structure'), 'total_existing_limit_aed')) || 0;
+  if(!(existing > 0)) return null;
+  const refKey = r => { const m = String(r == null ? '' : r).match(/(20\d{2})(?:\D+(\d+))?\s*$/); return m ? +m[1] * 1e6 + (m[2] ? +m[2] : 0) : null; };
+  const norm = r => String(r == null ? '' : r).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const laRaw = (typeof flow !== 'undefined' && flow && (flow.laRef || (flow.intake && flow.intake.laRef))) || '', laRef = norm(laRaw);
+  const inPrior = new Set(Array.isArray(state && state.priorLaKeys) ? state.priorLaKeys : []);
+  const files = {};
+  for(const [k, v] of Object.entries(raw)){
+    if(k.split('#part')[0] !== 'la_prior' || !v) continue;
+    const f = String(v._fileId || v._file || k);
+    const g = files[f] || (files[f] = {ks: [], ref: null, refs: [], stamp: _fileStampKey(v._file), merged: false});
+    g.ks.push(k);
+    if(inPrior.has(k)) g.merged = true;
+    const rk = refKey(v.la_reference_no);
+    if(rk != null){ g.refs.push(norm(v.la_reference_no)); if(g.ref == null || rk > g.ref) g.ref = rk; }
+  }
+  const list = Object.values(files).filter(g => g.ref != null)
+    .sort((a, b) => b.ref - a.ref || String(b.stamp).localeCompare(String(a.stamp)));
+  for(const g of list){
+    const working = laRef ? g.refs.indexOf(laRef) >= 0 && refKey(laRaw) === g.ref : !g.merged;
+    const pre = working ? 'snapshot_' : '';
+    for(const k of g.ks){
+      const v = raw[k], B = n(v[pre + 'approved_security_aed']), C = n(v[pre + 'approved_clean_exposure_aed']);
+      if(B == null || C == null || B + C <= 0 || Math.abs(B + C - existing) >= 1000) continue;
+      const ef = pre + 'current_expiry_date';
+      const ek = [k].concat(g.ks).find(j => raw[j][ef] != null && String(raw[j][ef]).trim() !== '');
+      return {chunk: k, data: v, B, C, snap: working, fb: pre + 'approved_security_aed', fc: pre + 'approved_clean_exposure_aed',
+              expiry: ek ? raw[ek][ef] : null, ef, ek: ek || null,
+              cite: c => ({chunk: c, file: raw[c]._file, fileId: raw[c]._fileId || null, pages: raw[c]._pages || null}),
+              note: working ? 'As this cycle\'s LA prints the current approval in its own Facility Snapshot; security plus clean equals the structure sheet\'s existing limits.'
+                            : 'The newest approved LA in the pack (' + String(v.la_reference_no || '') + '); its security plus clean equals the structure sheet\'s existing limits.'};
+    }
+  }
+  return null;
+}
 // The prior LA is read in several parts (or the pack holds several prior LAs) that can
 // disagree: on Tecbuild one part summed two limits into a clean of 1,000,000, another read
 // the 1,500,000 printed. The part whose approved security and clean add up to what this
@@ -21115,6 +21164,11 @@ function _knownFact(sec, cell){
                     + ' (F25), both as printed - the sheet prints no clean figure. The template\'s E25 (=F25+G25) gives back the Total Sought.'};
     }
     case 'facility_snapshot!D25': {
+      {
+        const ca = _currentApprovedLa(ex);
+        if(ca && ca.expiry != null)
+          return {v: _xf(ca.expiry, 'excel_date', null, ex), from: 'la_prior', field: ca.ef, raw: ca.expiry, cite: ca.cite(ca.ek), note: ca.note};
+      }
       // Two prior LAs in the pack (a TWC renewal and a CREL approval): the expiry is the
       // one whose approved figures B25/C25 use (UAT 9 Nov, Nithyalakshmi B2: 31-Oct-31,
       // the CREL loan's, beside the TWC LA's 31-Oct-26).
@@ -21144,6 +21198,13 @@ function _knownFact(sec, cell){
     case 'facility_snapshot!B25':
     case 'facility_snapshot!C25': {
       const py = _dig(_exDoc(ex, 'la_prior'), cell.addr === 'B25' ? 'approved_security_aed' : 'approved_clean_exposure_aed');
+      {
+        const ca = _currentApprovedLa(ex);
+        if(ca){
+          const f = cell.addr === 'B25' ? ca.fb : ca.fc;
+          return {v: cell.addr === 'B25' ? ca.B : ca.C, from: 'la_prior', field: f, raw: ca.data[f], cite: ca.cite(ca.chunk), note: ca.note};
+        }
+      }
       // This cycle's LA filed as the prior one: its 'approved' clean equals this
       // structure's proposed clean, and last cycle's approval is its snapshot (UAT 3 Nov,
       // Mustufa 1: Approved and Proposed the same on an enhancement).
