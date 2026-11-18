@@ -10409,7 +10409,7 @@ const LA_TABLE_MAP = {
   // actually being paid and from when. H is therefore JOINED on the bank name
   // rather than taken from the same row position: the letter's third loan and the
   // statement's third standing debit are not the same facility.
-  other_bank_term_loans: {doc:'other_bank_fol', arr:'term_loans', dropUnsized:true,
+  other_bank_term_loans: {doc:'other_bank_fol', arr:'term_loans', dropUnsized:true, aecbClosedDrop:true,
     dedupe:{path:['bank_name','loan_type','sanctioned_amount_aed']},
     sort:{path:'bank_name', by:'bank_conduct', limit:'sanctioned_amount_aed'},
     cols:{A:{path:'bank_name', xf:'bank_short'}, C:{path:'loan_type'},
@@ -15993,6 +15993,15 @@ function _cellValueRaw(sec, cell){
       if(b90 == null || b90 === '') base = {v: null};
     }
   }
+  // Security above the limit is not cash cover: ADCB's AED 3.3M security cheque on a
+  // 3M SIF line read as security and clean went to -300 (UAT 16 Nov, Anith, LA-9152726-c2).
+  // The letter's cash margin answers below; without one the security stops at the limit.
+  let obOver = null;
+  if(sec.k === 'other_bank_facilities' && cell.it.a === 'G' && base && parseFloat(base.v) > 0){
+    const itE = sec.it.find(i => i.a === 'E');
+    const lim = parseFloat(cellValue(sec, {it: itE, addr: 'E' + cell.row, row: cell.row}).v);
+    if(lim > 0 && parseFloat(base.v) > lim){ obOver = {lim, was: base.v, base}; base = {v: null}; }
+  }
   // Security on another bank's facility: a letter stating only "25% cash margin" states
   // the figure (UAT 2 Nov, Mustufa 11).
   if(sec.k === 'other_bank_facilities' && cell.it.a === 'G' && !(base && base.v != null && base.v !== '')){
@@ -16008,6 +16017,9 @@ function _cellValueRaw(sec, cell){
               note: pct + '% cash margin on the facility letter, on the limit.'};
     }
   }
+  if(obOver && !(base && base.v != null && base.v !== ''))
+    base = Object.assign({}, obOver.base, {v: obOver.lim, raw: obOver.was,
+      note: 'The letter prints security of ' + obOver.was + ' (AED 000), above the limit; held at the limit so clean is not negative.'});
   // Outward returns with an amount and no count in the print: 0 would state none were
   // returned (UAT 2 Nov, Mustufa 5, CIF 0950446: 0 beside AED 231K).
   if((sec.k === 'banking_conduct_12m' || sec.k === 'banking_conduct_6m') && cell.it.a === 'H' && base && Number(base.v) === 0){
@@ -16146,16 +16158,39 @@ function _cellValueRaw(sec, cell){
   // "EMIs serviced from" is the account the instalments leave, not the month they
   // started (UAT 10 Nov, Pradeep 26: H212 read "Jul 2026"). The statement the debits
   // were read off names the bank; the month stays in the note and still counts G.
-  if(sec.k === 'other_bank_term_loans' && cell.it.a === 'H' && base && /^[A-Za-z]{3,9}\s+\d{4}$/.test(String(base.v || '').trim())){
+  // Any month or date form, not only "Jul 2026": "Oct-25", "2026-01", "2026-05-22".
+  if(sec.k === 'other_bank_term_loans' && cell.it.a === 'H' && base && /^(?:[A-Za-z]{3,9}[\s\-\/']+(?:\d{4}|\d{2})|\d{4}-\d{1,2}(?:-\d{1,2})?|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{1,2}[\/\-]\d{4})$/.test(String(base.v || '').trim())){
     const bank = _debitBank(base.cite, state.extractions);
     base = Object.assign({}, base, {v: bank, raw: base.v, note: bank
       ? 'Debited from the ' + bank + ' statement; first instalment seen ' + base.v + '.'
       : 'Instalments seen on the statements from ' + base.v + '; the statement does not name its bank.'});
   }
-  // Clean is the amount less any security, as the facilities table works it out.
-  if(sec.k === 'other_bank_term_loans' && cell.it.a === 'I' && !(base && base.v != null && base.v !== '')){
+  // EMI, balance and instalments paid off the borrower's AECB line for this loan, where
+  // the letter leaves them out (UAT 2 Nov, Ruwani, LA-9377818-c2).
+  if(sec.k === 'other_bank_term_loans' && 'EGJ'.includes(cell.it.a)){
+    const has = base && base.v != null && base.v !== '';
+    const weakG = cell.it.a === 'G' && !(has && /^\s*[1-9]\d*\s*(?:of|\/)\s*\d+\s*$/i.test(String(base.v)));
+    if(!has || weakG){
+      const l = _aecbLoanFor(_obTermEl(cell.row));
+      if(l && cell.it.a === 'E' && parseFloat(l.emi_amount_aed) > 0)
+        base = {v: Math.round(l.emi_amount_aed / 1000), from: 'aecb', field: 'providers[].emi_amount_aed', note: 'Instalment on the borrower\'s AECB line for this loan (' + l.provider + ').'};
+      if(l && cell.it.a === 'J' && l.total_outstanding_aed != null && isFinite(parseFloat(l.total_outstanding_aed)))
+        base = {v: Math.round(parseFloat(l.total_outstanding_aed) / 1000), from: 'aecb', field: 'providers[].total_outstanding_aed', note: 'Outstanding on the borrower\'s AECB line for this loan (' + l.provider + ').'};
+      const tot = parseInt(l && l.total_installments, 10), rem = parseInt(l && l.remaining_installments, 10);
+      if(l && cell.it.a === 'G' && tot > 0 && rem >= 0 && rem <= tot)
+        base = {v: (tot - rem) + ' of ' + tot, from: 'aecb', field: 'providers[].remaining_installments',
+                note: (has ? 'The letter printed "' + base.v + '". ' : '') + 'AECB (' + l.provider + '): ' + rem + ' of ' + tot + ' instalments remaining.'};
+    }
+  }
+  // Clean is the current balance (else the amount) less any security, never below nil:
+  // security is held at the exposure (UAT 16 Nov, Anith, LA-9152726-c2).
+  if(sec.k === 'other_bank_term_loans' && cell.it.a === 'I'){
     const num = a => { const it = sec.it.find(i => i.a === a); return parseFloat(cellValue(sec, {it, addr: a + cell.row, row: cell.row}).v); };
-    if(num('D') > 0) base = {v: num('D') - (num('F') || 0), from: 'formula', field: 'amount less security', note: 'Amount less any security stated on the letter.'};
+    if(!(base && base.v != null && base.v !== '')){
+      const exp = num('J') >= 0 && isFinite(num('J')) ? num('J') : num('D'), what = num('J') >= 0 && isFinite(num('J')) ? 'Current balance' : 'Amount';
+      if(exp >= 0 && isFinite(exp) && (num('D') > 0 || exp > 0))
+        base = {v: Math.max(0, exp - (num('F') || 0)), from: 'formula', field: what.toLowerCase() + ' less security', note: what + ' less any security stated on the letter.'};
+    } else if(parseFloat(base.v) < 0) base = Object.assign({}, base, {v: 0, raw: base.v, note: 'Printed ' + base.v + '; security is held at the exposure, so clean is nil.'});
   }
   if(sec.k === 'banking_conduct_6m' && (cell.it.a === 'D' || cell.it.a === 'E') && !(parseFloat(base && base.v) > 0)){
     const itA = sec.it.find(i => i.a === 'A');
@@ -17102,6 +17137,10 @@ function _tabRowsRaw(tab, ex){
     const banks = new Set(arr.filter(sized).map(r => _bankTag(r.bank_name)));
     arr = arr.filter(r => !r || typeof r !== 'object' || sized(r) || !banks.has(_bankTag(r.bank_name)));
   }
+  // aecbClosedDrop: a letter's loan the borrower's AECB report prints as Closed is no
+  // borrowing now (UAT 2 Nov, Ruwani, LA-9377818-c2: CBD's repaid 25K loan sat as live).
+  if(tab.aecbClosedDrop && Array.isArray(arr))
+    arr = arr.filter(r => { const l = _aecbLoanFor(r); return !(l && l.closed); });
   // keepBorrowing: the borrower's and a declared co-borrower's own row stays even
   // when its print states no figure - a joint case's External Borrowings without
   // the co-borrower reads as if it had none (UAT 29 Oct, Brightway 171: Bluedot's
@@ -18074,6 +18113,39 @@ function _debitBank(cite, ex){
   if(own.length > 1) return null;
   const doc = _dig(_exDoc(ex, 'bank_statement'), 'bank_name');
   return doc ? (tag(String(doc)) || _bankTag(doc)) : null;
+}
+// The borrower's own AECB line for another bank's term loan: an instalment contract
+// of the letter's borrower with the same approved amount, one line only. The letter
+// rarely prints the EMI, balance or instalments paid; the bureau does (UAT 2 Nov,
+// Ruwani, LA-9377818-c2: CBD 400K read clean 400 while AECB printed 98,116 O/s).
+function _aecbLoanFor(el){
+  const amt = parseFloat(el && el.sanctioned_amount_aed);
+  if(!(amt > 0)) return null;
+  const raw = (state && state.rawExtractions) || {};
+  const ch = el._chunk ? raw[el._chunk] : null;
+  const who = String((ch && (ch._subject || ch.borrower_name)) || '');
+  if(!who) return null;
+  const hits = {};
+  for(const [k, p] of Object.entries(raw)){
+    if(k.split('#part')[0] !== 'aecb' || !p || !Array.isArray(p.providers)) continue;
+    for(const l of p.providers){
+      if(!l || l.total_installments == null) continue;
+      const party = String(l.party || p._subject || '');
+      if(!(_coNameNear(party, who) || _coNameNear(String(p._subject || ''), who))) continue;
+      const lim = parseFloat(l.total_approved_limit_aed);
+      if(!(Math.abs(lim - amt) <= amt * 0.005)) continue;
+      hits[[l.provider, lim, l.total_installments, l.remaining_installments, l.total_outstanding_aed, l.status].join('|')] = l;
+    }
+  }
+  const ls = Object.values(hits);
+  if(ls.length !== 1) return null;
+  const l = ls[0], os = parseFloat(l.total_outstanding_aed), rem = parseFloat(l.remaining_installments);
+  return Object.assign({}, l, {closed: /closed|settled/i.test(String(l.status || '')) || (os === 0 && rem === 0)});
+}
+// The term-loan block's source row behind an LA row.
+function _obTermEl(row){
+  const rows = _tabRows(LA_TABLE_MAP.other_bank_term_loans, state.extractions);
+  return Array.isArray(rows) ? rows[row - 212] || null : null;
 }
 // An offer letter's "0 of 12" is the day it was signed: the instalments since then are
 // the months from the first debit to the statements' end (UAT 2 Nov, Mustufa 12).
