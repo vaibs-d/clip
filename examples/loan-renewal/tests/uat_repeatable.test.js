@@ -425,7 +425,9 @@ load({borrowerName: 'NOVA LLC'}, {'structure#part0': {customer_name: 'NOVA LLC',
   'bank_statement#part0': {_file: 'PERFIOS.xlsx', fcu_indicators: 'Interest Credit Transactions - Y, count 12'},
   'screening#part0': {_file: 's.docx', rb5_checks_status: 'No Records Found', parties: []},
   'cbrb#part0': {_file: 'CBRB Checks(2026_10_09_20_16_31)(ENC1786961729751.pdf).pdf', subject_name: 'SARA ONE', ofac_status_description: 'Pending', ofac_match_details: 'OFAC: S ONE'}});
-assert.strictEqual(cell('banking_conduct_comments!A128'), 'Comment - Perfios related_FCU Indicators: Interest Credit Transactions - Y, count 12');
+// A128 is a manual comment (phase 1, 18 Nov): the label stays, what Perfios raised is a hint in the note.
+assert.strictEqual(cell('banking_conduct_comments!A128'), 'Comment - Perfios related_FCU Indicators:');
+assert.ok(/Interest Credit Transactions - Y, count 12/.test(run(`(() => { const s = LA_SECTIONS.find(x => x.k === 'banking_conduct_comments'); return cellValue(s, secCells(s).find(c => c.addr === 'A128')).note; })()`)));
 assert.ok(/SARA ONE - ENC match found \(status Pending\): OFAC: S ONE/.test(cell('pre_screening!C236')), cell('pre_screening!C236'));
 console.log('uat_repeatable real run ok');
 
@@ -527,7 +529,8 @@ console.log('uat_repeatable routing covenant ok');
       {account_number: '5003', account_type: 'Credit Card', status: 'NORM'}, {account_number: '5004', account_type: 'Credit Card', status: 'PICK'},
       {account_number: '5005', account_type: 'Credit Card'}],
       loans: [{agreement_number: '777', product: 'AUTO CREDIT APPROVED', status: 'CLSB'}]}});
-  const c45 = String(cell('exposure_summary!C45'));
+  assert.strictEqual(cell('exposure_summary!C45'), null);   // manual (phase 1, 18 Nov): the lines are a hint
+  const c45 = String(run(`(() => { const s = LA_SECTIONS.find(x => x.k === 'exposure_summary'); return cellValue(s, secCells(s).find(c => c.addr === 'C45')).note; })()`));
   for(const no of ['5003', '5004', '5005', '777']) assert.ok(c45.includes(no), no);
   for(const no of ['5001', '5002']) assert.ok(!c45.includes(no), no);
 }

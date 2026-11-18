@@ -15908,6 +15908,14 @@ function _cellValueRaw(sec, cell){
     base = {v: r[a] == null ? null : r[a], from: a === 'A' ? 'formula' : 'corporate_tax', note: r.note || ''};
     if(a === 'D') base = {v: null};
   }else base = _machineValue(sec, cell);
+  if(base && base.v != null && base.v !== '' && !_machineMayFill(sec, cell, base)){
+    // A label cell keeps the template's own label, without what was read after it.
+    const lab = KNOWN_STATIC[sec.k + '!' + cell.addr];
+    base = {v: lab != null ? lab : null, from: lab != null ? 'formula' : null,
+            note: 'A manual cell: left for you to fill (phase 1).' + (base.note ? ' ' + base.note : '')
+                  + (lab == null ? ' Read: ' + String(base.v)
+                     : base.v !== lab ? ' Read: ' + String(base.v).slice(String(lab).length).trim() : '')};
+  }
   // The same on the dedupe and ALOC remarks: "Blacklist: YES; Finacle: YES" reads as
   // adverse hits. Those lines say which checks were run (UAT 3 Nov, Mustufa 8).
   if(key === 'pre_screening!C238' || key === 'pre_screening!C239' || key === 'pre_screening!C236'){
@@ -21863,6 +21871,18 @@ function _knownFact(sec, cell){
     }
   }
   return null;
+}
+// Phase 1: a cell the template marks manual is the analyst's to fill, as a dropdown
+// is (the dropdown rule is in _cellValueRaw). The agent puts nothing in it - no
+// default, no date stamp, no value read from a document (18 Nov: A5's date, E280's
+// PO Box, A128, C45, E49 and the visit date were still being filled). It keeps what
+// the analyst answered on the Declare step and the template's own text and formulas;
+// what it read stays in the note as a hint. An analyst's entry always shows.
+function _machineMayFill(sec, cell, base){
+  if(!(cell.it && cell.it.kd === 'manual')) return true;
+  if(_LA_DD_SET.has((sec.s || 'LA') + '!' + (sec.sh === 't' ? cell.it.a + sec.r0 : cell.addr))) return true;
+  if(base.declared || base.from === 'formula') return true;
+  return base.from === 'intake' && sec.k + '!' + cell.addr !== 'header!A5';
 }
 // No PY LA: Industry, Sector, Activity, Activity in Detail and Effective LOB stay for
 // the RM, even where the CMR or licence could fill them (UAT Nov, items 15-16).
