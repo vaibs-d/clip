@@ -15671,7 +15671,15 @@ function laAddRow(k){
 // the bank's template from this LA, calculates it with the bank's own formulas and
 // returns each sheet laid out as the template lays it out (la.sheets). They are
 // read-only here: change the LA and they recalculate.
-const LINKED_SHEETS = ['CAM', 'ROA', 'Credit Tracker', 'Call Report Scheduler', 'Simplified Questionnaire'];
+// The template's other sheets show as the template lays them out too (UAT 19 Nov, Pradeep:
+// List Sheet, New Term Loan Schedule, the Connected Counterparty and Credit checklists,
+// Rescheduled BRF, Restructuring Proposals were in the template but not on the LA screen).
+const LINKED_SHEETS = ['CAM', 'ROA', 'Credit Tracker', 'Call Report Scheduler', 'Simplified Questionnaire',
+  'List Sheet', 'New Term Loan Schedule', 'Document checklist for referenc', 'Counterparty 1', 'Credit Checklist', 'Rescheduled BRF', 'Restructuring Proposals | Check'];
+// A sheet name Excel cut at 31 characters, or a tab named for its first counterparty, shows
+// under the name the bank uses for it.
+const SHEET_LABEL = {'Counterparty 1': 'Connected Counterparty Checklist', 'Document checklist for referenc': 'Document Checklist for Reference',
+  'Restructuring Proposals | Check': 'Restructuring Proposals | Checklist'};
 let bankSheets = {key: null, sheets: {}, busy: false, err: '', want: null, at: 0};
 let laSheetCells = false;        // a linked sheet's own cells to fill, instead of the bank sheet
 function _bankKey(){
@@ -15731,7 +15739,7 @@ function _laSheetHtml(){
   if(!sheets.find(s => s.name === laSheetTab)) laSheetTab = 'LA';
   const cur = sheets.find(s => s.name === laSheetTab);
   const tabs = `<div class="xtabs">${sheets.map(s =>
-    `<button class="xtb${s.name === laSheetTab ? ' on' : ''}" onclick="laSheetNav('${escJsAttr(s.name)}')">${escapeHtml(s.name)}</button>`).join('')}
+    `<button class="xtb${s.name === laSheetTab ? ' on' : ''}" onclick="laSheetNav('${escJsAttr(s.name)}')">${escapeHtml(SHEET_LABEL[s.name] || s.name)}</button>`).join('')}
     <button class="xtb${laFillMode ? ' on' : ''}" onclick="laFillToggle()" title="Every cell still to fill on this sheet, one per line - Tab moves straight down the list">Fill list</button>
     <button class="xtb xfsbtn" onclick="xlFullToggle(this)" title="Expand the sheet to fill the screen. Esc or the same button brings it back.">Full screen</button>
     <span class="xkey"><span class="xsw"></span> populated <span class="xswm"></span> fill manually <span class="xswb"></span> bank system <span class="xswn"></span> not in document <span class="xswd"></span> dropdown

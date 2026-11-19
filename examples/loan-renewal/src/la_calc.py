@@ -28,7 +28,11 @@ from html.parser import HTMLParser
 from io import BytesIO
 
 # The sheets whose figures are formulas over the LA (UAT 12 Nov).
-LINKED_SHEETS = ["CAM", "ROA", "Credit Tracker", "Call Report Scheduler", "Simplified Questionnaire"]
+# The template's checklist and schedule sheets show on the LA screen as laid out too
+# (UAT 19 Nov, Pradeep: they were in the template but missing from the UI).
+LINKED_SHEETS = ["CAM", "ROA", "Credit Tracker", "Call Report Scheduler", "Simplified Questionnaire",
+                 "List Sheet", "New Term Loan Schedule", "Document checklist for referenc", "Counterparty 1",
+                 "Credit Checklist", "Rescheduled BRF", "Restructuring Proposals | Check"]
 
 # Recalculate every formula when the file loads, whatever the file says it holds.
 _PROFILE = """<?xml version="1.0" encoding="UTF-8"?>
