@@ -738,7 +738,13 @@ EXTRACTION_SCHEMAS = {
                 # The CMR limit-details split the LA's Group Exposure table
                 # reads: tangible = security, intangible = clean. Only where
                 # the print-out states them per line - never derived here.
-                "tangible_aed": {}, "intangible_aed": {}}}},
+                "tangible_aed": {}, "intangible_aed": {},
+                # The CIF of the section the line is printed under: the report's own
+                # customer under Direct Exposure, the related CIF under "InDirect
+                # Exposure Through Related Party CIF : <n>" (UAT 19 Nov, LA-9007889-c3:
+                # a signatory's personal cards, printed under his indirect section on
+                # both companies' reports, were counted as the companies' own).
+                "holder_cif": {}}}},
             # Indirect exposure through related CIFs. The print-out states the CIF
             # against each name, which is what the Group section's Related CIFs cell
             # asks for and what a name alone cannot be joined on.
@@ -1812,8 +1818,12 @@ EXTRACTION_PROMPTS = {
                      "as printed - note these often print in AED thousands; return them as "
                      "printed and let the scale note say so. Carry the SIGN exactly as printed - a debit "
                      "outstanding printed as -1,234,567.89 is returned negative; do not turn it "
-                     "positive and do not net a limit against an outstanding. RELATED "
-                     "PARTIES: one object in `related_parties` per related CIF the print-out "
+                     "positive and do not net a limit against an outstanding. Give every "
+                     "`accounts` row `holder_cif`: the CIF of the section it is printed under "
+                     "- the report's own CIF for lines under Direct Exposure, and the related "
+                     "CIF for lines (accounts AND cards) printed under an 'InDirect Exposure "
+                     "Through Related Party CIF : <n>' heading, up to the next such heading. "
+                     "RELATED PARTIES: one object in `related_parties` per related CIF the print-out "
                      "lists for indirect exposure, with `name`, `cif` (the CIF number as "
                      "printed, including leading zeros), `relationship`, `limit_aed` and "
                      "`outstanding_aed`. The CIF is the point of these rows - omit a row "
@@ -10977,7 +10987,11 @@ def _ap_sas(wb, file_name):
             continue    # a blank template sheet
         months = next((_pla_num(sg.get((r, c + 1))) for (r, c), v in sg.items()
                        if _pla_txt(v) == "No of months to be analysed"), None)
-        sheets[bank] = {"account_no": _pla_txt(sg.get((row.get("Account No"), 3))).lstrip("`'") or None
+        # Each bank sheet names the company whose account it is: on a joint case one
+        # workbook carries the borrower's and the co-borrower's banks (UAT 19 Nov,
+        # LA-9007889-c3: ENBD the co-borrower's, ADCB and FAB the borrower's).
+        sheets[bank] = {"company": _pla_txt(sg.get((row.get("Name of the Company"), 3))) or None,
+                        "account_no": _pla_txt(sg.get((row.get("Account No"), 3))).lstrip("`'") or None
                         if row.get("Account No") else None,
                         "currency": _pla_txt(sg.get((row.get("Currency"), 3))) or None
                         if row.get("Currency") else None,
@@ -12507,6 +12521,31 @@ def _screen_day(t: str):
     return _pla_day(f"{m.group(1)}-{m.group(2)}-{m.group(3)}") if m else None
 
 
+# The papers that state a tax return's figures, per document type. A payment slip or a
+# receipt filed with the returns prints its own period and TRN - last year's CT payment,
+# the CT receipt among the VAT returns - and merged beside the return it turned the
+# report's 'FY Dec-2025' into 'FY Dec-2024' and gave the VAT group the corporate-tax TRN
+# (UAT 19 Nov, LA-9007889-c3).
+_RETURN_FIGURES = {"corporate_tax": ("sales_aed", "net_profit_aed", "taxable_income_aed"),
+                   "corporate_tax_coborrower": ("sales_aed", "net_profit_aed", "taxable_income_aed"),
+                   "vat_returns": ("quarters",)}
+
+
+def drop_side_paper_ids(by_doc: dict) -> dict:
+    """by_doc with `tax_period` and `trn` taken off the parts of a tax type that state
+    none of its figures, where another part of that type does. Parts are copied, never
+    edited in place."""
+    for dt, figs in _RETURN_FIGURES.items():
+        parts = by_doc.get(dt) or []
+        has = lambda pt: any((pt.get("data") or {}).get(f) not in (None, "", [], {}) for f in figs)
+        if not any(has(pt) for pt in parts):
+            continue
+        by_doc[dt] = [pt if has(pt) or not isinstance(pt.get("data"), dict) else
+                      {**pt, "data": {k: v for k, v in pt["data"].items() if k not in ("tax_period", "trn")}}
+                      for pt in parts]
+    return by_doc
+
+
 def settle_soft_conflicts(doc_type: str, m: dict) -> dict:
     """merge_extractions' result with the screening pack's false conflicts settled.
 
@@ -13306,6 +13345,7 @@ async def compose_report(ctx, job):
                               "note": "Not a data conflict - " + note
                               + " (upload order; working documents are revised in "
                               "place). Delete the older upload if this is wrong."})
+    drop_side_paper_ids(by_doc)
     provenance: dict = {}  # "<docType>.<field>" -> page range the value came from,
                            # so every citation can name the exact source page
     conflicted_fields: set = set()  # "<docType>.<field>" that must NOT assert a

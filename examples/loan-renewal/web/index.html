@@ -10194,7 +10194,7 @@ const LA_TABLE_MAP = {
   // file evidences different systems for the same party, and the coalesce fills
   // gaps without overwriting. P (Google checks) is the one narrative column and
   // is carried verbatim.
-  system_checklist: {doc:'screening', arr:'parties', dedupe:{path:'name'},
+  system_checklist: {doc:'screening', arr:'parties', dedupe:{path:'name'}, dropFragments:'name',
     cols:{B:{path:'name', xf:'org_name'},
           C:{path:'bbg_monitoring', xf:'screen_done'},
           D:{path:'turnover_report', xf:'screen_done'},
@@ -16767,6 +16767,52 @@ function _managerOnly(el){
   if(!/manag|director/i.test(t) || /shareholder|owner|proprietor|partner|signator/i.test(t)) return false;
   return el.is_signatory !== true && !(parseFloat(el.shareholding_pct) > 0);
 }
+// One party's owners when several papers each state a whole shareholding (UAT 19 Nov,
+// LA-9007889-c3): the co-borrower's current licence and new MOA give its one owner 100%
+// (a sole proprietorship), while its old MOA amendments give 51 / 24 / 25 to people who
+// have since left. The reads name the company five ways (Arabic only, with and without
+// 'Sole Proprietorship'), so _ownersTidy's per-name grouping never saw them as one, and
+// none carries a licence expiry for _latestLicenceOwners. Within the party's block, the
+// paper that states the current holding wins: for a sole proprietorship the one with a
+// single holder at 100%, then the one naming the company as declared, then the newer
+// file. Rows with no share that name a manager or signatory stay.
+// Of several papers each giving one company's owners 100%, the current one: for a sole
+// proprietorship the paper with one holder at 100%, then one naming the company as
+// declared, then the newer upload.
+function _pickWhole(files, rows, declared){
+  const fileOf = el => String((el && (el._fileId || el._file)) || '');
+  const holders = {};
+  for(const el of rows) if(el && parseFloat(el.shareholding_pct) > 0) holders[fileOf(el)] = (holders[fileOf(el)] || 0) + 1;
+  const SOLE = /sole\s*propriet|one\s*person|الشخص\s*الواحد/i;
+  const sole = SOLE.test(String(declared || '')) || rows.some(el => el && SOLE.test(String(el.entity_name || '')));
+  const near = f => !!declared && rows.some(el => el && fileOf(el) === f && el.entity_name
+    && (_nameKey(el.entity_name) === _nameKey(declared) || _coNameNear(el.entity_name, declared)));
+  const date = f => String((rows.find(el => el && fileOf(el) === f) || {})._fdate || '');
+  const rank = f => [sole && holders[f] === 1 ? 1 : 0, near(f) ? 1 : 0];
+  return files.slice().sort((a, b) => {
+    const ra = rank(a), rb = rank(b);
+    return (rb[0] - ra[0]) || (rb[1] - ra[1]) || (date(b) > date(a) ? 1 : date(b) < date(a) ? -1 : 0);
+  })[0];
+}
+function _blockOwners(rows, declared){
+  const fileOf = el => String((el && (el._fileId || el._file)) || '');
+  const pct = el => parseFloat(el && el.shareholding_pct);
+  const sums = {}, holders = {};
+  for(const el of rows){
+    if(!el || typeof el !== 'object' || el._label) continue;
+    const n = pct(el);
+    if(!isFinite(n) || n <= 0) continue;
+    const f = fileOf(el);
+    sums[f] = (sums[f] || 0) + n; holders[f] = (holders[f] || 0) + 1;
+  }
+  const wholes = Object.keys(sums).filter(f => sums[f] >= 99.5 && sums[f] <= 100.5);
+  if(!wholes.length) return rows;
+  const best = _pickWhole(wholes, rows, declared);
+  // Nothing to choose: one whole paper and no other paper giving anyone a share.
+  if(wholes.length === 1 && rows.every(el => !el || el._label || fileOf(el) === best || !(pct(el) > 0))) return rows;
+  return rows.filter(el => !el || typeof el !== 'object' || el._label || fileOf(el) === best
+    || (!(pct(el) > 0) && /manag|signator|director/i.test(String(el.relationship_type || el.role || ''))));
+}
 function _ownersTidy(arr){
   if(!Array.isArray(arr)) return arr;
   const ek = s => String(s || '').toLowerCase().replace(/\bl\s*\.?\s*l\s*\.?\s*c\b\.?/g, ' ').replace(/[^a-z0-9]/g, '');
@@ -16782,7 +16828,11 @@ function _ownersTidy(arr){
     const sum = {};
     byEnt[k].forEach(el => { const n = parseFloat(el.shareholding_pct);
       if(isFinite(n)){ const f = el._fileId || el._file || ''; sum[f] = (sum[f] || 0) + n; } });
-    const whole = Object.keys(sum).find(f => sum[f] >= 99.5);
+    // A file whose rows add to MORE than 100% is several MOA amendments read together,
+    // not one statement of who owns the company: the current licence (100%) lost to it
+    // only because it came first (UAT 19 Nov, LA-9007889-c3).
+    const exact = Object.keys(sum).filter(f => sum[f] >= 99.5 && sum[f] <= 100.5);
+    const whole = exact.length ? _pickWhole(exact, byEnt[k]) : Object.keys(sum).find(f => sum[f] >= 99.5);
     if(whole == null) continue;
     const keep = new Set(byEnt[k].filter(el => (el._fileId || el._file || '') === whole && isFinite(parseFloat(el.shareholding_pct)))
       .map(el => first(el.name)));
@@ -17130,6 +17180,37 @@ function _tabRowsRaw(tab, ex){
       // A VAT return filed under the borrower's own branch is the borrower's (UAT 9 Nov,
       // Ruwani 5: three of Hamad Omar Trading's four returns read as its Dubai branch's).
       || (tab.vatReads && r && typeof r === 'object' && _isBorrowerBranch(r._subject)));
+  // dropFragments: a name read off a cropped screenshot is the tail of a party already
+  // listed, often starting mid-word ('ith Jowuhcolinbusonb', 'ole Proprietorship -',
+  // 'eglass Industry LLC', 'Branch of Abu Dhab*') (UAT 19 Nov, LA-9007889-c3, System Checks rows 24-26). Such a
+  // row goes; what it ticks is added to the party it belongs to.
+  if(tab.dropFragments && Array.isArray(arr)){
+    const nm = el => String((el && typeof el === 'object' && _dig(el, tab.dropFragments)) || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    // Cropped, not merely shorter: the read starts mid-word (a lowercase first letter)
+    // or carries the print's truncation mark. 'NARESH KUMAR' beside 'MR. NARESH KUMAR',
+    // or a real 'ALS TRADING LLC', is a party of its own.
+    const cropped = el => { const raw = String(_dig(el, tab.dropFragments) || '').trim(); return /^[a-z]/.test(raw) || /\*\s*$/.test(raw); };
+    const hosts = el => {
+      const n = nm(el);
+      if(n.length < 6 || !cropped(el)) return [];
+      return arr.filter(o => o !== el && o && typeof o === 'object' && (() => {
+        const h = nm(o), i = h.indexOf(n);
+        return h.length > n.length && i > 0;
+      })());
+    };
+    const drop = new Set();
+    for(const el of arr){
+      const hs = hosts(el);
+      if(!hs.length) continue;
+      drop.add(el);
+      // Its ticks go to its party only when the tail names one party ('ole
+      // Proprietorship -' ends three names).
+      if(hs.length !== 1) continue;
+      const i = arr.indexOf(hs[0]), h = arr[i] = Object.assign({}, arr[i]);
+      for(const k in el) if(k.charAt(0) !== '_' && k !== tab.dropFragments && el[k] != null && el[k] !== '' && (h[k] == null || h[k] === '')) h[k] = el[k];
+    }
+    if(drop.size) arr = arr.filter(el => !drop.has(el));
+  }
   // ownFirst: the co-borrowers' rows only when no other row states the named
   // figure (LA_TABLE_MAP.vat).
   if(tab.ownFirst && Array.isArray(arr)){
@@ -17446,7 +17527,8 @@ function _tabRowsRaw(tab, ex){
           return k && (k === ek || _coNameNear(_dig(el, 'entity_name'), e) || (!theirs && (k.indexOf(ek) >= 0 || ek.indexOf(k) >= 0))); })());
         if(!mine.length) continue;
         out.push({name: e, _label: true, _party: 'borrower'});
-        mine.forEach(el => { used.add(arr.indexOf(el)); out.push(el); });
+        mine.forEach(el => used.add(arr.indexOf(el)));
+        _blockOwners(mine, e).forEach(el => out.push(el));
       }
       arr.forEach((el, i) => { if(!used.has(i)) out.push(el); });
       arr = out;
@@ -18291,6 +18373,25 @@ function _workingLaFacts(ex){
   const withKm = parts.find(p => Array.isArray(p.keyman) && p.keyman.length);
   return {ref: older[0] || null, keyman: withKm ? withKm.keyman : []};
 }
+// The party an analysis-workbook account belongs to, by the company its own bank sheet
+// names ('Name of the Company'): one joint workbook lists the borrower's and the
+// co-borrower's banks together, and only the RAK rows say whose they are in their label
+// (UAT 19 Nov, LA-9007889-c3: ENBD is Al Tamani's, ADCB and FAB Al Noor's, and all
+// three sat in the co-borrower's block). 'borrower', 'co', or null when it cannot say.
+function _sasCompanyRole(r){
+  const p = r && r._chunk ? ((state && state.rawExtractions) || {})[r._chunk] : null;
+  const ap = p && p._account_performance;
+  if(!ap || ap.source !== 'sas' || !Array.isArray(ap.accounts)) return null;
+  const lab = String(r.bank_name || '').trim().toUpperCase();
+  const a = ap.accounts.find(x => x && String(x.label || '').trim().toUpperCase() === lab);
+  const sq = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+  const co = sq(a && a.company);
+  if(co.length < 8) return null;
+  const same = n => { const k = sq(n); const m = Math.min(12, k.length, co.length); return m >= 8 && k.slice(0, m) === co.slice(0, m); };
+  const bn = (typeof caseName === 'function' && caseName()) || (flow && flow.declaredName) || '';
+  const isB = same(bn), isC = _rosterNames('coBorrowerNames').some(same);
+  return isB && !isC ? 'borrower' : isC && !isB ? 'co' : null;
+}
 function _conductGrouped(arr, ex, months){
   if(!Array.isArray(arr)) return arr;
   // SAS present: the conduct tables are the SAS and nothing else (UAT 27 Oct:
@@ -18397,6 +18498,7 @@ function _conductGrouped(arr, ex, months){
     let role = _rowRole(r.bank_name || r.account_holder || r.entity);
     if(role === 'other' && codeRole && codeRole.map.get(r)) role = codeRole.map.get(r);
     if(role === 'other' && sasClash) role = String(r._party || '') === 'coborrower' ? 'co' : String(r._party || '') === 'borrower' ? 'borrower' : role;
+    if(role === 'other' && sasMode && typeof _sasCompanyRole === 'function') role = _sasCompanyRole(r) || role;
     const bank = _bankTag(r.bank_name || r.account_holder || r.entity);
     if(!bank) continue;
     // The analysis workbook labels a second account at the same bank with a
@@ -18471,7 +18573,16 @@ function _conductGrouped(arr, ex, months){
   // A party found by its account code is headed with its licence's spelling where one matches.
   const asLicensed = n => entities.find(e => _nameKey(e) === _nameKey(n) || _coNameNear(e, n)
     || (_nameKey(n).length >= 6 && _nameKey(e).indexOf(_nameKey(n)) === 0)) || n;
-  const coborrower = (codeRole && asLicensed(codeRole.parties[1].name)) || sasWho('co') || entities[1] || _rosterCifs('coBorrowerNames').map(_cifName).filter(Boolean)[0] || 'Co-borrower';
+  // The declared co-borrower, as its licence spells it, before the pack's second licence
+  // name: that was the borrower spelt another way on a real pack ('AL NOOR ELECT. WARE
+  // TRADING (L.L.C)' / 'Al Noor Elect. Ware Tr. LLC'), and the co-borrower's block was
+  // headed with the borrower's name (UAT 19 Nov, LA-9007889-c3).
+  const sameAsBorrower = e => !!borrower && (_nameKey(e) === _nameKey(borrower) || _coNameNear(e, borrower));
+  const cobDecl = _rosterNames('coBorrowerNames').filter(n => !/^\s*(cif\s*)?\d{5,}\s*$/i.test(n))[0];
+  const coborrower = (codeRole && asLicensed(codeRole.parties[1].name)) || sasWho('co')
+    || (entities[1] && !sameAsBorrower(entities[1]) ? entities[1] : '')
+    || (cobDecl && !sameAsBorrower(cobDecl) ? asLicensed(cobDecl) : '')
+    || entities.slice(1).find(e => !sameAsBorrower(e)) || _rosterCifs('coBorrowerNames').map(_cifName).filter(Boolean)[0] || 'Co-borrower';
   // The analysts order each block RAKBANK first, then the other banks by their
   // credit turnover, largest first - the order the reviewer reads significance in.
   const keysInOrder = keys => sasMode ? keys : keys.slice().sort((a, b) => {
@@ -18513,7 +18624,7 @@ function _conductGrouped(arr, ex, months){
   const emit = (role, label) => {
     const keys = Object.keys(pick).filter(k => k.indexOf(role + '|') === 0);
     if(!keys.length) return;
-    if(label) out.push({bank_name: label});
+    if(label) out.push({bank_name: label, _head: true});
     for(const k of keysInOrder(keys)){
       out.push(Object.assign({}, pick[k], {bank_name: rowLabel(pick[k], k.split('|')[1].split('#')[0])}));
       used[k] = 1;
@@ -19632,6 +19743,9 @@ function _colValue(col, el, tab, ex){
     if(v != null && v !== '') usedPath = col.alt;
   }
   if(v == null || v === ''){
+    // A party's heading row in the conduct tables names the party; it is no account
+    // and has no returns to count (UAT 19 Nov, LA-9007889-c3 rows 97 / 99).
+    if(col.z0 && el && el._head) return null;
     if(col.z0) return {v: 0, from: tab.doc,
       cite: _rowCite(el, tab), field: tab.arr + '[].' + col.path,
       raw: 0, k1000: !!col.k1000};
@@ -20334,7 +20448,14 @@ function _exposureLadder(ex){
       // A trade-finance line prints no account number; the same line on two reports
       // (the company's own and its signatory's) is one line, keyed by wording and O/s.
       const os = num(a.outstanding_aed);
-      lines.push({borrowing, holder, cite, kind: 'acct', no: a.account_number,
+      // A line printed under the report's indirect-exposure section for another CIF is
+      // that party's (UAT 19 Nov, LA-9007889-c3: the signatory's cards on the company's
+      // report): it sits on the borrowing side only when that CIF is itself a borrower.
+      const hc = digits(a.holder_cif);
+      const other = !!(hc && cif && hc !== cif);
+      const lnBorrowing = other ? (hc === caseCif || coCifs.has(hc)) : borrowing;
+      const lnHolder = other ? String(((Array.isArray(p.related_parties) ? p.related_parties : []).find(r => r && digits(r.cif) === hc) || {}).name || ('CIF ' + hc)).trim() : holder;
+      lines.push({borrowing: lnBorrowing, holder: lnHolder, cite, kind: 'acct', no: a.account_number,
                   key: lineKey(a.account_number) || (os ? 'x' + text.toLowerCase().replace(/[^a-z]/g, '') + '|' + Math.abs(os) : null),
                   text, card: isCardNo(a.account_number) || /credit\s*card|\bcard\b/i.test(text),
                   limit: num(a.limit_aed), os: num(a.outstanding_aed), status: String(a.status || ''), tenor: null});
@@ -25774,13 +25895,23 @@ function applyExtractions(exts){
     // 10 Nov, Pradeep, 9095276). _nameKey drops the legal form, so this compares the print as
     // written, punctuation aside; the borrower's own name never moves.
     const exactName = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    const relExact = new Set(String((flow && flow.intake && flow.intake.relatedPartyNames) || '').split(';').map(n => exactName(n.trim())).filter(Boolean));
-    if(skName && relExact.size) for(const k in all){
+    // A declared co-borrower outranks the related-entity list: an RM who also lists the
+    // co-borrower among the related entities (UAT 19 Nov, LA-9007889-c3, Al Tamani) sent
+    // the co-borrower's own licence to 'related', and its 100% owner left the Ownership
+    // table for three owners of an old MOA. A licence filed under the borrower that prints
+    // a declared co-borrower's name is that co-borrower's.
+    const coExact = new Set(_rosterNames('coBorrowerNames').map(n => exactName(n.trim())).filter(Boolean));
+    const coNames = _rosterNames('coBorrowerNames');
+    const relExact = new Set(String((flow && flow.intake && flow.intake.relatedPartyNames) || '').split(';').map(n => exactName(n.trim())).filter(n => n && !coExact.has(n)));
+    if(skName && (relExact.size || coExact.size)) for(const k in all){
       const src = all[k];
       if(!src || src._byLicence || !/^trade_licence(#|$)/.test(k) || String(src._party || '') !== 'borrower') continue;
       const printed = ((Array.isArray(src.entities) ? src.entities : [])[0] || {}).name || src.company_name || '';
       const nm = exactName(printed);
-      if(nm && relExact.has(nm) && nm !== exactName(skName)){ src._party = 'related'; src._subject = printed; src._byName = true; }
+      if(!nm || nm === exactName(skName)) continue;
+      if(coExact.has(nm) || (!/branch/i.test(printed) && coNames.some(c => _nameKey(c) === _nameKey(printed) || _coNameNear(printed, c)))){
+        src._party = 'coborrower'; src._subject = printed; src._byName = true;
+      } else if(relExact.has(nm)){ src._party = 'related'; src._subject = printed; src._byName = true; }
     }
     const ownFiles = new Set();
     if(sk && !coKeys.includes(sk)) for(const k in all){
