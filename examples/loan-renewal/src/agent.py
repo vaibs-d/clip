@@ -233,7 +233,7 @@ DOC_LABELS = {
     "reference_report": "Reference Renewal Report",
     "bank_statement": "Bank Statement Analysis",
     "screening": "Dedupe / System Checks",
-    "aloc": "ALOC Clearance",
+    "aloc": "ALOC Checks",
     "emcr": "EMCR Search Report",
     "trade_licence": "Trade Licence / MOA",
     "other_bank_fol": "Other Bank Facility Offer Letter",

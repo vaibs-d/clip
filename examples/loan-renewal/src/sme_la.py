@@ -236,7 +236,7 @@ DOC_LABELS = {
     "receivables_ageing": "Customer Ageing",
     "stock_statement": "Stock / Inventory Statement",
     "screening": "Dedupe / System Checks",
-    "aloc": "ALOC Clearance",
+    "aloc": "ALOC Checks",
     "emcr": "EMCR Search Report",
     "buyer_supplier": "Buyer-Supplier Declaration",
     "id": "Constitutional Docs (Passport / Visa / EID)",
