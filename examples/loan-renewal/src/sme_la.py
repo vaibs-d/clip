@@ -879,12 +879,9 @@ SECTIONS = [
            units="AED"),
         _f("F29", "Total Usable Bal", "money", "derive", "formula",
            units="AED", formula="=C29+D29+E29"),
-        _f("G29", "Total O/s", "money", "extract", "bank_exposure", units="AED",
-           alt_source="bank_system",
-           note="From the Customer Monitoring Report (bank annotation): sum "
-                "of ALL outstandings printed there - but only where the "
-                "print-out states a total as one figure; never arithmetic "
-                "invented at compose time."),
+        _f("G29", "Total O/s", "money", "extract", "cmr", units="AED",
+           note="From the borrower's BBG Customer Monitoring Report only: "
+                "the Limit Details 'limit Utilization' figure as printed."),
         _f("H29", "Limit Utilization %", "percent", "derive", "formula",
            formula="=IFERROR(G29/A25,0)"),
         _f("I29", "Current Position", "enum", "manual", "manual",

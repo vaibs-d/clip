@@ -88,8 +88,9 @@ assert.strictEqual(cell('pre_screening!C241'), null);   // a dropdown: the revie
 assert.ok(/09-Oct-2026$/.test(cell('external_borrowings_heading!D181')), cell('external_borrowings_heading!D181'));
 // Group code: this year's report over last year's NA.
 assert.strictEqual(cell('group!B73'), 'GRP1');
-// Total O/s: working capital lines, not the auto loans the group print totals.
-assert.strictEqual(cell('facility_snapshot!G29'), 300);
+// Total O/s is the borrower's CMR only (UAT 19 Nov): no CMR here, so it stays blank
+// whatever the exposure reports print.
+assert.strictEqual(cell('facility_snapshot!G29'), null);
 // Corporate Tax: the newest filing; the margin is net profit over sales.
 assert.ok(/2025/.test(cell('corporate_tax!A144')));
 assert.strictEqual(cell('corporate_tax!B145'), 2000000);
@@ -458,21 +459,26 @@ for(const s of ['ALPHA CONTRACTING L. L. C', 'ALPHA CONTRACTING L.L.C.', 'ALPHA 
 }
 console.log('uat_repeatable one party ok');
 
-// Total O/s: a printed total that is only the auto loans gives way to the working capital
-// and term lines, even when the read left each auto loan's own balance out.
+// Total O/s: the borrower's CMR Limit Details 'limit Utilization' only (UAT 19 Nov).
+// An exposure report's printed total or its lines never fill it.
 {
-  const cer = (acc, loans, total) => ({cif: '1234567', customer_name: 'NOVA LLC', _file: 'c.pdf', _party: 'borrower',
-    accounts: acc, loans, total_outstanding_aed: total});
-  const auto = os => ({product: 'AUTO CREDIT APPROVED', amount_aed: 78930, outstanding_aed: os});
-  const twc = {account_type: 'TRADEFINANCE', facility_type: 'SHORT TERM LOAN AGAINST INVOICE', outstanding_aed: -331929.77};
+  const cer = {cif: '1234567', customer_name: 'NOVA LLC', _file: 'c.pdf', _party: 'borrower', total_outstanding_aed: 500000,
+    accounts: [{account_type: 'TRADEFINANCE', facility_type: 'SHORT TERM LOAN AGAINST INVOICE', outstanding_aed: -331929.77}]};
+  const cmr = (cif, party, P, U, date) => ({cif, customer_name: 'X', _file: 'BBG CMR ' + cif + '.pdf', _party: party,
+    parent_limit_aed: P, limit_utilization_aed: U, report_date: date});
   const it = {borrowerName: 'NOVA LLC'}, st = {'structure#part0': {customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower'}};
   const g29 = bank => { load(it, {...st, ...bank}); run(`state.cif = '1234567'; if(typeof cvInvalidate === 'function') cvInvalidate();`); return cell('facility_snapshot!G29'); };
-  assert.strictEqual(g29({'bank_exposure#part0': cer([], [auto(null), auto(null)], 100626.8), 'bank_exposure#part1': cer([twc], [auto(52792.94)], null)}), 331929.77);
-  assert.strictEqual(g29({'bank_exposure#part0': cer([], [auto(50313.4), auto(50313.4)], 100626.8), 'bank_exposure#part1': cer([twc], [], null)}), 331929.77);
-  // A total with more behind it than the auto loans stands.
-  assert.strictEqual(g29({'bank_exposure#part0': cer([], [auto(50000)], 500000), 'bank_exposure#part1': cer([twc], [], null)}), 500000);
-  // A report listing a working capital line of its own keeps its printed total.
-  assert.strictEqual(g29({'bank_exposure#part0': cer([twc], [auto(null)], 400000)}), 400000);
+  assert.strictEqual(g29({'bank_exposure#part0': cer}), null);
+  assert.strictEqual(g29({'bank_exposure#part0': cer, 'cmr#part0': cmr('1234567', 'borrower', '1150000.0', '703344.45', '04/06/2026')}), 703344.45);
+  // A co-borrower's CMR is not the borrower's.
+  assert.strictEqual(g29({'cmr#part0': cmr('7654321', 'coborrower', '900000', '400000', '04/06/2026'),
+                          'cmr#part1': cmr('1234567', 'borrower', '1150000', '700000', '04/06/2026')}), 700000);
+  assert.strictEqual(g29({'bank_exposure#part0': cer, 'cmr#part0': cmr('7654321', 'coborrower', '900000', '400000', '04/06/2026')}), null);
+  // Two of the borrower's: the latest report.
+  assert.strictEqual(g29({'cmr#part0': cmr('1234567', 'borrower', '8210587.6', '8869236.53', '11/10/2026'),
+                          'cmr#part1': cmr('1234567', 'borrower', '8210587.6', '8107367.1', '11/04/2026')}), 8869236.53);
+  // Limit Details printing 0.00 throughout: blank, not 0.
+  assert.strictEqual(g29({'bank_exposure#part0': cer, 'cmr#part0': cmr('1234567', 'borrower', '0.0', '0.0', '04/06/2026')}), null);
 }
 console.log('uat_repeatable total os ok');
 
