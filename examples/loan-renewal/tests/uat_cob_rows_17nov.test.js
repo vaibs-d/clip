@@ -65,7 +65,9 @@ load({borrowerName: 'Alpha Lamps Trading L.L.C', structure: 'joint',
       {name: 'ALPHA LAMPS TRADING LLC (ALT)', cif: '9625640', role: 'Co-borrower', banking_relation_since: '30-Sep-18', borrowing_relation_since: '18/10/2024'}]},
 }, '1000001');
 const row = r => ['A', 'C', 'E', 'G', 'H', 'L'].map(c => cell('profile!' + c + r));
-assert.deepStrictEqual(row(59), ['ALPHA LAMPS TRADING LLC', '1000001', 'Sharjah', cell('profile!G59'), '18-Sep-17', 'Borrower']);
+// H59 is the borrower's own CMR (by the case CIF) first since UAT 19 Nov (Pradeep, LA-9502116);
+// never the namesake's 30-Sep-18.
+assert.deepStrictEqual(row(59), ['ALPHA LAMPS TRADING LLC', '1000001', 'Sharjah', cell('profile!G59'), '23-Aug-17', 'Borrower']);
 assert.ok(/2005/.test(String(cell('profile!G59'))) || /May-05/.test(String(cell('profile!G59'))), 'G59 the Sharjah licence: ' + cell('profile!G59'));
 assert.strictEqual(cell('profile!A60'), 'ALPHA LAMPS TRADING LLC');
 assert.strictEqual(cell('profile!C60'), '9625640', 'the namesake co-borrower takes its declared CIF, not the borrower\'s');

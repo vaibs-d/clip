@@ -49,7 +49,8 @@ const enc = (n, nm) => ({_file: 'CBRB Checks(2026_11_16_15_59_41)(ENC17922897663
 const ex = {
   'structure#part0': {_file: 'Structure_Sheet(2026_11_18_10_39_19)(Structure_Sheet.xlsx).xlsx', _party: 'borrower', customer_name: B, structure_date: '18-Nov-2026'},
   'cmr#part0': {_file: 'BBG Customer Monitoring.docx', _party: 'borrower', customer_name: B, cif: 9502116, cif_opened_date: '21-10-2018'},
-  'la_prior#part0': {_file: 'PY LA.xlsm', _party: 'borrower', party_profiles: [{name: B, banking_relation_since: '3-Aug-08'}]},
+  'la_prior#part0': {_file: 'PY LA.xlsm', _party: 'borrower', party_profiles: [{name: B, cif: '9502116', banking_relation_since: '3-Aug-08'}]},
+  'trade_licence#part0': {_file: 'TL.pdf', _party: 'borrower', entities: [{name: B}]},
   'cbrb#part0': {_file: 'CBRB Checks(2026_11_16_15_59_40)(CBRB Checklist(2026_10_06_17_04_24)(TWC_0001015223.pdf).pdf', _party: 'borrower',
     entities: [{name: 'ZULUMB MOHDOLO HOLOSOHOH', relationship: 'partner', funded_limit_aed: 0, number_of_banks: 0},
                {name: 'HIILOC MOCHOHU', relationship: 'partner', funded_limit_aed: 0, number_of_banks: 0}]},

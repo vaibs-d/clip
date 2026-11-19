@@ -20931,7 +20931,13 @@ function _knownFact(sec, cell){
   // read's single value, which on a joint pack can be a co-borrower's: H59 printed
   // 30-Sep-18, the Dubai namesake's date, where the borrower's line says 18-Sep-17
   // (UAT 16 Nov, Pradeep, 9011441: "Banking Relation Since - source not as agreed").
-  if((sec.k === 'profile' && cell.addr === 'H59') || (sec.k === 'profile' && cell.addr === 'I59')
+  // H59 is the borrower's own CMR (by the case CIF) before that line (UAT 19 Nov, Pradeep,
+  // LA-9502116: 'should take source from BBG CMR, however taking from PY LA').
+  if(sec.k === 'profile' && cell.addr === 'H59'){
+    const f = _coPartyFact(sec.k, col, row, ex);
+    if(f) return f;
+  }
+  if((sec.k === 'profile' && cell.addr === 'I59')
      || (sec.k === 'industry' && (cell.addr === 'I66' || cell.addr === 'L66'))){
     const f = _coPartyFact(sec.k, col, row, ex, true);
     if(f) return f;
