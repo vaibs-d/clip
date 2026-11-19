@@ -42,14 +42,15 @@ load({borrowerName: 'ALPHA LLC', productNature: 'islamic'}, {'structure#part0': 
   'call_report#part0': {_file: 'cr.docx', date_of_visit: '2026-10-15', po_box: '12345'}}, '1000001');
 assert.strictEqual(cell('header!A5'), null);                                         // no date stamp
 assert.strictEqual(cell('additional_info_ntb!E280'), null);                          // PO Box: Finacle, phase 2
-assert.strictEqual(cell('banking_conduct_comments!A128'), 'Comment - Perfios related_FCU Indicators:');  // label only
+// A128 is filled again (UAT 19 Nov, Pradeep): the label, then what Perfios raised.
+assert.ok(/^Comment - Perfios related_FCU Indicators:/.test(String(cell('banking_conduct_comments!A128'))));
 assert.strictEqual(cell('header!H8'), 'Islamic');                                    // the Declare answer stays
 // The analyst's own entry always shows.
 run(`flow.edits['header!A5'] = {value: '18-Nov-26'}; cvInvalidate();`);
 assert.strictEqual(cell('header!A5'), '18-Nov-26');
 // Nothing manual in the workbook but labels, Declare answers and the analyst's entries.
 const bad = JSON.parse(run(`(() => { const out = []; for(const sec of LA_SECTIONS) for(const c of secCells(sec)){
-  if(c.it.kd !== 'manual' || _condLock(sec.k + '!' + c.addr)) continue; const v = cellValue(sec, c);
+  if(c.it.kd !== 'manual' || _condLock(sec.k + '!' + c.addr) || _MANUAL_FILLED.has(sec.k + '!' + c.addr)) continue; const v = cellValue(sec, c);
   if(v.v != null && v.v !== '' && !v.edited && !v.declared && v.from !== 'formula' && v.from !== 'intake') out.push(sec.k + '!' + c.addr + '=' + v.v); }
   return JSON.stringify(out); })()`));
 assert.deepStrictEqual(bad, []);

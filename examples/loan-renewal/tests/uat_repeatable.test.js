@@ -426,9 +426,8 @@ load({borrowerName: 'NOVA LLC'}, {'structure#part0': {customer_name: 'NOVA LLC',
   'bank_statement#part0': {_file: 'PERFIOS.xlsx', fcu_indicators: 'Interest Credit Transactions - Y, count 12'},
   'screening#part0': {_file: 's.docx', rb5_checks_status: 'No Records Found', parties: []},
   'cbrb#part0': {_file: 'CBRB Checks(2026_10_09_20_16_31)(ENC1786961729751.pdf).pdf', subject_name: 'SARA ONE', ofac_status_description: 'Pending', ofac_match_details: 'OFAC: S ONE'}});
-// A128 is a manual comment (phase 1, 18 Nov): the label stays, what Perfios raised is a hint in the note.
-assert.strictEqual(cell('banking_conduct_comments!A128'), 'Comment - Perfios related_FCU Indicators:');
-assert.ok(/Interest Credit Transactions - Y, count 12/.test(run(`(() => { const s = LA_SECTIONS.find(x => x.k === 'banking_conduct_comments'); return cellValue(s, secCells(s).find(c => c.addr === 'A128')).note; })()`)));
+// A128 is filled (UAT 19 Nov, Pradeep: 'Perfios Related FCU Indicators is not commented'): the label, then what Perfios raised.
+assert.ok(/^Comment - Perfios related_FCU Indicators: .*Interest Credit Transactions - Y, count 12/.test(String(cell('banking_conduct_comments!A128'))), String(cell('banking_conduct_comments!A128')));
 assert.ok(/SARA ONE - ENC match found \(status Pending\): OFAC: S ONE/.test(cell('pre_screening!C236')), cell('pre_screening!C236'));
 console.log('uat_repeatable real run ok');
 
@@ -501,29 +500,22 @@ console.log('uat_repeatable total os ok');
 }
 console.log('uat_repeatable direct debit ok');
 
-// Existing Covenants come from this year's structure sheet only (bank, 17 Nov): its Internal
-// and External special covenants, each marked. Last year's LA is not read; no sheet, no rows.
+// Existing Covenants come from last year's LA (UAT 19 Nov, Pradeep, LA-9502116, reversing the
+// 17 Nov structure-sheet rule): its PROPOSED LIMIT special covenants, each marked. This year's
+// structure sheet does not fill them; no prior LA, no rows.
 {
   const py = {'la_prior#part0': {_file: 'LA.xlsx', _pages: 'sheet Structure and security', covenants: [
-    {covenant: 'To route minimum 50% of annual credit turnover.', internal_or_external: 'External', section: 'Special Covenants [External] - PROPOSED LIMIT'}]}};
+    {covenant: 'No drawdowns for related parties.', internal_or_external: 'Internal', section: 'Special Covenants / Conditions [Internal] - PROPOSED LIMIT'},
+    {covenant: 'To route minimum 50% of annual credit turnover.', internal_or_external: 'External', section: 'Special Covenants / Conditions [External] - PROPOSED LIMIT'},
+    {covenant: 'An older condition.', internal_or_external: 'Internal', section: 'Existing Covenants / Conditions'}]}};
   const sheet = (file, covenants) => ({_file: file, _fileId: file, _party: 'borrower', _pages: 'sheet Structure', covenants});
   const rows = () => [255, 256, 257, 258].map(r => [cell('existing_covenants!A' + r), cell('existing_covenants!H' + r)]).filter(x => x[0]);
-  // The prior LA alone: blank.
-  load({borrowerName: 'NOVA LLC'}, py);
+  const cy = {'structure#part0': sheet('Structure_Sheet(2026_11_18_10_39_19)(S.xlsx)', [{covenant: 'This year routing 70%.', internal_or_external: 'External'}])};
+  load({borrowerName: 'NOVA LLC'}, {...py, ...cy});
+  assert.deepStrictEqual(rows(), [['No drawdowns for related parties.', 'Internal'], ['To route minimum 50% of annual credit turnover.', 'External']]);
+  // This year's sheet alone: blank.
+  load({borrowerName: 'NOVA LLC'}, cy);
   assert.deepStrictEqual(rows(), []);
-  // A term-sheet reading keyed by block; the prior LA beside it is ignored; dispensations are not covenants.
-  load({borrowerName: 'NOVA LLC'}, {...py,
-    'term_sheet#part1': sheet('Structure_Sheet(2026_11_12_13_38_24)(S.xlsx)', {special_covenants_internal: ['No drawdowns for related parties.'],
-      special_covenants_external: ['To route minimum 70% of the annual credit turnover through RAK Bank.'], dispensations_sought: ['Keyman policy.']})});
-  assert.deepStrictEqual(rows(), [['No drawdowns for related parties.', 'Internal'],
-    ['To route minimum 70% of the annual credit turnover through RAK Bank.', 'External']]);
-  // A typed list wins as read; only the latest sheet counts; a bare list (no block) is not used.
-  load({borrowerName: 'NOVA LLC'}, {
-    'structure#part0': sheet('Structure_Sheet(2026_09_04_11_39_18)(old.xlsx)', [{covenant: 'Old routing 40%.', internal_or_external: 'External'}]),
-    'structure#part3': sheet('Structure_Sheet(2026_09_29_14_31_13)(new.xlsx)', [{covenant: 'New routing 45%.', internal_or_external: 'External'},
-      {covenant: 'Cap each transaction at AED 500,000.', internal_or_external: 'Internal'}]),
-    'term_sheet#part0': sheet('Structure_Sheet(2026_09_29_14_31_13)(new.xlsx)', ['Total outstanding should not exceed AED 6,500,000.'])});
-  assert.deepStrictEqual(rows(), [['Cap each transaction at AED 500,000.', 'Internal'], ['New routing 45%.', 'External']]);
 }
 console.log('uat_repeatable routing covenant ok');
 

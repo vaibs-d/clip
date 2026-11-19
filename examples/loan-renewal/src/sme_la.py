@@ -1871,19 +1871,21 @@ SECTIONS = [
     _table("existing_covenants", "Existing Covenants / Conditions",
            "R253:R265", 254, 255, 265, [
                _col("A", "Existing Covenant / Condition", "prose", "extract",
-                    "structure",
-                    note="From this year's structure sheet only, verbatim: its "
-                         "Special Covenants / Conditions [Internal] and [External]. "
-                         "Not read from the prior-year LA; blank when the pack has "
-                         "no structure sheet (bank, 17 Nov)."),
+                    "la_prior",
+                    note="From the PY structure (the structure-and-security "
+                         "section of the prior-year LA), verbatim: only the "
+                         "conditions under 'Special Covenants / Conditions "
+                         "[Internal] - PROPOSED LIMIT' and '[External] - "
+                         "PROPOSED LIMIT' (UAT 26 Oct, Pradeep 19; again 19 Nov, "
+                         "replacing the 17 Nov structure-sheet rule)."),
                _col("G", "Met", "enum", "manual", "manual", enum="met"),
-               _col("H", "Internal/External", "enum", "extract", "structure",
+               _col("H", "Internal/External", "enum", "extract", "la_prior",
                     enum="internal_external"),
                _col("I", "Reasons if not met", "prose", "manual", "manual",
                     note="Mandatory whenever Met is No. Feeds the Credit "
                          "Tracker's covenant-breach MIS column (AR2)."),
            ],
-           note="Covenant text comes from this year's structure sheet; compliance "
+           note="Covenant text comes from the prior-year LA; compliance "
                 "status is an analyst judgement against the conduct data. "
                 "The cash-flow-routing covenant is the one that most often "
                 "fails on a TWC renewal, and the reason must reconcile "
