@@ -837,6 +837,11 @@ html{scroll-behavior:smooth}
 .fpchip button{border:none;background:none;padding:0 2px;font-size:14px;line-height:1;
   color:var(--ink-4);cursor:pointer}
 .fpchip button:hover{color:var(--ink)}
+.fpchip .fpname{cursor:text;border-radius:4px}
+.fpchip .fpname:hover{text-decoration:underline dotted;text-underline-offset:3px;color:var(--ink)}
+.fpchip.editing{padding:2px 7px 2px 4px}
+.fpeditin{min-width:140px;max-width:420px;padding:2px 8px;border:1px solid var(--blue);border-radius:100px;
+  font:inherit;font-size:12px;background:var(--surface);color:var(--ink)}
 .fpadd{width:180px;padding:5px 10px;border:1px dashed var(--line-2);border-radius:100px;
   font:inherit;font-size:12px;background:transparent;color:var(--ink)}
 .fpadd:focus{outline:none;border-color:var(--blue);border-style:solid}
@@ -11640,8 +11645,16 @@ function _partyListHtml(key, label, addLabel){
   const cifBox = (n, i) => /^CIF\s*\d{6,9}$/i.test(n) ? ''
     : `<input class="fpcifin${_coCif(n) ? '' : ' need'}" value="${escAttr(cifOf(n))}" placeholder="CIF" inputmode="numeric" maxlength="12"`
       + ` title="${escAttr(n)}: CIF" aria-label="${escAttr(n)} CIF" onchange="flowSetPartyCif('${key}',${i},this.value)">`;
-  const chips = names.map((n, i) =>
-    `<span class="fpchip">${escapeHtml(n)}${coCif ? cifBox(n, i) : cifOf(n) ? `<span class="fpcif" title="CIF">CIF ${escapeHtml(cifOf(n))}</span>` : ''}${licOf(n) ? `<span class="fpcif" title="Trade licence">TL ${escapeHtml(licOf(n))}</span>` : ''}<button onclick="flowDropParty('${key}',${i})" title="Remove">&times;</button></span>`).join('');
+  // A name typed wrong is put right in place (UAT 19 Nov): click it to edit the name,
+  // its CIF and its licence; Enter keeps the change, Esc leaves it as it was.
+  const ed = flow.partyEdit;
+  const chips = names.map((n, i) => ed && ed.key === key && ed.i === i
+    ? `<span class="fpchip editing"><input id="fpedit-${key}" class="fpeditin" value="${escAttr(_partyEditText(key, n))}"`
+      + ` size="${Math.max(14, _partyEditText(key, n).length + 2)}" aria-label="Edit ${escAttr(n)}"`
+      + ` title="${escAttr(coCif ? 'Edit the name (the CIF has its own box); Enter to keep, Esc to cancel' : "Edit as 'Name CIF 1234567' or 'Name TL 12345'; Enter to keep, Esc to cancel")}"`
+      + ` onkeydown="if(event.key==='Enter'){flowCommitPartyEdit('${key}',${i},this.value);event.preventDefault()}else if(event.key==='Escape'){flowEditParty(null);event.preventDefault()}"`
+      + ` onblur="flowCommitPartyEdit('${key}',${i},this.value)"></span>`
+    : `<span class="fpchip"><span class="fpname" onclick="flowEditParty('${key}',${i})" title="Click to edit">${escapeHtml(n)}</span>${coCif ? cifBox(n, i) : cifOf(n) ? `<span class="fpcif" title="CIF">CIF ${escapeHtml(cifOf(n))}</span>` : ''}${licOf(n) ? `<span class="fpcif" title="Trade licence">TL ${escapeHtml(licOf(n))}</span>` : ''}<button onclick="flowDropParty('${key}',${i})" title="Remove">&times;</button></span>`).join('');
   // A corporate guarantor is usually one of the related entities already named:
   // offer each as a one-click add instead of asking for the name twice.
   const SUGGEST = {corpGuarantorNames: 'relatedPartyNames', relatedPartyNames: 'corpGuarantorNames'};
@@ -11741,10 +11754,57 @@ function flowPasteParty(ev, key){
   ev.preventDefault();
   flowAddParty(key, text);
 }
+// The text a declared party is edited as: the name with its licence and CIF the
+// way they are typed in ('Name TL 12345 CIF 1234567'). A co-borrower's CIF has a
+// box of its own and stays out of it.
+function _partyEditText(key, n){
+  const it = (flow && flow.intake) || {};
+  const c = (it.partyCifs || {})[_nameKey(n)] || '', l = (it.partyLicences || {})[_nameKey(n)] || '';
+  return n + (l ? ' TL ' + l : '') + (c && key !== 'coBorrowerNames' && !/^CIF\s*\d/i.test(n) ? ' CIF ' + c : '');
+}
+function flowEditParty(key, i){
+  if(!flow) return;
+  flow.partyEdit = key ? {key, i} : null;
+  renderQuiz();
+  const e = key && $('fpedit-' + key);
+  if(e){ e.focus(); e.select(); }
+}
+// An edited party replaces the old one in its place: the old name's CIF and licence
+// go with it (unless another list still names it), and the new text is read as an
+// added one is ('Name CIF n', 'Name TL n', a bare CIF). Cleared text removes it.
+function flowCommitPartyEdit(key, i, v){
+  if(!flow) return;
+  const ed = flow.partyEdit;
+  if(!ed || ed.key !== key || ed.i !== i) return;   // already kept or cancelled (Enter then blur)
+  flow.partyEdit = null;
+  const names = _partyNames(key), old = names[i];
+  const text = String(v || '').replace(/\s+/g, ' ').trim();
+  if(old == null || text === _partyEditText(key, old)){ renderQuiz(); return; }
+  const it = flow.intake, ok = _nameKey(old);
+  const cifs = it.partyCifs = it.partyCifs || {}, lics = it.partyLicences = it.partyLicences || {};
+  const keepCo = key === 'coBorrowerNames' ? _coCif(old) : '';
+  names.splice(i, 1);
+  it[key] = names.join('; ');
+  const elsewhere = ['coBorrowerNames', 'guarantorNames', 'corpGuarantorNames', 'relatedPartyNames']
+    .some(k => _partyNames(k).some(n => _nameKey(n) === ok));
+  if(!elsewhere){ delete cifs[ok]; delete lics[ok]; }
+  let raw = text;
+  // A co-borrower keeps the CIF in its box when only its name was changed.
+  if(raw && keepCo && !/\d{6,9}\s*$/.test(raw)) raw += ' CIF ' + keepCo;
+  if(!raw){ flowSave(); renderQuiz(); return; }
+  const before = names.length;
+  flowAddParty(key, raw);
+  const now = _partyNames(key);
+  const rest = now.slice(0, before);
+  rest.splice(Math.min(i, rest.length), 0, ...now.slice(before));
+  it[key] = rest.join('; ');
+  flowSave(); renderQuiz();
+}
 function flowDropParty(key, i){
   if(!flow) return;
   const names = _partyNames(key); names.splice(i, 1);
   flow.intake[key] = names.join('; ');
+  flow.partyEdit = null;
   flowSave(); renderQuiz();
 }
 function flowQuiz(grp, val){
