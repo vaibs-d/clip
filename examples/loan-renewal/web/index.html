@@ -22413,6 +22413,11 @@ function _machineValue(sec, cell){
               // Click on Back to search another record' is 'No record found' (UAT 19 Nov,
               // Pradeep, LA-9502116).
               if(typeof sv === 'string') sv = sv.replace(/[\s,;.]*click\s+on\s+back\s+to\s+search\s+another\s+record\.?/ig, '').trim();
+              // The ALOC search's Acrobat pop-up is the answer 'not on the list' (UAT 19 Nov,
+              // LA-9502116: 'Adobe Acrobat Reader has finished searching the document. No
+              // matches were found.' for each related name searched).
+              if(typeof sv === 'string' && /adobe\s+acrobat\s+reader\s+has\s+finished\s+searching[\s\S]*no\s+match(es)?\s+(were\s+)?found/i.test(sv))
+                sv = sg.l === 'ALOC' ? 'No match in ALOC list' : 'No match found';
               if(sv == null || sv === '') return null;
               return sg.l ? sg.l + ': ' + sv : String(sv);
             }).filter(x => x != null);

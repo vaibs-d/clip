@@ -44,7 +44,8 @@ const cell = ref => { ctx.__r = ref; return run(`(() => { const [s, a] = __r.spl
 const mval = ref => { ctx.__r = ref; return run(`(() => { const [s, a] = __r.split('!'); const sec = LA_SECTIONS.find(x => x.k === s);
   const c = secCells(sec).find(x => x.addr === a); const v = c && _machineValue(sec, c); return v ? v.v : null; })()`); };
 const B = 'GRANTIX GENERAL TRADING LLC';
-const intake = {borrowerName: B, structure: 'borrower', guarantorNames: 'Zulumb Mohdolo Holosohoh; Locimb Mohdolo Holosohoh; Hiiloc Mochohu'};
+const intake = {borrowerName: B, structure: 'borrower', guarantorNames: 'Zulumb Mohdolo Holosohoh; Locimb Mohdolo Holosohoh; Hiiloc Mochohu',
+  relatedPartyNames: 'SWALLOW INTERIORS DESIGN BUILD LLC'};
 const enc = (n, nm) => ({_file: 'CBRB Checks(2026_11_16_15_59_41)(ENC17922897663' + n + '.pdf).pdf', _party: 'borrower', parties: [{name: nm, firco: 'No Hit'}]});
 const ex = {
   'structure#part0': {_file: 'Structure_Sheet(2026_11_18_10_39_19)(Structure_Sheet.xlsx).xlsx', _party: 'borrower', customer_name: B, structure_date: '18-Nov-2026'},
@@ -64,7 +65,8 @@ const ex = {
     {name: 'ZULUMB MOHDOLO HOLOSOHOH', blacklist: 'N', raknet_reject: 'No record found, Click on Back to search another record'}]},
   'aloc#part0': {_file: 'DEDUPE(2026_10_29_10_57_41)(ALOC check.docx).docx', _party: 'borrower', parties: [
     {name: B, aloc: 'CNOAL / NOT LISTED / NOT LISTED / NOT LISTED'},
-    {name: 'RAWAQ ALFAJR GENERAL TRADING', aloc: 'CNOAL / NMF / NMF / NMF', remarks: 'FRAUD FORUM / FPU / INTEL SHARING FEEDBACK'}]},
+    {name: 'RAWAQ ALFAJR GENERAL TRADING', aloc: 'CNOAL / NMF / NMF / NMF', remarks: 'FRAUD FORUM / FPU / INTEL SHARING FEEDBACK'},
+    {name: 'SWALLOW INTERIORS', aloc: 'Adobe Acrobat Reader has finished searching the document. No matches were found.'}]},
 };
 load(intake, ex, '9502116');
 assert.strictEqual(mval('profile!H59'), '21-Oct-18');
@@ -79,6 +81,7 @@ assert.ok(!/click on back/i.test(dd) && /Raknet reject: No record found/.test(dd
 console.log('ok 3 dedupe');
 const al = String(mval('pre_screening!C239'));
 assert.ok(/GRANTIX/.test(al) && !/RAWAEA|FRAUD/.test(al), al);
+assert.ok(/SWALLOW INTERIORS; ALOC: No match in ALOC list/.test(al) && !/acrobat/i.test(al), al);
 console.log('ok uat_pradeep_9502116_19nov');
 // A company's branch is not its head office.
 ctx.__f = run(`_cbrbMatchByParty({'cbrb#part0': {_file: 'x(2026_09_30_10_00_00).pdf', entities: [{name: 'POLE STAR PRINTING MATERIAL TRADING LLC', number_of_banks: 1, funded_limit_aed: 1000000}]}})`);
