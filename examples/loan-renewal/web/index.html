@@ -9278,8 +9278,11 @@ const LA_CELL_MAP = {
   'py_conduct!C108':          {doc:'la_prior', path:'conduct_12m_avg_balance_aed', k1000:true},
   // Renewal carry-overs the bank's annotated template reads off the prior LA.
   'profile!C59':              {doc:'bank_exposure', path:'cif'},
-  'profile!H59':              {doc:'la_prior', path:'banking_relation_since',
-                               alts:[{doc:'bank_exposure', path:'cif_opened_date'}]},
+  // Banking Relationship Since: the BBG CMR's CIF Opened Date first, the prior LA only
+  // without one (UAT 19 Nov, Pradeep, LA-9502116: the PY LA's 3-Aug-08 beside the CMR's
+  // 21-10-2018).
+  'profile!H59':              {doc:'bank_exposure', path:'cif_opened_date', xf:'date_if_day',
+                               alts:[{doc:'la_prior', path:'banking_relation_since'}]},
   'profile!I59':              {doc:'la_prior', path:'borrowing_relation_since'},
   'industry!I66':             {doc:'la_prior', path:'activity_in_detail'},
   'industry!C66':             {doc:'bank_exposure', path:'industry', xf:'industry_code'},
@@ -9602,9 +9605,11 @@ const LA_CELL_MAP = {
   // dedupe pack's ALOC line stands in for packs that only carry that.
   // The category alone read as a bare 'CAT D' with the clearance's reason dropped
   // (UAT 27 Oct, Lalitha 18): each party's remarks ride along, verbatim.
+  // The ALOC list's neighbouring rows are other customers: only this case's parties
+  // (UAT 19 Nov, Pradeep, LA-9502116: 'RAWAQ ALFAJR ... FRAUD FORUM' sat under the borrower).
   'pre_screening!C239':       {doc:'aloc', arr:'parties', dedupe:{path:'name'},
                                where:{path:'aloc', re:'\\S'},
-                               list:{sep:'\n', tmpl:[
+                               list:{sep:'\n', caseParties:true, tmpl:[
                                 {p:'name'}, {l:'ALOC', p:'aloc'}, {l:'Remarks', p:'remarks'}]},
                                alts:[{doc:'aloc', path:'aloc_status'},
                                      {doc:'screening', arr:'parties', dedupe:{path:'name'},
@@ -16918,6 +16923,38 @@ function _periodYear(p){
 // This renewal's year: the newest structure sheet's date, else today.
 // {lic, name} when a CBRB read says a search on the borrower's trade licence number
 // returned a customer. Read off the bureau read's own evidence and quotes.
+// 'CBRB match found (N banks, limits AED x)' / 'CBRB: no match found' for one party, off
+// the CBRB checklist and screenshot-deck rows of the latest run that name it; '' when no
+// row does. A row with figures or a bank count is a match; one printing 0 banks, or zero
+// limits with a count of 0, is none.
+function _cbrbMatchByParty(raw){
+  const rows = [];
+  for(const [k, v] of Object.entries(raw || {})){
+    if(!v || !/^cbrb(#|$)/.test(k) || !Array.isArray(v.entities)) continue;
+    const fd = _fileDateKey(v._file);
+    for(const e of v.entities) if(e && e.name) rows.push({e, fd, key: _nameKey(e.name)});
+  }
+  const num = x => { const n = parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : null; };
+  return name => {
+    const k = _nameKey(name);
+    if(!k) return '';
+    // A person's CBRB name carries the family names in full ('Locimb Mohdolo Holosohoh
+    // Holosohoh Mohdolo Holosohoh'): a prefix is the same person. A company's prefix is
+    // its own branch, which is not the head office.
+    const person = s => !_CORP_RE.test(String(s || ''));
+    const mine = rows.filter(r => r.key && (r.key === k || _coNameNear(r.e.name, name)
+      || (person(name) && person(r.e.name) && (r.key.indexOf(k) === 0 || k.indexOf(r.key) === 0))));
+    const said = mine.filter(r => num(r.e.number_of_banks) != null || num(r.e.funded_limit_aed) != null || num(r.e.non_funded_limit_aed) != null);
+    if(!said.length) return '';
+    const last = said.reduce((m, r) => r.fd > m ? r.fd : m, '');
+    const run = said.filter(r => r.fd === last);
+    const hit = run.find(r => (num(r.e.number_of_banks) || 0) > 0 || (num(r.e.funded_limit_aed) || 0) > 0 || (num(r.e.non_funded_limit_aed) || 0) > 0);
+    if(!hit) return 'CBRB: no match found';
+    const banks = num(hit.e.number_of_banks), lim = (num(hit.e.funded_limit_aed) || 0) + (num(hit.e.non_funded_limit_aed) || 0);
+    const bits = [banks ? banks + ' bank' + (banks === 1 ? '' : 's') : '', lim ? 'limits AED ' + Math.round(lim).toLocaleString('en-US') : ''].filter(Boolean);
+    return 'CBRB match found' + (bits.length ? ' (' + bits.join(', ') + ')' : '');
+  };
+}
 function _cbrbLicenceHit(){
   const raw = (state && state.rawExtractions) || {}, lics = new Set();
   for(const [k, v] of Object.entries(raw)){
@@ -19333,6 +19370,11 @@ function _xf(v, xf, row, ex){
         return 'Nil adverse remarks on borrower and signatory as per RB5 reports';
       return s;
     }
+    // A full date the LA's date form (21-10-2018 -> 21-Oct-18); a print that gives only the
+    // month ("May'11") stays as printed - a day is never made up.
+    case 'date_if_day': {
+      return /^\s*\d{1,2}[\s\-\/.]+(\d{1,2}|[A-Za-z]{3,9})[\s\-\/.,']+\d{2,4}\s*$/.test(s) || /^\s*\d{4}-\d{2}-\d{2}/.test(s) ? _xf(v, 'excel_date', row, ex) : v;
+    }
     case 'dedupe_text': {
       const t = s.toLowerCase();
       if(/clear|no hit|no/.test(t))
@@ -20742,7 +20784,7 @@ function _coPartyFact(k, col, row, ex, pyOnly){
   const PY = {profile: {H: 'banking_relation_since', I: 'borrowing_relation_since'},
               industry: {I: 'activity_in_detail', L: 'effective_lob_since', C: 'industry', E: 'sector'}}[k];
   const CMR = {profile: {H: 'cif_opened_date'}, industry: {C: 'industry', E: 'sector'}}[k];
-  const XF = {industry: {C: 'industry_code', E: 'sector_code'}}[k] || {};
+  const XF = {industry: {C: 'industry_code', E: 'sector_code'}, profile: {H: 'date_if_day'}}[k] || {};
   const fromPy = () => {
     const f = PY[col]; if(!f) return null;
     const rows = _dig(_exDoc(ex, 'la_prior'), 'party_profiles');
@@ -20755,7 +20797,7 @@ function _coPartyFact(k, col, row, ex, pyOnly){
       if(v == null || String(v).trim() === '') continue;
       return {v: XF[col] ? _xf(v, XF[col], null, ex) : v, from: 'la_prior', field: 'party_profiles[].' + f, raw: v,
               cite: _rowCite(r, {doc: 'la_prior', arr: 'party_profiles'}),
-              note: 'This co-borrower\'s own row in the Previous Year LA.'};
+              note: 'This party\'s own row in the Previous Year LA.'};
     }
     return null;
   };
@@ -20771,13 +20813,16 @@ function _coPartyFact(k, col, row, ex, pyOnly){
       if(v == null || String(v).trim() === '') continue;
       return {v: XF[col] ? _xf(v, XF[col], null, ex) : v, from: /^cmr/.test(x) ? 'cmr' : 'bank_exposure', field: f, raw: v,
               cite: {chunk: x, file: p._file || null, fileId: p._fileId || null, pages: p._pages || null},
-              note: 'Read off this co-borrower\'s own ' + (/^cmr/.test(x) ? 'BBG CMR' : 'CRM / exposure print') + '.'};
+              note: 'Read off this party\'s own ' + (/^cmr/.test(x) ? 'BBG CMR' : 'CRM / exposure print') + '.'};
     }
     return null;
   };
   if(pyOnly) return fromPy();
-  // Industry and sector: the CMR first (bank, 22 Oct), as on row 66.
+  // Industry and sector: the CMR first (bank, 22 Oct), as on row 66. Banking
+  // Relationship Since too: the CMR's CIF Opened Date, then the prior LA (UAT 19 Nov,
+  // Pradeep, LA-9502116).
   if(k === 'industry' && (col === 'C' || col === 'E')) return fromCmr() || fromPy();
+  if(k === 'profile' && col === 'H') return fromCmr() || fromPy();
   const found = fromPy() || fromCmr();
   if(found || k !== 'industry' || col !== 'L') return found;
   // A new co-borrower has no prior-LA line: its licence's establishment date, as
@@ -21307,13 +21352,18 @@ function _knownFact(sec, cell){
       // A Blacklist / Firco / ENC match states the party and the match found, and the BU /
       // RM investigates and updates, including any approval obtained (bank answer, Nov,
       // items 28-29). 'Pending' (FFFPEN) is such a match: not a clear screen.
-      const line = r => r.st == null ? r.nm + ' - ENC status not read, please check the print'
+      const enc = r => r.st == null ? r.nm + ' - ENC status not read, please check the print'
         : /^\s*no\s*hit\s*$/i.test(String(r.st)) ? r.nm + ' - NIL Adverse Findings'
         : /pending/i.test(String(r.st)) ? r.nm + ' - ENC match found (status Pending): ' + (r.det || 'details on the ENC print') + '. BU / RM to investigate and update'
         : r.nm + ' - ADVERSE: ' + String(r.st).trim();
+      // Each party's CBRB match as the RB5 checklist / screenshot deck of the latest run
+      // states it (UAT 19 Nov, Pradeep, LA-9502116: 'RB5 remarks should also mention any
+      // CBRB match found or not as per RB5 checklist').
+      const cb = _cbrbMatchByParty(raw);
+      const line = r => { const m = cb(r.nm); return enc(r) + (m ? '; ' + m : ''); };
       return {v: 'As per CBRB Reports Dated ' + date + ':\n\n' + rows.map(line).join('\n'),
               from: 'screening', field: 'firco', cite,
-              note: 'One line per party from the ENC (FIRCO / OFAC) screens in the CBRB Checks pack; the date is the pack\'s run date.'};
+              note: 'One line per party from the ENC (FIRCO / OFAC) screens in the CBRB Checks pack, with its CBRB match per the RB5 checklist; the date is the pack\'s run date.'};
     }
     case 'pre_screening!C240':
     case 'pre_screening!C241': {
@@ -22353,6 +22403,10 @@ function _machineValue(sec, cell){
             const parts = list.tmpl.map(sg => {
               let sv = _dig(el, sg.p);
               if(Array.isArray(sv)) sv = sv.length ? sv.join(', ') : null;
+              // A screen's own button text is no finding: Raknet's 'No record found,
+              // Click on Back to search another record' is 'No record found' (UAT 19 Nov,
+              // Pradeep, LA-9502116).
+              if(typeof sv === 'string') sv = sv.replace(/[\s,;.]*click\s+on\s+back\s+to\s+search\s+another\s+record\.?/ig, '').trim();
               if(sv == null || sv === '') return null;
               return sg.l ? sg.l + ': ' + sv : String(sv);
             }).filter(x => x != null);
@@ -25774,7 +25828,9 @@ function _caseParties(){
     out.push(p._subject, p.customer_name, p.entity_name);
     for(const f of ['shareholders', 'related_parties', 'entities', 'partners', 'owners'])
       if(Array.isArray(p[f])) for(const x of p[f]) if(x) out.push(typeof x === 'string' ? x : x.name);
-    if(!/^screening#/.test(k) && Array.isArray(p.parties)) for(const x of p.parties) if(x) out.push(x.name);
+    // A screen's or the ALOC list's rows are search results - other customers among them
+    // (UAT 19 Nov, LA-9502116: the ALOC list's neighbour 'RAWAQ ALFAJR'): no roster.
+    if(!/^(screening|aloc)#/.test(k) && Array.isArray(p.parties)) for(const x of p.parties) if(x) out.push(x.name);
   }
   return out.map(n => String(n || '').trim()).filter(Boolean);
 }
