@@ -248,7 +248,7 @@ DOC_LABELS = {
     "order_book": "Order Book / Work in Hand",
     "correspondence": "Approval Email / Correspondence",
     "structure": "Proposed Facility Structure Sheet",
-    "rb5": "RB5 Central Bank Borrowing Return",
+    "rb5": "RB5 Checks",
     "bank_exposure": "RAKBANK Customer Exposure Report",
     "cmr": "BBG Customer Monitoring Report (CMR)",
     "system_snapshot": "Bank System Snapshot (LA SYS)",

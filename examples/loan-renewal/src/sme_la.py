@@ -210,7 +210,7 @@ DOC_LABELS = {
     "spread": "Financial Spread / CLR",
     "cbrb": "RB5 Checklist",
     "aecb": "AECB Credit Report",
-    "rb5": "RB5 Report",
+    "rb5": "RB5 Checks",
     # The print-out of the bank's own systems. Labelled separately from
     # `bank_system` below because they are not the same claim to a reviewer:
     # `bank_system` means "look this up in iBPS", while this means "it is on the
