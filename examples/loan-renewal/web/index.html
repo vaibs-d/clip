@@ -302,6 +302,11 @@ aside .foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;
 .fissues b{display:block;margin-bottom:3px}
 .fissues div{overflow-wrap:anywhere;margin-top:2px}
 .fissues .why{color:var(--ink-2)}
+.flook{margin:8px 0;padding:8px 12px;border:1px solid var(--warn);background:var(--warn-bg);border-radius:8px;font-size:12.5px;color:var(--ink)}
+.flook b{display:block;margin-bottom:3px;color:var(--warn)}
+.flook div{overflow-wrap:anywhere;margin-top:2px}
+.flook .flookn{font-weight:600}
+.flook .why{color:var(--ink-2);margin-top:5px}
 .fptable{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
 .fptable th{text-align:left;font-weight:600;color:var(--ink-3);font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:4px 8px;border-bottom:1px solid var(--line)}
 .fptable td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -11200,6 +11205,7 @@ function renderClassify(){
     if(verInfo[i] === 'old') return `<span class="fver old" title="A later version of this document type is used instead">superseded</span><button class="quiet" onclick="flowPreferVersion(${i})" title="Use this version for extraction and the LA instead of the latest one">Use this version</button>`;
     return '';
   };
+  const look = _borrowerLookAlikes();
   // Partition the tray by WHO each document belongs to: party first (borrower,
   // co-borrower, guarantor, whole case), then the named person/entity the
   // classifier read off the document, so a 50-file pack reads as a handful of
@@ -11217,6 +11223,7 @@ function renderClassify(){
       ${!f.key && f.aiCatchAll ? `<span class="fchg need" title="The classifier found no defined type for this paper. Pick one, or create a custom category so it is named by what it is.">name this document</span>` : ''}
       <select onchange="flowSetType(${i}, this.value)">${opts(f.key)}</select>
       ${isCustomDocKey(f.key) ? `<button class="quiet" onclick="flowRenameCustom(${i})" title="Rename custom category">Rename</button>` : ''}
+      ${_partyLookAlikeFlag(f, look) ? `<span class="fchg need" title="${escAttr(_partyLookAlikeFlag(f, look))}">check party</span>` : ''}
       <select class="fparty" title="Which party this document belongs to" onchange="flowSetParty(${i}, this.value)">${partyOpts(f.party || guessParty(f.name, f.key))}</select>
       <button class="fx" onclick="flowDropFile(${i})" title="Remove">
         <svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
@@ -11288,7 +11295,14 @@ function renderClassify(){
   renderClsPartySel(all);
   renderClsTypeSel();
   const failedUp = flow.files.filter(f => f.uploadErr);
-  tray.innerHTML = (failedUp.length ? `<div class="fissues"><b>${failedUp.length} file${failedUp.length === 1 ? '' : 's'} did not upload, so CLIP has not read ${failedUp.length === 1 ? 'it' : 'them'}</b>`
+  const lookN = look ? flow.files.filter(f => _partyLookAlikeFlag(f, look)).length : 0;
+  const cifTxt = r => r.cif ? ' (CIF ' + r.cif + ')' : '';
+  const lookHtml = look ? `<div class="flook"><b>The borrower and co-borrower names look alike</b>`
+      + `<div>Borrower: <span class="flookn">${escapeHtml(look.b.name)}</span>${escapeHtml(cifTxt(look.b))}</div>`
+      + look.like.map(r => `<div>Co-borrower: <span class="flookn">${escapeHtml(r.name)}</span>${escapeHtml(cifTxt(r))}</div>`).join('')
+      + `<div class="why">Check each file's party against the name and CIF printed on it. A file on the wrong side puts one company's figures in the other's rows of the LA.`
+      + (lookN ? ` ${lookN} file${lookN === 1 ? ' is' : 's are'} marked <i>check party</i> below.` : '') + `</div></div>` : '';
+  tray.innerHTML = lookHtml + (failedUp.length ? `<div class="fissues"><b>${failedUp.length} file${failedUp.length === 1 ? '' : 's'} did not upload, so CLIP has not read ${failedUp.length === 1 ? 'it' : 'them'}</b>`
       + failedUp.map(f => `<div>${escapeHtml(f.name)}: <span class="why">${escapeHtml(f.uploadErr)}</span></div>`).join('') + `</div>` : '')
     + (!shown.length
     ? `<div class="emptytab">${filtering ? 'Nothing matches these filters.' : ''}</div>`
@@ -11356,6 +11370,77 @@ function _declNameScore(nameLower, declared){
     if(hits > best) best = hits;
   }
   return best;
+}
+// Borrower and co-borrower names a reader can mix up (UAT 20 Nov, Al Noor Elect.
+// Ware Tr. and Al Tamani Switchgear: a file tagged to the wrong one puts the
+// co-borrower's figures in the borrower's LA rows). Look-alike = the same name, a
+// near spelling, a shared distinctive word (a group's sister companies), or a first
+// distinctive word that reads alike (Jaro-Winkler >= 0.8).
+function _jaroWinkler(a, b){
+  if(a === b) return 1;
+  const la = a.length, lb = b.length; if(!la || !lb) return 0;
+  const win = Math.max(0, Math.floor(Math.max(la, lb) / 2) - 1);
+  const ma = new Array(la).fill(false), mb = new Array(lb).fill(false);
+  let m = 0;
+  for(let i = 0; i < la; i++){
+    for(let j = Math.max(0, i - win); j < Math.min(lb, i + win + 1); j++){
+      if(mb[j] || a[i] !== b[j]) continue;
+      ma[i] = mb[j] = true; m++; break;
+    }
+  }
+  if(!m) return 0;
+  let t = 0, k = 0;
+  for(let i = 0; i < la; i++){ if(!ma[i]) continue; while(!mb[k]) k++; if(a[i] !== b[k]) t++; k++; }
+  const jaro = (m / la + m / lb + (m - t / 2) / m) / 3;
+  let p = 0; while(p < 4 && p < la && p < lb && a[p] === b[p]) p++;
+  return jaro + p * 0.1 * (1 - jaro);
+}
+function _lookAlikeNames(a, b){
+  const ka = _nameKey(a), kb = _nameKey(b);
+  if(!ka || !kb) return false;
+  if(ka === kb || _coNameNear(a, b)) return true;
+  const STOP = /^(llc|fze|fzc|fzco|fz|est|establishment|trading|trdg|general|gen|company|group|international|services|contracting|industries|industry|industrial|technical|works|sole|proprietorship|branch|the|and|dubai|sharjah|ajman|abu|dhabi|uae|emirates|middle|east)$/;
+  const toks = s => String(s || '').toLowerCase().replace(/^\s*(mr|mrs|ms|dr|m\/s)\b\.?/, '')
+    .split(/[^a-z0-9]+/).filter(t => t.length > 2 && !STOP.test(t));
+  const ta = toks(a), tb = toks(b);
+  if(!ta.length || !tb.length) return false;
+  if(ta.some(t => t.length > 3 && tb.indexOf(t) >= 0)) return true;
+  return _jaroWinkler(ta[0], tb[0]) >= 0.8;
+}
+// The borrower and every declared co-borrower that looks like it, with CIFs.
+function _borrowerLookAlikes(){
+  if(!flow) return null;
+  const rows = _declaredRows();
+  const b = rows.find(r => r.k === 'borrower');
+  if(!b) return null;
+  const cos = rows.filter(r => r.k === 'coborrower');
+  const like = cos.filter(r => _lookAlikeNames(b.name, r.name));
+  return like.length ? {b, cos, like} : null;
+}
+// Which side a borrower / co-borrower file reads as, when the names look alike:
+// the CIF it prints first, else the name. '' = nothing to flag.
+function _partyLookAlikeFlag(f, look){
+  if(!look || !f || f.partySetByHand) return '';
+  const p = f.party || guessParty(f.name, f.key);
+  if(p !== 'borrower' && p !== 'coborrower') return '';
+  const c0 = v => String(v || '').replace(/\D/g, '').replace(/^0+/, '');
+  const fc = c0(f.cif) || c0((String(f.subject || '').match(/^\s*CIF\s*(\d{5,})\s*$/i) || [])[1]);
+  let reads = '', who = '';
+  if(fc && look.b.cif && fc === look.b.cif){ reads = 'borrower'; who = look.b.name; }
+  else if(fc){ const c = look.cos.find(r => r.cif && r.cif === fc); if(c){ reads = 'coborrower'; who = c.name; } }
+  const s = String(f.subject || '').trim();
+  if(!reads && s && !/^\s*CIF\s*\d/i.test(s)){
+    const same = n => _nameKey(n) === _nameKey(s) || _coNameNear(n, s);
+    const isB = same(look.b.name), co = look.cos.find(r => same(r.name));
+    if(isB && !co){ reads = 'borrower'; who = look.b.name; }
+    else if(co && !isB){ reads = 'coborrower'; who = co.name; }
+    else if(!isB && !co && (_lookAlikeNames(s, look.b.name) || look.like.some(r => _lookAlikeNames(s, r.name))))
+      return 'This document names ' + s + ', which is neither the borrower nor the co-borrower as declared. Check its party.';
+  }
+  if(reads && reads !== p)
+    return 'Tagged ' + (p === 'borrower' ? 'Borrower' : 'Co-borrower') + ', but this document is ' + who
+      + (reads === 'borrower' ? ', the borrower' : ', a co-borrower') + '. Check its party.';
+  return '';
 }
 function flowSetParty(i, party){
   flow.files[i].party = party;
@@ -11540,7 +11625,9 @@ function renderQuiz(){
         rows.push(_partyListHtml('relatedPartyNames', 'Related entities', 'Add related entity'));
       // A joint limit means named co-borrowers, each with its own document set.
       if(d.grp === 'limit' && q.limit === 'joint')
-        rows.push(_partyListHtml('coBorrowerNames', 'Co-borrowers', 'Add co-borrower'));
+        rows.push(_partyListHtml('coBorrowerNames', 'Co-borrowers', 'Add co-borrower')
+          + ((lk => lk ? `<div class="flook"><b>${lk.like.length === 1 ? 'This co-borrower\'s name looks' : 'These co-borrowers\' names look'} like the borrower's</b>`
+              + `<div class="why">${escapeHtml(lk.b.name)} and ${escapeHtml(lk.like.map(r => r.name).join(', '))}. On the Classify step, check each file's party against the name and CIF printed on it.</div></div>` : '')(_borrowerLookAlikes())));
     } else if(!asked || isEdit){
       asked = true;
       rows.push(`<div class="fqq"><div class="fqqt">${d.q}</div>`
