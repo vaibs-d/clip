@@ -10523,7 +10523,7 @@ function flowSave(){
       files: (flow.files || []).map(f => ({name: f.name, size: f.size, key: f.key,
         party: f.party || null, subject: f.subject || null, src: f.src,
         conf: f.conf, fileId: f.fileId || null, cif: f.cif || null,
-        partySetByHand: f.partySetByHand || undefined,
+        partySetByHand: f.partySetByHand || undefined, skipped: f.skipped || undefined,
         covers: (f.covers && f.covers.length) ? f.covers : undefined}))
     }));
   }catch(e){}
@@ -10583,7 +10583,7 @@ function flowRestore(){
         // again rather than spin forever.
         src: (f.src === 'work' && !f.fileId) ? '' : (f.src || 'name'),
         conf: f.conf ?? null, fileId: f.fileId || null, cif: f.cif || null,
-        partySetByHand: !!f.partySetByHand,
+        partySetByHand: !!f.partySetByHand, skipped: !!f.skipped || undefined,
         covers: Array.isArray(f.covers) ? f.covers : null}));
     // Show again what the classified pack said the case is (placeholders and the
     // Declare note), now that the files and the detected identity are back.
@@ -11162,20 +11162,22 @@ function renderClassify(){
   // older case keeps its selection visible until it is retyped.
   const sorted = keys.filter(k => k !== 'additional')
     .sort((a, b) => docLabel(a).localeCompare(docLabel(b), undefined, {sensitivity: 'base'}));
-  const opts = sel => {
+  const opts = (sel, skip) => {
     const items = sorted.map(k =>
       `<option value="${k}"${k === sel ? ' selected' : ''}>${escapeHtml(docLabel(k))}</option>`).join('');
     const custom = (isCustomDocKey(sel) || sel === 'additional')
       ? `<option value="${escAttr(sel)}" selected>${escapeHtml(docLabel(sel))}</option>` : '';
     return items + custom
       + `<option value="__custom__">+ New custom category...</option>`
-      + `<option value=""${sel ? '' : ' selected'}>- Unclassified -</option>`;
+      + `<option value="__skip__"${skip ? ' selected' : ''}>Skip this file (leave out of extraction)</option>`
+      + `<option value=""${sel || skip ? '' : ' selected'}>- Unclassified -</option>`;
   };
   const partyOpts = sel => FLOW_PARTIES.map(p =>
       `<option value="${p.k}"${(sel || 'borrower') === p.k ? ' selected' : ''}>${p.t}</option>`).join('');
   const srcBadge = f => {
     if(f.src === 'work') return '<span class="fsrc work">reading...</span>';
     if(f.uploadErr) return `<span class="fsrc review" title="${escAttr(f.uploadErr)}">upload failed</span>`;
+    if(f.skipped) return `<span class="fsrc human" title="${escAttr('You chose to skip this file' + (f.wasBy ? ' (' + f.wasBy + ')' : '') + '. It is left out of extraction. Pick a type to use it.')}">skipped</span>`;
     if(!f.key) return flow.aiRun && !flow.aiBusy
       ? '<span class="fsrc review" title="The AI could not place this file - pick its type by hand">needs manual review</span>'
       : '<span class="fsrc none">unclassified</span>';
@@ -11227,7 +11229,7 @@ function renderClassify(){
       ${f.was ? `<span class="fchg" title="${escAttr('Type changed by hand on this screen' + (f.wasBy ? ' by ' + f.wasBy : '') + (f.wasAt ? ' on ' + new Date(f.wasAt).toLocaleString('en-GB') : '') + '. Pick the type again to put it back.')}">was ${escapeHtml(f.was)}</span>` : ''}
       ${_flowNeedsCheck(f) && !(!f.key && f.aiCatchAll) ? `<span class="fchg need" title="${f.key ? 'The AI was not sure of this type. Confirm it or pick another.' : 'The AI could not place this file. Pick its type.'}">check this</span>` : ''}
       ${!f.key && f.aiCatchAll ? `<span class="fchg need" title="The classifier found no defined type for this paper. Pick one, or create a custom category so it is named by what it is.">name this document</span>` : ''}
-      <select onchange="flowSetType(${i}, this.value)">${opts(f.key)}</select>
+      <select onchange="flowSetType(${i}, this.value)">${opts(f.key, f.skipped)}</select>
       ${isCustomDocKey(f.key) ? `<button class="quiet" onclick="flowRenameCustom(${i})" title="Rename custom category">Rename</button>` : ''}
       ${_partyLookAlikeFlag(f, look) ? `<span class="fchg need" title="${escAttr(_partyLookAlikeFlag(f, look))}">check party</span>` : ''}
       <select class="fparty" title="Which party this document belongs to" onchange="flowSetParty(${i}, this.value)">${partyOpts(f.party || guessParty(f.name, f.key))}</select>
@@ -11258,10 +11260,10 @@ function renderClassify(){
     }
     if(clst !== 'all' && (clst === '__none' ? !!f.key : (f.key || '') !== clst)) return false;
     if(clsf === 'all') return true;
-    if(clsf === 'skip') return !f.key && f.src !== 'work';
-    if(clsf === 'unassigned') return !f.key && f.src !== 'work';
+    if(clsf === 'skip') return !f.key && !f.skipped && f.src !== 'work';
+    if(clsf === 'unassigned') return !f.key && !f.skipped && f.src !== 'work';
     if(clsf === 'review')
-      return (!f.key && f.src !== 'work' && flow.aiRun && !flow.aiBusy)
+      return (!f.key && !f.skipped && f.src !== 'work' && flow.aiRun && !flow.aiBusy)
         || (f.src === 'ai' && f.conf != null && Math.round(f.conf * 100) < 75);
     return true;
   };
@@ -11932,7 +11934,7 @@ function flowQuiz(grp, val){
 }
 // A file the RM must look at: one the AI pass could not place, or placed with low confidence.
 function _flowNeedsCheck(f){
-  if(!f || !flow) return false;
+  if(!f || !flow || f.skipped) return false;
   if(f.key) return f.src === 'ai' && f.conf != null && f.conf < 0.75;
   return !!(flow.aiRun && !flow.aiBusy && f.src !== 'work');
 }
@@ -11946,17 +11948,35 @@ function flowJumpCheck(){
 function flowSetType(i, key){
   if(key === '__custom__') return flowRenameCustom(i);
   const f = flow.files[i];
+  // Skipping is the analyst's call (UAT 20 Nov): the file stays in the tray, marked
+  // skipped, and is left out of extraction until a type is picked for it.
+  const skip = key === '__skip__';
+  if(skip) key = '';
+  if(skip !== !!f.skipped || f.key !== key){ f.was = f.was || (f.skipped ? 'skipped' : f.key ? docLabel(f.key) : 'not typed');
+    f.wasAt = Date.now(); f.wasBy = (typeof auth !== 'undefined' && auth && auth.email) || ''; }
+  f.skipped = skip || undefined;
   // Say what changed (bank, 23 Oct): the row keeps "was <type>" until approval,
   // and the footer names the change, so a retype is never silent.
   // Who and when, so a change nobody remembers making can be traced (UAT 10 Nov,
   // Pradeep 5: '4 STLI Turnover-LPS.pdf' showed "you / was Outstanding / Turnover Report").
-  if(f.key !== key){ f.was = f.was || (f.key ? docLabel(f.key) : 'not typed'); f.wasAt = Date.now();
-    f.wasBy = (typeof auth !== 'undefined' && auth && auth.email) || ''; }
   f.key = key; f.src = 'human'; f.conf = null; f.aiCatchAll = false;
   flowSave();
   renderClassify();
   const note = $('classNote');
-  if(note) note.textContent = `${f.name}: ${f.was} \u2192 ${key ? docLabel(key) : 'not typed'}.`;
+  if(note) note.textContent = `${f.name}: ${f.was} \u2192 ${skip ? 'skipped' : key ? docLabel(key) : 'not typed'}.`;
+}
+// The files nobody has decided on yet: no type and not skipped.
+function _flowUndecided(){
+  return ((flow && flow.files) || []).filter(f => !f.key && !f.skipped && f.src !== 'work' && (f.buf || f.fileId));
+}
+function flowSkipUndecided(){
+  if(!flow) return;
+  const by = (typeof auth !== 'undefined' && auth && auth.email) || '';
+  for(const f of _flowUndecided()){ f.skipped = true; f.src = 'human'; f.conf = null; f.was = f.was || 'not typed'; f.wasAt = Date.now(); f.wasBy = by; }
+  if(flow.clsFilter === 'unassigned') flow.clsFilter = 'all';
+  flowSave();
+  renderClassify();
+  const note = $('classNote'); if(note) note.textContent = 'Skipped. Approve and extract when ready.';
 }
 function flowRenameCustom(i){
   if(!flow || !flow.files || !flow.files[i]) return;
@@ -12033,7 +12053,7 @@ function renderCoverage(){
       ? Math.max(inFlight, (flow.aiTotal || 0) - (flow.aiDone || 0)) : inFlight;
     const checkList = files.filter(_flowNeedsCheck);
     const needsReview = checkList.length;
-    const unplaced = files.filter(f => !f.key && f.src !== 'work').length;
+    const unplaced = files.filter(f => !f.key && !f.skipped && f.src !== 'work').length;
     const busy = flow.aiBusy || pending > 0;
     // Two labels at most (UAT 13 Nov): the files and whether they are all placed,
     // then the one thing that needs action - unclassified files, files to check or
@@ -12048,7 +12068,7 @@ function renderCoverage(){
     const btn = 'role="button" style="cursor:pointer"';
     let act = '';
     if(!busy){
-      if(unplaced) act = `<span class="cnt warnc${flow.clsFilter === 'unassigned' ? ' on' : ''}" ${btn} onclick="setClsFilter(flow.clsFilter === 'unassigned' ? 'all' : 'unassigned')" title="Show only these files - they are left out of extraction">${unplaced} unclassified</span>`;
+      if(unplaced) act = `<span class="cnt warnc${flow.clsFilter === 'unassigned' ? ' on' : ''}" ${btn} onclick="setClsFilter(flow.clsFilter === 'unassigned' ? 'all' : 'unassigned')" title="Show only these files - pick a type for each, or choose Skip this file">${unplaced} unclassified</span>`;
       else if(needsReview) act = `<span class="cnt warnc" ${btn} onclick="flowJumpCheck()" title="${escapeHtml(checkList.map(f => f.name).join('\n'))}">${needsReview} to check</span>`;
       else if(miss.length) act = `<span class="cnt warnc" ${btn} onclick="flowGo('intake');flowPick()" title="${escapeHtml(miss.join('\n') + '\nExtraction runs on what is here - add it any time from the upload step.')}">Missing: ${escapeHtml(miss.length === 1 ? miss[0] : miss.length + ' documents')}</span>`;
     }
@@ -13134,6 +13154,16 @@ async function flowApproveDocs(){
   if(!picked.length) return;
   const gap = !flow.committed && _declareGap();
   if(gap){ const n = $('classNote'); if(n) n.textContent = gap + ' Open the Declare step to add one.'; return; }
+  // Nothing is left out silently (UAT 20 Nov): each untyped file is typed or skipped
+  // by the analyst before the pack goes to extraction.
+  const undecided = _flowUndecided();
+  if(undecided.length){
+    flow.clsFilter = 'unassigned'; renderClassify();
+    const n = $('classNote');
+    if(n) n.innerHTML = `${undecided.length} file${undecided.length === 1 ? ' has' : 's have'} no type. Pick a type, or choose <i>Skip this file</i>. `
+      + `<button class="quiet" onclick="flowSkipUndecided()">Skip ${undecided.length === 1 ? 'it' : 'these ' + undecided.length}</button>`;
+    return;
+  }
   const go = $('classGo'); const label = go ? go.textContent : '';
   if(go) go.disabled = true;
   try{
