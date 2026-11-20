@@ -42,3 +42,9 @@ def test_low_and_medium_cells_take_their_colour():
 def test_no_confidence_is_the_old_yellow():
     out, _ = W.fill_template(TPL, {"LA": {"B29": 1}}, highlight=True)
     assert _fill_of(out, "B29") == W.Workbook.HIGHLIGHT_RGB
+
+
+if __name__ == "__main__":
+    test_low_and_medium_cells_take_their_colour()
+    test_no_confidence_is_the_old_yellow()
+    print("ok test_uat_confidence_20nov")
