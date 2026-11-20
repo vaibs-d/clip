@@ -45,7 +45,9 @@ assert.strictEqual(run(`_declareGap()`), '');
 
 // 4. One Unclassified option.
 assert.ok(!/>Skipped</.test(html) && !/>Unassigned</.test(html), 'old filter chips still on the page');
-assert.ok(!/Skip this file/.test(html), 'Skip this file still offered');
+// The old blank "- Skip this file -" option duplicated Unclassified. Since 20 Nov a
+// skip is the analyst's recorded decision (value __skip__), not a second blank option.
+assert.ok(!/<option value=""[^>]*>- Skip this file -/.test(html), 'blank Skip option still offered');
 // The filter buttons went on 13 Nov (two labels at most); the 'N unclassified'
 // label filters to them instead.
 assert.ok(/unclassified<\/span>/.test(html) && /setClsFilter\(flow.clsFilter === 'unassigned'/.test(html));
