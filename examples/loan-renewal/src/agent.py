@@ -48,7 +48,8 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 # derivation falls back to the built-in reference format without it, exactly as
 # every TWC case (which never required it) already composes end-to-end.
 REQUIRED_DOCS = ["aecb", "spread", "id", "term_sheet", "rating",
-                 "cbrb", "networth", "financials", "cmr", "reference_report"]
+                 "cbrb", "networth", "financials", "cmr", "reference_report",
+                 "facility_request"]
 # The bank's blank LA workbook, which la.workbook fills. Not committed: the only
 # copies in circulation are filled LAs carrying a real customer's figures, and a
 # blank has to be derived from one and checked before it goes anywhere near a
@@ -120,8 +121,11 @@ OPTIONAL_DOCS = ["credit_memo", "financials_coborrower", "screening",
 # every case and is the primary source for the facility snapshot). The prior LA is
 # `reference_report` in this vocabulary (la_prior is its alias); a case the RM
 # declares as having no previous LA drops it in route_required_docs.
+# The customer's signed Business Banking Facility Request Form is mandatory on
+# every case (bank, 20 Nov 2026).
 _TWC_REQUIRED = ["aecb", "spread", "id", "term_sheet", "rating",
-                 "cbrb", "networth", "bank_statement", "cmr", "reference_report"]
+                 "cbrb", "networth", "bank_statement", "cmr", "reference_report",
+                 "facility_request"]
 REQUIRED_DOCS_BY_PRODUCT = {"TWC": _TWC_REQUIRED}
 OPTIONAL_DOCS_BY_PRODUCT = {
     # call_report is accepted and extracted but does NOT gate here, even though
@@ -235,6 +239,7 @@ DOC_LABELS = {
     "screening": "Dedupe / System Checks",
     "aloc": "ALOC Checks",
     "emcr": "EMCR Search Report",
+    "facility_request": "Business Banking Facility Request Form",
     "trade_licence": "Trade Licence / MOA",
     "other_bank_fol": "Other Bank Facility Offer Letter",
     "la_prior": "Prior Year Approved LA",
@@ -2684,6 +2689,28 @@ EXTRACTION_SCHEMAS["emcr"] = {"type": "object", "properties": {
         "registration_date": {}, "expiry_date": {}, "status": {}}}},
     "remarks": {},
     "_evidence": {"type": "object"}, "_quotes": {"type": "object"}, "_conf": {"type": "object"}}}
+# ---- Business Banking Facility Request Form: the customer's signed request ----
+EXTRACTION_SCHEMAS["facility_request"] = {"type": "object", "properties": {
+    "form_date": {}, "company_name": {}, "request_type": {}, "product_nature": {},
+    "facilities_requested": {"type": "array", "items": {}},
+    "requested_amount_aed": {}, "requested_tenor": {}, "purpose": {},
+    "authorized_signatory_name": {}, "signed": {}, "company_stamp": {}, "signed_date": {},
+    "language_preference": {}, "email": {}, "mobile": {}, "remarks": {},
+    "_evidence": {"type": "object"}, "_quotes": {"type": "object"}, "_conf": {"type": "object"}}}
+EXTRACTION_PROMPTS["facility_request"] = (
+    "Extract from this RAKBANK Business Banking Facility Request Form (the customer's "
+    "signed request; English and Arabic side by side). Return `form_date` (the date boxes "
+    "at the top), `company_name`, `request_type` = the TICKED box of New / "
+    "Renewal/Enhancement / Reschedule, `product_nature` = the ticked box of Conventional / "
+    "Islamic, `facilities_requested` = every TICKED facility (Trade and Working Capital "
+    "Finance, Commercial Real Estate Lending/Financing, Finance against Income Generating "
+    "Property, Asset Based Finance, Overdraft Facility), `requested_amount_aed` (number), "
+    "`requested_tenor`, `purpose`, `authorized_signatory_name`, `signed` = 'Yes' when a "
+    "signature is present else 'No', `company_stamp` = 'Yes' when the company stamp is "
+    "present else 'No', `signed_date` (the date beside the signature), "
+    "`language_preference`, `email`, `mobile`. Only a box that is visibly ticked counts; "
+    "an unticked or blank form returns null for that field, never a guess. If this is "
+    "not a Business Banking Facility Request Form, return nulls.")
 EXTRACTION_PROMPTS["emcr"] = (
     "Extract from this EMCR (Emirates Movable Collateral Registry) search report. Return "
     "`searched_name` = the debtor searched, `search_criteria` (name / licence / CIF as the "
@@ -4407,6 +4434,14 @@ CLASSIFY_DOC_HINTS = {
             "print / screenshot for one or more parties with its result. The result for "
             "the ALOC cell of the LA's pre-screening block. NOT the dedupe pack's blacklist "
             "or FIRCO pages (`screening`) and not the RB5 / CBRB checklist (`cbrb`).",
+    "facility_request": "Business Banking Facility Request Form - RAKBANK's two-page "
+                        "form (English and Arabic) the customer signs to request a "
+                        "facility: company name, type of request (New / Renewal/"
+                        "Enhancement / Reschedule), Conventional or Islamic, the "
+                        "facilities ticked, requested amount, tenor and purpose, "
+                        "customer declarations, signature and company stamp. NOT the "
+                        "KFS (`kfs`), not the bank's term sheet or offer letter "
+                        "(`term_sheet`, `other_bank_fol`) and not an AECB consent form.",
     "emcr": "EMCR search report - the Emirates Movable Collateral Registry (EMCR / "
             "Emirates Integrated Registries) search result for a debtor: the search "
             "criteria (debtor name / licence / CIF), the search date and either 'No "
@@ -5144,6 +5179,8 @@ def _commit_doc_types(doc_type, file_name=""):
         out.append("buyer_supplier")
     if _looks_like(file_name, r"\bemcr\b"):
         out.append("emcr")
+    if _looks_like(file_name, r"facility[\s_-]*request|\bbbfr\b"):
+        out.append("facility_request")
     seen, uniq = set(), []
     for d in out:
         if d and d not in seen:

@@ -238,6 +238,7 @@ DOC_LABELS = {
     "screening": "Dedupe / System Checks",
     "aloc": "ALOC Checks",
     "emcr": "EMCR Search Report",
+    "facility_request": "Business Banking Facility Request Form",
     "buyer_supplier": "Buyer-Supplier Declaration",
     "id": "Constitutional Docs (Passport / Visa / EID)",
     "la_prior": "Prior Year LA / PY Approval",
@@ -290,6 +291,7 @@ REQUIRED_DOCS = [
     "call_report",        # the visit, cross-sell, MOL and counterparty blocks
     "cmr",                # facility snapshot, past dues, group exposure (bank: every case)
     "la_prior",           # approved limits, covenants, carry-overs (unless declared absent)
+    "facility_request",   # the customer's signed request (bank, 20 Nov 2026: mandatory)
 ]
 
 # Accepted, extracted, and used when present, but not gating. A case without
