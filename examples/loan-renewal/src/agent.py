@@ -3856,6 +3856,10 @@ async def la_workbook(input: dict) -> dict:
             have = str(moved.get("A153") or "").strip() or "Comment on Corporate Tax (if any):"
             moved["A153"] = have + "\n" + line
         values = {**values, "LA": moved}
+    # Each cell's read confidence (low / medium) follows its value to this layout's address.
+    confidence = {s: dict(c) for s, c in (input.get("confidence") or {}).items() if isinstance(c, dict)}
+    if layout and layout != _la.TEMPLATE_LAYOUT and "LA" in confidence:
+        confidence["LA"] = {t: lv for t, lv in ((_la.translate_la_addr(a, layout), lv) for a, lv in confidence["LA"].items()) if t}
     # Rows past a table's last: numbered on from it in the section map, so they are
     # numbered on from wherever this template has that row. Other sheets' tables stay.
     overflow = {}
@@ -3874,7 +3878,7 @@ async def la_workbook(input: dict) -> dict:
                       ({**row, **_la.nil_totals_of_row(row)} if int(t["r1"]) == 192 else row)
                       for r, row in t["rows"].items()}})
     try:
-        out, report = _wb.fill_template(tpl_bytes, values, blank=blank, overflow=overflow,
+        out, report = _wb.fill_template(tpl_bytes, values, blank=blank, overflow=overflow, confidence=confidence,
                                         anchors=_la.LAYOUTS[layout or _la.TEMPLATE_LAYOUT]["anchors"],
                                         layout=layout or _la.TEMPLATE_LAYOUT,
                                         percent=percent, lists=lists,

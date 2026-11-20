@@ -1305,6 +1305,13 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 .xfilln.done{color:var(--ink-4);font-weight:400}
 .xchkn{margin-left:10px;font-size:10.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--warn);cursor:help}
 .xc.xchk{background-image:linear-gradient(225deg,var(--warn) 7px,transparent 7px)}
+.xc.xconf-low{background-color:#fdd7d3;box-shadow:inset 3px 0 0 #c5221f}
+.xc.xconf-medium{background-color:#fde6cc;box-shadow:inset 3px 0 0 #e8710a}
+.xconfn{margin-left:8px;font-size:10.5px;font-weight:700;letter-spacing:0;text-transform:none;cursor:help}
+.xconfn.low{color:#c5221f}.xconfn.medium{color:#b45309}
+.xkey .xswcl,.xkey .xswcm{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px}
+.xkey .xswcl{background:#fdd7d3;box-shadow:inset 3px 0 0 #c5221f}.xkey .xswcm{background:#fde6cc;box-shadow:inset 3px 0 0 #e8710a}
+@media (prefers-color-scheme: dark){.xc.xconf-low{background-color:#4a1f1c}.xc.xconf-medium{background-color:#4a3216}}
 .xchecks{margin:0 0 10px}
 .xchecks summary{cursor:pointer;list-style:none}
 .xchecks summary::-webkit-details-marker{display:none}
@@ -13551,7 +13558,7 @@ function renderReadiness(){
 // the filler reports them as having no home rather than this function silently
 // deciding they do not count.
 function laWorkbookValues(){
-  const values = {}, byKind = {}, overflow = {};
+  const values = {}, byKind = {}, overflow = {}, confidence = {};
   let held = 0;
   for(const sec of LA_SECTIONS){
     const sheet = sec.s || 'LA';
@@ -13577,6 +13584,8 @@ function laWorkbookValues(){
         continue;
       }
       (values[sheet] = values[sheet] || {})[c.addr] = cv.v;
+      const cf = _cellConf(sec, c);
+      if(cf) (confidence[sheet] = confidence[sheet] || {})[c.addr] = cf.lv;
     }
   }
   // 'PY figures' under the 6-month total as row 108 has it under the 12-month: the
@@ -13586,13 +13595,13 @@ function laWorkbookValues(){
   // Each further co-borrower's corporate tax block and the total, under the co-borrower block.
   const ctRows = _ctExtraRows();
   if(ctRows) overflow.ct_entities = {sheet: 'LA', r1: 161, below: true, plain: true, rows: ctRows};
-  return {values, overflow: Object.values(overflow), held, byKind,
+  return {values, overflow: Object.values(overflow), held, byKind, confidence,
           sheets: Object.keys(values).map(s => s + ' ' + Object.keys(values[s]).length)};
 }
 async function downloadLaWorkbook(){
   const btn = $('revXlsx'), note = $('repNote') || $('revNote');
   const said = m => { if(note) note.textContent = m; };
-  const {values, overflow, held} = laWorkbookValues();
+  const {values, overflow, held, confidence} = laWorkbookValues();
   if(!held){ said('Nothing to write yet - no cell holds a value.'); return; }
   if(btn){ btn.disabled = true; btn.textContent = 'Filling...'; }
   try{
@@ -13600,7 +13609,7 @@ async function downloadLaWorkbook(){
       headers: {'content-type': 'application/json'},
       body: JSON.stringify({type: 'la.workbook', payload: {
         caseId: state.caseId, cif: state.cif,
-        customerName: caseName(), values, overflow}})});
+        customerName: caseName(), values, overflow, confidence}})});
     const {runId} = await r.json();
     // The fill is a turn a worker runs; read once immediately it is still
     // `running` with no output and the button said "could not be filled" on a
@@ -13625,6 +13634,8 @@ async function downloadLaWorkbook(){
     // in the workbook and still has to be filed as the signed Word form.
     const rep = out.report || {};
     const bits = ['Wrote ' + rep.written + ' cells'];
+    const nConf = Object.values(confidence || {}).reduce((n, s) => n + Object.keys(s).length, 0);
+    if(nConf) bits.push(nConf + ' coloured by confidence (red low, orange medium)');
     const per = Object.keys(rep.sheets || {}).map(s => s + ' ' + rep.sheets[s]);
     if(per.length) bits.push('(' + per.join(', ') + ')');
     if((rep.formula_cells || []).length)
@@ -15335,11 +15346,14 @@ function _cbrbReported(sec, row){
 // A cell a check names carries an amber corner and the check on hover (see _laChecks).
 function _xlCellHtml(sec, cell){
   const h = _xlCellHtml0(sec, cell);
-  let ck = [];
+  let ck = [], cf = null;
   try{ ck = _laChecksFor(sec.k + '!' + cell.addr); }catch(e){}
-  if(!ck.length) return h;
-  const why = escAttr(' - CHECK: ' + ck.map(c => c.text).join(' | '));
-  return h.replace(/^<td class="xc/, '<td class="xc xchk').replace(/ title="([^"]*)"/, (m, t) => ` title="${t}${why}"`);
+  try{ cf = _cellConf(sec, cell); }catch(e){}
+  if(!ck.length && !cf) return h;
+  const cls = (ck.length ? ' xchk' : '') + (cf ? ' xconf-' + cf.lv : '');
+  const why = escAttr((cf ? ' - ' + cf.lv.toUpperCase() + ' CONFIDENCE: ' + cf.why.join('; ') : '')
+    + (ck.length ? ' - CHECK: ' + ck.map(c => c.text).join(' | ') : ''));
+  return h.replace(/^<td class="xc/, '<td class="xc' + cls).replace(/ title="([^"]*)"/, (m, t) => ` title="${t}${why}"`);
 }
 function _xlCellHtml0(sec, cell){
   const val = cellValue(sec, cell);
@@ -15914,6 +15928,7 @@ function _laSheetHtml(){
     <button class="xtb${laFillMode ? ' on' : ''}" onclick="laFillToggle()" title="Every cell still to fill on this sheet, one per line - Tab moves straight down the list">Fill list</button>
     <button class="xtb xfsbtn" onclick="xlFullToggle(this)" title="Expand the sheet to fill the screen. Esc or the same button brings it back.">Full screen</button>
     <span class="xkey"><span class="xsw"></span> populated <span class="xswm"></span> fill manually <span class="xswb"></span> bank system <span class="xswn"></span> not in document <span class="xswd"></span> dropdown
+      <span class="xswcl"></span> low confidence <span class="xswcm"></span> medium
       <span class="xkm">\u0192 auto-calc</span>
       <span class="xkm" style="color:#0b57d0;font-weight:600">amended</span>
       <span class="xkm" title="Tab / Shift+Tab and arrow keys move between cells. Enter or F2 edits, typing starts an edit, Delete clears, Escape cancels. On a dropdown cell type the option's first letter (Y / N) to pick it, or Alt+Down to open the list.">\u2328 Tab / arrows to move \u00b7 Enter to edit</span></span></div>`;
@@ -15933,7 +15948,7 @@ function _laSheetHtml(){
     }
     const gap = t - f;
     return `<div class="xsec"><div class="xsech">${escapeHtml(sec.t)}<span class="xrng tnum">${escapeHtml(_xaddr(sec, sec.rows || ''))}</span>`
-      + _xlCheckChip(sec)
+      + _xlCheckChip(sec) + _xlConfChip(sec)
       + `<span class="xfilln tnum${gap ? '' : ' done'}">${f}/${t}${gap ? ` \u00b7 ${gap} to fill` : ' \u00b7 complete'}</span></div>`
       + `<div class="xsecsc">` + (sec.sh === 't' ? _xlTableSection(sec) : _xlFormSection(sec)) + `</div></div>`;
   }).join('');
@@ -15951,6 +15966,18 @@ function _xlChecksHtml(cur){
     + `<span class="xchkwhere">${escapeHtml(secT(c.sec))}${c.cell ? ' ' + escapeHtml(c.cell.split('!')[1]) : ''}</span>${escapeHtml(c.text)}</div>`).join('');
   return `<details class="xchecks flook"${mine.length <= 3 ? ' open' : ''}><summary><b>${mine.length} thing${mine.length === 1 ? '' : 's'} to check</b>`
     + `<span class="why">Group exposure and ID numbers that may not be right. Nothing is held up; click one to go to it.</span></summary>${rows}</details>`;
+}
+function _xlConfChip(sec){
+  let lo = 0, md = 0;
+  try{
+    for(const c of secCells(sec)){
+      if(c.row != null && !_rowActive(sec, c.row)) continue;
+      const r = _cellConf(sec, c);
+      if(r && r.lv === 'low') lo++; else if(r) md++;
+    }
+  }catch(e){}
+  return (lo ? `<span class="xconfn low" title="Cells read with low confidence - check each against its document">${lo} low</span>` : '')
+    + (md ? `<span class="xconfn medium" title="Cells read with medium confidence - a degraded scan or an ambiguous layout">${md} medium</span>` : '');
 }
 function _xlCheckChip(sec){
   let n = 0;
@@ -21126,6 +21153,90 @@ function _idChecks(){
     }
   }
   return out;
+}
+// ---- Cell confidence (bank call 20 Nov: "I am not 100% sure, I have 80% confidence in
+// this cell ... this can be red color so the user knows") -----------------------------
+// Every read returns, per field, 'high' (printed and clearly legible), 'medium' (degraded
+// scan, ambiguous label, layout interpreted) or 'low' (barely legible or inferred). A cell
+// takes the confidence of the field it was read from; a cell a check flags is low; a
+// formula is as sure as its least sure input. High is the sheet's normal look: only
+// medium (orange) and low (red) are coloured, on screen and in the downloaded workbook.
+// A value the reviewer typed is theirs and carries no colour; manual cells get none.
+const _CONF_RANK = {high: 0, medium: 1, low: 2};
+function _readConf(v){
+  const raw = (state && state.rawExtractions) || {};
+  const ch = v && v.cite && v.cite.chunk;
+  const p = ch && raw[ch];
+  if(!p || !p._conf || typeof p._conf !== 'object') return null;
+  const cf = p._conf, f = String(v.field || '');
+  const norm = c => { const s = String(c == null ? '' : c).toLowerCase(); return s in _CONF_RANK ? s : null; };
+  if(norm(cf[f])) return norm(cf[f]);
+  const top = f.split(/[.\[]/)[0];
+  const leaf = f.indexOf('.') >= 0 ? f.split('.').pop() : null;
+  // A table row: the read keys it 'accounts[3].outstanding_aed'. The row whose value is
+  // this cell's value answers; failing that, the table's own word.
+  // A cell that names only the table ('accounts', as the Group Exposure ladder does)
+  // is matched on any of the row's figures; a sign the report prints is not a difference.
+  if(Array.isArray(p[top])){
+    const want = v.raw != null ? v.raw : v.v;
+    const n = x => { const k = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[,\s]/g, '')); return isFinite(k) ? k : null; };
+    const same = x => x != null && (x === want || String(x).replace(/[,\s]/g, '') === String(want).replace(/[,\s]/g, '')
+      || (n(x) != null && n(want) != null && Math.abs(Math.abs(n(x)) - Math.abs(n(want))) < 0.01));
+    for(let i = 0; i < p[top].length; i++){
+      const el = p[top][i];
+      if(!el || typeof el !== 'object') continue;
+      for(const L of leaf ? [leaf] : Object.keys(el)){
+        if(L.charAt(0) === '_' || !same(el[L])) continue;
+        const c = norm(cf[top + '[' + i + '].' + L]) || norm(cf[top + '[' + i + ']']);
+        if(c) return c;
+      }
+    }
+  }
+  return norm(cf[top]);
+}
+function _cellConf(sec, cell, depth){
+  const t = _tickCache();
+  if(!t.conf) t.conf = new Map();
+  const id = sec.k + '!' + cell.addr;
+  if(t.conf.has(id)) return t.conf.get(id);
+  t.conf.set(id, null);   // a formula loop reads as no signal
+  let res = null;
+  try{
+    const v = cellValue(sec, cell);
+    if(v.v != null && v.v !== '' && !v.edited && cell.it.kd !== 'manual'){
+      let lv = 0; const why = [];
+      const ck = _laChecksFor(id);
+      if(ck.length){ lv = 2; why.push('flagged - ' + ck[0].text); }
+      const rc = _readConf(v);
+      if(rc && _CONF_RANK[rc] > 0){
+        lv = Math.max(lv, _CONF_RANK[rc]);
+        const f = _CHK_FILE(v.cite && v.cite.file);
+        why.push(rc === 'low' ? `the read marked it barely legible or inferred${f ? ' (' + f + ')' : ''}`
+                              : `the read was not fully sure - a degraded scan, an ambiguous label or a layout it had to interpret${f ? ' (' + f + ')' : ''}`);
+      }
+      // Only a figure carries its inputs' doubt; a formula that writes a prompt or a flag does not.
+      if((cell.it.kd === 'derive' || v.from === 'formula') && cell.it.fx && (depth || 0) < 6
+         && /^(money|number|percent)$/.test(cell.it.ty) && typeof v.v === 'number'){
+        const fx = String(cell.it.fx).replace(/\{row\}/g, cell.row != null ? cell.row : '');
+        const refs = [];
+        for(const m of fx.matchAll(/\$?([A-Z]{1,2})\$?(\d+)(?::\$?([A-Z]{1,2})\$?(\d+))?/g)){
+          if(m[3] && m[1] === m[3]) for(let r = +m[2]; r <= +m[4] && refs.length < 60; r++) refs.push(m[1] + r);
+          else refs.push(m[1] + m[2]);
+        }
+        let worst = null;
+        for(const ref of refs){
+          const hit = _fxHit(ref, sec.s || 'LA');
+          if(!hit || hit.sec.k + '!' + hit.cell.addr === id) continue;
+          const c = _cellConf(hit.sec, hit.cell, (depth || 0) + 1);
+          if(c && (!worst || _CONF_RANK[c.lv] > _CONF_RANK[worst.c.lv])) worst = {ref, c};
+        }
+        if(worst && _CONF_RANK[worst.c.lv] > lv){ lv = _CONF_RANK[worst.c.lv]; why.push(`calculated from ${worst.ref}, which is ${worst.c.lv} confidence`); }
+      }
+      if(lv) res = {lv: lv === 2 ? 'low' : 'medium', why};
+    }
+  }catch(e){ res = null; }
+  t.conf.set(id, res);
+  return res;
 }
 // The borrower's own BBG CMR (case CIF) read with an empty past-dues table and DPD
 // 0, and no exposure line of the borrower's printing a past-due balance. Null

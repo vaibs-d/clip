@@ -152,6 +152,9 @@ class Workbook(object):
     # and which are the template's own. A soft yellow: visible on white, does
     # not fight the template's own header fills, prints legibly in greyscale.
     HIGHLIGHT_RGB = 'FFFFF2CC'
+    # Cells the review screen colours by read confidence (bank call 20 Nov) keep the
+    # same colours in the file: red for low, orange for medium. High stays yellow.
+    CONFIDENCE_RGB = {'low': 'FFFDD7D3', 'medium': 'FFFDE6CC'}
 
     def __init__(self, data):
         self._zin = zipfile.ZipFile(BytesIO(data))
@@ -256,7 +259,7 @@ class Workbook(object):
     # ---- writing ---------------------------------------------------------
 
     def fill(self, values, allow_overwrite_formula=False, highlight=True,
-             percent=None, grow_sheets=None, overwrite=None):
+             percent=None, grow_sheets=None, overwrite=None, confidence=None):
         """values: {sheet name: {address: value}}. Addresses may be merged
         ranges as the section map declares them.
 
@@ -290,6 +293,8 @@ class Workbook(object):
                                            'why': 'no sheet by that name in the template'})
                 continue
             self._percent = set((percent or {}).get(name) or ())
+            self._conf = {str(a).split(':')[0]: lv for a, lv in ((confidence or {}).get(name) or {}).items()
+                          if lv in self.CONFIDENCE_RGB}
             self._formula_ok = set((overwrite or {}).get(name) or ())
             n, notes = self._fill_sheet(part, cells, allow_overwrite_formula,
                                         grow=name in (grow_sheets or ()))
@@ -676,7 +681,7 @@ class Workbook(object):
         if addr in getattr(self, '_percent', ()) and _num(val) is not None:
             sidx = self._pct_style(sidx)
         if getattr(self, '_highlight', False):
-            sidx = self._hl_style(sidx)
+            sidx = self._hl_style(sidx, self.CONFIDENCE_RGB.get(getattr(self, '_conf', {}).get(addr)))
         s = ' s="%d"' % sidx if sidx is not None else ''
         if isinstance(val, bool):
             # Excel's boolean, not the words - so a Yes/No cell the template
@@ -736,7 +741,7 @@ class Workbook(object):
 
     # ---- highlight styles --------------------------------------------------
 
-    def _hl_style(self, sidx):
+    def _hl_style(self, sidx, rgb=None):
         """The cellXfs index of 'this cell's own format, plus the highlight
         fill'. Cloned lazily per source style and cached, so a workbook with
         forty distinct formats grows forty highlighted twins, not one per cell.
@@ -747,27 +752,29 @@ class Workbook(object):
         """
         if not hasattr(self, '_hl_map'):
             self._hl_map = {}
-        key = -1 if sidx is None else sidx
+            self._hl_fill_ids = {}
+        rgb = rgb or self.HIGHLIGHT_RGB
+        key = (-1 if sidx is None else sidx, rgb)
         if key in self._hl_map:
             return self._hl_map[key]
 
         st = self._parts.get('xl/styles.xml', b'').decode('utf-8', 'replace')
 
-        # 1. the fill itself, added once
-        if not hasattr(self, '_hl_fill_id'):
+        # 1. the fill itself, added once per colour
+        if rgb not in self._hl_fill_ids:
             fills = re.search(r'<fills count="(\d+)">(.*?)</fills>', st, re.S)
             if not fills:
                 # A styles part with no fills element would be malformed; skip
                 # highlighting rather than corrupting the workbook.
                 self._hl_map[key] = sidx
                 return sidx
-            self._hl_fill_id = int(fills.group(1))
+            self._hl_fill_ids[rgb] = int(fills.group(1))
             new_fill = ('<fill><patternFill patternType="solid">'
                         '<fgColor rgb="%s"/><bgColor indexed="64"/>'
-                        '</patternFill></fill>' % self.HIGHLIGHT_RGB)
+                        '</patternFill></fill>' % rgb)
             st = st.replace(fills.group(0),
                             '<fills count="%d">%s%s</fills>'
-                            % (self._hl_fill_id + 1, fills.group(2), new_fill), 1)
+                            % (self._hl_fill_ids[rgb] + 1, fills.group(2), new_fill), 1)
 
         # 2. a clone of the source xf pointing at that fill
         xfs = re.search(r'<cellXfs count="(\d+)">(.*?)</cellXfs>', st, re.S)
@@ -782,7 +789,7 @@ class Workbook(object):
         attrs, selfclose = head.group(1), head.group(2)
         attrs = re.sub(r'\s*fillId="[^"]*"', '', attrs)
         attrs = re.sub(r'\s*applyFill="[^"]*"', '', attrs)
-        attrs += ' fillId="%d" applyFill="1"' % self._hl_fill_id
+        attrs += ' fillId="%d" applyFill="1"' % self._hl_fill_ids[rgb]
         if selfclose:
             clone = '<xf' + attrs + '/>'
         else:
@@ -944,7 +951,7 @@ class LayoutMismatch(ValueError):
 def fill_template(template_bytes, values, allow_overwrite_formula=False,
                   highlight=True, blank=None, anchors=None, layout=None,
                   percent=None, lists=None, grow_sheets=None, list_columns=None,
-                  overwrite=None, overflow=None):
+                  overwrite=None, overflow=None, confidence=None):
     """One-shot: template bytes plus {sheet: {addr: value}} -> (bytes, report).
     highlight paints every cell this writer fills so the reviewer can see what
     was populated versus what the template already carried. blank names cells
@@ -988,6 +995,8 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
             col, row = split_addr(addr)
             return '%s%d' % (col, move(row - 1) + 1 if row in lasts else move(row))
         vals = {place(a): v for a, v in ((values or {}).get(sheet) or {}).items()}
+        if confidence and sheet in confidence:
+            confidence = {**confidence, sheet: {place(str(a).split(':')[0]): lv for a, lv in confidence[sheet].items()}}
         pct = set((percent or {}).get(sheet) or ())
         new_pct = {place(a) for a in pct}
         for t in tables:
@@ -1026,7 +1035,7 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
     else:
         cleared = 0
     rep = wb.fill(values, allow_overwrite_formula=allow_overwrite_formula, overwrite=overwrite,
-                  highlight=highlight, percent=percent, grow_sheets=grow_sheets)
+                  highlight=highlight, percent=percent, grow_sheets=grow_sheets, confidence=confidence)
     rep['blanked'] = cleared
     rep['rowsAdded'] = grown
     ranges = {}
