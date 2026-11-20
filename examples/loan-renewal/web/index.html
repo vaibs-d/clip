@@ -1303,6 +1303,16 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 .xrng{font-size:10px;color:var(--ink-4);font-weight:400;letter-spacing:0;text-transform:none}
 .xfilln{margin-left:auto;font-size:10.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--amber,#b45309)}
 .xfilln.done{color:var(--ink-4);font-weight:400}
+.xchkn{margin-left:10px;font-size:10.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--warn);cursor:help}
+.xc.xchk{background-image:linear-gradient(225deg,var(--warn) 7px,transparent 7px)}
+.xchecks{margin:0 0 10px}
+.xchecks summary{cursor:pointer;list-style:none}
+.xchecks summary::-webkit-details-marker{display:none}
+.xchecks summary b{display:inline;margin-right:8px}
+.xchecks .why{display:inline}
+.xchkrow{padding:4px 0;border-top:1px solid color-mix(in srgb, var(--warn) 20%, transparent);cursor:pointer}
+.xchkrow:hover{text-decoration:underline}
+.xchkwhere{font-weight:600;margin-right:6px;color:var(--warn)}
 .xtab{border-collapse:collapse;font-size:11.5px;table-layout:fixed;width:auto;min-width:100%}
 .xtab th,.xtab td{border:1px solid #dde1e6;padding:0}
 .xh{background:#eef1f4;color:#5a6572;font-weight:600;font-size:10px;text-align:center;padding:2px 4px !important;width:132px;min-width:96px}
@@ -15322,7 +15332,16 @@ function _cbrbReported(sec, row){
     return isFinite(n) && n > 0;
   });
 }
+// A cell a check names carries an amber corner and the check on hover (see _laChecks).
 function _xlCellHtml(sec, cell){
+  const h = _xlCellHtml0(sec, cell);
+  let ck = [];
+  try{ ck = _laChecksFor(sec.k + '!' + cell.addr); }catch(e){}
+  if(!ck.length) return h;
+  const why = escAttr(' - CHECK: ' + ck.map(c => c.text).join(' | '));
+  return h.replace(/^<td class="xc/, '<td class="xc xchk').replace(/ title="([^"]*)"/, (m, t) => ` title="${t}${why}"`);
+}
+function _xlCellHtml0(sec, cell){
   const val = cellValue(sec, cell);
   const id = sec.k + '!' + cell.addr;
   // Dependent cells held by another cell's answer render locked, exactly like
@@ -15738,7 +15757,9 @@ function _xlTotalRow(sec){
     const t = _fxTrTotal(it.a + sec.tr, sh);
     if(t != null){
       any = true;
-      return `<td class="xc xnum xtot">${escapeHtml(t.toLocaleString('en-US', {maximumFractionDigits: 2}))}</td>`;
+      let ck = [];
+      try{ ck = _laChecksFor(sec.k + '!' + it.a + sec.tr); }catch(e){}
+      return `<td class="xc xnum xtot${ck.length ? ' xchk' : ''}"${ck.length ? ` data-chk="${escAttr(sec.k + '!' + it.a + sec.tr)}" title="${escAttr('CHECK: ' + ck.map(c => c.text).join(' | '))}"` : ''}>${escapeHtml(t.toLocaleString('en-US', {maximumFractionDigits: 2}))}</td>`;
     }
     return i === 0 ? `<td class="xc xtot">Total</td>` : `<td class="xc xoff"></td>`;
   }).join('');
@@ -15912,10 +15933,38 @@ function _laSheetHtml(){
     }
     const gap = t - f;
     return `<div class="xsec"><div class="xsech">${escapeHtml(sec.t)}<span class="xrng tnum">${escapeHtml(_xaddr(sec, sec.rows || ''))}</span>`
+      + _xlCheckChip(sec)
       + `<span class="xfilln tnum${gap ? '' : ' done'}">${f}/${t}${gap ? ` \u00b7 ${gap} to fill` : ' \u00b7 complete'}</span></div>`
       + `<div class="xsecsc">` + (sec.sh === 't' ? _xlTableSection(sec) : _xlFormSection(sec)) + `</div></div>`;
   }).join('');
-  return `<div class="xlwrap">` + tabs + `<div class="xscroll">${back}${secsHtml}</div></div>`;
+  return `<div class="xlwrap">` + tabs + `<div class="xscroll">${back}${_xlChecksHtml(cur)}${secsHtml}</div></div>`;
+}
+// The checks on this sheet, in one strip above it. Nothing waits on them.
+function _xlChecksHtml(cur){
+  let all = [];
+  try{ all = _laChecks(); }catch(e){}
+  const names = new Set(cur.secs.map(s => s.k));
+  const mine = all.filter(c => names.has(c.sec));
+  if(!mine.length) return '<div class="xchecks" hidden></div>';
+  const secT = k => (LA_SECTIONS.find(s => s.k === k) || {}).t || k;
+  const rows = mine.map(c => `<div class="xchkrow" onclick="_xlGoCheck('${escJsAttr(c.cell || '')}', '${escJsAttr(c.sec)}')">`
+    + `<span class="xchkwhere">${escapeHtml(secT(c.sec))}${c.cell ? ' ' + escapeHtml(c.cell.split('!')[1]) : ''}</span>${escapeHtml(c.text)}</div>`).join('');
+  return `<details class="xchecks flook"${mine.length <= 3 ? ' open' : ''}><summary><b>${mine.length} thing${mine.length === 1 ? '' : 's'} to check</b>`
+    + `<span class="why">Group exposure and ID numbers that may not be right. Nothing is held up; click one to go to it.</span></summary>${rows}</details>`;
+}
+function _xlCheckChip(sec){
+  let n = 0;
+  try{ n = _laChecks().filter(c => c.sec === sec.k).length; }catch(e){}
+  return n ? `<span class="xchkn" title="${escAttr(_laChecks().filter(c => c.sec === sec.k).map(c => c.text).join('\n'))}">${n} to check</span>` : '';
+}
+function _xlGoCheck(cid, secK){
+  const host = $('laSheet'); if(!host) return;
+  const el = (cid && (host.querySelector(`[data-cid="${CSS.escape(cid)}"]`) || host.querySelector(`[data-chk="${CSS.escape(cid)}"]`)))
+    || [...host.querySelectorAll('.xsech')].find(h => h.textContent.indexOf((LA_SECTIONS.find(s => s.k === secK) || {}).t || '\u0000') === 0);
+  if(!el) return;
+  el.scrollIntoView({block: 'center', behavior: 'smooth'});
+  el.classList.add('xupd'); setTimeout(() => el.classList.remove('xupd'), 1300);
+  if(el.tagName === 'TD' && el.tabIndex >= 0){ try{ el.focus({preventScroll: true}); }catch(e){} }
 }
 function laSheetNav(name){ laSheetTab = name; laSheetCells = false; renderLaSheet(); renderCellLineage(); }
 // One line per item still to fill (UAT call 10 Nov, Pradeep: the cover sheet spreads its
@@ -16011,6 +16060,12 @@ function _morphSheet(oldRoot, html){
     rows: root.querySelectorAll('tr'),
     cells: root.querySelectorAll('td.xc')});
   const a = pick(oldRoot), b = pick(neu);
+  const ca = oldRoot.querySelector('.xchecks'), cb = neu.querySelector('.xchecks');
+  if(!!ca !== !!cb) return false;
+  if(ca && ca.outerHTML.replace(/ open=""/, '') !== cb.outerHTML.replace(/ open=""/, '')){
+    const keep = ca.open; ca.replaceWith(cb.cloneNode(true));
+    const nw = oldRoot.querySelector('.xchecks'); if(nw && nw.tagName === 'DETAILS') nw.open = keep;
+  }
   if(a.heads.length !== b.heads.length || a.rows.length !== b.rows.length
      || a.cells.length !== b.cells.length) return false;
   const active = document.activeElement;
@@ -20667,7 +20722,7 @@ function _structureTotalSought(ex){
   const t2 = num(_dig(_exDoc(ex, 'term_sheet'), 'total_proposed_limit_aed'));
   return t2 != null ? {v: t2, chunk: null} : null;
 }
-const _SME_LINE_RE = /trade\s*finance|tradefinance|\bamal\s*trade|letter\s*of\s*credit|guarantee|\bgtee\b|\bstl\b|short\s*term|trust\s*receipt|invoice|overdraft|\bod\b/i;
+const _SME_LINE_RE = /trade\s*finance|tradefinance|\bamal\s*trade|letter\s*of\s*credit|\b[ie]?lcs?\b|guarantee|\bgtee\b|\bstl\b|short\s*term|trust\s*receipt|invoice|overdraft|\bod\b/i;
 function _exposureLadder(ex){
   const raw = (state && state.rawExtractions) || {};
   const num = x => { const n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : null; };
@@ -20782,10 +20837,22 @@ function _exposureLadder(ex){
   const borrowKeys = new Set(lines.filter(ln => ln.borrowing && ln.key).map(ln => ln.key));
   const out = {borrowing: {}, related: {}};
   const seen = {borrowing: new Set(), related: new Set()};
+  // What the review must look at (bank call 20 Nov: "the group exposure total has always
+  // a mismatch" where a customer holds cards, working capital, loans and more): a line the
+  // reports print that no ladder row takes, and one line printed with two amounts.
+  const unplaced = [], conflicts = [], firstAt = {};
+  const lnAmt = ln => ln.card ? ln.limit : (ln.os != null ? Math.abs(ln.os) : null);
+  const lnFile = ln => String((ln.cite && (ln.cite.file || ln.cite.chunk)) || '').split(/[\\/]/).pop();
   for(const ln of lines){
     const sideK = ln.borrowing ? 'borrowing' : 'related';
     if(!ln.borrowing && ln.key && borrowKeys.has(ln.key)) continue;
-    if(ln.key && seen[sideK].has(ln.key)) continue;
+    if(ln.key && seen[sideK].has(ln.key)){
+      const f = firstAt[sideK + '|' + ln.key], a = lnAmt(ln);
+      if(f && f.amt != null && a != null && Math.abs(Math.abs(a) - Math.abs(f.amt)) >= 1 && lnFile(ln) !== f.file)
+        conflicts.push({side: sideK, row: f.row, holder: ln.holder, no: ln.no || ln.text, used: f.amt, other: Math.abs(a),
+                        usedFile: f.file, otherFile: lnFile(ln), card: ln.card});
+      continue;
+    }
     const text = ln.key ? texts[ln.key] : ln.text;
     let row;
     if(ln.card) row = 41;
@@ -20801,7 +20868,12 @@ function _exposureLadder(ex){
     }
     else {
       row = _ladderRow(text, '');
-      if(row == null) continue;
+      if(row == null){
+        const a = lnAmt(ln);
+        if(a) unplaced.push({side: sideK, holder: ln.holder, no: ln.no || '', text: String(ln.text || '').trim(), amt: Math.abs(a),
+                             file: lnFile(ln), cite: ln.cite});
+        continue;
+      }
     }
     let amt, clean, security, how;
     if(row === 41){
@@ -20828,7 +20900,7 @@ function _exposureLadder(ex){
       }
       else { clean = amt; security = 0; how = 'O/s, all clean'; }
     }
-    if(ln.key) seen[sideK].add(ln.key);
+    if(ln.key){ seen[sideK].add(ln.key); firstAt[sideK + '|' + ln.key] = {amt: Math.abs(amt), file: lnFile(ln), row}; }
     const r = out[sideK][row] || (out[sideK][row] = {clean: 0, security: 0, parts: [], cite: ln.cite, field: ln.kind === 'loan' ? 'loans' : 'accounts'});
     if(clean == null){ r.clean = null; r.security = null; }
     else if(r.clean != null){ r.clean += clean; r.security += security; }
@@ -20839,6 +20911,219 @@ function _exposureLadder(ex){
     if(r.clean != null){ r.clean = Math.round(r.clean * 100) / 100; r.security = Math.round(r.security * 100) / 100; }
     r.note = (s === 'related' ? 'Related parties\' own RAKBANK exposure reports' : 'The borrowing entities\' own RAKBANK exposure reports')
       + ': ' + r.parts.join('; ') + (r.parts.length > 1 ? ' - added together' : '') + '.';
+  }
+  // Kept off the side maps: callers walk out.borrowing / out.related by row.
+  Object.defineProperty(out, 'unplaced', {value: unplaced});
+  Object.defineProperty(out, 'conflicts', {value: conflicts});
+  return out;
+}
+// ---- Things to check (bank call 20 Nov) -------------------------------------------
+// The review keeps moving: nothing here holds a step or changes a value. Each check
+// names a cell (or only a section) and says, in a line, what may not be right, so the
+// reviewer looks there first: the Group Exposure lines the reports print that the
+// ladder could not place or that two reports print differently, and identity numbers
+// that break their own format (an Emirates ID is 15 digits from 784 with a Luhn check
+// digit, and its year is the holder's birth year).
+function _laChecks(){
+  const t = _tickCache();
+  if(t.checks) return t.checks;
+  let out = [];
+  try{ out = out.concat(_geChecks((state && state.extractions) || {})); }catch(e){}
+  try{ out = out.concat(_idChecks()); }catch(e){}
+  t.checks = out;
+  return out;
+}
+function _laChecksFor(id){ return _laChecks().filter(c => c.cell === id); }
+const _CHK_FILE = f => String(f || '').split(/[\\/]/).pop();
+function _geChecks(ex){
+  const raw = (state && state.rawExtractions) || {};
+  if(!Object.keys(raw).some(k => /^(bank_exposure|cmr)(#|$)/.test(k))) return [];
+  const out = [];
+  const add = (cell, text) => { if(!out.some(c => c.text === text)) out.push({sec: 'group_exposure', cell, kind: 'exposure', text}); };
+  const amt = v => 'AED ' + Math.round(v).toLocaleString('en-US');
+  const gx = _exposureLadder(ex);
+  if(gx){
+    for(const u of gx.unplaced || []){
+      const what = [u.text, u.no].filter(Boolean).join(' ').trim() || 'a line';
+      add(u.side === 'borrowing' ? 'group_exposure!D44' : 'group_exposure!H44',
+        `${u.holder ? u.holder + ': ' : ''}${what}, ${amt(u.amt)} on ${u.file || 'an exposure report'}, is in no product row${u.side === 'borrowing' ? ' and matches no structure-sheet limit' : ''}. Place it in its row, or confirm it is not exposure.`);
+    }
+    const once = new Set();
+    for(const c of gx.conflicts || []){
+      // Two prints a few days apart move by interest and repayments; a gap this size is a misread or a stale report.
+      const big = Math.max(c.used, c.other);
+      if(Math.abs(c.used - c.other) < Math.max(10000, big * 0.05) || once.has(c.side + '|' + c.no)) continue;
+      once.add(c.side + '|' + c.no);
+      const col = c.side === 'borrowing' ? 'D' : 'H';
+      add('group_exposure!' + col + c.row,
+        `${c.holder ? c.holder + ' ' : ''}${c.no}: ${c.card ? 'limit' : 'O/s'} ${amt(c.used)} on ${c.usedFile} and ${amt(c.other)} on ${c.otherFile}. The first is used; check which report is the latest.`);
+    }
+    // ABF: the clean / security split needs the tenor; a report that prints none leaves both blank.
+    for(const [side, col] of [['borrowing', 'B'], ['related', 'F']]){
+      const r = gx[side][36];
+      if(r && r.clean == null){
+        const sec = LA_SECTIONS.find(s => s.k === 'group_exposure');
+        const it = sec && sec.it.find(i => i.a === col);
+        const v = it ? cellValue(sec, {it, addr: col + '36', row: 36}).v : null;
+        if(v == null || v === '') add('group_exposure!' + col + '36', 'ABF: the report prints no tenor, so the 50% / 70% clean split is not made. Enter the clean and security amounts.');
+      }
+    }
+  }
+  // A related CIF the borrowing entities' reports name but whose own report is not in the
+  // pack: its lines cannot be in the related-entity columns.
+  {
+    const dg = c => String(c == null ? '' : c).replace(/\D/g, '').replace(/^0+/, '');
+    const caseCif = dg(state && state.cif);
+    const coNames = String((typeof flow !== 'undefined' && flow && flow.intake && flow.intake.coBorrowerNames) || '');
+    const borrowCifs = new Set([caseCif].concat((coNames.match(/\d{5,}/g) || []).map(dg)));
+    const have = new Set();
+    for(const [k, p] of Object.entries(raw)){
+      if(!p || !/^(bank_exposure|cmr)(#|$)/.test(k)) continue;
+      if(dg(p.cif)) have.add(dg(p.cif));
+      for(const a of (Array.isArray(p.accounts) ? p.accounts : [])) if(a && dg(a.holder_cif)) have.add(dg(a.holder_cif));
+    }
+    const missing = new Map();
+    for(const [k, p] of Object.entries(raw)){
+      if(!p || !/^(bank_exposure|cmr)(#|$)/.test(k) || !borrowCifs.has(dg(p.cif))) continue;
+      for(const r of (Array.isArray(p.related_parties) ? p.related_parties : [])){
+        const c = dg(r && r.cif);
+        if(!c || c.length < 5 || borrowCifs.has(c) || have.has(c)) continue;
+        const shown = [r.limit_aed, r.outstanding_aed].map(x => parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, ''))).filter(x => isFinite(x) && x !== 0);
+        if(!shown.length && !_CORP_RE.test(String(r.name || ''))) continue;
+        const m = missing.get(c) || {name: String(r.name || '').trim(), amt: 0};
+        if(shown.length) m.amt = Math.max(m.amt, Math.abs(shown[0]));
+        missing.set(c, m);
+      }
+    }
+    if(missing.size){
+      const list = [...missing.entries()].map(([c, m]) => `${m.name || 'CIF'} (${c})${m.amt ? ', ' + amt(m.amt) + ' shown' : ''}`);
+      add('group_exposure!H44', `No exposure report in the pack for ${missing.size === 1 ? 'this related company' : 'these ' + missing.size + ' related companies'}, so ${missing.size === 1 ? 'its' : 'their'} lines are not in the related-entity columns: ${list.join('; ')}.`);
+    }
+  }
+  // The template's J44 adds rows 34-41 only, so Leverage and FIGP are outside the group clean total.
+  {
+    const sec = LA_SECTIONS.find(s => s.k === 'group_exposure');
+    const it = sec && sec.it.find(i => i.a === 'J');
+    let left = 0;
+    for(const row of [42, 43]){
+      const v = it ? cellValue(sec, {it, addr: 'J' + row, row}).v : null;
+      const n = typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, ''));
+      if(isFinite(n)) left += n;
+    }
+    if(left) add('group_exposure!J44', `J44 is the template's SUM(J34:J41): the ${Math.round(left).toLocaleString('en-US')} ('000) clean in Leverage / FIGP is not in it.`);
+  }
+  return out;
+}
+// Identity numbers as each read gives them (one read per file part), so a misread on one
+// document is seen beside the other document's number for the same person.
+function _idTokens(p){
+  const raw = String(p.id_number == null ? '' : p.id_number).trim();
+  if(!raw) return [];
+  const types = String(p.id_type || '').toLowerCase().split(/\s*;\s*/);
+  return raw.split(/\s*;\s*/).filter(Boolean).map((s, i) => {
+    const lab = ((s.match(/\(([^)]*)\)\s*$/) || [])[1] || '').toLowerCase();
+    const num = s.replace(/\([^)]*\)\s*$/, '').trim();
+    const d = num.replace(/[\s-]/g, '');
+    const tt = lab || types[i] || types.join(' ');
+    let kind = null;
+    if(/^784\d{12}$/.test(d)) kind = 'eid';
+    else if(/passport/.test(tt)) kind = 'passport';
+    else if(/emirates|\beid\b|identity\s*card/.test(tt)) kind = 'eid';
+    return kind ? {kind, num, d} : null;
+  }).filter(Boolean);
+}
+// Same person across reads: the same first name, and every word of the shorter name in the
+// longer ('DOEMBOF GOBOCOH' / 'Doembof Gobocoh Pujoh Kumar Gobocoh'). 'Mohamad El Bemmiuhu' is
+// not 'Jamil Mohamad El Bemmiuhu' (father and son on one pack, 0405110).
+function _idSamePerson(a, b){
+  const w = s => String(s || '').toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[^a-z0-9]+/).filter(x => x.length > 1 && !/^(mr|mrs|ms|dr)$/.test(x));
+  const x = w(a), y = w(b);
+  if(!x.length || !y.length) return String(a).trim() === String(b).trim();
+  if(x[0] !== y[0]) return false;
+  const [sh, lo] = x.length <= y.length ? [x, y] : [y, x];
+  return sh.every(t => lo.includes(t));
+}
+function _luhnOk(d){
+  let s = 0;
+  for(let i = 0; i < d.length; i++){
+    let x = +d[d.length - 1 - i];
+    if(i % 2){ x *= 2; if(x > 9) x -= 9; }
+    s += x;
+  }
+  return s % 10 === 0;
+}
+// Passport formats checked only where the country's format is fixed and common in the packs.
+const _PASSPORT_FMT = [
+  [/india|هند/i, /^[A-Z]\d{7}$/, 'an Indian passport number is one letter and 7 digits'],
+  [/pakistan/i, /^[A-Z]{2}\d{7}$/, 'a Pakistani passport number is 2 letters and 7 digits'],
+  [/british|united\s*kingdom|^\s*uk\s*$/i, /^\d{9}$/, 'a British passport number is 9 digits']];
+function _idChecks(){
+  const raw = (state && state.rawExtractions) || {};
+  const people = [];
+  const thisYear = new Date().getFullYear();
+  for(const [k, p] of Object.entries(raw)){
+    if(!p || k.split('#part')[0] !== 'id') continue;
+    for(const ind of (Array.isArray(p.individuals) ? p.individuals : [])){
+      if(!ind || !ind.name) continue;
+      const toks = _idTokens(ind);
+      if(!toks.length) continue;
+      let per = people.find(x => _idSamePerson(x.name, ind.name));
+      if(!per) people.push(per = {name: _cleanPersonName(ind.name), nat: '', dobs: new Map(), eid: new Map(), pp: new Map()});
+      if(!per.nat && ind.nationality) per.nat = String(ind.nationality);
+      const file = _CHK_FILE(p._file) || k;
+      const dy = (String(ind.date_of_birth || '').match(/\b(19|20)\d\d\b/) || [])[0];
+      if(dy && !per.dobs.has(dy)) per.dobs.set(dy, {raw: String(ind.date_of_birth), file});
+      for(const tk of toks){
+        const m = tk.kind === 'eid' ? per.eid : per.pp;
+        const key = tk.kind === 'eid' ? tk.d : tk.d.toUpperCase();
+        if(!m.has(key)) m.set(key, {num: tk.num, files: new Set()});
+        m.get(key).files.add(file);
+      }
+    }
+  }
+  // The person's Ownership row, where the LA seats one.
+  const own = LA_SECTIONS.find(s => s.k === 'ownership');
+  const rowOf = name => {
+    if(!own) return null;
+    for(const c of secCells(own)){
+      if(c.it.a !== 'A' || c.row == null) continue;
+      const v = cellValue(own, c).v;
+      if(v && (_nameKey(v) === _nameKey(name) || _samePerson(v, name))) return 'ownership!' + c.addr;
+    }
+    return null;
+  };
+  const out = [];
+  for(const per of people){
+    const cell = rowOf(per.name);
+    const add = text => out.push({sec: 'ownership', cell, kind: 'id', text: per.name + ': ' + text});
+    const files = e => [...e.files].join(', ');
+    if(per.dobs.size > 1)
+      add('two dates of birth: ' + [...per.dobs.values()].map(x => x.raw + ' (' + x.file + ')').join(' and ') + '.');
+    for(const [d, e] of per.eid){
+      if(!/^784\d{12}$/.test(d)){ add(`Emirates ID number ${e.num} (${files(e)}) is not 15 digits starting 784 - it may be the card's file or UID number.`); continue; }
+      if(!_luhnOk(d)){ add(`Emirates ID number ${e.num} (${files(e)}) fails its check digit - a digit is probably misread.`); continue; }
+      const y = +d.slice(3, 7);
+      if(y < 1900 || y > thisYear) add(`Emirates ID number ${e.num} (${files(e)}) carries the year ${y}, which cannot be a birth year.`);
+      else if(per.dobs.size && !per.dobs.has(String(y)))
+        add(`Emirates ID number ${e.num} carries the birth year ${y}, but the date of birth read is ${[...per.dobs.values()].map(x => x.raw + ' (' + x.file + ')').join(' / ')}.`);
+    }
+    const goodEids = [...per.eid.keys()].filter(d => /^784\d{12}$/.test(d) && _luhnOk(d));
+    if(goodEids.length > 1) add(`two Emirates ID numbers: ${goodEids.map(d => per.eid.get(d).num + ' (' + files(per.eid.get(d)) + ')').join(' and ')}.`);
+    const fmt = _PASSPORT_FMT.find(([re]) => re.test(per.nat));
+    for(const [d, e] of per.pp){
+      if(/[^\x20-\x7e]/.test(e.num)) add(`passport number ${e.num} (${files(e)}) carries non-Latin characters - check it against the passport.`);
+      else if(!/^[A-Z0-9]{6,9}$/.test(d) || !/\d/.test(d)) add(`passport number ${e.num} (${files(e)}) is not 6-9 letters and digits - check it against the passport.`);
+      else if(fmt && !fmt[1].test(d)) add(`passport number ${e.num} (${files(e)}): ${fmt[2]} - check it against the passport.`);
+    }
+    const pps = [...per.pp.keys()].filter(d => /^[A-Z0-9]{6,9}$/.test(d));
+    for(let i = 0; i < pps.length; i++) for(let j = i + 1; j < pps.length; j++){
+      const [a, b] = [pps[i], pps[j]];
+      const ea = per.pp.get(a), eb = per.pp.get(b);
+      // An old and a new passport are two numbers and need no look; one character apart is a misread.
+      const oneOff = a.length === b.length && [...a].filter((ch, x) => ch !== b[x]).length === 1;
+      if(a.endsWith(b) || b.endsWith(a) || oneOff)
+        add(`passport number ${ea.num} (${files(ea)}) and ${eb.num} (${files(eb)}) differ by one character - one of them is probably misread.`);
+    }
   }
   return out;
 }
@@ -23679,6 +23964,7 @@ function secCard(sec){
       <span class="sect"><b>${escapeHtml(sec.t)}</b><span>${escapeHtml(meta.join('  -  '))}</span></span>
       ${st.state === 'nodocs' ? '<span class="badge b-appr">source missing</span>' : ''}
       ${_shareTotalBadge(sec)}
+      ${_xlCheckChip(sec).replace('class="xchkn"', 'class="badge b-appr"')}
       ${edited ? '<span class="badge b-run">edited</span>' : ''}
     </div>
     <div class="secbody">${open ? secBody(sec) : ''}</div>
