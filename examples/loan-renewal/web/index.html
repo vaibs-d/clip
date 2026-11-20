@@ -4589,7 +4589,7 @@ function workspaceHtml(){
             <label class="fdf"><span>LA Ref No.</span>
               <input id="fLaRefIn" placeholder="e.g. ER/SME/2026/795" oninput="if(flow) flow.laRef = this.value.trim()"></label>
             <label class="fdf"><span>CIF number <small>optional</small></span>
-              <input id="fCifIn" placeholder="Read from the documents" inputmode="numeric" oninput="flowSetCif(this.value)"></label>
+              <input id="fCifIn" placeholder="Read from the documents" inputmode="numeric" oninput="flowSetCif(this.value)" onblur="flowPadCif(this)"></label>
             <label class="fdf grow"><span>Customer name</span>
               <input id="fNameIn" placeholder="As on the trade licence" required oninput="if(flow){flow.declaredName = this.value.trim(); flow.intake = flow.intake || {}; flow.intake.borrowerName = flow.declaredName; flowSave(); renderQuiz();}"></label>
           </div>
@@ -8465,7 +8465,7 @@ const CLASSIFY_RULES = [
   // Master-list types first: their names are specific and several would
   // otherwise be claimed by broader rules below (consent by aecb, tenancy by
   // call_report, MOL by id, VAT certificate by vat_returns).
-  {re:/facility ?request|\bbbfr\b/, key:'facility_request'},
+  {re:/facility ?request|business ?banking ?facility|\bbbfr\b/, key:'facility_request'},
   {re:/consent/, key:'aecb_consent'},
   {re:/\bkfs\b|key ?fact/, key:'kfs'},
   {re:/tenancy|ejari|lease ?agreement/, key:'tenancy_contract'},
@@ -8992,7 +8992,7 @@ function laDocKeys(){
 // zero-cost first guess; "Re-read with AI" replaces it with a content-based one.
 const LA_NAME_RULES = [
   // Master-list types whose names would otherwise be claimed by broader rules.
-  {re:/facility ?request|\bbbfr\b/, key:'facility_request'},
+  {re:/facility ?request|business ?banking ?facility|\bbbfr\b/, key:'facility_request'},
   {re:/consent/, key:'aecb_consent'},
   {re:/kfs|key ?fact/, key:'kfs'},
   {re:/tenancy|ejari|lease ?agreement/, key:'tenancy_contract'},
@@ -9075,6 +9075,17 @@ const AI_TO_LA = {term_sheet:'structure', reference_report:'la_prior', credit_me
 const LA_TO_PIPELINE = {structure:'term_sheet', la_prior:'reference_report',
                         trade_licence:'id'};
 function pipeDocType(k){ return LA_TO_PIPELINE[k] || k; }
+// A custom category named after a defined type (a letter doubled, UAT 20 Nov): the
+// file also counts as that type, as agent._custom_known_type attaches it server-side.
+function _customKnownType(k){
+  if(!isCustomDocKey(k)) return '';
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/(.)\1+/g, '$1').trim().replace(/\s+/g, ' ');
+  const want = norm(k.slice(CUSTOM_DOC_PREFIX.length));
+  if(!want) return '';
+  for(const [key, lab] of Object.entries(LA_DOC_LABELS))
+    if(LA_NON_DOC_SOURCES.indexOf(key) < 0 && norm(lab) === want) return key;
+  return '';
+}
 // Every pipeline docType ONE committed file is attached under, server-side: the
 // type picked plus agent._commit_doc_types' filename rules (an MRA typed as the
 // rating also feeds the spread, a 'CBRB Checks' print typed as dedupe also feeds
@@ -9120,7 +9131,8 @@ function _storedTypes(f){
 }
 function commitDocTypes(key, name){
   const k = pipeDocType(key);
-  if(!k || isCustomDocKey(k)) return k ? [k] : [];
+  if(k && isCustomDocKey(k)){ const known = typeof _customKnownType === 'function' ? _customKnownType(k) : ''; return known ? [k, known] : [k]; }
+  if(!k) return [];
   const n = String(name || ''), has = re => re.test(n);
   const out = [k];
   if(has(/structure[_\s-]?sheet|limit\s+application|new\s+la|la\s+format/i)) out.push('spread');
@@ -9135,6 +9147,7 @@ function commitDocTypes(key, name){
   if(k === 'rb5' && has(/enc\d{6,}/i)) out.push('screening');
   if(has(/\baloc\b/i)) out.push('aloc');
   if(has(/\bemcr\b/i)) out.push('emcr');
+  if(has(/facility[\s_-]*request|business[\s_-]*banking[\s_-]*facility|\bbbfr\b/i)) out.push('facility_request');
   return [...new Set(out)];
 }
 // Derived, not written out again, so the two directions cannot drift apart.
@@ -10896,6 +10909,18 @@ async function dropFiles(dt){
 // Borrower identification is stage 1: the RM can state the CIF before a single
 // document is uploaded, and the case opens under it. Left blank, the classifier
 // still reads the CIF off the documents as before - the declared one just wins.
+// The bank's CIFs are seven digits and print with their leading zero (0978989). Typed
+// short, the case opened as LA-978989, a new case cut off from LA-0978989's cycles
+// (UAT 20 Nov, United). A five- or six-digit entry takes its leading zeros back.
+function _padCif(v){
+  const d = String(v || '').replace(/\D/g, '');
+  return d.length >= 5 && d.length < 7 ? d.padStart(7, '0') : d;
+}
+function flowPadCif(el){
+  if(!el || !flow) return;
+  const p = _padCif(el.value);
+  if(p !== String(el.value || '').replace(/\D/g, '')){ el.value = p; flowSetCif(p); }
+}
 function flowSetCif(v){
   if(!flow) return;
   flow.declaredCif = String(v || '').replace(/\D/g, '');
@@ -16125,7 +16150,17 @@ function _cellValueRaw(sec, cell){
     const itA = sec.it.find(i => i.a === 'A');
     const who = cellValue(sec, {it: itA, addr: 'A' + cell.row, row: cell.row}).v;
     const rows = _dig(_exDoc(state.extractions, 'la_prior'), 'cbrb_prior');
-    let hit = (Array.isArray(rows) ? rows : []).find(x => x && x.summary === base.v);
+    // Two parties with the same line ('FL :- 0 / FO :- 0 / Banks :0' for two partners):
+    // the one under this row's name, not the first (UAT 20 Nov, United: Naresh's row took
+    // Faisal's line and was then refused as another party's).
+    // A shorter spelling of the same person - every word of 'Mr. Faisal Abdul Aziz
+    // Mahmoud' in 'FAISAL ABDULAZIZ MAHMOUD ALQATAN ALHARMOODI' - is that person.
+    const subsetPerson = (x, y) => { const p = _nameTokens(x), q = _nameTokens(y); const [s, l] = p.length <= q.length ? [p, q] : [q, p];
+      return s.length >= 3 && s.every(t => l.indexOf(t) >= 0); };
+    const nameOk = n => _nameKey(n || '') === _nameKey(who || '') || _coNameNear(String(who || ''), String(n || ''))
+      || _samePerson(who, n) || subsetPerson(who, n);
+    const same0 = (Array.isArray(rows) ? rows : []).filter(x => x && x.summary === base.v);
+    let hit = same0.find(x => nameOk(x.entity_name)) || same0[0];
     // A read that names the party and states no figure (an approval email's "partial
     // image only; full CBRB figures not legible") gives way to the prior LA's own line
     // for the same name where one states figures (UAT 9 Nov, Nithyalakshmi A13).
@@ -16140,7 +16175,8 @@ function _cellValueRaw(sec, cell){
     const branch = /\b(br|brnch|branch)\b/i.test(String(who || ''));
     const itC = sec.it.find(i => i.a === 'C');
     const isBorrower = /^borrower$/i.test(String(cellValue(sec, {it: itC, addr: 'C' + cell.row, row: cell.row}).v || ''));
-    if(hit && a !== b && (branch || (!isBorrower && !_coNameNear(String(who || ''), String(hit.entity_name || '')) && !_samePerson(who, hit.entity_name))))
+    if(hit && a !== b && (branch || (!isBorrower && !_coNameNear(String(who || ''), String(hit.entity_name || '')) && !_samePerson(who, hit.entity_name)
+       && !subsetPerson(who, hit.entity_name))))
       base = {v: null};
   }
   // A CMR date printed dd-mm-yyyy, in the LA's format like the rest of the column.
@@ -17406,6 +17442,13 @@ function _tabRowsRaw(tab, ex){
       for(const el of (d.partners || d.individuals || []))
         if(el && el.name && /^(borrower|shared|coborrower)?$/.test(String(el._party || ''))) names.push(el.name);
     }
+    // A related entity declared with its status ('Dar Alwafi Tools Equip Trading LLC Closed')
+    // is the company the CBRB prints without it (UAT 20 Nov, United: two declared related
+    // companies had no CBRB row).
+    for(const n of names.slice()){
+      const bare = String(n || '').replace(/[\s,(\-]*\b(closed|deleted|cancell?ed|inactive|dormant|liquidated|struck\s*off)\b[\s.)]*$/i, '').trim();
+      if(bare && bare !== String(n || '').trim()) names.push(bare);
+    }
     const keys = names.map(_nameKey).filter(Boolean);
     const toks = names.map(_nameTokens).filter(t => t.length >= 2);
     const known = v => {
@@ -18298,6 +18341,66 @@ function _nickEntity(nick){
 // The bank's own conduct workbook: RAKBANK's 'BANK STATEMENT ANALYSIS Format',
 // the 'Standard Account Statement' print, or a file the RM named SAS. Read off its
 // Summary sheet, a unit is the analyst's consolidated figure whatever its name.
+// The analyst's own SAS figures onto the model's conduct rows (UAT 20 Nov, United
+// 0978989). The model read the account sheet's gross return list - two cheques the
+// analyst marked 'To be considered: No' sat in the 6-month table - left the 12-month
+// counts empty with the amounts filled, and gave the 11.98% OD utilisation as an
+// amount. The Summary sheet's turnover, balance and return amounts and each account
+// sheet's counted returns and OD line are read cell by cell (agent._ap_sas); a row the
+// workbook does not list keeps what the model read.
+// A licence lists its partners' shares in percent points: when any share in the list is
+// above 1, a share of 1 or less is points too, and is written with its % sign so the
+// sheet's fraction reads 0.01, not 1 (UAT 20 Nov, United 0978989: the 1% local sponsor
+// showed 100% beside partners at 66% and 33%).
+// A past-due list whose every row carries the same count, equal to the number of rows,
+// each with its own due date: that is the report's total repeated on each line, and
+// each line is one instance (UAT 20 Nov, United 0978989: two past dues read 2 and 2).
+function _pastDueEach(p){
+  const a = p && p.past_due_instances;
+  if(!Array.isArray(a) || a.length < 2) return p;
+  const n = a.length, c = x => parseInt(x && x.instances_count, 10);
+  if(!a.every(x => c(x) === n && x && x.due_on)) return p;
+  const due = new Set(a.map(x => String(x.reference_no || '') + '|' + String(x.due_on)));
+  if(due.size !== n) return p;
+  return Object.assign({}, p, {past_due_instances: a.map(x => Object.assign({}, x, {instances_count: 1}))});
+}
+function _sharePoints(p){
+  if(!p || !Array.isArray(p.partners)) return p;
+  const n = x => { const f = parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(f) ? f : null; };
+  if(!p.partners.some(x => x && n(x.shareholding_pct) > 1)) return p;
+  return Object.assign({}, p, {partners: p.partners.map(x => {
+    const v = x && n(x.shareholding_pct);
+    return v != null && v > 0 && v <= 1 && !/%/.test(String(x.shareholding_pct)) ? Object.assign({}, x, {shareholding_pct: v + '%'}) : x;
+  })});
+}
+function _sasOntoConduct(p, has6){
+  const ap = p && p._account_performance;
+  if(!ap || ap.source !== 'sas' || !Array.isArray(ap.accounts)) return p;
+  const q = Object.assign({}, p);
+  const lab = s => String(s || '').trim().toUpperCase();
+  const num = v => (v == null || v === '' || !isFinite(Number(v))) ? null : Number(v);
+  if(Array.isArray(p.conduct_by_bank)) q.conduct_by_bank = p.conduct_by_bank.map(r => {
+    const a = r && ap.accounts.find(x => x && lab(x.label) && lab(x.label) === lab(r.bank_name));
+    if(!a) return r;
+    const o = Object.assign({}, r), set = (f, v) => { if(num(v) != null) o[f] = num(v); };
+    set('credit_turnover_aed', a.turnover); set('average_balance_aed', a.avg_balance);
+    set('outward_returns_amount_aed', a.outward_returns_amount);
+    // The Summary's inward column is a COUNT (1 and 4 on Brand Connection's workbook),
+    // the outward one an amount; an inward amount comes from the account sheet's list.
+    const inN = num(a.inward_returns_count) != null ? num(a.inward_returns_count) : num(a.inward_returns);
+    if(inN != null) o.inward_returns_count = inN;
+    if(inN === 0) o.inward_returns_amount_aed = 0;
+    else if(num(a.inward_returns_listed_amount)) o.inward_returns_amount_aed = num(a.inward_returns_listed_amount);
+    if(num(a.outward_returns_count) != null) o.outward_returns_count = num(a.outward_returns_count);
+    else if(num(a.outward_returns_amount) === 0) o.outward_returns_count = 0;
+    return o;
+  });
+  const od = ap.accounts.filter(a => a && num(a.od_limit) && num(a.od_utilization) != null);
+  if(od.length && (+ap.window === 6 || !has6))
+    q.average_utilization_aed = Math.round(od.reduce((s, a) => s + num(a.od_limit) * num(a.od_utilization), 0));
+  else if(od.length) delete q.average_utilization_aed;
+  return q;
+}
 function _isSasRow(r){
   return !!r && (r._summ === true
     || /bank\s*statement\s*analysis|standard\s*account\s*statement|\bsas\b/i.test(String(r._file || '')));
@@ -18986,6 +19089,9 @@ function _xf(v, xf, row, ex){
     case 'percent_0_1': {
       const n = typeof v === 'number' ? v : parseFloat(s.replace(/[^0-9.\-]/g, ''));
       if(!isFinite(n)) return v;
+      // A value written with its % sign is percent points whatever its size (a 1% local
+      // sponsor beside 66% and 33% partners, _sharePoints).
+      if(typeof v !== 'number' && /%/.test(s)) return n / 100;
       return n > 1 ? n / 100 : n;
     }
     case 'pct100': {
@@ -20633,7 +20739,8 @@ function _exposureLadder(ex){
       lines.push({borrowing: lnBorrowing, holder: lnHolder, cite, kind: 'acct', no: a.account_number,
                   key: lineKey(a.account_number) || (os ? 'x' + text.toLowerCase().replace(/[^a-z]/g, '') + '|' + Math.abs(os) : null),
                   text, card: isCardNo(a.account_number) || /credit\s*card|\bcard\b/i.test(text),
-                  limit: num(a.limit_aed), os: num(a.outstanding_aed), status: String(a.status || ''), tenor: null});
+                  limit: num(a.limit_aed), os: num(a.outstanding_aed), status: String(a.status || ''), tenor: null,
+                  hcif: hc || cif || '', src: (cite && (cite.chunk || cite.file)) || ''});
     }
     for(const l of (Array.isArray(p.loans) ? p.loans : [])){
       if(!l || (borrowing && onStructure(l))) continue;
@@ -20652,6 +20759,21 @@ function _exposureLadder(ex){
   // add-ons). Where a report prints no Primary / Secondary slot, a card whose family
   // holds a 0xx card is the add-on and is not exposure (UAT 17 Nov, Ruwani 3607164).
   const fullCard = n => { const s = String(n == null ? '' : n).replace(/\s/g, ''); return /^\d{16}$/.test(s) ? s : null; };
+  // One card under two numbers: the CMR prints a card by its CRN ('024337100'), the
+  // holder's CRM print by its card number ('5239...8738'). Same holder CIF, limit and
+  // outstanding on another report is the same card (UAT 20 Nov, United 0978989: Naresh's
+  // two cards counted twice, F41 482 for 241).
+  {
+    const alias = {};
+    for(const ln of lines){
+      if(!ln.card || !ln.key || !ln.hcif || !(ln.limit > 0) || ln.os == null) continue;
+      const a = ln.hcif + '|' + ln.limit + '|' + Math.abs(ln.os);
+      const prev = alias[a];
+      if(!prev) alias[a] = {key: ln.key, src: ln.src, keys: new Set([ln.key])};
+      else if(prev.keys.has(ln.key)) ln.key = prev.key;
+      else if(prev.src !== ln.src){ prev.keys.add(ln.key); ln.key = prev.key; }
+    }
+  }
   const primaryFam = new Set(lines.filter(ln => ln.card && fullCard(ln.no) && fullCard(ln.no)[13] === '0').map(ln => fullCard(ln.no).slice(0, 13)));
   const heldElsewhere = new Set(lines.filter(ln => ln.card && !ln.borrowing && ln.key).map(ln => ln.key));
   for(const ln of lines) if(ln.card && ln.borrowing && heldElsewhere.has(ln.key)) ln.borrowing = false;
@@ -21276,14 +21398,25 @@ function _knownFact(sec, cell){
   if(sec.k === 'banking_conduct_12m'){
     if(row >= 102 && row <= 107 && ['D','E','F','G','H','I','J','K','L'].indexOf(col) >= 0)
       return _rowSeated(sec, row) ? {v:0, from:'formula', field:'template.default_zero'} : null;
-    if(['98','101','104','105','106'].indexOf(String(row)) >= 0 && col === 'L')
-      return _rowSeated(sec, row) ? {v:0, from:'formula', field:'template.default_zero'} : null;
+    // A seated row's return % is its own (I-K)/B like every other row (UAT 20 Nov, United:
+    // L98 read 0 beside I98 = 10); only a spare row stays blank.
+    if(['98','101','104','105','106'].indexOf(String(row)) >= 0 && col === 'L' && !_rowSeated(sec, row))
+      return null;
   }
   if(sec.k === 'banking_conduct_6m'){
     if(row >= 117 && row <= 126 && ['D','E','F','G','H','I','J','K','L'].indexOf(col) >= 0)
       return _rowSeated(sec, row) ? {v:0, from:'formula', field:'template.default_zero'} : null;
-    if(['113','115','118','119','121','122','123','124','125'].indexOf(String(row)) >= 0 && col === 'L')
-      return _rowSeated(sec, row) ? {v:0, from:'formula', field:'template.default_zero'} : null;
+    if(['113','115','118','119','121','122','123','124','125'].indexOf(String(row)) >= 0 && col === 'L' && !_rowSeated(sec, row))
+      return null;
+  }
+  // A UAE national holds no residence visa, so has no visa sponsor: 'NA', as the
+  // analysts write it (UAT 20 Nov, United 0978989: the local sponsor's J77 was blank).
+  if(sec.k === 'ownership' && col === 'J' && row >= 77 && row <= 82){
+    const dc = secCells(sec).find(c => c.addr === 'D' + row);
+    let nat = null; try { nat = dc ? cellValue(sec, dc) : null; } catch(e){ nat = null; }
+    if(nat && /emirat|\buae\b|united\s+arab/i.test(String(nat.v || '')))
+      return {v: 'NA', from: nat.from || 'formula', field: 'nationality', cite: nat.cite,
+              note: 'UAE national - no residence visa, so no visa sponsor.'};
   }
   if(sec.k === 'profile' && col === 'E'){
     const em = _licenceEmirate(row, ex);
@@ -21292,8 +21425,14 @@ function _knownFact(sec, cell){
   // Zero only where nothing is reported: a real limit fell to this default and Total
   // Limit read 0 beside Funded Limit 297 (UAT Nov, LA-9007889 item 26).
   if(sec.k === 'external_borrowings' && row >= 186 && row <= 192 && (col === 'H' || col === 'I')
-     && !_cbrbReported(sec, row))
-    return _rowSeated(sec, row) ? {v:0, from:'formula', field:'template.default_zero'} : null;
+     && !_cbrbReported(sec, row)){
+    if(!_rowSeated(sec, row)) return null;
+    // A row whose limits read Nil totals Nil, as rows 183-185 do (UAT 20 Nov, United).
+    const dc = secCells(sec).find(c => c.addr === 'D' + row);
+    const d = dc ? cellValue(sec, dc) : null;
+    if(d && /^nil$/i.test(String(d.v || ''))) return {v: 'Nil', from: d.from || 'formula', field: 'template.nil_total', cite: d.cite};
+    return {v:0, from:'formula', field:'template.default_zero'};
+  }
   if(sec.k === 'other_bank_facilities' && row >= 200 && row <= 207 && col === 'F')
     return _rowSeated(sec, row) ? {v:0, from:'formula', field:'template.default_zero'} : null;
   // Import / export countries with no country list in the read: the call report's
@@ -22046,6 +22185,9 @@ function _knownFact(sec, cell){
       const fh = LA_TABLE_MAP.financial_highlights;
       const b90 = secCells(sec).find(c => c.addr === 'B90');
       const used = b90 ? cellValue(sec, b90).from : null;
+      // No YTD figures seated: the label names nothing. An email's "Year 3 2025 Jan-Dec
+      // Actual" (last year in full) stood over an empty YTD row (UAT 20 Nov, United).
+      if(!used) return {v: 'YTD', from: 'formula', field: 'template.static'};
       const srcs = ((fh && fh.srcs) || []).slice().sort((a, b) => (b.doc === used) - (a.doc === used));
       for(const tab of srcs){
         if(tab.requireDoc){ const rd = _exDoc(ex, tab.requireDoc); if(!(rd && Object.keys(rd).length)) continue; }
@@ -22111,8 +22253,13 @@ function _knownFact(sec, cell){
         const a = _dig(_exDoc(ex, doc), arr);
         // A full-year FY'25 row only: last cycle's "YTD (Jan-Jul-2025)" or "Projected
         // for FYE 2025" is not this year's FY'25 and must not block the tax filing.
+        // ...and one printing both sales and margin: a spread row with sales alone (an
+        // email's '24.11 Million') kept the filed return out and left C89 empty (UAT 20
+        // Nov, United 0978989); the return then gives both, so B and C never mix.
+        const fig = x => isFinite(parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')));
         return Array.isArray(a) && a.some(r => r && /25/.test(String(r.period || ''))
-                                             && !/ytd|proj/i.test(String(r.period || '')));
+                                             && !/ytd|proj/i.test(String(r.period || ''))
+                                             && fig(r.revenues_aed) && fig(r.net_profit_margin_pct));
       };
       // Audited FY'25 statements in this pack outrank the prior LA's FY'25 column:
       // an LA approved before those accounts were signed can only carry a
@@ -26047,6 +26194,13 @@ function applyExtractions(exts){
   state.rawExtractions = {};
   exts = _latestVersions(_orderedParts(exts));
   for(const k in exts) state.rawExtractions[k] = _cleanScreeningNames(k, exts[k] || {});
+  {
+    const has6 = Object.keys(state.rawExtractions).some(k => { const ap = /^bank_statement(#|$)/.test(k) && (state.rawExtractions[k] || {})._account_performance;
+      return ap && ap.source === 'sas' && +ap.window === 6 && (ap.accounts || []).some(a => a && a.od_limit && a.od_utilization != null); });
+    for(const k in exts) if(/^bank_statement(#|$)/.test(k)) exts[k] = state.rawExtractions[k] = _sasOntoConduct(state.rawExtractions[k], has6);
+    for(const k in exts) if(/^trade_licence(#|$)/.test(k)) exts[k] = state.rawExtractions[k] = _sharePoints(state.rawExtractions[k]);
+    for(const k in exts) if(/^(cmr|bank_exposure)(#|$)/.test(k)) exts[k] = state.rawExtractions[k] = _pastDueEach(state.rawExtractions[k]);
+  }
   // A document whose subject IS the case's own customer is the borrower's paper,
   // whatever party tag classification gave it. A real pack (26 Oct) listed the
   // borrower's own name among its related parties, so the classifier tagged

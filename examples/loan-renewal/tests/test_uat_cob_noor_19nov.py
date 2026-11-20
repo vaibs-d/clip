@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = open(os.path.join(HERE, "..", "src", "agent.py"), encoding="utf8").read()
 _tree = ast.parse(SRC)
 NS = {"re": re}
-WANT = {"_RETURN_FIGURES", "drop_side_paper_ids", "_pla_txt", "_pla_num", "_ap_month", "_ap_grid", "_ap_sas"}
+WANT = {"_RETURN_FIGURES", "drop_side_paper_ids", "_pla_txt", "_pla_num", "_ap_month", "_ap_grid", "_ap_sas", "_sas_returns"}
 for n in _tree.body:
     name = getattr(n, "name", None) or (n.targets[0].id if isinstance(n, ast.Assign)
                                          and isinstance(n.targets[0], ast.Name) else None)

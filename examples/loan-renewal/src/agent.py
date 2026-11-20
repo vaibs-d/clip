@@ -285,6 +285,28 @@ def _is_custom_doc_type(doc_type):
     return isinstance(doc_type, str) and doc_type.startswith(_CUSTOM_DOC_PREFIX)
 
 
+def _custom_known_type(doc_type):
+    """The defined type a custom category was named after, if any.
+
+    A tester whose page did not yet offer a type names it by hand ('Businesss Banking
+    Facility Request Form', UAT 20 Nov, United 0978989): same words, a letter doubled.
+    The file then also attaches under the defined type, so its extractor runs and a
+    required document is not reported missing."""
+    if not _is_custom_doc_type(doc_type):
+        return None
+
+    def norm(s):
+        s = re.sub(r"[^a-z0-9]+", " ", str(s or "").lower())
+        return " ".join(re.sub(r"(.)\1+", r"\1", s).split())
+    want = norm(doc_type[len(_CUSTOM_DOC_PREFIX):])
+    if not want:
+        return None
+    for k, lab in DOC_LABELS.items():
+        if k not in ("bank_system", "intake", "formula", "manual") and norm(lab) == want:
+            return k
+    return None
+
+
 def _custom_doc_label(doc_type):
     if not _is_custom_doc_type(doc_type):
         return ""
@@ -1664,7 +1686,10 @@ EXTRACTION_PROMPTS = {
           "partner, manager, signatory), nationality, date of birth, age in years if the "
           "document states one, the id_type (passport, Emirates ID, visa) and id_number, "
           "and the visa sponsor named on a residence visa or on the Emirates ID's "
-          "employer / sponsor line (as `visa_sponsor`, verbatim), plus a mobile / phone number "
+          "employer / sponsor line (as `visa_sponsor`, verbatim); an Emirates ID printed as a "
+          "GOLDEN CARD (a Golden Visa, self-sponsored, usually with an occupation such as "
+          "Investor or Property Owner and no employer) gives `visa_sponsor` = 'Self (Golden "
+          "Visa)'; plus a mobile / phone number "
           "if any KYC form or application sheet in the pack states one for the person. "
           "Give the same person once, "
           "merging what the passport and the Emirates ID each say about them. Return the "
@@ -2240,7 +2265,10 @@ EXTRACTION_PROMPTS = {
                  "period (`recurring_debits_present` true/false) with a short description. "
                  "On a Perfios report, `fcu_indicators` lists the fraud-control (FCU) indicators "
                  "it raises, with each one's count or amount as printed, in one line; null where "
-                 "the document has no such section. "
+                 "the document has no such section. Name each indicator block's account by the "
+                 "account number its own sheet or the report's account list prints for it "
+                 "(Perfios numbers its accounts Xns1, Xns2 ... in the order of that list); never "
+                 "guess it from another sheet. "
                  "Only return figures explicitly "
                  "shown or directly totalled from the statement; never estimate. Leave a "
                  "returns count or amount null when the pack does not report it - do NOT put "
@@ -5104,7 +5132,8 @@ def _commit_doc_types(doc_type, file_name=""):
     required extractors starved.
     """
     if _is_custom_doc_type(doc_type):
-        return [doc_type]
+        known = _custom_known_type(doc_type)
+        return [doc_type] + ([known] if known else [])
     out = _equiv_doc_types(doc_type)
     # A person's passport, Emirates ID or visa is never a company's licence: through the
     # id <-> trade_licence alias each one also got a licence read under its holder, and the
@@ -5179,7 +5208,7 @@ def _commit_doc_types(doc_type, file_name=""):
         out.append("buyer_supplier")
     if _looks_like(file_name, r"\bemcr\b"):
         out.append("emcr")
-    if _looks_like(file_name, r"facility[\s_-]*request|\bbbfr\b"):
+    if _looks_like(file_name, r"facility[\s_-]*request|business[\s_-]*banking[\s_-]*facility|\bbbfr\b"):
         out.append("facility_request")
     seen, uniq = set(), []
     for d in out:
@@ -10980,6 +11009,35 @@ def _ap_perfios(wb):
     return {"source": "perfios", "accounts": accounts}
 
 
+def _sas_returns(sg):
+    """Counts and amounts of the inward and outward cheque returns an SAS account
+    sheet lists, as the analyst marked them: under 'Inward Cheque Return' every dated
+    row; under 'Outward Cheque Return' only rows not marked 'To be considered: No'."""
+    rows = {}
+    for (r, c), v in sg.items():
+        rows.setdefault(r, {})[c] = v
+    out = {}
+    for which, title in (("inward", "Inward Cheque Return"), ("outward", "Outward Cheque Return")):
+        h = next((r for r in sorted(rows) if _pla_txt(rows[r].get(1)).strip().lower() == title.lower()), None)
+        if h is None:
+            continue
+        head = rows.get(h + 1, {})
+        cons = next((c for c, v in head.items() if re.match(r"to be considered", _pla_txt(v), re.I)), None)
+        n, amt, r = 0, 0.0, h + 2
+        while r in rows and not any(re.match(r"total count|whether breach", _pla_txt(v), re.I) for v in rows[r].values()):
+            d, a = rows[r].get(1), _pla_num(rows[r].get(3))
+            if _pla_txt(d) and a:
+                if not (cons and re.match(r"^no\b", _pla_txt(rows[r].get(cons)).strip(), re.I)):
+                    n += 1
+                    amt += a
+            r += 1
+            if r > h + 400:
+                break
+        out[which + "_returns_count"] = n
+        out[which + "_returns_listed_amount"] = round(amt, 2)
+    return out
+
+
 def _ap_sas(wb, file_name):
     """RAKBANK's Standard Account Statement / 'BANK STATEMENT ANALYSIS Format'
     workbook: per-account totals off its Summary sheet, the months off its M-O-M
@@ -11027,7 +11085,17 @@ def _ap_sas(wb, file_name):
         # Each bank sheet names the company whose account it is: on a joint case one
         # workbook carries the borrower's and the co-borrower's banks (UAT 19 Nov,
         # LA-9007889-c3: ENBD the co-borrower's, ADCB and FAB the borrower's).
+        # The account sheet's own return lists and OD line (UAT 20 Nov, United 0978989):
+        # an outward return the analyst marked 'To be considered: No' (cleared next day)
+        # is not counted, and the OD utilisation prints as a fraction beside the limit.
+        rets = _sas_returns(sg)
+        od_lim = next((_pla_num(sg.get((r, c + 1))) for (r, c), v in sg.items()
+                       if re.match(r"Please input OD limit", _pla_txt(v), re.I)), None)
+        od_use = next((_pla_num(sg.get((r, c + 1))) for (r, c), v in sg.items()
+                       if _pla_txt(v).strip().lower() == "od utilization"), None)
         sheets[bank] = {"company": _pla_txt(sg.get((row.get("Name of the Company"), 3))) or None,
+                        **rets, "od_limit": od_lim if od_lim else None,
+                        "od_utilization": od_use if od_lim and od_use is not None and 0 <= od_use <= 1.5 else None,
                         "account_no": _pla_txt(sg.get((row.get("Account No"), 3))).lstrip("`'") or None
                         if row.get("Account No") else None,
                         "currency": _pla_txt(sg.get((row.get("Currency"), 3))) or None
