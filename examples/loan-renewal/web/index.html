@@ -1304,14 +1304,15 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 .xfilln{margin-left:auto;font-size:10.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--amber,#b45309)}
 .xfilln.done{color:var(--ink-4);font-weight:400}
 .xchkn{margin-left:10px;font-size:10.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--warn);cursor:help}
-.xc.xchk{background-image:linear-gradient(225deg,var(--warn) 7px,transparent 7px)}
-.xc.xconf-low{background-color:#fdd7d3;box-shadow:inset 3px 0 0 #c5221f}
-.xc.xconf-medium{background-color:#fde6cc;box-shadow:inset 3px 0 0 #e8710a}
+/* Later .xc.xfill / row-hover rules set the background shorthand: these must win over both. */
+.xc.xchk{background-image:linear-gradient(225deg,var(--warn) 7px,transparent 7px) !important}
+.xc.xconf-low{background-color:#fdd7d3 !important;box-shadow:inset 3px 0 0 #c5221f}
+.xc.xconf-medium{background-color:#fde6cc !important;box-shadow:inset 3px 0 0 #e8710a}
 .xconfn{margin-left:8px;font-size:10.5px;font-weight:700;letter-spacing:0;text-transform:none;cursor:help}
 .xconfn.low{color:#c5221f}.xconfn.medium{color:#b45309}
 .xkey .xswcl,.xkey .xswcm{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px}
 .xkey .xswcl{background:#fdd7d3;box-shadow:inset 3px 0 0 #c5221f}.xkey .xswcm{background:#fde6cc;box-shadow:inset 3px 0 0 #e8710a}
-@media (prefers-color-scheme: dark){.xc.xconf-low{background-color:#4a1f1c}.xc.xconf-medium{background-color:#4a3216}}
+@media (prefers-color-scheme: dark){.xc.xconf-low{background-color:#4a1f1c !important}.xc.xconf-medium{background-color:#4a3216 !important}}
 .xchecks{margin:0 0 10px}
 .xchecks summary{cursor:pointer;list-style:none}
 .xchecks summary::-webkit-details-marker{display:none}
@@ -15346,6 +15347,8 @@ function _cbrbReported(sec, row){
 // A cell a check names carries an amber corner and the check on hover (see _laChecks).
 function _xlCellHtml(sec, cell){
   const h = _xlCellHtml0(sec, cell);
+  // A cell another answer holds (greyed, fixed NA) is not the read's: no colour.
+  if(/^<td class="xc xoff/.test(h)) return h;
   let ck = [], cf = null;
   try{ ck = _laChecksFor(sec.k + '!' + cell.addr); }catch(e){}
   try{ cf = _cellConf(sec, cell); }catch(e){}
