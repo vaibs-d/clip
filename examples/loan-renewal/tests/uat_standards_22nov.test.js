@@ -52,3 +52,23 @@ console.log('ok uat_standards_22nov dropdowns');
 assert.ok(!/PROTOTYPE ONLY/.test(html) && !/<div class="protonote">/.test(html), 'prototype warning removed');
 assert.ok(/<button class="navitem" id="nav-testing" hidden/.test(html) && !/\$\('nav-testing'\);\s*if\(nb\) nb\.hidden = false/.test(script), 'Testing status hidden from the menu');
 console.log('ok uat_standards_22nov menu');
+// 22 Nov polish: rakbank brand tokens, approval cards from the report header, and no
+// "No cases yet" before the list has loaded.
+{
+  assert.ok(/--brand:#ff2e00; --brand-strong:#d42500;/.test(html), 'brand tokens');
+  assert.ok(/button\.primary\{background:var\(--brand-strong\)/.test(html), 'primary button uses the brand');
+  assert.ok(!/#111b30|#1b2740|#0f1728/.test(html), 'old navy sidebar colours gone');
+  const g = n => script.match(new RegExp('(?:^|\\n)(function ' + n + '\\b[\\s\\S]*?\\n\\})'))[1];
+  const T = new Function(g('_aprField') + g('_aprTitleCase') + g('_aprInitials') + '\nreturn {_aprField, _aprTitleCase, _aprInitials};')();
+  const body = '| Customer Name | DESERT FALCON TRADING LLC |\n| CIF Number | 1000001 [source: demo.pdf @ p1 - CIF No] |\n| Proposed Limits | Not available |';
+  assert.strictEqual(T._aprField(body, 'Customer Name'), 'DESERT FALCON TRADING LLC');
+  assert.strictEqual(T._aprField(body, 'CIF Number'), '1000001', 'citation stripped');
+  assert.strictEqual(T._aprField(body, 'Proposed Limits'), '', '"Not available" is no value');
+  assert.strictEqual(T._aprTitleCase('DESERT FALCON TRADING LLC'), 'Desert Falcon Trading LLC');
+  assert.strictEqual(T._aprInitials('Desert Falcon'), 'DF');
+  assert.ok(/<button class="primary" onclick="aprAct\('\$\{x\.id\}','approve'\)">Approve<\/button>/.test(script), 'Approve is the primary action');
+  assert.ok(/id="aprTotal"/.test(html) && (html.match(/id="aprCount"/g) || []).length === 1, 'page count does not reuse the sidebar badge id');
+  assert.ok(/if\(cached\) _redrawCaseList\(\);/.test(script), 'cold cache shows loading, not "No cases yet"');
+  assert.ok(!/Durable cases on Rya|rya serve running|the Rya runtime/.test(html), 'no Rya wording on screen');
+  console.log('ok uat_standards_22nov polish');
+}

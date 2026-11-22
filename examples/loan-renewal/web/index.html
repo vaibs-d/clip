@@ -11,7 +11,13 @@
   --line:#ebebea; --line-2:#e3e2e0;
   --pos:#0f7b6c; --pos-bg:#ecf3f0; --warn:#c2691f; --warn-bg:#faf3eb;
   --blue:#37618e; --blue-bg:#edf1f6; --clay:#a34d43; --clay-bg:#f6ebe9;
-  --red:#c8102e; --red-bg:#fdecee;
+  --red:#c8102e; --red-bg:#fdecee;   /* errors and danger only */
+  /* rakbank brand, sampled from the 2026 logo. White text sits on --brand-strong (5.2:1);
+     --brand itself (3.7:1) is for marks, bars and underlines, never behind text. */
+  --brand:#ff2e00; --brand-strong:#d42500; --brand-hover:#b51f00; --brand-bg:#fff1ec;
+  /* sidebar: warm charcoal under the cream-on-dark logo */
+  --side-bg-top:#201c1a; --side-bg:#151210; --side-line:#2c2724; --side-hover:#27221f; --side-on:#332c28;
+  --side-ink-1:#f6f0ed; --side-ink-2:#d8cec9; --side-ink-3:#aa9f99; --side-ink-4:#8f847e; --side-ink-5:#7a6f69;
   --r:4px; --r-card:10px;
   --ease:cubic-bezier(.22,.61,.36,1);
   /* layered depth scale - one soft ambient + one tight contact shadow per level,
@@ -51,10 +57,10 @@ button{border:1px solid var(--line-2);background:var(--surface);color:var(--ink)
   display:inline-flex;align-items:center;gap:7px;letter-spacing:-.004em}
 button:active{transform:scale(.985);box-shadow:none}
 button:hover{background:var(--bg);border-color:var(--ink-4);box-shadow:var(--sh-sm)}
-button.primary{background:var(--red);color:#fff;border-color:var(--red);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(200,16,46,.25)}
-button.primary:hover{background:#a60d26;border-color:#a60d26;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 10px -2px rgba(200,16,46,.4)}
+button.primary{background:var(--brand-strong);color:#fff;border-color:var(--brand-strong);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(212,37,0,.22)}
+button.primary:hover{background:var(--brand-hover);border-color:var(--brand-hover);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 12px -3px rgba(212,37,0,.42)}
 button.pos{background:var(--pos);color:#fff;border-color:var(--pos);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(15,123,108,.25)}
 button.pos:hover{background:#0c6a5d;
@@ -85,47 +91,43 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 /* ================= app shell (CLIP dark sidebar) ================= */
 .app{display:grid;grid-template-columns:238px 1fr;height:100vh}
-aside{background:linear-gradient(180deg,#111b30 0%,#0f1728 34%,#0c1220 100%);
-  border-right:1px solid #1b2740;display:flex;
-  flex-direction:column;padding:14px 12px;color:#cbd5e1;
+aside{background:linear-gradient(180deg,var(--side-bg-top) 0%,var(--side-bg) 42%);
+  border-right:1px solid var(--side-line);display:flex;
+  flex-direction:column;padding:14px 12px;color:var(--side-ink-2);
   box-shadow:inset -1px 0 0 rgba(255,255,255,.03)}
 .brand{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:8px 8px 16px}
 /* RAKBANK logo (brand kit, on-dark variant for the dark sidebar) */
 .brand .rklogo{display:block;height:19px;width:auto}
-.mark{width:30px;height:30px;border-radius:8px;background:transparent;color:var(--red);
-  display:grid;place-items:center;flex:none}
-.mark svg{width:26px;height:26px;stroke:currentColor;stroke-width:1.7;fill:none;
-  stroke-linecap:round;stroke-linejoin:round}
-.brand .bt{font-size:15px;font-weight:700;color:#fff;letter-spacing:-.01em}
-.brand .bs{font-size:10.5px;color:#64748b;line-height:1.3;max-width:170px}
+.brand .bt{font-size:14px;font-weight:650;color:var(--side-ink-1);letter-spacing:.02em}
+.brand .bs{font-size:10.5px;color:var(--side-ink-4);line-height:1.3;max-width:170px;margin-top:1px}
 .navlbl{font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
-  color:#475569;padding:14px 10px 6px}
+  color:var(--side-ink-5);padding:14px 10px 6px}
 .navitem{position:relative;display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:8px;
-  font-size:13.5px;color:#94a3b8;cursor:pointer;transition:background .12s,color .12s;
+  font-size:13.5px;color:var(--side-ink-3);cursor:pointer;transition:background .12s,color .12s;
   border:none;background:none;width:100%;text-align:left;font-weight:500;box-shadow:none}
-.navitem svg.ic{color:#64748b;transition:color .12s}
-.navitem:hover{background:#18233c;border:none;color:#e2e8f0;box-shadow:none}
-.navitem:hover svg.ic{color:#94a3b8}
-.navitem.on{background:#1e2a44;color:#fff;
+.navitem svg.ic{color:var(--side-ink-4);transition:color .12s}
+.navitem:hover{background:var(--side-hover);border:none;color:var(--side-ink-1);box-shadow:none}
+.navitem:hover svg.ic{color:var(--side-ink-3)}
+.navitem.on{background:var(--side-on);color:#fff;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 3px rgba(0,0,0,.25)}
 .navitem.on::before{content:'';position:absolute;left:-6px;top:8px;bottom:8px;width:2.5px;
-  border-radius:2px;background:var(--red)}
-.navitem.on svg.ic{color:#fff}
+  border-radius:2px;background:var(--brand)}
+.navitem.on svg.ic{color:var(--brand)}
 .navitem .cnt{margin-left:auto;font-size:11px;font-weight:600;color:#fff;
-  background:var(--red);border-radius:100px;padding:1px 8px;font-variant-numeric:tabular-nums}
+  background:var(--brand-strong);border-radius:100px;padding:1px 8px;font-variant-numeric:tabular-nums}
 .navitem .cnt.zero{display:none}
 aside .foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;
-  padding:8px 4px 2px;border-top:1px solid #1b2740}
+  padding:8px 4px 2px;border-top:1px solid var(--side-line)}
 .uprofile{display:flex;align-items:center;gap:10px;padding:8px}
-.uprofile .av{width:30px;height:30px;border-radius:50%;background:#1e2a44;color:#cbd5e1;
+.uprofile .av{width:30px;height:30px;border-radius:50%;background:var(--side-on);color:var(--side-ink-2);
   display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
 .upmeta{display:flex;flex-direction:column;min-width:0}
 .upname{font-size:12.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.uprole{font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uprole{font-size:11px;color:var(--side-ink-4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .signout{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:8px;
-  color:#94a3b8;background:none;border:none;width:100%;font:500 13px Inter,sans-serif;
+  color:var(--side-ink-3);background:none;border:none;width:100%;font:500 13px Inter,sans-serif;
   cursor:pointer;text-align:left}
-.signout:hover{background:#18233c;color:#e2e8f0;border:none}
+.signout:hover{background:var(--side-hover);color:var(--side-ink-1);border:none}
 .signout svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.8;fill:none;
   stroke-linecap:round;stroke-linejoin:round;flex:none}
 .view{min-width:0;min-height:0;display:flex;flex-direction:column}
@@ -136,9 +138,9 @@ aside .foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;
 .emptytab b{display:block;color:var(--ink-2);font-size:13.5px;font-weight:600;margin-bottom:4px}
 .emptytab>svg{display:block;margin:0 auto 8px}
 .emptytab .soon{display:inline-flex;align-items:center;gap:5px;margin-bottom:11px;padding:3px 10px;
-  border-radius:999px;background:var(--red-bg);color:var(--red);font-size:10.5px;font-weight:700;
+  border-radius:999px;background:var(--brand-bg);color:var(--brand-strong);font-size:10.5px;font-weight:700;
   letter-spacing:.06em;text-transform:uppercase}
-.emptytab .soon svg{width:12px;height:12px;margin:0;color:var(--red)}
+.emptytab .soon svg{width:12px;height:12px;margin:0;color:var(--brand-strong)}
 /* document summaries (per-pack-document committee one-pagers) */
 .dslist{margin-bottom:14px}
 .dslist .row{display:flex;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid var(--line)}
@@ -216,7 +218,27 @@ aside .foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;
 .lrow:hover .snext{color:var(--ink)}
 .lrow .chev{color:var(--ink-4)}
 .listempty{padding:48px 20px;text-align:center;color:var(--ink-4);font-size:13px}
-.apr-row{display:flex;gap:16px;padding:18px 20px;border-top:1px solid var(--line);align-items:flex-start}
+.apr-row{display:flex;gap:14px;padding:16px 20px;border-top:1px solid var(--line);align-items:center;
+  transition:background var(--t-fast,.13s)}
+.apr-row:hover{background:var(--inset)}
+.apr-row .av{width:36px;height:36px;border-radius:10px;background:var(--brand-bg);color:var(--brand-strong);
+  display:grid;place-items:center;font-size:13px;font-weight:700;flex:none;letter-spacing:.02em}
+.apr-row .meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:3px;font-size:12px;color:var(--ink-3)}
+.apr-row .meta b{font-weight:500;color:var(--ink-2)}
+.apr-row .t{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px}
+.apr-row .tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;
+  background:var(--inset);color:var(--ink-3);white-space:nowrap}
+.apr-row .when{font-size:12px;color:var(--ink-4);white-space:nowrap;flex:none}
+@media (max-width:760px){.apr-row{flex-wrap:wrap}.apr-row .acts{width:100%;justify-content:flex-end}}
+/* loading placeholders: grey bars that shimmer, announced as busy */
+.lskel{display:block}
+.lskel .sk{display:flex;gap:14px;align-items:center;padding:18px 20px;border-top:1px solid var(--line)}
+.lskel .sk:first-child{border-top:none}
+.lskel i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--line) 0%,var(--inset) 50%,var(--line) 100%);
+  background-size:200% 100%;animation:skshim 1.3s ease-in-out infinite}
+.lskel i.a{width:36px;height:36px;border-radius:10px;flex:none}
+.lskel .c{flex:1;display:flex;flex-direction:column;gap:8px}
+@keyframes skshim{0%{background-position:100% 0}100%{background-position:-100% 0}}
 .apr-row:first-child{border-top:none}
 .apr-row .body{flex:1;min-width:0}
 .apr-row .t{font-size:14px;font-weight:600;color:var(--ink);letter-spacing:-.006em}
@@ -276,14 +298,14 @@ aside .foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;
 .fdgwrap{overflow:auto;max-height:480px;margin-top:6px;border:1px solid var(--line);border-radius:8px}
 .fdg{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}
 .fdg th,.fdg td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:5px 8px}
-.fdg thead th{position:sticky;top:0;z-index:2;background:var(--red);color:#fff;min-width:112px;max-width:170px;text-align:center;vertical-align:bottom;font-weight:600}
+.fdg thead th{position:sticky;top:0;z-index:2;background:var(--brand-strong);color:#fff;min-width:112px;max-width:170px;text-align:center;vertical-align:bottom;font-weight:600}
 .fdg thead .fdgr{display:block;font-size:10.5px;font-weight:600;color:#fff;letter-spacing:.04em;text-transform:uppercase}
 .fdg thead .fdgn{display:block;color:#fff;overflow-wrap:anywhere}
 .fdg .fdgdoc{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;font-weight:400;min-width:230px;color:var(--ink)}
-.fdg thead .fdgdoc{z-index:3;text-align:left;background:var(--red);color:#fff;font-size:11px}
+.fdg thead .fdgdoc{z-index:3;text-align:left;background:var(--brand-strong);color:#fff;font-size:11px}
 .fdg .fdgc{font-variant-numeric:tabular-nums;color:var(--ink-3);min-width:84px}
 .fdg thead .fdgc{min-width:96px;font-size:11px}
-.fdg tr.fdgt th,.fdg tr.fdgt td{position:sticky;bottom:0;background:var(--red-bg);font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.fdg tr.fdgt th,.fdg tr.fdgt td{position:sticky;bottom:0;background:var(--brand-bg);font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
 .fdg tr.fdgt th{left:0;z-index:2}
 .fdg tr.fdgh th{position:sticky;left:0;background:var(--inset);text-align:left;font-size:11px;font-weight:600;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase}
 .fdg td{text-align:center;height:28px}
@@ -469,7 +491,7 @@ details.xdoc[open]>summary .xcaret{transform:rotate(90deg)}
 .eng-card{background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-card);padding:20px 22px;box-shadow:var(--sh-xs);animation:rise .26s var(--ease) both}
 .eng-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px}
 .eng-head .eh-t{font-size:15px;font-weight:600;color:var(--ink);letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
-.eng-head .eh-t svg.ic{color:var(--red)}
+.eng-head .eh-t svg.ic{color:var(--brand-strong)}
 .eng-head .eh-s{font-size:12px;color:var(--ink-3);margin-top:3px;line-height:1.5;max-width:54ch}
 .eng-head .eh-pill{margin-left:auto;flex:none}
 .eng-pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:100px;border:1px solid var(--line-2);white-space:nowrap}
@@ -781,7 +803,7 @@ tr:hover .rowedit .filledit,.rowedit:focus-within .filledit,.filled .filledit{op
 .frs.on .frn{background:var(--ink);border-color:var(--ink);color:#fff;
   box-shadow:0 2px 6px -1px rgba(25,25,24,.35)}
 .frs.on .frt b{color:var(--ink)}
-.frs.on::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--red)}
+.frs.on::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--brand)}
 .frs .frn svg{width:12px;height:12px;stroke:currentColor;stroke-width:2.6;fill:none;
   stroke-linecap:round;stroke-linejoin:round}
 /* heavy lists render lazily - offscreen cards skip layout and paint entirely */
@@ -1990,9 +2012,6 @@ body.gate .app{grid-template-columns:1fr}
   border-radius:14px;padding:36px 34px;box-shadow:var(--sh-md);
   animation:rise .3s var(--ease) both}
 .gatecard .glogo{display:block;height:24px;width:auto;margin-bottom:20px}
-.gatecard .gmark{width:40px;height:40px;border-radius:10px;background:var(--red);color:#fff;
-  display:grid;place-items:center;font-weight:700;font-size:17px;margin-bottom:16px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 4px 14px -2px rgba(200,16,46,.45)}
 .gatecard h1{font-size:19px;font-weight:700;letter-spacing:-.016em;color:var(--ink)}
 .gatecard .gs{font-size:13px;color:var(--ink-4);margin:4px 0 22px}
 .gatefoot{position:fixed;bottom:22px;left:0;right:0;text-align:center;
@@ -2015,7 +2034,7 @@ body.gate .app{grid-template-columns:1fr}
 /* the active-tab accent is an inset shadow, not a border - a border adds 2px to the
    active tab's height and knocks the whole rail out of alignment */
 .ctab.on{background:var(--surface);color:var(--ink);
-  box-shadow:0 1px 2px rgba(0,0,0,.06),0 1px 1px rgba(0,0,0,.03),inset 0 -2px 0 var(--red)}
+  box-shadow:0 1px 2px rgba(0,0,0,.06),0 1px 1px rgba(0,0,0,.03),inset 0 -2px 0 var(--brand)}
 /* secondary tabs live behind one More button - four primary tabs stay calm */
 .ctabmore{position:relative;flex:none}
 .ctabmenu{display:none;position:absolute;top:calc(100% + 6px);right:0;z-index:80;
@@ -2034,7 +2053,7 @@ body.gate .app{grid-template-columns:1fr}
 @keyframes tabfade{from{opacity:0}to{opacity:1}}
 .case{scroll-behavior:smooth}
 .navtoggle{display:none;position:fixed;top:10px;left:10px;z-index:60;width:40px;height:40px;
-  border-radius:8px;background:#0f1728;border:1px solid #1b2740;color:#e2e8f0;cursor:pointer;
+  border-radius:8px;background:var(--side-bg);border:1px solid var(--side-line);color:var(--side-ink-1);cursor:pointer;
   align-items:center;justify-content:center;padding:0}
 .navtoggle svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;
   stroke-linecap:round;stroke-linejoin:round}
@@ -3945,7 +3964,7 @@ function loginView(){
         </div>
       </div>
     </div>
-    <div class="gatefoot">Durable cases on Rya - approvals stay human, every figure cites its source.</div>
+    <div class="gatefoot">Every figure cites its source. Every approval is signed by a person.</div>
   </div>`;
   $('loginBtn').onclick = doLogin;
   $('keyToggle').onclick = () => {
@@ -4103,7 +4122,7 @@ async function casesView(presetFilter){
   for(const c of (cached || [])) counts[c.status] = (counts[c.status] || 0) + 1;
   const chip = (f, label) => `<button class="qchip${caseFilter === f ? ' on' : ''}" data-f="${f}"
       onclick="setCaseFilter('${f}')">${label}${counts[f] ? ` <b>${counts[f]}</b>` : ''}</button>`;
-  const initial = cached ? _caseListHtml(cached) : `<div class="listempty">Loading...</div>`;
+  const initial = cached ? _caseListHtml(cached) : _listSkeleton('Loading applications');
   $('view').innerHTML = `<div class="page"><div class="pagehead">
       <div><h1>Applications</h1><div class="sub">Every renewal is a durable case - close the tab, it keeps going.</div></div>
       <div class="spacer"></div>
@@ -4123,7 +4142,8 @@ async function casesView(presetFilter){
       <span class="qcount" id="caseCount"></span>
     </div>
     <div class="listcard" id="caseList">${initial}</div></div>`;
-  _redrawCaseList();
+  // A cold cache would redraw as "No cases yet / 0 applications" before the list arrives.
+  if(cached) _redrawCaseList();
   try{
     // The case table first, the run history only if that fails, and a transient empty never
     // erases a good list: see refreshCases.
@@ -4133,7 +4153,7 @@ async function casesView(presetFilter){
   }catch(e){
     // Keep the cached list on a transient failure; only show the error on a cold cache.
     if($('caseList') && !cached)
-      $('caseList').innerHTML = `<div class="listempty">Could not reach the agent - is rya serve running?</div>`;
+      $('caseList').innerHTML = `<div class="listempty">Could not load applications. Check your connection and try again.</div>`;
   }
 }
 
@@ -4370,11 +4390,43 @@ async function uatRetest(){
     ackSave('', 'Retest complete');
   });
 }
+// Approval cards read the report's own header table ("| Customer Name | ... |"),
+// minus its [source: ...] citations, instead of showing raw report text.
+function _aprField(body, label){
+  const re = new RegExp('\\|\\s*' + label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\|\\s*([^|\\n]+)');
+  const m = String(body || '').match(re); if(!m) return '';
+  const v = m[1].replace(/\[source:[^\]]*\]?/g, '').replace(/\s+/g, ' ').trim();
+  return /^(n\/?a|not available|-|—)$/i.test(v) ? '' : v.slice(0, 80);
+}
+function _aprTitleCase(s){
+  const t = String(s || '');
+  if(t !== t.toUpperCase()) return t;
+  return t.toLowerCase().replace(/\b([a-z])/g, c => c.toUpperCase()).replace(/\b(Llc|Fze|Fzco|Fzc|Pjsc|Psc|Lc)\b/g, w => w.toUpperCase());
+}
+function _aprInitials(s){
+  const w = String(s || '').replace(/[^A-Za-z ]/g, ' ').split(/\s+/).filter(Boolean);
+  return ((w[0] || '?')[0] + ((w[1] || '')[0] || '')).toUpperCase();
+}
+function _aprWhen(iso){
+  const t = Date.parse(iso || ''); if(isNaN(t)) return '';
+  const m = Math.round((Date.now() - t) / 60000);
+  if(m < 1) return 'just now'; if(m < 60) return m + ' min ago';
+  const h = Math.round(m / 60); if(h < 24) return h + 'h ago';
+  const d = Math.round(h / 24); if(d < 8) return d + 'd ago';
+  return new Date(t).toLocaleDateString('en-GB', {day: '2-digit', month: 'short'});
+}
+// Shimmering placeholder rows for a list that is still loading (aria-busy, per the standards).
+function _listSkeleton(label, n){
+  return `<output class="lskel" aria-busy="true" aria-label="${escAttr(label || 'Loading')}">`
+    + Array.from({length: n || 5}, (_, i) => `<div class="sk"><i class="a"></i><div class="c"><i style="width:${38 + (i * 17) % 30}%"></i><i style="width:${22 + (i * 11) % 20}%"></i></div></div>`).join('')
+    + '</output>';
+}
 async function approvalsView(){
   nav('nav-approvals');
   $('view').innerHTML = `<div class="page"><div class="pagehead">
-      <div><h1>Approvals</h1><div class="sub">Human gates - nothing writes to the LA database until signed here or in the case.</div></div>
-    </div><div class="listcard" id="aprList"><div class="listempty">Loading...</div></div></div>`;
+      <div><h1>Approvals</h1><div class="sub">Nothing is written to the LA database until a credit approver signs here or in the case.</div></div>
+      <div class="spacer"></div><span class="qcount" id="aprTotal"></span>
+    </div><div class="listcard" id="aprList">${_listSkeleton('Loading approvals')}</div></div>`;
   const render = async () => {
     try{
       const a = await pendingApprovals();
@@ -4394,17 +4446,25 @@ async function approvalsView(){
       const rows = Object.keys(byCase).map(k => Object.assign(byCase[k], {_case: k}))
         .sort((p, q) => String(q.createdAt || '').localeCompare(String(p.createdAt || '')));
       const nameOf = x => ((x.body || '').match(/\|\s*([A-Z][A-Z0-9 .&'()-]{4,60}?)\s*(?:\n|RAKBANK|\|)/) || [])[1] || '';
-      $('aprList').innerHTML = rows.map(x => `
+      const cnt = $('aprTotal'); if(cnt) cnt.textContent = rows.length + ' waiting';
+      $('aprList').innerHTML = rows.map(x => {
+        const f = k => _aprField(x.body, k);
+        const who = f('Customer Name') || nameOf(x) || x._case;
+        const cif = f('CIF Number') || (x.title.match(/CIF (\w+)/) || [])[1] || '';
+        const kind = f('Report Type'), by = f('Prepared By');
+        return `
         <div class="apr-row">
-          <div class="body"><div class="t">${escapeHtml(x._case)}${nameOf(x) ? ' · ' + escapeHtml(nameOf(x)) : ''}<span class="rsub"> ${escapeHtml(x.title)}</span></div>
-            <div class="prev">${escapeHtml((x.body||'').replace(/[#|*-]/g,' ').slice(0, 220))}${x._older ? `<span class="rsub"> · ${x._older} earlier draft${x._older === 1 ? '' : 's'} superseded</span>` : ''}</div></div>
+          <span class="av" aria-hidden="true">${escapeHtml(_aprInitials(who))}</span>
+          <div class="body"><div class="t">${escapeHtml(_aprTitleCase(who))}${kind ? `<span class="tag">${escapeHtml(kind)}</span>` : ''}</div>
+            <div class="meta"><span><b>${escapeHtml(x._case)}</b></span>${cif ? `<span>CIF ${escapeHtml(cif)}</span>` : ''}${by ? `<span>Prepared by ${escapeHtml(by)}</span>` : ''}${x._older ? `<span>${x._older} earlier draft${x._older === 1 ? '' : 's'} superseded</span>` : ''}</div></div>
+          <span class="when" title="${escAttr(x.createdAt || '')}">${escapeHtml(_aprWhen(x.createdAt))}</span>
           <div class="acts">
             <button class="quiet" onclick="location.hash='#/case/${escAttr(x._case)}'">Open case</button>
-            <button class="pos" onclick="aprAct('${x.id}','approve')">Approve</button>
             <button onclick="aprAct('${x.id}','reject')">Reject</button>
+            <button class="primary" onclick="aprAct('${x.id}','approve')">Approve</button>
           </div>
-        </div>`).join('');
-    }catch(e){ $('aprList').innerHTML = `<div class="listempty">Could not reach the agent.</div>`; }
+        </div>`; }).join('');
+    }catch(e){ $('aprList').innerHTML = `<div class="listempty">Could not load approvals. Check your connection and try again.</div>`; }
   };
   await render();
 }
@@ -4447,7 +4507,7 @@ function workflowView(){
   $('view').innerHTML = `<div class="page"><div class="pagehead">
       <div><h1>How it works</h1><div class="sub">From declaring the case to a gated write - every step journaled, every figure sourced.</div></div>
     </div>
-    <div class="wf-intro"><b>Durable by construction.</b> Every step below runs on the Rya runtime and is journaled and replayable - close the tab or restart the task and the case keeps going. The job queue is Postgres with leases, retries and a dead-letter queue; approvals are real pause points, not in-memory promises.</div>
+    <div class="wf-intro"><b>Durable by construction.</b> Every step below runs on RWAP and is journaled and replayable - close the tab or restart the task and the case keeps going. The job queue is Postgres with leases, retries and a dead-letter queue; approvals are real pause points, not in-memory promises.</div>
     <div class="wf-flow">${rows}</div></div>`;
 }
 
@@ -8277,7 +8337,7 @@ function renderAudit(jobs){
           : `<span class="spill warn">${escapeHtml(String(j.status||'running'))}</span>`;
         return `<tr><td>${escapeHtml(jobLabel(h))}</td><td>${escapeHtml(dt ? gateLabel(dt) : '')}</td><td>${st}</td><td class="num">${escapeHtml(jobDur(j))}</td></tr>`;
       }).join('')
-    + `</tbody></table><div class="hint">Every step runs on the Rya runtime - journaled, leased and replayable across restarts.</div>`;
+    + `</tbody></table><div class="hint">Every step runs on RWAP - journaled, leased and replayable across restarts.</div>`;
   if(box.innerHTML !== newAudit) box.innerHTML = newAudit;
 }
 
