@@ -8652,7 +8652,7 @@ function showBulkPreview(entries){
       <span class="bname" title="${escapeHtml(e.name)}">${escapeHtml(e.name)}</span>
       <span class="bsize">${fmtKb(e.bytes.byteLength)}</span>
       ${guessed}
-      <select onchange="bulkSet(${i}, this.value)">${opts(e.key)}</select>
+      <select aria-label="${escAttr('Document type: ' + e.name)}" onchange="bulkSet(${i}, this.value)">${opts(e.key)}</select>
     </div>`;
   }).join('');
   const ov = document.createElement('div');
@@ -11275,7 +11275,7 @@ function renderClassify(){
       ${f.was ? `<span class="fchg" title="${escAttr('Type changed by hand on this screen' + (f.wasBy ? ' by ' + f.wasBy : '') + (f.wasAt ? ' on ' + new Date(f.wasAt).toLocaleString('en-GB') : '') + '. Pick the type again to put it back.')}">was ${escapeHtml(f.was)}</span>` : ''}
       ${_flowNeedsCheck(f) && !(!f.key && f.aiCatchAll) ? `<span class="fchg need" title="${f.key ? 'The AI was not sure of this type. Confirm it or pick another.' : 'The AI could not place this file. Pick its type.'}">check this</span>` : ''}
       ${!f.key && f.aiCatchAll ? `<span class="fchg need" title="The classifier found no defined type for this paper. Pick one, or create a custom category so it is named by what it is.">name this document</span>` : ''}
-      <select onchange="flowSetType(${i}, this.value)">${opts(f.key, f.skipped)}</select>
+      <select aria-label="${escAttr('Document type: ' + f.name)}" onchange="flowSetType(${i}, this.value)">${opts(f.key, f.skipped)}</select>
       ${isCustomDocKey(f.key) ? `<button class="quiet" onclick="flowRenameCustom(${i})" title="Rename custom category">Rename</button>` : ''}
       ${_partyLookAlikeFlag(f, look) ? `<span class="fchg need" title="${escAttr(_partyLookAlikeFlag(f, look))}">check party</span>` : ''}
       <select class="fparty" title="Which party this document belongs to" onchange="flowSetParty(${i}, this.value)">${partyOpts(f.party || guessParty(f.name, f.key))}</select>

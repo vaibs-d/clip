@@ -43,3 +43,8 @@ ok(_a11yName(el({closest: s => s === 'td,th' ? cfTd : null})) === 'Credits', 'ta
 ok(/console\.warn\('retrying ' \+ String\(path\)\.replace\(\/\\d\{4,\}\/g, '#'\)/.test(script), 'retry log redacts ids');
 
 console.log('ok uat_standards_22nov (' + n + ' checks)');
+// Live check on 157 found the Classify step's 90 per-file type dropdowns unnamed
+// (no label, placeholder or title nearby): they now name themselves after the file.
+assert.ok(/<select aria-label="\$\{escAttr\('Document type: ' \+ f\.name\)\}" onchange="flowSetType/.test(script), 'classify type dropdown named');
+assert.ok(/<select aria-label="\$\{escAttr\('Document type: ' \+ e\.name\)\}" onchange="bulkSet/.test(script), 'bulk type dropdown named');
+console.log('ok uat_standards_22nov dropdowns');
