@@ -3898,9 +3898,11 @@ async function caseStatus(){
 async function refreshBadge(){
   if(!auth || document.hidden) return;     // a background tab polls nothing               // never poll before sign-in: a 401 here would wipe the session (localStorage is shared across tabs)
   try{
-    const a = await pendingApprovals();
+    // Count cases, not drafts: a re-run case raises a new approval each time, and the
+    // Approvals page shows one card per case - the badge must say the same number.
+    const n = new Set((await pendingApprovals()).map(_aprCaseOf)).size;
     const el = $('aprCount');
-    el.textContent = a.length; el.classList.toggle('zero', !a.length);
+    el.textContent = n; el.classList.toggle('zero', !n);
   }catch(e){}
 }
 
@@ -4398,6 +4400,11 @@ function _aprField(body, label){
   const v = m[1].replace(/\[source:[^\]]*\]?/g, '').replace(/\s+/g, ' ').trim();
   return /^(n\/?a|not available|-|—)$/i.test(v) ? '' : v.slice(0, 80);
 }
+// The case an approval belongs to, read off the report head (cycle suffix included).
+function _aprCaseOf(x){
+  return ((x.title + ' ' + (x.body || '')).match(/\b(?:LA|TWC|CREL|FIGP)-\d{5,}(?:-c\d+)?\b/) || [])[0]
+    || ('LA-' + ((x.title.match(/CIF (\w+)/) || [])[1] || ''));
+}
 function _aprTitleCase(s){
   const t = String(s || '');
   if(t !== t.toUpperCase()) return t;
@@ -4437,8 +4444,7 @@ async function approvalsView(){
       // case re-run twice showed three identical rows. The newest wins; the
       // older ones are superseded and said so. The case id is read off the
       // report head (cycle suffix included), not rebuilt from the CIF.
-      const caseOf = x => ((x.title + ' ' + (x.body || '')).match(/\b(?:LA|TWC|CREL|FIGP)-\d{5,}(?:-c\d+)?\b/) || [])[0]
-                          || ('LA-' + ((x.title.match(/CIF (\w+)/) || [])[1] || ''));
+      const caseOf = _aprCaseOf;
       const byCase = {};
       for(const x of a){ const k = caseOf(x); const prev = byCase[k];
         if(!prev || String(x.createdAt || '') > String(prev.createdAt || '')){ byCase[k] = x; x._older = prev ? (prev._older || 0) + 1 : 0; }
@@ -4449,14 +4455,14 @@ async function approvalsView(){
       const cnt = $('aprTotal'); if(cnt) cnt.textContent = rows.length + ' waiting';
       $('aprList').innerHTML = rows.map(x => {
         const f = k => _aprField(x.body, k);
-        const who = f('Customer Name') || nameOf(x) || x._case;
+        const who = f('Customer Name') || nameOf(x);   // older reports carry no header table
         const cif = f('CIF Number') || (x.title.match(/CIF (\w+)/) || [])[1] || '';
         const kind = f('Report Type'), by = f('Prepared By');
         return `
         <div class="apr-row">
-          <span class="av" aria-hidden="true">${escapeHtml(_aprInitials(who))}</span>
-          <div class="body"><div class="t">${escapeHtml(_aprTitleCase(who))}${kind ? `<span class="tag">${escapeHtml(kind)}</span>` : ''}</div>
-            <div class="meta"><span><b>${escapeHtml(x._case)}</b></span>${cif ? `<span>CIF ${escapeHtml(cif)}</span>` : ''}${by ? `<span>Prepared by ${escapeHtml(by)}</span>` : ''}${x._older ? `<span>${x._older} earlier draft${x._older === 1 ? '' : 's'} superseded</span>` : ''}</div></div>
+          <span class="av" aria-hidden="true">${escapeHtml(who ? _aprInitials(who) : x._case.split('-')[0])}</span>
+          <div class="body"><div class="t">${escapeHtml(who ? _aprTitleCase(who) : x._case)}${kind ? `<span class="tag">${escapeHtml(kind)}</span>` : ''}</div>
+            <div class="meta">${who ? `<span><b>${escapeHtml(x._case)}</b></span>` : ''}${cif ? `<span>CIF ${escapeHtml(cif)}</span>` : ''}${by ? `<span>Prepared by ${escapeHtml(by)}</span>` : ''}${x._older ? `<span>${x._older} earlier draft${x._older === 1 ? '' : 's'} superseded</span>` : ''}</div></div>
           <span class="when" title="${escAttr(x.createdAt || '')}">${escapeHtml(_aprWhen(x.createdAt))}</span>
           <div class="acts">
             <button class="quiet" onclick="location.hash='#/case/${escAttr(x._case)}'">Open case</button>

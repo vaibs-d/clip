@@ -72,3 +72,16 @@ console.log('ok uat_standards_22nov menu');
   assert.ok(!/Durable cases on Rya|rya serve running|the Rya runtime/.test(html), 'no Rya wording on screen');
   console.log('ok uat_standards_22nov polish');
 }
+// Live 159: the badge said 178 (drafts) beside "122 waiting" (cases), and a card with no
+// customer name title-cased its case id ("La-376490070").
+{
+  const g = n => script.match(new RegExp('(?:^|\\n)(function ' + n + '\\b[\\s\\S]*?\\n\\})'))[1];
+  const caseOf = new Function(g('_aprCaseOf') + '\nreturn _aprCaseOf;')();
+  const a = [{title: 'LA approval - LA renewal - CIF 1000001', body: '## LA-1000001 | X'},
+             {title: 'LA approval - LA renewal - CIF 1000001', body: '## LA-1000001 | X'},
+             {title: 'LA approval - LA renewal - CIF 9625640', body: ''}];
+  assert.strictEqual(new Set(a.map(caseOf)).size, 2, 'badge counts cases');
+  assert.ok(/const n = new Set\(\(await pendingApprovals\(\)\)\.map\(_aprCaseOf\)\)\.size;/.test(script), 'badge uses the case count');
+  assert.ok(/escapeHtml\(who \? _aprTitleCase\(who\) : x\._case\)/.test(script), 'case id shown as-is when there is no name');
+  console.log('ok uat_standards_22nov approvals count');
+}
