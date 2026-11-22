@@ -12,7 +12,7 @@ function grab(name){
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 
 // Logo: on-dark variant in the dark sidebar, standard variant on the white sign-in card.
-const side = html.match(/<aside>[\s\S]*?<div class="brand">([\s\S]*?)<\/div>\s*<div class="protonote">/);
+const side = html.match(/<aside>[\s\S]*?<div class="brand">([\s\S]*?)<\/div>\s*<button class="navitem"/);
 ok(side && /<img class="rklogo" src="data:image\/png;base64,[A-Za-z0-9+/=]{1000,}" alt="RAKBANK"/.test(side[1]), 'sidebar shows the rakbank logo');
 ok(!/class="mark"/.test(side[1]), 'old building icon is gone from the sidebar');
 ok(/<img class="glogo" src="data:image\/png;base64,[A-Za-z0-9+/=]{1000,}" alt="RAKBANK"[^>]*>\s*<h1>CLIP<\/h1>/.test(html), 'sign-in card shows the rakbank logo');
@@ -48,3 +48,7 @@ console.log('ok uat_standards_22nov (' + n + ' checks)');
 assert.ok(/<select aria-label="\$\{escAttr\('Document type: ' \+ f\.name\)\}" onchange="flowSetType/.test(script), 'classify type dropdown named');
 assert.ok(/<select aria-label="\$\{escAttr\('Document type: ' \+ e\.name\)\}" onchange="bulkSet/.test(script), 'bulk type dropdown named');
 console.log('ok uat_standards_22nov dropdowns');
+// 22 Nov: no prototype banner, and Testing status is off the menu (route kept for UAT admins).
+assert.ok(!/PROTOTYPE ONLY/.test(html) && !/<div class="protonote">/.test(html), 'prototype warning removed');
+assert.ok(/<button class="navitem" id="nav-testing" hidden/.test(html) && !/\$\('nav-testing'\);\s*if\(nb\) nb\.hidden = false/.test(script), 'Testing status hidden from the menu');
+console.log('ok uat_standards_22nov menu');
