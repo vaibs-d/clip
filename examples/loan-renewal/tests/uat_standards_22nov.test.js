@@ -1,0 +1,45 @@
+// RAKBANK web coding standards (22 Nov): the new rakbank logo in the sidebar and
+// on sign-in, an accessible name for every form control, and no account ids in
+// console logs. Runs the real code out of web/index.html against stubs:
+//   node tests/uat_standards_22nov.test.js
+const fs = require('fs'), path = require('path'), assert = require('assert');
+const html = fs.readFileSync(path.join(__dirname, '..', 'web', 'index.html'), 'utf8');
+const script = html.match(/<script>([\s\S]*?)<\/script>/g).pop().replace(/^<script>|<\/script>$/g, '');
+function grab(name){
+  const re = new RegExp('(?:^|\\n)((?:async )?function ' + name + '\\b[\\s\\S]*?\\n\\})', 'm');
+  const m = script.match(re); if(!m) throw new Error('no ' + name); return m[1];
+}
+let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
+
+// Logo: on-dark variant in the dark sidebar, standard variant on the white sign-in card.
+const side = html.match(/<aside>[\s\S]*?<div class="brand">([\s\S]*?)<\/div>\s*<div class="protonote">/);
+ok(side && /<img class="rklogo" src="data:image\/png;base64,[A-Za-z0-9+/=]{1000,}" alt="RAKBANK"/.test(side[1]), 'sidebar shows the rakbank logo');
+ok(!/class="mark"/.test(side[1]), 'old building icon is gone from the sidebar');
+ok(/<img class="glogo" src="data:image\/png;base64,[A-Za-z0-9+/=]{1000,}" alt="RAKBANK"[^>]*>\s*<h1>CLIP<\/h1>/.test(html), 'sign-in card shows the rakbank logo');
+ok(!/<div class="gmark">C<\/div>/.test(html), 'old "C" mark is gone from sign-in');
+
+// Sign-in fields carry their own labels.
+ok(/<input id="lemail" aria-label="Work email"/.test(html), 'email labelled');
+ok(/<input id="lpass" type="password" aria-label="Password"/.test(html), 'password labelled');
+
+// _a11yName against stub elements.
+const _a11yName = new Function('document', 'CSS', grab('_a11yName') + '\nreturn _a11yName;')(
+  {querySelector: () => null}, {escape: s => s});
+const el = o => Object.assign({id: '', placeholder: '', title: '', previousElementSibling: null,
+  closest: () => null}, o);
+ok(_a11yName(el({previousElementSibling: {tagName: 'LABEL', textContent: ' Customer  Name '}})) === 'Customer Name',
+  'sibling <label> names the control');
+ok(_a11yName(el({placeholder: 'Filter sections or fields...'})) === 'Filter sections or fields...', 'placeholder fallback');
+ok(_a11yName(el({placeholder: '-'})) === null, 'a dash placeholder is not a name');
+ok(_a11yName(el({closest: s => s === 'label' ? {} : null, placeholder: 'x'})) === null, 'inside a <label>: leave it');
+const laTd = {title: 'K4 - Designation (Relationship Manager) - from you', dataset: {cid: 'K4'}, closest: () => null};
+ok(_a11yName(el({closest: s => s === 'td,th' ? laTd : null})) === 'Designation (Relationship Manager), K4',
+  'LA sheet cell named by field and address');
+const head = {rows: [{cells: [{textContent: '#'}, {textContent: 'Credits'}]}]};
+const cfTd = {title: '', dataset: {}, cellIndex: 1, closest: s => s === 'table' ? {tHead: head} : null};
+ok(_a11yName(el({closest: s => s === 'td,th' ? cfTd : null})) === 'Credits', 'table column header names a grid input');
+
+// Section 18: the API retry warning must not print case ids / CIFs.
+ok(/console\.warn\('retrying ' \+ String\(path\)\.replace\(\/\\d\{4,\}\/g, '#'\)/.test(script), 'retry log redacts ids');
+
+console.log('ok uat_standards_22nov (' + n + ' checks)');
