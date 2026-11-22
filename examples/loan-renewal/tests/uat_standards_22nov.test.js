@@ -85,3 +85,17 @@ console.log('ok uat_standards_22nov menu');
   assert.ok(/escapeHtml\(who \? _aprTitleCase\(who\) : x\._case\)/.test(script), 'case id shown as-is when there is no name');
   console.log('ok uat_standards_22nov approvals count');
 }
+// 22 Nov: one case header - the tabs, the renewal steps and the next-action line share a
+// single sticky card; the steps show on the Renewal tab only.
+{
+  const bar = html.match(/<div class="casetabsbar onrun" id="caseTabs"[^>]*>\s*<div class="casehd">([\s\S]*?)<div class="tabpanel on" id="tab-run">/);
+  assert.ok(bar, 'tab bar opens with the header card, Renewal steps showing');
+  assert.ok(/<div class="casetabs">/.test(bar[1]) && /<div class="caseflow" id="caseFlow">\s*<div class="flowrail" id="flowRail"><\/div>\s*<div class="flowhint" id="flowHint"/.test(bar[1]),
+    'steps and the next-action line sit inside the header card');
+  assert.strictEqual((html.match(/id="flowRail"/g) || []).length, 1, 'one step rail');
+  assert.strictEqual((html.match(/id="flowHint"/g) || []).length, 1, 'one next-action line');
+  assert.ok(/const ct = \$\('caseTabs'\); if\(ct\) ct\.classList\.toggle\('onrun', name === 'run'\);/.test(script), 'switchTab shows steps on Renewal only');
+  assert.ok(/\.casetabsbar\.onrun \.caseflow\{display:block\}/.test(html) && /\.caseflow\{display:none;/.test(html), 'steps hidden off the Renewal tab');
+  assert.ok(/aria-label="Copilot"/.test(html) && /<span class="ctl">Copilot<\/span>/.test(html), 'Copilot keeps its name when its label hides');
+  console.log('ok uat_standards_22nov header');
+}
