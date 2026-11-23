@@ -16186,7 +16186,12 @@ function _laSheetHtml(){
     return `<div class="xsec"><div class="xsech">${escapeHtml(sec.t)}<span class="xrng tnum">${escapeHtml(_xaddr(sec, sec.rows || ''))}</span>`
       + _xlCheckChip(sec) + _xlConfChip(sec)
       + `<span class="xfilln tnum${gap ? '' : ' done'}">${f}/${t}${gap ? ` \u00b7 ${gap} to fill` : ' \u00b7 complete'}</span></div>`
-      + `<div class="xsecsc">` + (sec.sh === 't' ? _xlTableSection(sec) : _xlFormSection(sec)) + `</div></div>`;
+      + `<div class="xsecsc">` + (sec.sh === 't' ? _xlTableSection(sec) : _xlFormSection(sec))
+      // Each further borrowing entity's corporate tax and VAT, and the all-entity totals, under
+      // the tax blocks as the download writes them (UAT 23 Nov call, LA-9930998: the third
+      // company's corporate tax and the co-borrower's VAT were read but shown only inside an
+      // expanded section, so the Workbook read as 'only one company's VAT').
+      + (sec.k === 'corporate_tax_coborrower' ? _ctExtraHtml() : '') + `</div></div>`;
   }).join('');
   return `<div class="xlwrap">` + tabs + `<div class="xscroll">${back}${_xlChecksHtml(cur)}${secsHtml}</div></div>`;
 }
