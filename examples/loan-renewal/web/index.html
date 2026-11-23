@@ -12583,7 +12583,11 @@ function _docGridTypes(f){
   // A person's passport, visa or Emirates ID is not a company's licence: on the licence row
   // the guarantor read as holding a trade licence and MOA (UAT call 10 Nov, Pradeep).
   const lic = /trade\s*lice?n[cs]e|(^|[^a-z])(tl|moa|aoa)([^a-z]|$)/i.test(f.name || '');
-  if(!lic && (f.key === 'id' || /(^|[^a-z])(pp|passport|eid|emirates[\s_-]*id|visa|residen(ce|cy))([^a-z]|$)/i.test(f.name || ''))){
+  // A file the reader found a trade licence in is on the licence row, whatever it is called:
+  // Arrow's 'Constitutional Documents (BORROWER - ARCUS AVIATION.pdf)' was filed as an ID and
+  // the grid called both companies' licences missing (live check, release 179).
+  const readLic = !(f.src === 'human' || f.was) && !!((_storedParts(f) || {types: new Set()}).types.has('trade_licence'));
+  if(!lic && !readLic && (f.key === 'id' || /(^|[^a-z])(pp|passport|eid|emirates[\s_-]*id|visa|residen(ce|cy))([^a-z]|$)/i.test(f.name || ''))){
     types.delete('trade_licence'); types.add('personal_id');
   }
   const cat = _docCategory(f.name);
@@ -12758,7 +12762,10 @@ function _docGridModel(){
       // Case-wide papers: one CBRB or system-checks file covers every party, and a
       // whole-case document meets the borrower's gate (UAT 27 Oct, Nuwan).
       if(wholeCase.has(k) || (unnamed[c.party] && unnamed[c.party].has(k))
-         || ((k === 'cbrb' || k === 'screening') && c.party !== 'borrower' && anywhere.has(k))) return {state: 'case'};
+         || ((k === 'cbrb' || k === 'screening') && c.party !== 'borrower' && anywhere.has(k))
+         // One prior LA covers the whole joint case, whichever party it was tagged to (Arrow:
+         // PY LA.xlsm on the co-borrower read as the borrower's missing prior LA).
+         || ((k === 'la_prior' || k === 'reference_report') && anywhere.has(k))) return {state: 'case'};
       const wk = _nrKey(c.party, c.name, k), w = _nrMap()[wk];
       if(w){ waivedList.push({key: wk, who: c.name || c.role, role: c.role, doc: label, by: w.by, at: w.at}); return {state: 'waived', w}; }
       missing++;
