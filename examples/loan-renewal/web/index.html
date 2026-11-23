@@ -1101,6 +1101,7 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 .gprog .gpt{flex:none;font-size:11.5px;font-weight:600;color:var(--blue);white-space:nowrap;
   font-variant-numeric:tabular-nums}
 .fsrc.review{background:var(--warn-bg);color:var(--warn)}
+.lagrid td.rown .rowlab{display:block;font-size:11px;font-weight:600;color:var(--ink-2);white-space:nowrap;margin-top:2px}
 .fdg .fdgcif{display:block;font-size:10.5px;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .fdgmiss{margin:6px 0 8px;font-size:12.5px;color:var(--ink);line-height:1.6}
 .fdgmiss b{color:var(--red)}
@@ -25001,8 +25002,16 @@ function secTableGrid(sec){
     + `<div class="thk" title="${escAttr(t)}">${it.a} \u00b7 ${escapeHtml(src)}</div></th>`;
   }).join('')}</tr>`;
   let body = '';
+  // A fixed ladder's own labels (Financial Highlights' FYE'23 ... Projected, Group
+  // Exposure's product rows) beside the row number: the label column is the template's,
+  // not a figure, so it is not one of the grid's columns, and the rows read as unnamed
+  // (UAT 23 Nov, rows 258 / 270 / 286: "FY'24, FYE'25, YTD and Projected Sales rows are
+  // not available").
+  const labIt = sec.it.find(i => i.a === 'A' && cols.indexOf(i) < 0);
   for(let r = sec.r0, last = _secR1(sec); r <= last; r++){
-    body += `<tr><td class="rown">${r}</td>` + cols.map(it => {
+    let lab = '';
+    if(labIt){ try{ const lv = cellValue(sec, {it: labIt, addr: 'A' + r, row: r}); lab = lv && lv.v != null ? String(lv.v) : ''; }catch(e){ lab = ''; } }
+    body += `<tr><td class="rown">${r}${lab ? `<span class="rowlab">${escapeHtml(lab)}</span>` : ''}</td>` + cols.map(it => {
       const cell = {it, addr: it.a + r, row: r};
       const val = cellValue(sec, cell);
       const id = sec.k + '!' + cell.addr;
