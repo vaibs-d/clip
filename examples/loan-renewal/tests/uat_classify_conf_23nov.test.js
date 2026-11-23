@@ -48,7 +48,7 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
   ok(cc.lv === 'low' && cc.alike, 'co-borrower file is Low');
   ok(/Al Noor Building Materials LLC \/ Al Noor Building Materials Trading FZE/.test(cb.why), 'reason names both parties');
   ok(T._clsConf(fp, lk, rows).lv === 'high', 'an unrelated co-borrower keeps its own level');
-  ok(T._clsConf(fn, lk, rows).lv === 'low', 'no name read on a borrower/co-borrower file: Low');
+  ok(T._clsConf(fn, lk, rows).lv === 'high', 'no name read: judged on its type score alone (164 flagged all of Arrow)');
   ok(T._clsConf(Object.assign({}, fb, {partySetByHand: true}), lk, rows).lv === 'high', 'party confirmed by hand clears it');
   ok(T._clsConf(Object.assign({}, fb, {party: 'guarantor'}), lk, rows).lv === 'high', 'other roles are not affected');
   ok(T._clsConf(Object.assign({}, fb, {src: 'human', conf: null}), lk, rows).lv === 'low', 'typed by hand, party still from the AI: Low');

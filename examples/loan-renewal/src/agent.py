@@ -25,6 +25,7 @@ import hashlib
 import json
 import os
 import re
+import time
 import types
 from datetime import datetime, timezone
 from pathlib import Path
@@ -9727,9 +9728,10 @@ async def handle_case_snapshot(ctx, event):
     need = [str(it.get("fileId")) for it in received if it.get("docType") and it.get("fileId")
             and "conf" not in (fparty.get(str(it.get("fileId"))) or {})
             and str(it.get("fileId")) not in clsmeta]
-    if need and not clsmeta.get("_queued"):
+    # Re-queue after 10 minutes: a job lost in a rollout must not block the case for good.
+    if need and (time.time() - float(clsmeta.get("_queued") or 0)) > 600:
         try:
-            await ctx.memory.set(f"clsmeta:{cif}", {**clsmeta, "_queued": True}, scope="agent")
+            await ctx.memory.set(f"clsmeta:{cif}", {**clsmeta, "_queued": time.time()}, scope="agent")
             await ctx.jobs.schedule("cls_backfill", {"cif": cif, "fileIds": sorted(set(need))[:400]})
         except Exception:
             pass

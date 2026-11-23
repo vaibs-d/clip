@@ -11636,8 +11636,11 @@ function _partyLookAlikeFlag(f, look){
 // its party by hand.
 function _clsLevel(pct){ return pct == null ? null : pct >= 90 ? 'high' : pct >= 75 ? 'medium' : 'low'; }
 function _clsLookAlikeParty(f, look, rows){
-  if(!look || !f || f.partySetByHand) return '';
-  const p = f.party || guessParty(f.name, f.key);
+  // Only a file whose party the classifier actually read is judged: a file with no
+  // party and no name (an older case reopened) defaulted to 'borrower' and every one
+  // of them went Low (164, Arrow).
+  if(!look || !f || f.partySetByHand || !f.party) return '';
+  const p = f.party;
   if(p !== 'borrower' && p !== 'coborrower' && p !== 'related') return '';
   const grp = (look.withB ? [look.b] : []).concat(look.like, look.rel || []);
   const ids = grp.map(r => r.id);
@@ -11645,7 +11648,7 @@ function _clsLookAlikeParty(f, look, rows){
   const s = String(f.subject || '').trim();
   const named = /^\s*CIF\s*\d/i.test(s) ? '' : s;
   const hit = r ? ids.indexOf(r.id) >= 0
-    : !named || grp.some(g => _lookAlikeNames(named, g.name));
+    : !!named && grp.some(g => _lookAlikeNames(named, g.name));
   if(!hit) return '';
   return 'These party names look alike: ' + grp.map(g => g.name).join(' / ')
     + '. Confirm whose document this is from the name and CIF printed on it.';
