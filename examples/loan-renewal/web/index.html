@@ -1101,6 +1101,10 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 .gprog .gpt{flex:none;font-size:11.5px;font-weight:600;color:var(--blue);white-space:nowrap;
   font-variant-numeric:tabular-nums}
 .fsrc.review{background:var(--warn-bg);color:var(--warn)}
+.fdg .fdgcif{display:block;font-size:10.5px;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.fdgmiss{margin:6px 0 8px;font-size:12.5px;color:var(--ink);line-height:1.6}
+.fdgmiss b{color:var(--red)}
+.fdgmiss .dim{color:var(--ink-3)}
 /* classification confidence (23 Nov): same red / orange as the LA confidence cells */
 .fcf{flex:none;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
 .fcf.high{background:var(--pos-bg);color:var(--pos)}
@@ -12656,6 +12660,7 @@ function _docGridModel(){
     .filter(k => anywhere.has(k) || shown.some(c => c.req.has(k)));
   const groups = DOC_GRID_GROUPS.concat(others.length ? [['Other documents', others.map(k => [k, gateLabel(k)])]] : []);
   let missing = 0;
+  const missList = [];
   const out = groups.map(([title, rows]) => ({title, rows: rows.map(([k, label]) => {
     const cells = shown.map(c => {
       const names = c.byType[k];
@@ -12669,13 +12674,14 @@ function _docGridModel(){
       if(wholeCase.has(k) || (unnamed[c.party] && unnamed[c.party].has(k))
          || ((k === 'cbrb' || k === 'screening') && c.party !== 'borrower' && anywhere.has(k))) return {state: 'case'};
       missing++;
+      missList.push({who: c.name || c.role, role: c.role, doc: label});
       return {state: 'miss'};
     });
     return {key: k, label, cells, count: cells.filter(x => x.state === 'have').length};
   })}));
   const rowsAll = out.flatMap(g => g.rows);
   const totals = shown.map((_, i) => rowsAll.filter(r => r.cells[i].state === 'have').length);
-  return {cols: shown, groups: out, missing, totals, total: totals.reduce((a, n) => a + n, 0)};
+  return {cols: shown, groups: out, missing, missList, totals, total: totals.reduce((a, n) => a + n, 0)};
 }
 function _partiesTableHtml(){
   if(!flow) return '';
@@ -12688,14 +12694,23 @@ function _partiesTableHtml(){
     if(c.state === 'case') return `<td class="incase" title="Not tagged to this party. The case holds this document; check that it covers this party." aria-label="${escAttr(who + ': check the case document')}">in case</td>`;
     return `<td aria-label="${escAttr(who + ': not required')}"></td>`;
   };
+  // Each party's CIF under its name (UAT 23 Nov, row 309): the reviewer checks that every
+  // party with a CIF has its CMR and exposure report.
   const head = m.cols.map(c => `<th scope="col"><span class="fdgr">${escapeHtml(c.declared ? c.role : c.role + (c.party === 'shared' ? '' : ' - not declared'))}</span>`
-    + (c.name ? `<span class="fdgn">${escapeHtml(c.name)}</span>` : '') + `</th>`).join('');
+    + (c.name ? `<span class="fdgn">${escapeHtml(c.name)}</span>` : '')
+    + (c.cif ? `<span class="fdgcif">CIF ${escapeHtml(String(c.cif).padStart(7, '0'))}</span>` : '') + `</th>`).join('');
+  // The missing documents by name, not only their count (UAT 23 Nov, row 308).
+  const missBy = {};
+  for(const x of (m.missList || [])) (missBy[x.role + ' - ' + x.who] = missBy[x.role + ' - ' + x.who] || []).push(x.doc);
+  const missHtml = Object.keys(missBy).length ? `<div class="fdgmiss"><b>Missing:</b>`
+    + Object.keys(missBy).map(w => `<div><span class="dim">${escapeHtml(w)}:</span> ${escapeHtml(missBy[w].join(', '))}</div>`).join('')
+    + `<div class="dim">Upload them from the Upload step, or approve and extract without them.</div></div>` : '';
   const body = m.groups.map(g => `<tr class="fdgh"><th colspan="${m.cols.length + 2}" scope="colgroup">${escapeHtml(g.title)}</th></tr>`
     + g.rows.map(r => `<tr><th scope="row" class="fdgdoc">${escapeHtml(r.label)}</th>${r.cells.map((c, i) => cell(c, r, m.cols[i])).join('')}<td class="fdgc">${r.count}</td></tr>`).join('')).join('')
     + `<tr class="fdgt"><th scope="row" class="fdgdoc">Total documents available</th>${m.totals.map(n => `<td>${n}</td>`).join('')}<td>${m.total}</td></tr>`;
   return `<div class="fparties${_dgFull ? ' fdgfull' : ''}"><div class="fcph">Document availability by party`
     + (m.missing ? ` <span style="color:var(--red)">(${m.missing} required document${m.missing === 1 ? '' : 's'} missing)</span>` : '')
-    + `</div><div class="fdgkey"><span><i class="have"></i>Available (a number = that many files)</span><span><i class="miss"></i>Required, missing</span><span><i></i>Blank: not required</span></div>
+    + `</div>${missHtml}<div class="fdgkey"><span><i class="have"></i>Available (a number = that many files)</span><span><i class="miss"></i>Required, missing</span><span><i></i>Blank: not required</span></div>
     <div class="fdgwrap"><table class="fdg"><thead><tr><th class="fdgdoc" scope="col">Parties &rarr;<br>Documents available &darr;</th>${head}<th scope="col" class="fdgc"><span class="fdgn">No. of parties with document</span></th></tr></thead><tbody>${body}</tbody></table></div>`
     + `<div class="fdgact"><button class="fdgbtn" onclick="docGridFull()" title="${_dgFull ? 'Back to the page (Esc)' : 'Show the grid on the whole screen'}">${_dgFull ? 'Exit full screen' : 'Full screen'}</button>`
     + `<button class="fdgbtn" onclick="docGridDownload()" title="The grid as it reads here, and every document with the date it was added, as an Excel workbook">Download (Excel)</button></div>`
