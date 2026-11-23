@@ -17327,11 +17327,21 @@ function _ownersTidy(arr){
     byEnt[k].forEach(el => { if(!keep.has(first(el.name))
       && !/manag|signator|director/i.test(String(el.relationship_type || el.role || ''))) drop.add(el); });
   }
+  // A licence that labels its holders OWNER(S) states the whole ownership (UAT 23 Nov,
+  // row 316, Arrow 0936023: the SAIF Zone licence names Arcus Aviation Services Pvt Ltd,
+  // India as owner and Samir Gupta as manager; the bank's CMR still records Samir at
+  // 100%). The licence governs: no CMR holder is added and no CMR share goes to anyone
+  // the licence does not name as an owner. A sole named owner with no % holds 100%.
+  const ownerRole = el => el && /\bowner/i.test(String(el.relationship_type || el.role || ''))
+    && !/partner|manag|signator|director/i.test(String(el.relationship_type || el.role || ''));
+  const licOwned = {};
+  for(const k in byEnt) licOwned[k] = byEnt[k].filter(ownerRole);
   // A licence printing no shares can name one partner where the CMR prints them all:
   // Corvix's 40% holder was on no row (UAT 2 Nov, Lalitha 5, and her example of 5 Nov).
   const added = [];
   for(const k in byEnt){
     if(byEnt[k].some(x => isFinite(parseFloat(x.shareholding_pct)))) continue;
+    if(licOwned[k].length) continue;
     const cmr = cmrs.find(c => ek(c.customer_name) && ek(c.customer_name) === k);
     for(const h of (cmr && Array.isArray(cmr.shareholders) ? cmr.shareholders : [])){
       // A holder at 0% is a signatory the CMR lists, not an owner.
@@ -17343,14 +17353,17 @@ function _ownersTidy(arr){
   }
   return named.concat(added).filter(el => !drop.has(el)).map(el => {
     if(!el || typeof el !== 'object') return el;
+    const own = licOwned[ek(el.entity_name)] || [];
+    const stated = (byEnt[ek(el.entity_name)] || []).some(x => isFinite(parseFloat(x.shareholding_pct)));
+    const sole = own.length === 1 && own[0] === el && !stated;
     const cmr = cmrs.find(c => ek(c.customer_name) && ek(c.customer_name) === ek(el.entity_name));
     const h = cmr && Array.isArray(cmr.shareholders) ? cmr.shareholders.find(x => x && first(x.name) === first(el.name)) : null;
-    if(!h) return el;
+    if(!h) return sole ? Object.assign({}, el, {shareholding_pct: 100}) : el;
     const out = Object.assign({}, el);
     // Only where no paper in the pack states a share for this company: a licence's
     // figure stands, and differs from the CMR's when the holding has changed.
-    const stated = (byEnt[ek(el.entity_name)] || []).some(x => isFinite(parseFloat(x.shareholding_pct)));
-    if(!stated && isFinite(parseFloat(h.share_pct))) out.shareholding_pct = h.share_pct;
+    if(sole) out.shareholding_pct = 100;
+    else if(!stated && isFinite(parseFloat(h.share_pct)) && (!own.length || ownerRole(el))) out.shareholding_pct = h.share_pct;
     if(typeof h.auth_signatory === 'boolean') out.signatory_cmr = h.auth_signatory ? 'Yes' : 'No';
     // The bank's method is a comparison: the CMR's recorded holding against the
     // current papers (UAT 4 Nov, Nuwan 7ii). A share that differs is a change.
