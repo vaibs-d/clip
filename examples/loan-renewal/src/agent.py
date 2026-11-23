@@ -8869,6 +8869,8 @@ async def main(ctx, event):
         return await handle_case_snapshot(ctx, event)
     if event.type == "case.declare":
         return await handle_case_declare(ctx, event)
+    if event.type == "case.not_required":
+        return await handle_case_not_required(ctx, event)
     if event.type == "db.maintenance":
         return await handle_db_maintenance(ctx, event)
     if event.type == "case.save_draft_report":
@@ -9484,6 +9486,51 @@ async def handle_case_declare(ctx, event):
     return {"ok": True, "intake": merged}
 
 
+async def handle_case_not_required(ctx, event):
+    """Record, or undo, a reviewer's 'Not required' on one missing document of one party.
+
+    Classify lists the required documents a party's pack lacks; each can be uploaded or marked
+    not required (bank call 23 Nov: "we keep a control of what documents are required and what
+    is the audit trail"). The mark is kept on the case's intake under notRequired, keyed by
+    party and document, with who and when, so every browser shows it and the case history has
+    it. payload: {cif, caseId, key, entry: {party, who, doc, docKey, by, at}} to record, or
+    {cif, caseId, key, remove: true} to undo (the undo is kept as a history line too)."""
+    p = event.payload or {}
+    cif = str(p.get("cif") or "").strip()
+    case_id = str(p.get("caseId") or "").strip()
+    if not cif and case_id:
+        cif = _cif_from_case_id(case_id)
+    key = str(p.get("key") or "").strip()[:300]
+    if not cif or not key:
+        return {"ok": False, "error": "cif and key are required"}
+    live = await ctx.memory.get(f"case:{cif}", scope="agent") or {}
+    own_case = case_id or live.get("caseId")
+    if not own_case:
+        return {"ok": False, "error": "no open case for this CIF"}
+    newest = not case_id or str(live.get("caseId") or "") == case_id
+    cur = (await ctx.memory.get(f"intake:{own_case}", scope="agent")
+           or (live.get("intake") if newest else None) or {})
+    cur = dict(cur)
+    nr = dict(cur.get("notRequired") or {})
+    hist = list(cur.get("notRequiredLog") or [])
+    if p.get("remove"):
+        was = nr.pop(key, None)
+        hist.append({"key": key, "action": "undone", "by": str(p.get("by") or "")[:120],
+                     "at": str(p.get("at") or "")[:40], "was": was})
+    else:
+        e = p.get("entry") or {}
+        entry = {k: str(e.get(k) or "")[:200] for k in ("party", "who", "doc", "docKey", "by", "at")}
+        nr[key] = entry
+        hist.append({"key": key, "action": "not_required", **entry})
+    cur["notRequired"] = nr
+    cur["notRequiredLog"] = hist[-500:]
+    await ctx.memory.set(f"intake:{own_case}", cur, scope="agent")
+    if newest and live:
+        live["intake"] = cur
+        await ctx.memory.set(f"case:{cif}", live, scope="agent")
+    return {"ok": True, "notRequired": nr}
+
+
 async def handle_case_snapshot(ctx, event):
     """The extractions stored on one case, addressed by that case.
 
@@ -9712,6 +9759,11 @@ async def handle_case_snapshot(ctx, event):
             intake_out = None
     if not isinstance(intake_out, dict):
         intake_out = live_intake if isinstance(live_intake, dict) else None
+    # The reviewer's 'Not required' marks live on the live intake record (case.not_required):
+    # carried onto whichever intake is returned.
+    if isinstance(live_intake, dict) and live_intake.get("notRequired") is not None:
+        intake_out = {**(intake_out or {}), "notRequired": live_intake.get("notRequired") or {},
+                      "notRequiredLog": live_intake.get("notRequiredLog") or []}
     # How much of the extraction plan is still ahead. The screen's progress used
     # to count only the units it had SEEN start, so on a 318-unit pack it read
     # "14 of 14 parts, finished" while 300 units sat unclaimed on the queue.
