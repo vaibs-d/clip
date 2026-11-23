@@ -11642,15 +11642,20 @@ function _clsLookAlikeParty(f, look, rows){
   if(!look || !f || f.partySetByHand || !f.party) return '';
   const p = f.party;
   if(p !== 'borrower' && p !== 'coborrower' && p !== 'related') return '';
-  const grp = (look.withB ? [look.b] : []).concat(look.like, look.rel || []);
+  // The borrower's own files stay on their type score: on Arrow the borrower is the
+  // bulk of the pack. Only the parties that resemble it (or each other) go Low; a
+  // borrower file whose name or CIF says otherwise is caught by _partyLookAlikeFlag.
+  const grp = look.like.concat(look.rel || []);
+  if(!grp.length) return '';
   const ids = grp.map(r => r.id);
   const r = _fileRow(f, rows || _declaredRows());
   const s = String(f.subject || '').trim();
   const named = /^\s*CIF\s*\d/i.test(s) ? '' : s;
+  const isBorrower = !!named && (_nameKey(named) === _nameKey(look.b.name) || _coNameNear(look.b.name, named));
   const hit = r ? ids.indexOf(r.id) >= 0
-    : !!named && grp.some(g => _lookAlikeNames(named, g.name));
+    : !!named && !isBorrower && grp.some(g => _lookAlikeNames(named, g.name));
   if(!hit) return '';
-  return 'These party names look alike: ' + grp.map(g => g.name).join(' / ')
+  return 'These party names look alike: ' + (look.withB ? [look.b] : []).concat(grp).map(g => g.name).join(' / ')
     + '. Confirm whose document this is from the name and CIF printed on it.';
 }
 function _clsConf(f, look, rows){

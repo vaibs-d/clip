@@ -44,15 +44,15 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
   const fp = {key: 'passport', src: 'ai', conf: 0.97, party: 'coborrower', subject: 'Sara Khan'};
   const fn = {key: 'aecb', src: 'ai', conf: 0.97, party: 'coborrower', subject: ''};
   const cb = T._clsConf(fb, lk, rows), cc = T._clsConf(fc, lk, rows);
-  ok(cb.lv === 'low' && cb.alike && cb.pct === 97, 'borrower file at 97% is Low, names alike');
+  ok(cb.lv === 'high' && cb.pct === 97, 'the borrower\'s own file keeps its type score');
   ok(cc.lv === 'low' && cc.alike, 'co-borrower file is Low');
-  ok(/Al Noor Building Materials LLC \/ Al Noor Building Materials Trading FZE/.test(cb.why), 'reason names both parties');
+  ok(/Al Noor Building Materials LLC \/ Al Noor Building Materials Trading FZE/.test(cc.why), 'reason names both parties');
   ok(T._clsConf(fp, lk, rows).lv === 'high', 'an unrelated co-borrower keeps its own level');
   ok(T._clsConf(fn, lk, rows).lv === 'high', 'no name read: judged on its type score alone (164 flagged all of Arrow)');
-  ok(T._clsConf(Object.assign({}, fb, {partySetByHand: true}), lk, rows).lv === 'high', 'party confirmed by hand clears it');
+  ok(T._clsConf(Object.assign({}, fc, {partySetByHand: true}), lk, rows).lv === 'high', 'party confirmed by hand clears it');
   ok(T._clsConf(Object.assign({}, fb, {party: 'guarantor'}), lk, rows).lv === 'high', 'other roles are not affected');
-  ok(T._clsConf(Object.assign({}, fb, {src: 'human', conf: null}), lk, rows).lv === 'low', 'typed by hand, party still from the AI: Low');
-  ok(T._flowNeedsCheck(fb) && !T._flowNeedsCheck(fp), 'look-alike files count in "to check"');
+  ok(T._clsConf(Object.assign({}, fc, {src: 'human', conf: null}), lk, rows).lv === 'low', 'typed by hand, party still from the AI: Low');
+  ok(T._flowNeedsCheck(fc) && !T._flowNeedsCheck(fp) && !T._flowNeedsCheck(fb), 'look-alike files count in "to check"');
 }
 // Two co-borrowers that look alike each other, borrower distinct.
 {
@@ -75,7 +75,7 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
   ok(lk && lk.withB && lk.rel.map(r => r.id).join() === 'r1' && !lk.like.length, 'look-alike related entity flagged, others not');
   const f = (party, subject) => ({key: 'trade_licence', src: 'ai', conf: 0.96, party, subject});
   ok(T._clsConf(f('related', 'FALCONER AVIATION SERVICES PVT. LTD- India'), lk, rows).lv === 'low', 'related look-alike file is Low');
-  ok(T._clsConf(f('borrower', 'Falconer Aviation Services (FZE)'), lk, rows).lv === 'low', 'borrower file is Low too');
+  ok(T._clsConf(f('borrower', 'Falconer Aviation Services (FZE)'), lk, rows).lv === 'high', 'the borrower\'s own file is not dragged in');
   ok(T._clsConf(f('coborrower', 'Skyline Spare Parts Trading LLC'), lk, rows).lv === 'high', 'distinct co-borrower keeps High');
   ok(T._clsConf(f('related', 'Blue Harbour Foods LLC'), lk, rows).lv === 'high', 'distinct related entity keeps High');
 }

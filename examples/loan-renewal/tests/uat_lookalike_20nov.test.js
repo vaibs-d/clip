@@ -78,9 +78,9 @@ assert.ok(/Al Noor Elect\. Ware Tr\. LLC<\/span> \(CIF 9007889\)/.test(tray.inne
 assert.ok(/\(CIF 9094029\)/.test(tray.innerHTML), 'co-borrower CIF');
 // 23 Nov: every file of the look-alike pair is Low confidence until its party is
 // confirmed - not only the three whose tag contradicts the name or CIF printed.
-assert.ok(/5 files are marked <i>Low<\/i> below/.test(tray.innerHTML), 'count');
-assert.strictEqual((tray.innerHTML.match(/<span class="fcf low"[^>]*>Low \u00b7 names alike<\/span>/g) || []).length, 5, 'five Low pills');
-assert.strictEqual((tray.innerHTML.match(/>Party is right<\/button>/g) || []).length, 5, 'each can be confirmed');
+assert.ok(/4 files are marked <i>Low<\/i> below/.test(tray.innerHTML), 'count');
+assert.strictEqual((tray.innerHTML.match(/<span class="fcf low"[^>]*>Low \u00b7 names alike<\/span>/g) || []).length, 4, 'four Low pills');
+assert.strictEqual((tray.innerHTML.match(/>Party is right<\/button>/g) || []).length, 4, 'each can be confirmed');
 // No co-borrower that looks alike: no banner, no chips.
 // (23 Nov: a related entity named like the borrower is flagged too, so the branch goes.)
 run(`flow.intake.coBorrowerNames = 'Eco Fibrecore Industry LLC'; flow.intake.partyCifs = {ecofibrecoreindustry: '1234567'}; flow.intake.relatedPartyNames = 'Blue Harbour Foods LLC';`);
