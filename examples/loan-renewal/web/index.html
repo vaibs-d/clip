@@ -17698,6 +17698,7 @@ function _tabRowsRaw(tab, ex){
   }
   let arr = _dig(_exDoc(ex, tab.doc), tab.arr);
   if(!Array.isArray(arr)) return arr;
+
   // dropStale: a YTD or projection row dated before this cycle's year is LAST
   // cycle's - the prior approval email's "YTD (Jan-Jul-2025)" seated as this
   // renewal's YTD on a real pack (26 Oct). Full-year rows are never dropped.
@@ -21565,7 +21566,10 @@ function _cmrPastDueNil(){
 // Licence"). A later date on any of those pages is a re-registration or renewal,
 // never the day the business was established, so the licence's first issue date
 // counts as well.
-const _DEED_FILE_RE = /\bm\.?\s?o\.?\s?a\b|memorandum|amendment|amendmnet|updaet|addendum|\bdeed\b/i;
+// A share-transfer or share-sale deed is one too, however its file is spelt ('Share Transfer
+// ded 2021' dated Date of Establishment 15-Aug-07 over the licence's 12-Sep-07 - UAT 23 Nov,
+// row 267, LA-0951051).
+const _DEED_FILE_RE = /\bm\.?\s?o\.?\s?a\b|memorandum|amendment|amendmnet|updaet|addendum|\bdeed\b|\bded\b|share\s*(transfer|sale)|\bspa\b/i;
 function _licenceEstablished(name, ex, party){
   const raw = (state && state.rawExtractions) || {};
   const want = _nameKey(name);
@@ -22564,6 +22568,27 @@ function _knownFact(sec, cell){
     // 4,929,129 99%" was read as 49.29% - the amount taken for the percentage (UAT 23 Nov,
     // row 299, LA-9341946: 49% where the report says 99%, 80% where it says 100%). The %
     // on the quoted line wins when the read disagrees with it.
+    // CL rating: an R-scale CREDIT GRADE is not a CL rating. When the rating read states one
+    // ("R6 - BUSINESS - SCORE 20-34", off a forwarded email), the MRA's own rating stands in,
+    // then the rating for approval (UAT 23 Nov, row 303, LA-0960528: R6 seated over the MRA's
+    // 6+). Every other case keeps the cell map's reading.
+    case 'profile!J59': {
+      const rt = _exDoc(ex, 'rating') || {};
+      const cur = String(rt.current_rating == null ? '' : rt.current_rating).trim();
+      if(!/^[RS]\s*\d|business|score/i.test(cur)) return null;
+      const raw = (state && state.rawExtractions) || {};
+      const mra = Object.keys(raw).filter(k => /^spread(#|$)/.test(k) && raw[k] && raw[k].mra_rating
+        && String(raw[k]._party || 'borrower') === 'borrower');
+      if(mra.length){
+        const p = raw[mra[0]];
+        return {v: String(p.mra_rating).trim(), from: 'spread', field: 'mra_rating', raw: p.mra_rating,
+                cite: {chunk: mra[0], file: p._file, fileId: p._fileId || null, pages: p._pages || null},
+                note: 'The MRA\'s rating. The rating read states a credit grade (' + cur + '), which is not a CL rating.'};
+      }
+      const alt = rt.rating_for_approval || rt.proposed_rating;
+      return alt ? {v: String(alt).trim(), from: 'rating', field: rt.rating_for_approval ? 'rating_for_approval' : 'proposed_rating', raw: alt,
+                    note: 'The rating read states a credit grade (' + cur + '), not a CL rating.'} : {v: null, from: 'rating', field: 'current_rating'};
+    }
     case 'utilization_summary!C322': case 'utilization_summary!E322': {
       const f = cell.addr === 'C322' ? 'consolidated_avg_utilization_12m_pct' : 'consolidated_peak_utilization_pct';
       const raw = (state && state.rawExtractions) || {};
