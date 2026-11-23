@@ -963,8 +963,11 @@ SECTIONS = [
 
     _fields("exposure_summary", "Group and Clean Exposure Summary",
             "R45:R55", [
-        _f("C45", "Details on Group Exposure", "prose", "manual", "manual",
-           note="Account numbers for group ABF and credit card lines."),
+        _f("C45", "Details on Group Exposure", "prose", "extract", "bank_exposure",
+           alt_source="cmr",
+           note="One line per party and product the Group Exposure table counts - "
+                "whose exposure, which product, the amount (bank call 23 Nov). Low "
+                "confidence: the reviewer confirms."),
         _f("B48", "RAKBANK Group Exposure", "money", "derive", "formula",
            units="AED", formula="=L44"),
         _f("B49", "RAKBANK Clean Exposure", "money", "derive", "formula",

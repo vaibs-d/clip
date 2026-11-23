@@ -84,7 +84,7 @@ load({borrowerName: 'Falcon Widgets Trading LLC'}, {
 }, '1234567');
 assert(has(/COMMERCIAL WIDGET FACILITY .*436,833 on CRM_1\.pdf, is in no product row/, 'group_exposure!D44'), 'unplaced borrower line flagged on D44');
 assert(!has(/Import LC/), 'an LC is a trade line, counted with SME');
-assert(has(/20733291: O\/s AED 120,000 on CRM_1\.pdf and AED 60,000 on BBGCMR\.pdf/, 'group_exposure!D40'), 'same loan, two amounts');
+assert(has(/20733291: O\/s AED (120,000 on CRM_1\.pdf and AED 60,000 on BBGCMR\.pdf|60,000 on BBGCMR\.pdf and AED 120,000 on CRM_1\.pdf)/, 'group_exposure!D40'), 'same loan, two amounts');
 assert(has(/related company.*ORBIT METALS LLC \(7654321\)/, 'group_exposure!H44'), 'related company without its own report');
 assert(!has(/JOHN DOE/), 'a signatory without a report is not flagged');
 // A few days' interest between two prints is not a mismatch.
@@ -109,16 +109,19 @@ load({borrowerName: 'Falcon Widgets Trading LLC'}, {
 }, '1234567');
 const conf = id => JSON.parse(run(`cvInvalidate(); (() => { const [s, a] = '${id}'.split('!'); const sec = LA_SECTIONS.find(x => x.k === s);
   const c = secCells(sec).find(x => x.addr === a); return JSON.stringify(c ? _cellConf(sec, c) : 'nocell'); })()`));
+// Group Exposure is always Low from 23 Nov (bank call: "CLIP will never be able to confirm"):
+// every figure it fills there is coloured for the reviewer, whatever the read's own confidence.
 const c40 = conf('group_exposure!C40');
-assert(c40 && c40.lv === 'low' && /barely legible/.test(c40.why[0]), 'low read colours the cell: ' + JSON.stringify(c40));
-assert.strictEqual(conf('group_exposure!B41'), null, 'a high read is not coloured');
+assert(c40 && c40.lv === 'low' && /Group Exposure: confirm/.test(c40.why[0]), 'group exposure figure is Low: ' + JSON.stringify(c40));
+const b41 = conf('group_exposure!B41');
+assert(b41 && b41.lv === 'low', 'a high read in Group Exposure is still Low: ' + JSON.stringify(b41));
 const d40 = conf('group_exposure!D40');
-assert(d40 && d40.lv === 'low' && /calculated from C40/.test(d40.why.join(' ')), 'the row total carries its input: ' + JSON.stringify(d40));
+assert(d40 && d40.lv === 'low', 'the row total is Low too: ' + JSON.stringify(d40));
 const html40 = run(`cvInvalidate(); (() => { const sec = LA_SECTIONS.find(x => x.k === 'group_exposure'); return _xlCellHtml(sec, secCells(sec).find(x => x.addr === 'C40')); })()`);
 assert(/class="xc xconf-low/.test(html40) && /LOW CONFIDENCE/.test(html40), 'red on the sheet with the reason on hover');
 const wbv = JSON.parse(run(`cvInvalidate(); JSON.stringify(laWorkbookValues().confidence)`));
 assert.strictEqual(wbv.LA.C40, 'low', 'the workbook is told which cells to colour');
-assert(!('B41' in wbv.LA), 'only low and medium go to the workbook');
+assert.strictEqual(wbv.LA.B41, 'low', 'Group Exposure figures are coloured in the workbook too (23 Nov)');
 // A reviewer's own entry is theirs: no colour.
 run(`flow.edits['group_exposure!C40'] = {v: 120, by: 'tester'}; cvInvalidate();`);
 assert.strictEqual(conf('group_exposure!C40'), null, 'typed-over cells carry no colour');

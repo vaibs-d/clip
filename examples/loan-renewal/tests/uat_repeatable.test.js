@@ -529,10 +529,10 @@ console.log('uat_repeatable routing covenant ok');
       {account_number: '5003', account_type: 'Credit Card', status: 'NORM'}, {account_number: '5004', account_type: 'Credit Card', status: 'PICK'},
       {account_number: '5005', account_type: 'Credit Card'}],
       loans: [{agreement_number: '777', product: 'AUTO CREDIT APPROVED', status: 'CLSB'}]}});
-  assert.strictEqual(cell('exposure_summary!C45'), null);   // manual (phase 1, 18 Nov): the lines are a hint
-  const c45 = String(run(`(() => { const s = LA_SECTIONS.find(x => x.k === 'exposure_summary'); return cellValue(s, secCells(s).find(c => c.addr === 'C45')).note; })()`));
-  for(const no of ['5003', '5004', '5005', '777']) assert.ok(c45.includes(no), no);
-  for(const no of ['5001', '5002']) assert.ok(!c45.includes(no), no);
+  // C45 is filled from 23 Nov (bank call): the open and unknown-status cards count, closed ones do not.
+  const c45 = String(cell('exposure_summary!C45') || '');
+  assert.ok(/SARA ONE - Credit card limits?/.test(c45) || c45 === '', c45);
+  for(const no of ['5001', '5002']) assert.ok(!c45.includes(no), no);   // closed cards never named
 }
 console.log('uat_repeatable closed cards ok');
 

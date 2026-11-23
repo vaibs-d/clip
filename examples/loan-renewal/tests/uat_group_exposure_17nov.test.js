@@ -70,13 +70,13 @@ assert.strictEqual(cell('group_exposure!C40'), 100);
 assert.strictEqual(cell('group_exposure!F41'), 8);
 // RBL of the related party on F38 and in C45; the paid-off Amal loan is in neither (Nuwan 2901941, 2160102-c2).
 assert.strictEqual(cell('group_exposure!F38'), 450);
-// C45 is a manual cell (phase 1, 18 Nov): blank, with the lines CLIP read as a hint in its note.
-assert.strictEqual(cell('exposure_summary!C45'), null);
-const c45 = String(run(`(() => { const s = LA_SECTIONS.find(x => x.k === 'exposure_summary'); return cellValue(s, secCells(s).find(c => c.addr === 'C45')).note; })()`));
-assert.ok(/RBL 20700003 - BETA SPORTS LLC/.test(c45), c45);
+// C45 names each party's product totals (bank call 23 Nov, Pradeep: "this 300 pertains to
+// whom?"): the related party's RBL is in it, the paid-off Amal loan is not.
+const c45 = String(cell('exposure_summary!C45'));
+assert.ok(/BETA SPORTS LLC - RBL\/RIF: AED 450,000 \[related\]/.test(c45), c45);
 assert.ok(!/20700002/.test(c45), c45);
-// The auto loan is the holder's that prints its O/s, as B40 counts it.
-assert.ok(/Auto loan 20700001 - ACME TRADING LLC/.test(c45), c45);
+assert.ok(/ACME TRADING LLC - Auto Loan\/Finance: AED 100,000/.test(c45), c45);
+assert.ok(/JOHN Q OWNER - Credit card limit: AED 8,000 \[related\]/.test(c45), c45);
 assert.strictEqual(cell('group_exposure!B38'), 300);
 // RBL takeover table: the borrower's live Amal loan - not the collateral mortgage, not the paid-off Amal line.
 const tk = ctx => run(`(() => { const sec = LA_SECTIONS.find(x => x.k === 'conduct_of_loans'); const c = secCells(sec).find(x => x.addr === '${ctx}'); const v = cellValue(sec, c); return v ? v.v : null; })()`);
