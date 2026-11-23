@@ -17432,6 +17432,7 @@ function _blockOwners(rows, declared){
   return rows.filter(el => !el || typeof el !== 'object' || el._label || fileOf(el) === best
     || (!(pct(el) > 0) && /manag|signator|director/i.test(String(el.relationship_type || el.role || ''))));
 }
+const _OWN_FROM_CMR = false;
 function _ownersTidy(arr){
   if(!Array.isArray(arr)) return arr;
   const ek = s => String(s || '').toLowerCase().replace(/\bl\s*\.?\s*l\s*\.?\s*c\b\.?/g, ' ').replace(/[^a-z0-9]/g, '');
@@ -17468,10 +17469,11 @@ function _ownersTidy(arr){
     && !/partner|manag|signator|director/i.test(String(el.relationship_type || el.role || ''));
   const licOwned = {};
   for(const k in byEnt) licOwned[k] = byEnt[k].filter(ownerRole);
-  // A licence printing no shares can name one partner where the CMR prints them all:
-  // Corvix's 40% holder was on no row (UAT 2 Nov, Lalitha 5, and her example of 5 Nov).
+  // Ownership comes from the trade licence only (bank call 23 Nov, Pradeep): the CMR adds
+  // no holder and gives no one a share. Before, a licence printing no shares had the CMR's
+  // holders added (UAT 2 Nov, Lalitha 5) and their CMR % copied in.
   const added = [];
-  for(const k in byEnt){
+  for(const k in (_OWN_FROM_CMR ? byEnt : {})){
     if(byEnt[k].some(x => isFinite(parseFloat(x.shareholding_pct)))) continue;
     if(licOwned[k].length) continue;
     const cmr = cmrs.find(c => ek(c.customer_name) && ek(c.customer_name) === k);
@@ -17495,7 +17497,7 @@ function _ownersTidy(arr){
     // Only where no paper in the pack states a share for this company: a licence's
     // figure stands, and differs from the CMR's when the holding has changed.
     if(sole) out.shareholding_pct = 100;
-    else if(!stated && isFinite(parseFloat(h.share_pct)) && (!own.length || ownerRole(el))) out.shareholding_pct = h.share_pct;
+    else if(_OWN_FROM_CMR && !stated && isFinite(parseFloat(h.share_pct)) && (!own.length || ownerRole(el))) out.shareholding_pct = h.share_pct;
     if(typeof h.auth_signatory === 'boolean') out.signatory_cmr = h.auth_signatory ? 'Yes' : 'No';
     // The bank's method is a comparison: the CMR's recorded holding against the
     // current papers (UAT 4 Nov, Nuwan 7ii). A share that differs is a change.

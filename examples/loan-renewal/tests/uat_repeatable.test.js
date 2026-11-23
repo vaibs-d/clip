@@ -72,12 +72,12 @@ run(`applyExtractions(JSON.parse(JSON.stringify(__e))); cvInvalidate();`);
 assert.strictEqual(past(), 1);
 
 // Owners: one block per company, no clause parties, no founder the amendment dropped;
-// the co-borrower's shares and each holder's signing role from its BBG CMR.
+// shares from the licence only - the CMR's 70% is not copied in (bank call 23 Nov).
 const owners = [77, 78, 79, 80, 81, 82, 83].map(r => cell('ownership!A' + r));
 assert.ok(!owners.some(n => /party|founder/i.test(String(n))), JSON.stringify(owners));
 const co = owners.findIndex(n => /GENERAL TRADING/i.test(String(n)));
 assert.ok(co > 0, JSON.stringify(owners));
-assert.strictEqual(cell('ownership!E' + (77 + co + 1)), 0.7);
+assert.strictEqual(cell('ownership!E' + (77 + co + 1)), null);
 // Signatory is a dropdown: left for the reviewer in phase 1 (UAT call 10 Nov).
 assert.strictEqual(cell('ownership!F78'), null);
 
@@ -330,8 +330,9 @@ console.log('uat_repeatable returns ok');
   });
   const own = [77, 78, 79, 80, 81].map(r => cell('ownership!A' + r));
   assert.ok(/NOVA LLC/i.test(own[0]), JSON.stringify(own));
-  assert.ok(own.some(n => /CUSO/i.test(String(n))), JSON.stringify(own));
-  assert.strictEqual(own[3], 'NOVA UNITED FZCO', JSON.stringify(own));
+  // Ownership from the trade licence only (bank call 23 Nov): the CMR's other holder is not added.
+  assert.ok(!own.some(n => /CUSO/i.test(String(n))), JSON.stringify(own));
+  assert.strictEqual(own[2], 'NOVA UNITED FZCO', JSON.stringify(own));
   const conduct = [97, 98, 99, 100].map(r => [cell('banking_conduct_12m!A' + r), cell('banking_conduct_12m!B' + r)]);
   assert.deepStrictEqual(conduct.map(x => x[1]).filter(Boolean), [14000, 500], JSON.stringify(conduct));
   assert.strictEqual(cell('vat!F149') || cell('vat!F146'), 900);
