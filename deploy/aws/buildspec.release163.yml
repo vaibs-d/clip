@@ -1,0 +1,28 @@
+version: 0.2
+env:
+  variables:
+    ACCOUNT_ID: "448049807063"
+    ECR_REPO: "rya-loan-renewal"
+    PROJECT: "examples/loan-renewal"
+phases:
+  pre_build:
+    commands:
+      - aws s3 cp s3://rya-codebuild-src-448049807063/patch_release163-20261123-1738.zip /tmp/patch.zip
+      - unzip -o /tmp/patch.zip -d .
+      - echo Logging in to Amazon ECR...
+      - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+      - REPO_URI=$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO
+      - echo "SOURCE-CHECK $PROJECT/web/index.html:"; wc -c $PROJECT/web/index.html; grep -c la_sheets $PROJECT/src/agent.py; grep -c libreoffice deploy/aws/Dockerfile.project; grep -c LINKED_SHEETS $PROJECT/web/index.html
+  build:
+    commands:
+      - echo Building image with tag $IMAGE_TAG ...
+      - REPO_URI=$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO
+      - docker build --no-cache --platform linux/arm64 -f deploy/aws/Dockerfile.project --build-arg PROJECT=$PROJECT -t $REPO_URI:$IMAGE_TAG .
+      - echo "IMAGE-CHECK grounding:"; docker run --rm --entrypoint sh $REPO_URI:$IMAGE_TAG -c "cd /project && python -c 'import sys; sys.path.insert(0, \"tests\"); import test_grounding_repair as t; [getattr(t, k)() for k in dir(t) if k.startswith(\"test_\")]; print(\"grounding-ok\")' && python tests/test_new_case_old_uploads.py && python tests/test_scan_route.py && soffice --version && python tests/test_la_calc.py && python tests/test_la_sheets_agent.py && python tests/test_credit_view.py && python -c 'import sys; sys.path.insert(0, \"tests\"); import test_truncated_unit_split as u; [getattr(u, k)() for k in dir(u) if k.startswith(\"test_\")]; print(\"split-ok\")' && python tests/test_large_image_fit.py && python tests/test_report_continues.py && python tests/test_uat_screening_expiry_17nov.py && python tests/test_uat_citation_files_18nov.py && python tests/test_uat_sas_returns_20nov.py && python tests/test_uat_cob_noor_19nov.py && python tests/test_uat_confidence_20nov.py"
+      - echo "IMAGE-CHECK node:"; docker run --rm --entrypoint sh $REPO_URI:$IMAGE_TAG -c "node --version && cd /project && node tests/uat_status.test.js && node tests/uat_lps_10nov.test.js && node tests/uat_cocif_11nov.test.js && node tests/uat_la_report_11nov.test.js && node tests/uat_changelog_11nov.test.js && node tests/uat_grid_xlsx_11nov.test.js && node tests/uat_call_10nov.test.js && node tests/uat_repeatable.test.js && node tests/uat_linked_sheets_12nov.test.js && node tests/uat_cls_labels_13nov.test.js && node tests/uat_credit_view_15nov.test.js && node tests/uat_ct_entities_17nov.test.js && node tests/uat_cheque_returns_17nov.test.js && node tests/uat_group_exposure_17nov.test.js && node tests/uat_cob_rows_17nov.test.js && node tests/uat_manager_not_holder_18nov.test.js && node tests/uat_other_bank_18nov.test.js && node tests/uat_row25_pricing_18nov.test.js && node tests/uat_current_approved_18nov.test.js && node tests/uat_ob_retail_18nov.test.js && node tests/uat_ntb_block_18nov.test.js && node tests/uat_cell_edit_18nov.test.js && node tests/uat_manual_blank_18nov.test.js && node tests/uat_party_edit_19nov.test.js && node tests/uat_cob_noor_19nov.test.js && node tests/uat_pradeep_9502116_19nov.test.js && node tests/uat_sheets_19nov.test.js && node tests/uat_lookalike_20nov.test.js && node tests/uat_facility_request_20nov.test.js && node tests/uat_skip_file_20nov.test.js && node tests/uat_sas_returns_20nov.test.js && node tests/uat_checks_20nov.test.js && node tests/uat_standards_22nov.test.js && node tests/uat_classify_conf_23nov.test.js"
+  post_build:
+    commands:
+      - REPO_URI=$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO
+      - echo Pushing image...
+      - docker push $REPO_URI:$IMAGE_TAG
+      - echo Pushed $REPO_URI:$IMAGE_TAG
