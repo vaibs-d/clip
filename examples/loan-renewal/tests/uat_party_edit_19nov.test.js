@@ -38,14 +38,14 @@ for(const key of ['guarantorNames', 'corpGuarantorNames', 'relatedPartyNames', '
   run(`flowEditParty('${key}', 1)`);
   const html = run(`_partyListHtml('${key}', 'L', 'Add')`);
   assert.ok(/id="fpedit-/.test(html), key + ' edit box');
-  const want = key === 'coBorrowerNames' ? 'BETA TRADNG TL 55555' : 'BETA TRADNG TL 55555 CIF 2222222';
+  const want = (key === 'coBorrowerNames' || key === 'relatedPartyNames') ? 'BETA TRADNG TL 55555' : 'BETA TRADNG TL 55555 CIF 2222222';
   assert.strictEqual(run(`_partyEditText('${key}', 'BETA TRADNG')`), want, key);
   // Fix the spelling and the CIF: it stays second, the old name's CIF goes.
-  const nv = key === 'coBorrowerNames' ? 'BETA TRADING TL 55555' : 'BETA TRADING TL 55555 CIF 3333333';
+  const nv = (key === 'coBorrowerNames' || key === 'relatedPartyNames') ? 'BETA TRADING TL 55555' : 'BETA TRADING TL 55555 CIF 3333333';
   run(`flowCommitPartyEdit('${key}', 1, ${JSON.stringify(nv)})`);
   assert.deepStrictEqual(J(`_partyNames('${key}')`), ['ALPHA LLC', 'BETA TRADING', 'GAMMA FZE'], key);
   const cifs = J(`flow.intake.partyCifs`), lics = J(`flow.intake.partyLicences`);
-  assert.strictEqual(cifs[run(`_nameKey('BETA TRADING')`)], key === 'coBorrowerNames' ? '2222222' : '3333333', key + ' cif');
+  assert.strictEqual(cifs[run(`_nameKey('BETA TRADING')`)], (key === 'coBorrowerNames' || key === 'relatedPartyNames') ? '2222222' : '3333333', key + ' cif');
   assert.strictEqual(lics[run(`_nameKey('BETA TRADING')`)], '55555', key + ' licence');
   assert.ok(!(run(`_nameKey('BETA TRADNG')`) in cifs), key + ' old cif dropped');
   assert.strictEqual(run(`flow.partyEdit`), null);

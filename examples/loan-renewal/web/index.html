@@ -921,6 +921,8 @@ html{scroll-behavior:smooth}
 .fpcifin{width:82px;margin-left:6px;padding:2px 7px;border:1px solid var(--line-2);border-radius:100px;
   font:inherit;font-size:11px;font-variant-numeric:tabular-nums;background:transparent;color:var(--ink)}
 .fpcifin.need{border-color:var(--amber,#b45309);border-style:dashed}
+.fpnocif{margin-left:6px;padding:1px 8px;font-size:11px;border:1px solid var(--line-2);border-radius:100px;background:transparent;color:var(--ink-3);cursor:pointer}
+.fpnocif.on{background:var(--bg-2,#eee);color:var(--ink-2);border-style:solid}
 .fpcifin:focus{outline:none;border-color:var(--blue);border-style:solid}
 .fpadd.fpaddcif{width:96px;font-variant-numeric:tabular-nums}
 .fpnote{flex-basis:100%;font-size:11px;color:var(--ink-4);margin-top:2px}
@@ -11953,6 +11955,19 @@ function _declareGap(){
       return `${same[0]} has the borrower's own CIF (${own}). Enter the co-borrower's CIF.`;
     if(new Set(cs).size < cs.length) return 'Two co-borrowers have the same CIF. Each co-borrower needs its own.';
   }
+  // A related entity's CIF is mandatory too (bank call 23 Nov, Pradeep): with a CIF its BBG
+  // CMR and RAKBANK exposure report are required, so its exposure can be checked.
+  if(q.related === 'yes'){
+    const names = _partyNames('relatedPartyNames');
+    if(!names.length) return 'Related entities declared: add each one, with its CIF, before continuing.';
+    const miss = names.filter(n => !_coCif(n) && !_noCif(n));
+    if(miss.length)
+      return `Add the CIF, or press No CIF, for ${miss.length === 1 ? 'related entity ' + miss[0] : 'each related entity (' + miss.join(', ') + ')'} before continuing.`;
+    const k = c => String(c || '').replace(/\D/g, '').replace(/^0+/, '');
+    const own = k(flow && flow.declaredCif);
+    const same = names.filter(n => own && k(_coCif(n)) === own);
+    if(same.length) return `${same[0]} has the borrower's own CIF (${own}). Enter the related entity's CIF.`;
+  }
   return '';
 }
 function flowQuizEdit(grp){
@@ -11999,9 +12014,12 @@ function _partyListHtml(key, label, addLabel){
   // A co-borrower is asked for its CIF in a box of its own: two companies can share
   // one name (UAT 11 Nov, Lumora Lighting Sharjah and Dubai), and the CIF is
   // what tells their papers apart. Other parties keep the optional 'Name CIF n'.
-  const coCif = key === 'coBorrowerNames';
+  const coCif = key === 'coBorrowerNames' || key === 'relatedPartyNames';
   const cifBox = (n, i) => /^CIF\s*\d{6,9}$/i.test(n) ? ''
-    : `<input class="fpcifin${_coCif(n) ? '' : ' need'}" value="${escAttr(cifOf(n))}" placeholder="CIF" inputmode="numeric" maxlength="12"`
+    : key === 'relatedPartyNames' && _noCif(n) && !_coCif(n)
+      ? `<button class="fpnocif on" onclick="flowSetNoCif(${i}, false)" title="Recorded: this entity has no RAKBANK CIF, so no CMR or exposure report is required. Click to enter a CIF instead.">No CIF</button>`
+    : (key === 'relatedPartyNames' && !_coCif(n) ? `<button class="fpnocif" onclick="flowSetNoCif(${i}, true)" title="This entity is not a RAKBANK customer (for example a company abroad): no CMR or exposure report is required.">No CIF</button>` : '')
+      + `<input class="fpcifin${_coCif(n) ? '' : ' need'}" value="${escAttr(cifOf(n))}" placeholder="CIF" inputmode="numeric" maxlength="12"`
       + ` title="${escAttr(n)}: CIF" aria-label="${escAttr(n)} CIF" onchange="flowSetPartyCif('${key}',${i},this.value)">`;
   // A name typed wrong is put right in place (UAT 19 Nov): click it to edit the name,
   // its CIF and its licence; Enter keeps the change, Esc leaves it as it was.
@@ -12023,14 +12041,14 @@ function _partyListHtml(key, label, addLabel){
     : '';
   return `<div class="fqdone fplist"><span class="fqdl">${label}</span>`
     + chips
-    + `<input id="fpadd-${key}" class="fpadd" placeholder="${escAttr(coCif ? 'Co-borrower name' : addLabel)}"`
+    + `<input id="fpadd-${key}" class="fpadd" placeholder="${escAttr(coCif ? (key === 'relatedPartyNames' ? 'Related entity name' : 'Co-borrower name') : addLabel)}"`
     + ` title="Type a name and press Enter - add the CIF after it when you have one (e.g. 'Name CIF 1234567'), and the trade licence number where two companies share a name (e.g. 'Name TL 12345'); paste several separated by semicolons or new lines"`
     + ` onkeydown="if(event.key==='Enter'){flowAddParty('${key}');event.preventDefault()}"`
     + ` onpaste="flowPasteParty(event, '${key}')">`
-    + (coCif ? `<input id="fpaddcif-${key}" class="fpadd fpaddcif" placeholder="CIF" inputmode="numeric" maxlength="12" aria-label="Co-borrower CIF"`
+    + (coCif ? `<input id="fpaddcif-${key}" class="fpadd fpaddcif" placeholder="CIF" inputmode="numeric" maxlength="12" aria-label="${key === 'relatedPartyNames' ? 'Related entity' : 'Co-borrower'} CIF"`
       + ` onkeydown="if(event.key==='Enter'){flowAddParty('${key}');event.preventDefault()}">` : '')
     + `<button class="fpplus" onclick="flowAddParty('${key}')" title="${escAttr(addLabel)}">+</button>`
-    + (coCif ? `<span class="fpnote">Each co-borrower needs its CIF. Two companies can share a name, and the CIF is how their papers are told apart.</span>` : '')
+    + (coCif ? `<span class="fpnote">${key === 'relatedPartyNames' ? 'Each related entity needs its CIF. With a CIF, its BBG CMR and RAKBANK exposure report are required.' : 'Each co-borrower needs its CIF. Two companies can share a name, and the CIF is how their papers are told apart.'}</span>` : '')
     + (sugg ? `<span class="fpsuggs"><span class="fpsl">${key === 'corpGuarantorNames' ? 'From the related entities:' : 'From the corporate guarantors:'}</span>${sugg}</span>` : '')
     + `</div>`;
 }
@@ -12087,6 +12105,16 @@ function flowAddParty(key, text){
   flowSave(); renderQuiz();
   const again = $('fpadd-' + key); if(again) again.focus();
 }
+// A related entity with no RAKBANK CIF (a company abroad, a closed entity): said in so many
+// words on Declare, so the CIF check passes and no CMR or exposure report is asked of it.
+function _noCif(n){ return !!(((flow && flow.intake && flow.intake.partyNoCif) || {})[_nameKey(n)]); }
+function flowSetNoCif(i, on){
+  if(!flow) return;
+  const n = _partyNames('relatedPartyNames')[i]; if(!n) return;
+  const m = flow.intake.partyNoCif = flow.intake.partyNoCif || {};
+  if(on) m[_nameKey(n)] = true; else delete m[_nameKey(n)];
+  flowSave(); renderQuiz();
+}
 // The CIF typed in a co-borrower's own box.
 function flowSetPartyCif(key, i, v){
   if(!flow) return;
@@ -12094,6 +12122,7 @@ function flowSetPartyCif(key, i, v){
   const cifs = flow.intake.partyCifs = flow.intake.partyCifs || {};
   const c = String(v || '').replace(/\D/g, '');
   if(c) cifs[_nameKey(n)] = c; else delete cifs[_nameKey(n)];
+  if(c && flow.intake.partyNoCif) delete flow.intake.partyNoCif[_nameKey(n)];
   flowSave(); renderQuiz();
 }
 // A co-borrower's CIF: the one beside its name, or the name itself when it was
@@ -12118,7 +12147,7 @@ function flowPasteParty(ev, key){
 function _partyEditText(key, n){
   const it = (flow && flow.intake) || {};
   const c = (it.partyCifs || {})[_nameKey(n)] || '', l = (it.partyLicences || {})[_nameKey(n)] || '';
-  return n + (l ? ' TL ' + l : '') + (c && key !== 'coBorrowerNames' && !/^CIF\s*\d/i.test(n) ? ' CIF ' + c : '');
+  return n + (l ? ' TL ' + l : '') + (c && key !== 'coBorrowerNames' && key !== 'relatedPartyNames' && !/^CIF\s*\d/i.test(n) ? ' CIF ' + c : '');
 }
 function flowEditParty(key, i){
   if(!flow) return;
@@ -12140,7 +12169,7 @@ function flowCommitPartyEdit(key, i, v){
   if(old == null || text === _partyEditText(key, old)){ renderQuiz(); return; }
   const it = flow.intake, ok = _nameKey(old);
   const cifs = it.partyCifs = it.partyCifs || {}, lics = it.partyLicences = it.partyLicences || {};
-  const keepCo = key === 'coBorrowerNames' ? _coCif(old) : '';
+  const keepCo = key === 'coBorrowerNames' || key === 'relatedPartyNames' ? _coCif(old) : '';
   names.splice(i, 1);
   it[key] = names.join('; ');
   const elsewhere = ['coBorrowerNames', 'guarantorNames', 'corpGuarantorNames', 'relatedPartyNames']
@@ -12574,6 +12603,7 @@ function _docGridCif(c, caseCif){
   if(c.party === 'borrower') return caseCif;
   if(c.party === 'shared') return '';
   const pc = (flow.intake && flow.intake.partyCifs) || {};
+  if(c.party === 'related' && !_digitsCif(pc[_nameKey(c.name)]) && _noCif(c.name)) return '';
   const typed = _digitsCif(pc[_nameKey(c.name)]) || _digitsCif((String(c.name || '').match(/^\s*cif\s*(\d{4,12})\s*$/i) || [])[1]);
   if(typed) return typed;
   for(const f of c.files){
