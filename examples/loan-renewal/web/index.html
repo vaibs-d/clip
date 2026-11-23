@@ -9342,6 +9342,14 @@ function _isDocSource(d){ return !!d && LA_NON_DOC_SOURCES.indexOf(d) < 0; }
 //   when - the mapping only holds while the document says so. The statement
 //          analysis reports ONE window, and which LA period it belongs in depends
 //          on how many months it covers.
+// Financial Highlights rolls with the date (UAT 23 Nov: "always the last 3 years, YTD and
+// projected sales"; call with Pradeep: "the clip should know which year it is"). The last
+// full year is the year before today's: in 2026 the rows are FYE'23, FYE'24, FYE'25, YTD
+// 2026 and Projected Sales FYE'27 (next year, as rows 317 and the call asked); in 2027
+// they move on by one. _FH_YY(n) is the two-digit year of the n-th row (0 = oldest).
+const _FH_LAST = new Date().getFullYear() - 1;
+const _FH_Y = n => _FH_LAST - 2 + n;
+const _FH_YY = n => String(_FH_Y(n)).slice(2);
 const LA_CELL_MAP = {
   // Utilization Summary (R311) - the borrowing entity's row takes the RM
   // utilisation workbook's Facilities Consolidated ratios verbatim; the
@@ -9397,17 +9405,17 @@ const LA_CELL_MAP = {
   // rows stay blank. The YTD row (90) is deliberately unmapped - the reviewer
   // fills it, so no bank-statement label is stamped there either.
   'financial_highlights!B87': {doc:'la_prior', arr:'financial_highlights', path:'revenues_aed',
-                               k1000:true, where:{path:'period', re:"23"}},
+                               k1000:true, where:{path:'period', re:_FH_YY(0)}},
   'financial_highlights!C87': {doc:'la_prior', arr:'financial_highlights', path:'net_profit_margin_pct',
-                               xf:'pct100', where:{path:'period', re:"23"}},
+                               xf:'pct100', where:{path:'period', re:_FH_YY(0)}},
   'financial_highlights!B88': {doc:'la_prior', arr:'financial_highlights', path:'revenues_aed',
-                               k1000:true, where:{path:'period', re:"24"}},
+                               k1000:true, where:{path:'period', re:_FH_YY(1)}},
   'financial_highlights!C88': {doc:'la_prior', arr:'financial_highlights', path:'net_profit_margin_pct',
-                               xf:'pct100', where:{path:'period', re:"24"}},
+                               xf:'pct100', where:{path:'period', re:_FH_YY(1)}},
   'financial_highlights!B89': {doc:'la_prior', arr:'financial_highlights', path:'revenues_aed',
-                               k1000:true, where:{path:'period', re:"25"}},
+                               k1000:true, where:{path:'period', re:_FH_YY(2)}},
   'financial_highlights!C89': {doc:'la_prior', arr:'financial_highlights', path:'net_profit_margin_pct',
-                               xf:'pct100', where:{path:'period', re:"25"}},
+                               xf:'pct100', where:{path:'period', re:_FH_YY(2)}},
   // Facility Snapshot's operating-account line. Avg Cash Margin has no derived
   // fallback: a margin the pack does not state is not the same as no margin held.
   'facility_snapshot!B29':   {doc:'bank_statement', path:'average_utilization_aed', z0:true},
@@ -10175,7 +10183,7 @@ const LA_TABLE_MAP = {
     // (meeting, 20 Oct); the bank asked for it filled from the pack (25 Oct).
     {doc:'financials', arr:'financial_highlights', ownParty:true,
       sort:{path:'period'}, dedupe:{path:'period', by:'period'},
-      seatBy:{path:'period', anchor:2023}, seatIdx:[2,3,4], seatIdxUnlessAbsent:'la_prior', dropStale:true,
+      seatBy:{path:'period', anchor:new Date().getFullYear() - 3}, seatIdx:[2,3,4], seatIdxUnlessAbsent:'la_prior', dropStale:true,
       cols:{A:{path:'period', xf:'ytd_label'}, B:{path:'revenues_aed', k1000:true},
             C:{path:'net_profit_margin_pct', xf:'pct100'}}},
     // The spread fills the block whether or not the pack holds audited accounts.
@@ -10185,7 +10193,7 @@ const LA_TABLE_MAP = {
     // rule shipped on 25 Oct and was reverted on 26 Oct on that evidence.)
     {doc:'spread', arr:'financial_highlights', ownParty:true,
       sort:{path:'period'}, dedupe:{path:'period', by:'period'},
-      seatBy:{path:'period', anchor:2023}, seatIdx:[2,3,4], seatIdxUnlessAbsent:'la_prior', dropStale:true,
+      seatBy:{path:'period', anchor:new Date().getFullYear() - 3}, seatIdx:[2,3,4], seatIdxUnlessAbsent:'la_prior', dropStale:true,
       cols:{A:{path:'period', xf:'ytd_label'}, B:{path:'revenues_aed', k1000:true},
             C:{path:'net_profit_margin_pct', xf:'pct100'}}},
   ]},
@@ -20500,10 +20508,10 @@ const KNOWN_STATIC = {
   'group_exposure!A41': 'Credit card',
   'group_exposure!A42': 'Leverage Loan/Finance',
   'group_exposure!A43': 'FIGP',
-  'financial_highlights!A87': "FYE'23 (3rd Last Year)",
-  'financial_highlights!A88': "FYE'24 (2nd Last Year)",
-  'financial_highlights!A89': "FYE'25 (Last year)",
-  'financial_highlights!A91': "Projected Sales FYE'26",
+  'financial_highlights!A87': "FYE'" + _FH_YY(0) + " (3rd Last Year)",
+  'financial_highlights!A88': "FYE'" + _FH_YY(1) + " (2nd Last Year)",
+  'financial_highlights!A89': "FYE'" + _FH_YY(2) + " (Last year)",
+  'financial_highlights!A91': "Projected Sales FYE'" + String(_FH_LAST + 2).slice(2),
   'vat!D146': '1st Quarter',
   'vat!D147': '02nd Quarter',
   'vat!D148': '03rd Quarter',
@@ -23572,6 +23580,27 @@ function _fhAfter(sec, cell, v){
     const b = _machineValue(sec, {it: sec.it.find(i => i.a === 'B'), addr: 'B90', row: 90});
     if(b && b.from === 'vat_returns'){ const y = _fhVatYtd(); if(y) return {v: y.label, from: 'vat_returns', field: 'quarters[].period', cite: y.cite}; }
     if(empty(b)) return {v: 'YTD', from: 'formula', field: 'template.static'};
+  }
+  // The Projected row names the year its figure is for: a spread's 'Projected FYE'26'
+  // seated under a label reading FYE'27 would misstate it.
+  if(cell.addr === 'A91'){
+    const b = _machineValue(sec, {it: sec.it.find(i => i.a === 'B'), addr: 'B91', row: 91});
+    if(b && b.from === 'call_report'){
+      const raw = (state && state.rawExtractions) || {};
+      const p = b.cite && raw[b.cite.chunk];
+      const y = p && _fyYear(p.projected_sales_period);
+      if(y) return {v: "Projected Sales FYE'" + String(y).slice(2), from: 'call_report', field: 'projected_sales_period'};
+    }else if(b && b.from && b.v != null && b.v !== ''){
+      const fh = LA_TABLE_MAP.financial_highlights;
+      for(const tab of ((fh && fh.srcs) || [])){
+        if(tab.doc !== b.from) continue;
+        const arr = _tabRows(tab, (state && state.extractions) || {});
+        const el = Array.isArray(arr) ? _seatEl(tab, arr, sec, 91) : null;
+        const per = String((el && _dig(el, 'period')) || '');
+        const y = _fyYear(per) || ((per.match(/(?:fy|fye|'|\s)(\d{2})\s*\)?\s*$/i) || [])[1] ? 2000 + +per.match(/(?:fy|fye|'|\s)(\d{2})\s*\)?\s*$/i)[1] : null);
+        if(y) return {v: "Projected Sales FYE'" + String(y).slice(2), from: tab.doc, field: 'financial_highlights[].period', raw: _dig(el, 'period')};
+      }
+    }
   }
   // Projected Sales (row 91) from the call report's stated projection when no spread or
   // statement gives one.
@@ -27178,6 +27207,57 @@ function _orderedParts(exts){
   }).forEach(k => { out[k] = exts[k]; });
   return out;
 }
+// The main document first, an email only as the fallback (UAT 23 Nov: "lot of times main doc
+// is there but somehow we've just gone to fallback"). Per document type: every field a main
+// document (anything that is not an .msg / .eml) states is taken from the main documents, and
+// an email of the same type keeps only the fields no main document has. An email whose type
+// no main document shares stays as it is. The parts keep their order: an email part no longer
+// holds any field a main document states, so it cannot win one, and reordering moved which of
+// the main documents' own lists came first (0960528: a blank template covenant outranked the
+// structure sheet's six).
+function _mainBeforeMail(exts){
+  // The email itself, not a document attached to it: an attachment's _file runs on past the
+  // .msg ('... .msg / LATEST STRUCTURE SHEET.xlsx') and is a main document in its own right.
+  const isMail = p => /\.(msg|eml)\s*\)?(\.(msg|eml|pdf))?\s*$/i.test(String((p && p._file) || ''));
+  const full = v => v != null && v !== '' && !(Array.isArray(v) && !v.length)
+    && !(typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length);
+  const byType = {}, have = {};
+  for(const k in exts){
+    const t = k.split('#part')[0];
+    (byType[t] = byType[t] || []).push(k);
+    if(isMail(exts[k])) continue;
+    const h = have[t] = have[t] || new Set();
+    for(const f in (exts[k] || {})) if(f.charAt(0) !== '_' && full(exts[k][f])) h.add(f);
+  }
+  const out = {};
+  for(const k in exts){
+    const t = k.split('#part')[0], p = exts[k] || {};
+    if(!isMail(p) || !have[t]){ out[k] = p; continue; }
+    const q = {};
+    let left = 0;
+    for(const f in p){
+      if(f.charAt(0) === '_'){ q[f] = p[f]; continue; }
+      // A list: the email's entries the main documents do not already hold (by period, name
+      // or number) stay. 9306450's emailed spread carried FYE'25, YTD and Projected beside a
+      // main spread of FY'24-25 only; dropping the whole list lost three rows.
+      if(Array.isArray(p[f]) && have[t].has(f)){
+        const idOf = el => el && typeof el === 'object'
+          ? String(el.period || el.name || el.bank_name || el.product || el.account_number || el.covenant || el.card_number || '').toLowerCase().replace(/[^a-z0-9]/g, '')
+          : String(el).toLowerCase();
+        const mainIds = new Set();
+        for(const mk in exts){ if(mk.split('#part')[0] !== t || isMail(exts[mk])) continue;
+          for(const el of (Array.isArray(exts[mk][f]) ? exts[mk][f] : [])) mainIds.add(idOf(el)); }
+        const extra = p[f].filter(el => { const id = idOf(el); return id && !mainIds.has(id) && !(_fyYear(id) && [...mainIds].some(m => _fyYear(m) === _fyYear(id) && !/ytd|proj/.test(m) && !/ytd|proj/.test(id))); });
+        if(extra.length){ q[f] = extra; left++; }
+        continue;
+      }
+      if(have[t].has(f)) continue;
+      q[f] = p[f]; if(full(p[f])) left++;
+    }
+    if(left){ q._mailFallback = true; out[k] = q; }
+  }
+  return out;
+}
 function applyExtractions(exts){
   cvInvalidate();
   if(!exts || !Object.keys(exts).length) return false;
@@ -27190,7 +27270,7 @@ function applyExtractions(exts){
   state.extractions = {};
   state.citations = {};
   state.rawExtractions = {};
-  exts = _latestVersions(_orderedParts(exts));
+  exts = _mainBeforeMail(_latestVersions(_orderedParts(exts)));
   for(const k in exts) state.rawExtractions[k] = _cleanScreeningNames(k, exts[k] || {});
   {
     const has6 = Object.keys(state.rawExtractions).some(k => { const ap = /^bank_statement(#|$)/.test(k) && (state.rawExtractions[k] || {})._account_performance;
