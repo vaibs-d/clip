@@ -99,3 +99,24 @@ console.log('ok uat_standards_22nov menu');
   assert.ok(/aria-label="Copilot"/.test(html) && /<span class="ctl">Copilot<\/span>/.test(html), 'Copilot keeps its name when its label hides');
   console.log('ok uat_standards_22nov header');
 }
+// 22 Nov (bank): confidence colours were not visible - medium (#fde6cc) was almost the
+// filled-cell yellow (#fff2cc). Strong fills with a full outline, counts in the legend
+// that jump to each flagged cell, on whichever copy of the sheet is on screen.
+{
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const dist = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
+  const lo = html.match(/\.xc\.xconf-low\{background-color:(#[0-9a-f]{6}) !important;box-shadow:inset 0 0 0 2px #c5221f\}/);
+  const md = html.match(/\.xc\.xconf-medium\{background-color:(#[0-9a-f]{6}) !important;box-shadow:inset 0 0 0 2px #e8710a\}/);
+  assert.ok(lo && md, 'confidence cells have a full outline');
+  assert.ok(dist(lo[1], '#fff2cc') > 60 && dist(md[1], '#fff2cc') > 60, 'both colours stand apart from the filled-cell yellow');
+  const g = n => script.match(new RegExp('(?:^|\\n)(function ' + n + '\\b[\\s\\S]*?\\n\\})'))[1];
+  const key = new Function('secCells', '_rowActive', '_cellConf', g('_xlConfKey') + '\nreturn _xlConfKey;')(
+    s => s.cells, () => true, (s, c) => c.cf);
+  const k = key([{cells: [{cf: {lv: 'low'}}, {cf: {lv: 'medium'}}, {cf: {lv: 'medium'}}, {cf: null}]}]);
+  assert.ok(/onclick="_xlConfJump\('low'\)"[^>]*>.*low confidence <b>1<\/b>/.test(k), 'legend counts low and jumps');
+  assert.ok(/medium confidence <b>2<\/b>/.test(k), 'legend counts medium');
+  assert.ok(/class="xcfj none" disabled[^>]*>.*low confidence <b>0<\/b>/.test(key([{cells: []}])), 'zero count is disabled');
+  assert.ok(/\$\{_xlConfKey\(cur\.secs\)\}/.test(script), 'legend uses the counts');
+  assert.ok(/function _xlGoCheck\(cid, secK\)\{\n  const host = _xlVisibleSheet\(\);/.test(script.replace(/\r/g, '')), 'check links act on the visible sheet');
+  console.log('ok uat_standards_22nov confidence visible');
+}

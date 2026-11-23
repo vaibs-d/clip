@@ -44,7 +44,18 @@ def test_no_confidence_is_the_old_yellow():
     assert _fill_of(out, "B29") == W.Workbook.HIGHLIGHT_RGB
 
 
+def test_confidence_fills_stand_apart_from_highlight():
+    # 22 Nov: the first fills (FDD7D3 / FDE6CC) were hard to tell from the pale-yellow highlight.
+    rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (2, 4, 6))
+    hl = rgb(W.Workbook.HIGHLIGHT_RGB)
+    for lv in ('low', 'medium'):
+        c = rgb(W.Workbook.CONFIDENCE_RGB[lv])
+        assert sum((a - b) ** 2 for a, b in zip(c, hl)) ** .5 > 60, lv
+
+
 if __name__ == "__main__":
     test_low_and_medium_cells_take_their_colour()
     test_no_confidence_is_the_old_yellow()
+    test_confidence_fills_stand_apart_from_highlight()
     print("ok test_uat_confidence_20nov")
+

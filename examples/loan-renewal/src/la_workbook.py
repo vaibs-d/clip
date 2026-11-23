@@ -154,7 +154,9 @@ class Workbook(object):
     HIGHLIGHT_RGB = 'FFFFF2CC'
     # Cells the review screen colours by read confidence (bank call 20 Nov) keep the
     # same colours in the file: red for low, orange for medium. High stays yellow.
-    CONFIDENCE_RGB = {'low': 'FFFDD7D3', 'medium': 'FFFDE6CC'}
+    # Strong enough to stand apart from HIGHLIGHT_RGB's pale yellow (the first pair,
+    # FDD7D3 / FDE6CC, was hard to tell from it - bank, 22 Nov).
+    CONFIDENCE_RGB = {'low': 'FFF4A7A0', 'medium': 'FFFFD194'}
 
     def __init__(self, data):
         self._zin = zipfile.ZipFile(BytesIO(data))

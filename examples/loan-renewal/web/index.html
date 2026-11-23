@@ -1327,13 +1327,21 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 .xchkn{margin-left:10px;font-size:10.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--warn);cursor:help}
 /* Later .xc.xfill / row-hover rules set the background shorthand: these must win over both. */
 .xc.xchk{background-image:linear-gradient(225deg,var(--warn) 7px,transparent 7px) !important}
-.xc.xconf-low{background-color:#fdd7d3 !important;box-shadow:inset 3px 0 0 #c5221f}
-.xc.xconf-medium{background-color:#fde6cc !important;box-shadow:inset 3px 0 0 #e8710a}
+/* Confidence colours must read at a glance against the pale-yellow filled cells (#fff2cc):
+   the first version (#fde6cc, a 3px edge) was indistinguishable from them (bank, 22 Nov). */
+.xc.xconf-low{background-color:#f4a7a0 !important;box-shadow:inset 0 0 0 2px #c5221f}
+.xc.xconf-medium{background-color:#ffd194 !important;box-shadow:inset 0 0 0 2px #e8710a}
 .xconfn{margin-left:8px;font-size:10.5px;font-weight:700;letter-spacing:0;text-transform:none;cursor:help}
 .xconfn.low{color:#c5221f}.xconfn.medium{color:#b45309}
 .xkey .xswcl,.xkey .xswcm{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px}
-.xkey .xswcl{background:#fdd7d3;box-shadow:inset 3px 0 0 #c5221f}.xkey .xswcm{background:#fde6cc;box-shadow:inset 3px 0 0 #e8710a}
-@media (prefers-color-scheme: dark){.xc.xconf-low{background-color:#4a1f1c !important}.xc.xconf-medium{background-color:#4a3216 !important}}
+.xkey .xswcl{background:#f4a7a0;box-shadow:inset 0 0 0 2px #c5221f}.xkey .xswcm{background:#ffd194;box-shadow:inset 0 0 0 2px #e8710a}
+/* legend counts double as 'go to the next one' buttons */
+.xkey .xcfj{display:inline-flex;align-items:center;gap:5px;padding:1px 9px 1px 4px;border:1px solid var(--line-2);
+  border-radius:999px;background:var(--surface);font:inherit;color:inherit;cursor:pointer;box-shadow:none}
+.xkey .xcfj:hover{border-color:var(--ink-4)}
+.xkey .xcfj b{font-weight:700;color:var(--ink)}
+.xkey .xcfj.none{opacity:.5;cursor:default}
+@media (prefers-color-scheme: dark){.xc.xconf-low{background-color:#6b2420 !important}.xc.xconf-medium{background-color:#6b4210 !important}}
 .xchecks{margin:0 0 10px}
 .xchecks summary{cursor:pointer;list-style:none}
 .xchecks summary::-webkit-details-marker{display:none}
@@ -16030,7 +16038,7 @@ function _laSheetHtml(){
     <button class="xtb${laFillMode ? ' on' : ''}" onclick="laFillToggle()" title="Every cell still to fill on this sheet, one per line - Tab moves straight down the list">Fill list</button>
     <button class="xtb xfsbtn" onclick="xlFullToggle(this)" title="Expand the sheet to fill the screen. Esc or the same button brings it back.">Full screen</button>
     <span class="xkey"><span class="xsw"></span> populated <span class="xswm"></span> fill manually <span class="xswb"></span> bank system <span class="xswn"></span> not in document <span class="xswd"></span> dropdown
-      <span class="xswcl"></span> low confidence <span class="xswcm"></span> medium
+      ${_xlConfKey(cur.secs)}
       <span class="xkm">\u0192 auto-calc</span>
       <span class="xkm" style="color:#0b57d0;font-weight:600">amended</span>
       <span class="xkm" title="Tab / Shift+Tab and arrow keys move between cells. Enter or F2 edits, typing starts an edit, Delete clears, Escape cancels. On a dropdown cell type the option's first letter (Y / N) to pick it, or Alt+Down to open the list.">\u2328 Tab / arrows to move \u00b7 Enter to edit</span></span></div>`;
@@ -16081,13 +16089,46 @@ function _xlConfChip(sec){
   return (lo ? `<span class="xconfn low" title="Cells read with low confidence - check each against its document">${lo} low</span>` : '')
     + (md ? `<span class="xconfn medium" title="Cells read with medium confidence - a degraded scan or an ambiguous layout">${md} medium</span>` : '');
 }
+// Legend entries for the confidence colours, with this sheet's counts. Each is a button that
+// walks to the next such cell, so a handful of flagged cells in a 1,000-cell sheet can be found.
+function _xlConfKey(secs){
+  let lo = 0, md = 0;
+  for(const sec of secs || []){
+    try{
+      for(const c of secCells(sec)){
+        if(c.row != null && !_rowActive(sec, c.row)) continue;
+        const r = _cellConf(sec, c);
+        if(r && r.lv === 'low') lo++; else if(r) md++;
+      }
+    }catch(e){}
+  }
+  const b = (lv, cls, label, n) => `<button type="button" class="xcfj${n ? '' : ' none'}"${n ? ` onclick="_xlConfJump('${lv}')"` : ' disabled'}`
+    + ` title="${n ? `Go to the next ${label} cell` : `No ${label} cells on this sheet`}"><span class="${cls}"></span>${label} <b>${n}</b></button>`;
+  return b('low', 'xswcl', 'low confidence', lo) + ' ' + b('medium', 'xswcm', 'medium confidence', md);
+}
+let _xlConfAt = {low: -1, medium: -1};
+function _xlConfJump(lv){
+  const host = _xlVisibleSheet(); if(!host) return;
+  const els = [...host.querySelectorAll('.xc.xconf-' + lv)].filter(e => e.getClientRects().length);
+  if(!els.length) return;
+  _xlConfAt[lv] = (_xlConfAt[lv] + 1) % els.length;
+  const el = els[_xlConfAt[lv]];
+  el.scrollIntoView({block: 'center', inline: 'center', behavior: 'smooth'});
+  el.classList.add('xupd'); setTimeout(() => el.classList.remove('xupd'), 1300);
+  if(el.tabIndex >= 0){ try{ el.focus({preventScroll: true}); }catch(e){} }
+}
 function _xlCheckChip(sec){
   let n = 0;
   try{ n = _laChecks().filter(c => c.sec === sec.k).length; }catch(e){}
   return n ? `<span class="xchkn" title="${escAttr(_laChecks().filter(c => c.sec === sec.k).map(c => c.text).join('\n'))}">${n} to check</span>` : '';
 }
+// The sheet is drawn twice - in the Renewal flow's LA report step (#laSheet) and on the
+// Workbook tab (#cellsBox). Jumps act on whichever one is on screen.
+function _xlVisibleSheet(){
+  return [$('cellsBox'), $('laSheet')].find(h => h && h.getClientRects().length) || $('laSheet');
+}
 function _xlGoCheck(cid, secK){
-  const host = $('laSheet'); if(!host) return;
+  const host = _xlVisibleSheet(); if(!host) return;
   const el = (cid && (host.querySelector(`[data-cid="${CSS.escape(cid)}"]`) || host.querySelector(`[data-chk="${CSS.escape(cid)}"]`)))
     || [...host.querySelectorAll('.xsech')].find(h => h.textContent.indexOf((LA_SECTIONS.find(s => s.k === secK) || {}).t || '\u0000') === 0);
   if(!el) return;
