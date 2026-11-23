@@ -1101,6 +1101,15 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 .gprog .gpt{flex:none;font-size:11.5px;font-weight:600;color:var(--blue);white-space:nowrap;
   font-variant-numeric:tabular-nums}
 .fsrc.review{background:var(--warn-bg);color:var(--warn)}
+/* classification confidence (23 Nov): same red / orange as the LA confidence cells */
+.fcf{flex:none;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.fcf.high{background:var(--pos-bg);color:var(--pos)}
+.fcf.medium{background:#ffd194;color:#6b3300;box-shadow:inset 0 0 0 1px #e8710a}
+.fcf.low{background:#f4a7a0;color:#6b100c;box-shadow:inset 0 0 0 1px #c5221f}
+.fcf.zero{opacity:.45}
+.fcfsum{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0;font-size:12.5px;color:var(--ink-2)}
+.fcfsum .why{flex-basis:100%;font-size:11.5px;color:var(--ink-3)}
+@media (prefers-color-scheme: dark){.fcf.medium{background:#6b4210;color:#ffd194}.fcf.low{background:#6b2420;color:#ffc9c3}}
 .fver{font-size:10.5px;border-radius:100px;padding:2px 8px;white-space:nowrap}
 .fver.used{background:var(--pos-bg);color:var(--pos)}
 .fver.old{background:var(--inset);color:var(--ink-3)}
@@ -11332,13 +11341,15 @@ function renderClassify(){
       ? '<span class="fsrc review" title="The AI could not place this file - pick its type by hand">needs manual review</span>'
       : '<span class="fsrc none">unclassified</span>';
     if(f.src === 'human') return '<span class="fsrc human">you</span>';
-    if(f.src === 'ai'){
-      const pct = f.conf != null ? Math.round(f.conf * 100) : null;
-      if(pct != null && pct < 75)
-        return `<span class="fsrc review" title="Low-confidence classification - confirm or correct it">AI ${pct}% - review</span>`;
-      return `<span class="fsrc ai">AI${pct != null ? ' ' + pct + '%' : ''}</span>`;
-    }
+    if(f.src === 'ai') return '<span class="fsrc ai">AI</span>';
     return '<span class="fsrc none">unclassified</span>';
+  };
+  const CLS_T = {high: 'High', medium: 'Medium', low: 'Low'};
+  const confPill = (f, i) => {
+    const c = _clsConf(f, look, rowsD);
+    if(!c) return '';
+    return `<span class="fcf ${c.lv}" title="${escAttr('Classification confidence: ' + CLS_T[c.lv] + '\n' + c.why)}">${CLS_T[c.lv]}${c.pct != null ? ' ' + c.pct + '%' : ''}${c.alike ? ' \u00b7 names alike' : ''}</span>`
+      + (c.alike ? `<button class="quiet" onclick="flowConfirmParty(${i})" title="The party picked for this file is right - clear the look-alike flag">Party is right</button>` : '');
   };
   // Version groups: for working documents where the pipeline uses the latest
   // uploaded version (structure / term sheet / credit memo / spread), badge the
@@ -11374,14 +11385,14 @@ function renderClassify(){
         ${f.subject ? `<span class="fsub" title="Who this document is about, read from the document">${escapeHtml(f.subject)}</span>` : ''}</span>
       <span class="fsz">${fmtKb(f.size)}</span>
       ${srcBadge(f)}
+      ${confPill(f, i)}
       ${verBadge(i)}
       ${f.uploadErr ? `<button class="quiet" onclick="flowRetryUpload(${i})">Retry upload</button>` : ''}
       ${f.was ? `<span class="fchg" title="${escAttr('Type changed by hand on this screen' + (f.wasBy ? ' by ' + f.wasBy : '') + (f.wasAt ? ' on ' + new Date(f.wasAt).toLocaleString('en-GB') : '') + '. Pick the type again to put it back.')}">was ${escapeHtml(f.was)}</span>` : ''}
-      ${_flowNeedsCheck(f) && !(!f.key && f.aiCatchAll) ? `<span class="fchg need" title="${f.key ? 'The AI was not sure of this type. Confirm it or pick another.' : 'The AI could not place this file. Pick its type.'}">check this</span>` : ''}
+      ${_flowNeedsCheck(f) && !(!f.key && f.aiCatchAll) ? `<span class="fchg need" title="${f.key ? 'CLIP is not sure of this file\'s type or party. Confirm it or pick another.' : 'The AI could not place this file. Pick its type.'}">check this</span>` : ''}
       ${!f.key && f.aiCatchAll ? `<span class="fchg need" title="The classifier found no defined type for this paper. Pick one, or create a custom category so it is named by what it is.">name this document</span>` : ''}
       <select aria-label="${escAttr('Document type: ' + f.name)}" onchange="flowSetType(${i}, this.value)">${opts(f.key, f.skipped)}</select>
       ${isCustomDocKey(f.key) ? `<button class="quiet" onclick="flowRenameCustom(${i})" title="Rename custom category">Rename</button>` : ''}
-      ${_partyLookAlikeFlag(f, look) ? `<span class="fchg need" title="${escAttr(_partyLookAlikeFlag(f, look))}">check party</span>` : ''}
       <select class="fparty" title="Which party this document belongs to" onchange="flowSetParty(${i}, this.value)">${partyOpts(f.party || guessParty(f.name, f.key))}</select>
       <button class="fx" onclick="flowDropFile(${i})" title="Remove">
         <svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
@@ -11414,7 +11425,7 @@ function renderClassify(){
     if(clsf === 'unassigned') return !f.key && !f.skipped && f.src !== 'work';
     if(clsf === 'review')
       return (!f.key && !f.skipped && f.src !== 'work' && flow.aiRun && !flow.aiBusy)
-        || (f.src === 'ai' && f.conf != null && Math.round(f.conf * 100) < 75);
+        || (!!f.key && _flowNeedsCheck(f));
     return true;
   };
   // Sections mirror the parties table: one per declared party, in its order,
@@ -11453,14 +11464,19 @@ function renderClassify(){
   renderClsPartySel(all);
   renderClsTypeSel();
   const failedUp = flow.files.filter(f => f.uploadErr);
-  const lookN = look ? flow.files.filter(f => _partyLookAlikeFlag(f, look)).length : 0;
+  const lookN = look ? flow.files.filter(f => _clsLookAlikeParty(f, look, rowsD) || _partyLookAlikeFlag(f, look)).length : 0;
+  const tally = {high: 0, medium: 0, low: 0};
+  for(const f of flow.files){ const c = _clsConf(f, look, rowsD); if(c) tally[c.lv]++; }
+  const tallyHtml = (tally.high + tally.medium + tally.low) ? `<div class="fcfsum">Classification confidence`
+      + ['high', 'medium', 'low'].map(k => ` <span class="fcf ${k}${tally[k] ? '' : ' zero'}">${CLS_T[k]} <b>${tally[k]}</b></span>`).join('')
+      + `<span class="why">High 90%+, Medium 75-89%, Low under 75% or a party whose name looks like another's.</span></div>` : '';
   const cifTxt = r => r.cif ? ' (CIF ' + r.cif + ')' : '';
-  const lookHtml = look ? `<div class="flook"><b>The borrower and co-borrower names look alike</b>`
-      + `<div>Borrower: <span class="flookn">${escapeHtml(look.b.name)}</span>${escapeHtml(cifTxt(look.b))}</div>`
+  const lookHtml = look ? `<div class="flook"><b>${look.withB ? 'The borrower and co-borrower names look alike' : 'The co-borrower names look alike'}</b>`
+      + (look.withB ? `<div>Borrower: <span class="flookn">${escapeHtml(look.b.name)}</span>${escapeHtml(cifTxt(look.b))}</div>` : '')
       + look.like.map(r => `<div>Co-borrower: <span class="flookn">${escapeHtml(r.name)}</span>${escapeHtml(cifTxt(r))}</div>`).join('')
       + `<div class="why">Check each file's party against the name and CIF printed on it. A file on the wrong side puts one company's figures in the other's rows of the LA.`
-      + (lookN ? ` ${lookN} file${lookN === 1 ? ' is' : 's are'} marked <i>check party</i> below.` : '') + `</div></div>` : '';
-  tray.innerHTML = lookHtml + (failedUp.length ? `<div class="fissues"><b>${failedUp.length} file${failedUp.length === 1 ? '' : 's'} did not upload, so CLIP has not read ${failedUp.length === 1 ? 'it' : 'them'}</b>`
+      + (lookN ? ` ${lookN} file${lookN === 1 ? ' is' : 's are'} marked <i>Low</i> below until you confirm each one's party.` : '') + `</div></div>` : '';
+  tray.innerHTML = tallyHtml + lookHtml + (failedUp.length ? `<div class="fissues"><b>${failedUp.length} file${failedUp.length === 1 ? '' : 's'} did not upload, so CLIP has not read ${failedUp.length === 1 ? 'it' : 'them'}</b>`
       + failedUp.map(f => `<div>${escapeHtml(f.name)}: <span class="why">${escapeHtml(f.uploadErr)}</span></div>`).join('') + `</div>` : '')
     + (!shown.length
     ? `<div class="emptytab">${filtering ? 'Nothing matches these filters.' : ''}</div>`
@@ -11572,8 +11588,12 @@ function _borrowerLookAlikes(){
   const b = rows.find(r => r.k === 'borrower');
   if(!b) return null;
   const cos = rows.filter(r => r.k === 'coborrower');
-  const like = cos.filter(r => _lookAlikeNames(b.name, r.name));
-  return like.length ? {b, cos, like} : null;
+  // A co-borrower is flagged when its name looks like the borrower's OR like another
+  // co-borrower's (bank, 23 Nov): two co-borrowers' papers mix up just as easily.
+  const like = cos.filter(r => _lookAlikeNames(b.name, r.name)
+    || cos.some(o => o !== r && _lookAlikeNames(o.name, r.name)));
+  const withB = like.some(r => _lookAlikeNames(b.name, r.name));
+  return like.length ? {b, cos, like, withB} : null;
 }
 // Which side a borrower / co-borrower file reads as, when the names look alike:
 // the CIF it prints first, else the name. '' = nothing to flag.
@@ -11599,6 +11619,47 @@ function _partyLookAlikeFlag(f, look){
     return 'Tagged ' + (p === 'borrower' ? 'Borrower' : 'Co-borrower') + ', but this document is ' + who
       + (reads === 'borrower' ? ', the borrower' : ', a co-borrower') + '. Check its party.';
   return '';
+}
+// Classification confidence per file (bank, 23 Nov): how sure CLIP is of the type it
+// picked AND of whose document it is. High is 90% and up, Medium 75-89%, Low under 75%.
+// A file of a party whose name looks like another party's is Low whatever the type
+// score says - the type can be right and the side wrong - until the analyst confirms
+// its party by hand.
+function _clsLevel(pct){ return pct == null ? null : pct >= 90 ? 'high' : pct >= 75 ? 'medium' : 'low'; }
+function _clsLookAlikeParty(f, look, rows){
+  if(!look || !f || f.partySetByHand) return '';
+  const p = f.party || guessParty(f.name, f.key);
+  if(p !== 'borrower' && p !== 'coborrower') return '';
+  const grp = (look.withB ? [look.b] : []).concat(look.like);
+  const ids = grp.map(r => r.id);
+  const r = _fileRow(f, rows || _declaredRows());
+  const s = String(f.subject || '').trim();
+  const named = /^\s*CIF\s*\d/i.test(s) ? '' : s;
+  const hit = r ? ids.indexOf(r.id) >= 0
+    : !named || grp.some(g => _lookAlikeNames(named, g.name));
+  if(!hit) return '';
+  return 'These party names look alike: ' + grp.map(g => g.name).join(' / ')
+    + '. Confirm whose document this is from the name and CIF printed on it.';
+}
+function _clsConf(f, look, rows){
+  if(!f || f.skipped || f.src === 'work' || !f.key) return null;
+  const why = [];
+  let pct = null, lv = null;
+  if(f.src === 'ai' && f.conf != null){
+    pct = Math.round(f.conf * 100); lv = _clsLevel(pct);
+    why.push('Document type: AI is ' + pct + '% sure.');
+  }
+  const alike = _clsLookAlikeParty(f, look, rows);
+  const clash = _partyLookAlikeFlag(f, look);
+  if(alike || clash){ lv = 'low'; why.push(clash || alike); }
+  return lv ? {lv, pct, alike: !!(alike || clash), why: why.join('\n')} : null;
+}
+// The analyst checked the party on a look-alike file and it is right as tagged.
+function flowConfirmParty(i){
+  const f = flow && flow.files[i]; if(!f) return;
+  f.party = f.party || guessParty(f.name, f.key);
+  f.partySetByHand = true;
+  flowSave(); renderClassify(); renderCoverage();
 }
 function flowSetParty(i, party){
   flow.files[i].party = party;
@@ -11784,8 +11845,8 @@ function renderQuiz(){
       // A joint limit means named co-borrowers, each with its own document set.
       if(d.grp === 'limit' && q.limit === 'joint')
         rows.push(_partyListHtml('coBorrowerNames', 'Co-borrowers', 'Add co-borrower')
-          + ((lk => lk ? `<div class="flook"><b>${lk.like.length === 1 ? 'This co-borrower\'s name looks' : 'These co-borrowers\' names look'} like the borrower's</b>`
-              + `<div class="why">${escapeHtml(lk.b.name)} and ${escapeHtml(lk.like.map(r => r.name).join(', '))}. On the Classify step, check each file's party against the name and CIF printed on it.</div></div>` : '')(_borrowerLookAlikes())));
+          + ((lk => lk ? `<div class="flook"><b>${lk.withB ? (lk.like.length === 1 ? 'This co-borrower\'s name looks' : 'These co-borrowers\' names look') + ' like the borrower\'s' : 'These co-borrowers\' names look alike'}</b>`
+              + `<div class="why">${escapeHtml((lk.withB ? [lk.b] : []).concat(lk.like).map(r => r.name).join(', '))}. Their files are classified Low confidence until you confirm each one's party. On the Classify step, check each file's party against the name and CIF printed on it.</div></div>` : '')(_borrowerLookAlikes())));
     } else if(!asked || isEdit){
       asked = true;
       rows.push(`<div class="fqq"><div class="fqqt">${d.q}</div>`
@@ -12085,7 +12146,11 @@ function flowQuiz(grp, val){
 // A file the RM must look at: one the AI pass could not place, or placed with low confidence.
 function _flowNeedsCheck(f){
   if(!f || !flow || f.skipped) return false;
-  if(f.key) return f.src === 'ai' && f.conf != null && f.conf < 0.75;
+  if(f.key){
+    if(f.src === 'ai' && f.conf != null && f.conf < 0.75) return true;
+    const look = _borrowerLookAlikes();
+    return !!(look && (_clsLookAlikeParty(f, look) || _partyLookAlikeFlag(f, look)));
+  }
   return !!(flow.aiRun && !flow.aiBusy && f.src !== 'work');
 }
 function flowJumpCheck(){
