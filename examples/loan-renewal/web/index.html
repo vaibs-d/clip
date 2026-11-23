@@ -1101,6 +1101,7 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 .gprog .gpt{flex:none;font-size:11.5px;font-weight:600;color:var(--blue);white-space:nowrap;
   font-variant-numeric:tabular-nums}
 .fsrc.review{background:var(--warn-bg);color:var(--warn)}
+.xtab tr.xblock th.xg{color:var(--ink-3);font-style:italic}
 .lagrid td.rown .rowlab{display:block;font-size:11px;font-weight:600;color:var(--ink-2);white-space:nowrap;margin-top:2px}
 .fdg .fdgcif{display:block;font-size:10.5px;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .fdgmiss{margin:6px 0 8px;font-size:12.5px;color:var(--ink);line-height:1.6}
@@ -16047,7 +16048,10 @@ function _xlTableSection(sec){
   const head = `<tr><th class="xg"></th>${colArr.map(l => `<th class="xh">${l}</th>`).join('')}</tr>`
     + `<tr><th class="xg tnum">${sec.hdr ? _xr(sec, sec.hdr) : ''}</th>${sec.it.map(it =>
         `<th class="xlbl" title="${escAttr(it.l)}">${escapeHtml(it.l)}</th>`).join('')}</tr>`;
-  const body = active.map(r => `<tr><th class="xg tnum">${_xr(sec, r)}</th>`
+  // Rows the workbook adds under Financial Highlights (co-borrower and group blocks) are
+  // numbered from the ladder's last row, not as the template rows that follow it.
+  const rowNo = r => sec.k === 'financial_highlights' && r > sec.r1 ? '+' + (r - sec.r1) : _xr(sec, r);
+  const body = active.map(r => `<tr${sec.k === 'financial_highlights' && r > sec.r1 ? ' class="xblock"' : ''}><th class="xg tnum">${rowNo(r)}</th>`
     + sec.it.map(it => _xlCellHtml(sec, {it, addr: it.a + r, row: r})).join('') + `</tr>`).join('');
   const add = sec.k === 'financial_highlights' ? '' : `<tr class="xaddr"><th class="xg"></th><td class="xadd" colspan="${colArr.length}">`
     + `<button class="xaddbtn" onclick="laAddRow('${escJsAttr(sec.k)}')" title="Add a row under this table; it is written into the downloaded LA under the template's rows">+ Add row</button></td></tr>`;
@@ -16058,6 +16062,16 @@ function _xlTableSection(sec){
 // and a second deviation had no row to type in), and any rows opened with 'Add row'.
 function _xlShownRows(sec){
   const out = [];
+  // A fixed ladder shows every row, filled or not: Financial Highlights' FYE'23 and
+  // Projected rows, and its co-borrower / group-total headings, were hidden because they
+  // held no figure (UAT 23 Nov, Arrow: the table showed FYE'24, FYE'25, YTD and two
+  // unnamed 'FYE'25' rows).
+  const labelled = sec.k === 'financial_highlights'
+    || Object.keys(KNOWN_STATIC).some(k => k.indexOf(sec.k + '!A') === 0);
+  if(!_GROWING_TABLES.has(sec.k) && labelled){
+    for(let r = sec.r0, last = _secR1(sec); r <= last; r++) out.push(r);
+    return out;
+  }
   let lastUsed = sec.r0 - 1;
   for(let r = sec.r0, last = _secR1(sec); r <= last; r++) if(_rowActive(sec, r)){ out.push(r); lastUsed = r; }
   const to = Math.max(lastUsed + 1 <= _secR1(sec) ? lastUsed + 1 : lastUsed, _rowsTo(sec.k), sec.r0);
@@ -23518,8 +23532,31 @@ function _fhVatYtd(){
   return {k: Math.round(sum / 1000), sum, label: 'YTD (' + M[qs[0].from - 1] + '-' + M[qs[qs.length - 1].to - 1] + "'" + cy + ')',
           n: qs.length, cite: {chunk: qs[qs.length - 1].q._chunk, file: qs[qs.length - 1].q._file}};
 }
+// A spread / call-report table whose years carry the CO-BORROWER's filed sales is the
+// co-borrower's (Arrow: the call report's 2025 = 12,515 = Aerosphere's tax return, and its
+// '2026 YTD 3,281' sat in the borrower's YTD row).
+function _fhIsCobTable(chunk){
+  const raw = (state && state.rawExtractions) || {}, p = raw[chunk];
+  if(!p || !Array.isArray(p.financial_highlights)) return false;
+  const cob = [], own = [];
+  for(const k of Object.keys(raw)){
+    const d = k.split('#part')[0], q = raw[k] || {};
+    if(d !== 'corporate_tax' && d !== 'corporate_tax_coborrower') continue;
+    const s = Number(q.sales_aed); if(!isFinite(s) || !s) continue;
+    (d === 'corporate_tax_coborrower' || q._party === 'coborrower' ? cob : own).push(s);
+  }
+  if(!cob.length) return false;
+  const near = (a, b) => Math.abs(a - b) <= Math.max(1000, b * 0.005);
+  const revs = p.financial_highlights.map(r => Number(r && r.revenues_aed)).filter(n => isFinite(n) && n > 0);
+  return revs.some(r => cob.some(s => near(r, s))) && !revs.some(r => own.some(s => near(r, s)) && !cob.some(s => near(r, s)));
+}
 function _fhAfter(sec, cell, v){
   const empty = x => !x || x.v == null || x.v === '';
+  if(/^[ABC](8[7-9]|9[01])$/.test(cell.addr) && !empty(v) && v.cite && v.cite.chunk && /^spread(#|$)/.test(String(v.cite.chunk))
+     && _fhIsCobTable(v.cite.chunk)){
+    if(cell.it.a === 'A') v = {v: KNOWN_STATIC['financial_highlights!A' + cell.row] || (cell.row === 90 ? 'YTD' : null), from: 'formula', field: 'template.static'};
+    else v = {v: null, from: null, note: 'The table read (' + String(v.cite.file || '').split(/[\\/]/).pop() + ") carries the co-borrower's figures, not the borrower's."};
+  }
   if(cell.addr === 'B90' && empty(v)){
     const y = _fhVatYtd();
     if(y) return {v: y.k, from: 'vat_returns', field: 'quarters[].sales_aed', raw: y.sum, cite: y.cite,
@@ -23527,8 +23564,9 @@ function _fhAfter(sec, cell, v){
                     + ' the borrower filed for ' + y.label.replace(/^YTD \(|\)$/g, '') + ' (VAT-declared sales, AED ' + Math.round(y.sum).toLocaleString('en-US') + ').'};
   }
   if(cell.addr === 'A90'){
-    const b = _machineValue0(sec, {it: sec.it.find(i => i.a === 'B'), addr: 'B90', row: 90});
-    if(empty(b)){ const y = _fhVatYtd(); if(y) return {v: y.label, from: 'vat_returns', field: 'quarters[].period', cite: y.cite}; }
+    const b = _machineValue(sec, {it: sec.it.find(i => i.a === 'B'), addr: 'B90', row: 90});
+    if(b && b.from === 'vat_returns'){ const y = _fhVatYtd(); if(y) return {v: y.label, from: 'vat_returns', field: 'quarters[].period', cite: y.cite}; }
+    if(empty(b)) return {v: 'YTD', from: 'formula', field: 'template.static'};
   }
   // Projected Sales (row 91) from the call report's stated projection when no spread or
   // statement gives one.
