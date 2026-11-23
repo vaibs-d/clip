@@ -10266,6 +10266,8 @@ const LA_TABLE_MAP = {
       // licence decides WHO sits in the row, the passport (KYC pack) how the name
       // is spelt; the licence spelling stands when no passport names the person.
       cols:{A:[{doc:'id', arr:'individuals', path:'name',
+                joinOn:{rowPath:'name', elPath:'name', passport:true}, xf:'person_full'},
+               {doc:'id', arr:'individuals', path:'name',
                 joinOn:{rowPath:'name', elPath:'name', exact:true}, xf:'person_full',
                 // The person's OWN identity documents (tagged to them as guarantor /
                 // borrower) outrank a company licence read as an id document.
@@ -20114,6 +20116,26 @@ function _joinEl(col, row, ex){
 function _joinElBase(col, row, ex){
   const arr = _dig(_exDoc(ex, col.doc), col.arr);
   if(!Array.isArray(arr)) return null;
+  // passport: the person's PASSPORT, also when it prints a shorter form of the licence
+  // name - every passport word in the licence name, the first word the same, at least two
+  // words (UAT 23 Nov, row 305, LA-0960528: the licence's 'SHIBU DELUOH KAILATH KORA
+  // DELUOH' is passport 'SHIBU DELUOH'; the Emirates ID spelling was shown instead).
+  if(col.joinOn && col.joinOn.passport){
+    const toks = s => String(s || '').toLowerCase().replace(/^\s*(mr|mrs|ms|dr)\.?\s+/, '').split(/[^a-z]+/).filter(Boolean);
+    const rt = toks(_dig(row, col.joinOn.rowPath));
+    if(rt.length < 2 || _CORP_RE.test(String(_dig(row, col.joinOn.rowPath) || ''))) return null;
+    const hits = arr.filter(el => el && /passport/i.test(String(el.id_type || '')) && (() => {
+      const pt = toks(_dig(el, col.joinOn.elPath));
+      return pt.length >= 2 && pt[0] === rt[0] && pt.every(t => rt.indexOf(t) >= 0);
+    })());
+    if(!hits.length) return null;
+    // The fullest passport name of the matches, without a title ('MR VANIYAM ...') and in
+    // one case style ('MuthuKattil' as printed becomes 'Genbedonnuf').
+    const best = hits.sort((a, b) => toks(_dig(b, col.joinOn.elPath)).length - toks(_dig(a, col.joinOn.elPath)).length)[0];
+    const nm = String(_dig(best, col.joinOn.elPath) || '').replace(/^\s*(mr|mrs|ms|miss|dr)\.?\s+/i, '')
+      .toLowerCase().replace(/(^|[\s\-'])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    return Object.assign({}, best, {[col.joinOn.elPath]: nm});
+  }
   const want = _nameKey(_dig(row, col.joinOn.rowPath));
   if(!want) return null;
   const exact = !!col.joinOn.exact;
