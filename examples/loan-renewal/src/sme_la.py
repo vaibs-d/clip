@@ -2146,15 +2146,15 @@ SECTIONS = [
                     note="The counterparties the facility was utilised "
                          "against, read from that product's Turnover "
                          "Report's beneficiary lines."),
-               _col("F", "Average Utilization [last 12 months]", "percent",
-                    "extract", "avg_balance_report",
-                    note="Computed from the Turnover Report: total utilised "
-                         "over the last 12 months divided by the product's "
-                         "limit (limit from the previous approval)."),
-               _col("H", "Average Utilization [last 6 months]", "percent",
-                    "extract", "avg_balance_report",
-                    note="Same computation over the last 6 months of the "
-                         "Turnover Report."),
+               _col("F", "Average Utilization [last 12 months]", "money",
+                    "extract", "avg_balance_report", units="AED",
+                    note="The facility's average utilised AMOUNT over the last "
+                         "12 months, from the Average Utilization report, each "
+                         "holder's own account (UAT 23 Nov, row 299: amount, "
+                         "not %, for the borrower and the co-borrower)."),
+               _col("H", "Average Utilization [last 6 months]", "money",
+                    "extract", "avg_balance_report", units="AED",
+                    note="The same over the last 6 months."),
                _col("J", "Remarks", "prose", "manual", "manual",
                     note="Left blank for manual entry (20 Oct instruction) - "
                          "no auto-composed current/peak utilisation text."),
