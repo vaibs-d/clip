@@ -18737,12 +18737,21 @@ function _sasOntoConduct(p, has6){
     set('outward_returns_amount_aed', a.outward_returns_amount);
     // The Summary's inward column is a COUNT (1 and 4 on Brand Connection's workbook),
     // the outward one an amount; an inward amount comes from the account sheet's list.
-    const inN = num(a.inward_returns_count) != null ? num(a.inward_returns_count) : num(a.inward_returns);
+    // The Summary's own inward column is the count the bank asks for - 'No of Cheque
+    // Returns for insufficient funds' - and wins over the account sheet's list, which
+    // holds every bounce, technical and frozen-account ones too (UAT 23 Nov, rows 271 /
+    // 287, Tecbuild c28: Summary 0, list 9 incl. 'Frozen or Blocked Account').
+    const inN = num(a.inward_returns) != null ? num(a.inward_returns) : num(a.inward_returns_count);
     if(inN != null) o.inward_returns_count = inN;
     if(inN === 0) o.inward_returns_amount_aed = 0;
     else if(num(a.inward_returns_listed_amount)) o.inward_returns_amount_aed = num(a.inward_returns_listed_amount);
     if(num(a.outward_returns_count) != null) o.outward_returns_count = num(a.outward_returns_count);
     else if(num(a.outward_returns_amount) === 0) o.outward_returns_count = 0;
+    // Re-presented: the listed returns with a 'Cleared On' date (UAT 23 Nov, rows 259 / 272).
+    for(const w of ['inward', 'outward']){
+      if(num(a[w + '_returns_represented_count']) != null) o[w + '_returns_represented_count'] = num(a[w + '_returns_represented_count']);
+      if(num(a[w + '_returns_represented_amount']) != null) o[w + '_returns_represented_amount_aed'] = num(a[w + '_returns_represented_amount']);
+    }
     return o;
   });
   const od = ap.accounts.filter(a => a && num(a.od_limit) && num(a.od_utilization) != null);

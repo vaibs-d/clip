@@ -2224,12 +2224,14 @@ EXTRACTION_PROMPTS = {
                  "`months_covered` without `period_from` and `period_to` is INVALID: either "
                  "state the window the document gives, or return all three as null. "
                  "Use the analysis output's own returns summary where it "
-                 "has one. RETURNS RULE: count and total ONLY returns whose stated reason is "
-                 "NON-TECHNICAL - insufficient funds, account closed, account frozen or "
-                 "blocked. EXCLUDE returns for technical reasons (signature mismatch, date or "
-                 "amount discrepancy, presentation or clearing errors) from every count and "
-                 "amount; where the output does not state reasons, use its figures as given "
-                 "and note that reasons were not stated. "
+                 "has one. RETURNS RULE (bank, UAT 23 Nov): INWARD returns count and total "
+                 "ONLY those whose stated reason is insufficient funds; OUTWARD returns count "
+                 "and total those whose reason is insufficient funds or account closed; the "
+                 "RE-PRESENTED count and amount are those returns that show a cleared-on / "
+                 "re-presented date. EXCLUDE technical returns (signature mismatch, date or "
+                 "amount discrepancy, frozen or blocked account, presentation or clearing "
+                 "errors) from every count and amount; where the output does not state "
+                 "reasons, use its figures as given and note that reasons were not stated. "
                  "If the pack reports both a 12-month and a 6-month view of the same "
                  "bank, return BOTH as separate objects with the right `months_covered`. "
                  "JOINT ACCOUNT RULE: when the statement or analysis names MORE THAN ONE "
@@ -11123,18 +11125,34 @@ def _sas_returns(sg):
             continue
         head = rows.get(h + 1, {})
         cons = next((c for c, v in head.items() if re.match(r"to be considered", _pla_txt(v), re.I)), None)
-        n, amt, r = 0, 0.0, h + 2
+        # The reason and the cleared date where the sheet has those columns (UAT 23 Nov, rows
+        # 259 / 272): outward returns count only for insufficient funds or a closed account,
+        # and those with a 'Cleared On' date are the re-presented ones. Without a reason
+        # column every listed row counts, as before.
+        why = next((c for c, v in head.items() if re.search(r"reason", _pla_txt(v), re.I)), None)
+        clr = next((c for c, v in head.items() if re.search(r"clear", _pla_txt(v), re.I)), None)
+        ok_why = (r"insufficient|\bfunds?\b|\binf\b" if which == "inward"
+                  else r"insufficient|\bfunds?\b|\binf\b|clos")
+        n, amt, rn, ramt, r = 0, 0.0, 0, 0.0, h + 2
         while r in rows and not any(re.match(r"total count|whether breach", _pla_txt(v), re.I) for v in rows[r].values()):
             d, a = rows[r].get(1), _pla_num(rows[r].get(3))
             if _pla_txt(d) and a:
-                if not (cons and re.match(r"^no\b", _pla_txt(rows[r].get(cons)).strip(), re.I)):
+                if not (cons and re.match(r"^no\b", _pla_txt(rows[r].get(cons)).strip(), re.I)) \
+                        and not (why and _pla_txt(rows[r].get(why)).strip()
+                                 and not re.search(ok_why, _pla_txt(rows[r].get(why)), re.I)):
                     n += 1
                     amt += a
+                    if clr and _pla_txt(rows[r].get(clr)).strip():
+                        rn += 1
+                        ramt += a
             r += 1
             if r > h + 400:
                 break
         out[which + "_returns_count"] = n
         out[which + "_returns_listed_amount"] = round(amt, 2)
+        if clr:
+            out[which + "_returns_represented_count"] = rn
+            out[which + "_returns_represented_amount"] = round(ramt, 2)
     return out
 
 

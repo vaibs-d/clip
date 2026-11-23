@@ -35,6 +35,29 @@ def test_returns_marked_no_are_not_counted():
     assert out["outward_returns_count"] == 1 and out["outward_returns_listed_amount"] == 5000
 
 
+def test_reason_and_cleared_columns_23nov():
+    # UAT 23 Nov rows 259 / 271 / 272: inward counts insufficient funds only; outward counts
+    # insufficient funds or account closed; a 'Cleared On' date makes it re-presented.
+    g = _grid({
+        10: {1: "Inward Cheque Return"},
+        11: {1: "Date", 3: "Amount", 4: "Reason"},
+        12: {1: "2026-03-01", 3: 1000, 4: "Insufficient Funds"},
+        13: {1: "2026-03-05", 3: 700, 4: "Signature Mismatch"},
+        14: {3: "Total Count", 4: 2},
+        20: {1: "Outward Cheque Return"},
+        21: {1: "Date", 3: "Amount", 4: "Reason", 5: "Cleared On"},
+        22: {1: "2026-06-01", 3: 5000, 4: "Insufficient Funds", 5: "2026-06-04"},
+        23: {1: "2026-06-02", 3: 2000, 4: "Account Closed"},
+        24: {1: "2026-06-03", 3: 900, 4: "Stale Cheque", 5: "2026-06-05"},
+        25: {3: "Total Count", 4: 3},
+    })
+    out = NS["_sas_returns"](g)
+    assert out["inward_returns_count"] == 1 and out["inward_returns_listed_amount"] == 1000
+    assert out["outward_returns_count"] == 2 and out["outward_returns_listed_amount"] == 7000
+    assert out["outward_returns_represented_count"] == 1 and out["outward_returns_represented_amount"] == 5000
+
+
 if __name__ == "__main__":
     test_returns_marked_no_are_not_counted()
+    test_reason_and_cleared_columns_23nov()
     print("ok test_uat_sas_returns_20nov")
