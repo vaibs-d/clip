@@ -10126,16 +10126,18 @@ const LA_TABLE_MAP = {
     // the 12- and 6-month averages from the Average Balance Report.
     // An "outstanding" print lists the loans open on the day it was printed: it is
     // the same product's snapshot, not a product of its own (UAT 10 Nov, Pradeep 29).
-    {doc:'turnover_report', arr:'products', dedupe:{path:'product'}, prefer:true,
+    // partyDedupe: the co-borrower's own facilities are rows of their own, named for it
+    // (UAT 23 Nov, row 322, Arrow: Aerosphere's STL folded into Arrow's STL row).
+    {doc:'turnover_report', arr:'products', dedupe:{path:'product'}, prefer:true, partyDedupe:true,
       skip:{path:'product', re:'outstanding'},
-      cols:{A:{path:'product'}, D:{path:'beneficiaries_text'},
+      cols:{A:{path:'product', xf:'party_product'}, D:{path:'beneficiaries_text'},
             F:{doc:'avg_balance_report', arr:'accounts', path:'avg_utilization_12m_pct', xf:'pct100',
                joinOn:{rowPath:'product', elPath:'product'}},
             H:{doc:'avg_balance_report', arr:'accounts', path:'avg_utilization_6m_pct', xf:'pct100',
                joinOn:{rowPath:'product', elPath:'product'}},
           }},
-    {doc:'bank_exposure', arr:'utilization', dedupe:{path:'product'},
-      cols:{A:{path:'product'}, D:{path:'beneficiary'},
+    {doc:'bank_exposure', arr:'utilization', dedupe:{path:'product'}, partyDedupe:true,
+      cols:{A:{path:'product', xf:'party_product'}, D:{path:'beneficiary'},
             F:{doc:'avg_balance_report', arr:'accounts', path:'avg_utilization_12m_pct', xf:'pct100',
                joinOn:{rowPath:'product', elPath:'product'}},
             H:{doc:'avg_balance_report', arr:'accounts', path:'avg_utilization_6m_pct', xf:'pct100',
@@ -18035,7 +18037,7 @@ function _tabRowsRaw(tab, ex){
         groups.get(k).push(el);
       }
       arr = [].concat(...[...groups.values()].map(g => _dedupeRows(g, tab.dedupe, own)));
-    }else if(tab.partyBand && _cobSharesBorrowerName()){
+    }else if((tab.partyBand && _cobSharesBorrowerName()) || tab.partyDedupe){
       // The borrower's licence and its same-name co-borrower's are two rows, not
       // one company spelt twice (UAT 16 Nov, Pradeep, 9011441).
       const pk = el => (el && el._party === 'coborrower') ? 'co' : 'b';
@@ -19852,12 +19854,24 @@ function _xf(v, xf, row, ex){
       if(!mi) return v;
       return _xf(_monthEnd(yy, mi) + '/' + String(mi).padStart(2, '0') + '/' + yy, 'excel_date', row, ex);
     }
+    case 'party_product': {
+      // A co-borrower's facility row carries its name; the borrower's rows stay bare.
+      if(!row || row._party !== 'coborrower') return v;
+      const nm = String(row._subject || _rosterNames('coBorrowerNames')[0] || 'Co-borrower').trim();
+      return s + ' - ' + nm;
+    }
     case 'fye_label': {
       // The tax block's own heading is "FYE'2024"; filings name the period as
       // "Tax Year End Dec-2024" or "January - December 2024". One year, one form.
       if(/^FYE'?\d{4}$/i.test(s)) return "FYE'" + s.slice(-4);
       const ys = s.match(/20\d\d/g);
-      return ys ? "FYE'" + ys[ys.length - 1] : v;
+      if(!ys) return v;
+      // A year that does not end in December keeps its month (UAT 23 Nov, row 318,
+      // Arrow: "Tax Year End Mar-2025" read as FYE'2025, which reads as calendar 2025).
+      const mm = s.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?[\s\-']*(20\d\d)\b(?![\s\S]*\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?[\s\-']*20\d\d)/i);
+      if(mm && !/^dec/i.test(mm[1]))
+        return 'FYE ' + mm[1][0].toUpperCase() + mm[1].slice(1, 3).toLowerCase() + "'" + mm[2];
+      return "FYE'" + ys[ys.length - 1];
     }
     case 'vat_period': {
       // The LA writes a VAT period as "01/06/2025 - 31/08/2025". A payment
@@ -20588,7 +20602,10 @@ function _structureSecurity(){
   const st = _latestStructure();
   if(!st) return null;
   const num = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(f) ? f : null; };
-  for(const {key, v} of st.chunks){
+  // The TOTAL row closes the security block, so of the sheet's chunks the LAST one that
+  // states a total holds it: the first chunk's figure is a running subtotal (UAT 23 Nov,
+  // row 312, Arrow: 193,115 read, the sheet's total 1,193,115 with the AED 1m cash margin).
+  for(const {key, v} of st.chunks.slice().reverse()){
     const out = (n, field) => ({v: n, field, src: st.src, chunk: key, file: v._file || '', fileId: v._fileId || null, pages: v._pages || null});
     if('security_total_value_aed' in v){
       const n = num(v.proposed_security_aed);
@@ -21611,11 +21628,17 @@ function _receivablesBands(ex){
   if(!rows.length && d.layout === 'invoice_list') aged = _ageInvoices(d);
   if(aged) rows = aged.rows;
   if(!rows.length) return null;
+  // A schedule in US dollars goes into the AED block at the dirham's fixed peg, 3.6725
+  // (UAT 23 Nov, row 320, Arrow: "AMOUNTS IN USD" written as AED). Other currencies
+  // float and stay as printed, with the note saying so.
+  const usd = /^usd$|us\s*\$|dollar/i.test(String(d.currency || '').trim());
+  const FX = 3.6725;
+  if(usd) rows = rows.map(r => Object.assign({}, r, {amt: Math.round(r.amt * FX * 100) / 100}));
   // Ten bucket columns (B-K) and the total in the next one. A schedule cut finer
   // than that keeps its first ten as printed and the rest are named in the note.
   const overflow = rows.slice(10).map(r => r.label + ' ' + _unit(r.amt, true));
   rows = rows.slice(0, 10);
-  const printed = num(d.total_aed);
+  const printed = num(d.total_aed) != null && usd ? Math.round(num(d.total_aed) * FX * 100) / 100 : num(d.total_aed);
   const sum = rows.reduce((a, r) => a + r.amt, 0);
   const tot = printed != null ? printed : sum;
   const computed = printed == null || String(d.total_computed).toLowerCase() === 'true';
@@ -21623,7 +21646,8 @@ function _receivablesBands(ex){
              summed: computed});
   const notes = [];
   if(computed) notes.push('The schedule prints no total: the buckets added up.');
-  if(d.currency && !/^aed$/i.test(String(d.currency))) notes.push('Schedule in ' + d.currency + (d.amount_note ? ' - ' + d.amount_note : '') + '.');
+  if(usd) notes.push('Schedule in USD, converted to AED at the fixed peg of 3.6725.');
+  else if(d.currency && !/^aed$/i.test(String(d.currency))) notes.push('Schedule in ' + d.currency + (d.amount_note ? ' - ' + d.amount_note : '') + '.');
   else if(d.amount_note) notes.push(String(d.amount_note));
   if(overflow.length) notes.push('Beyond the ten columns the template holds: ' + overflow.join(', ') + " (AED '000).");
   if(d.layout === 'rows') notes.push('The schedule lists its buckets as rows; laid across here in its order.');
@@ -22473,6 +22497,20 @@ function _knownFact(sec, cell){
       const {k, p} = mine[0];
       const U = num(p.limit_utilization_aed), P = num(p.parent_limit_aed);
       const cite = {chunk: k, file: p._file, fileId: p._fileId || null, pages: p._pages || null};
+      // The CMR prints nothing outstanding: the borrower's own exposure report states the
+      // total when the pack has one (UAT 23 Nov, row 313, Arrow: CMR 0.00, Guarantees
+      // Outstanding report 193,115.32). One report's printed total, never a sum of several.
+      if(U == null || (!U && !P)){
+        const exps = Object.keys(raw).filter(x => x.split('#part')[0] === 'bank_exposure' && raw[x]
+            && String(raw[x]._party || '') === 'borrower' && num(raw[x].total_outstanding_aed) > 0)
+          .sort((a, b) => String(_fileStampKey(raw[b]._file)).localeCompare(String(_fileStampKey(raw[a]._file))));
+        if(exps.length){
+          const e = raw[exps[0]];
+          return {v: Math.round(num(e.total_outstanding_aed) * 100) / 100, from: 'bank_exposure', field: 'total_outstanding_aed',
+                  raw: e.total_outstanding_aed, cite: {chunk: exps[0], file: e._file, fileId: e._fileId || null, pages: e._pages || null},
+                  note: 'The borrower\'s CMR prints no utilization; total outstanding as printed on ' + (e._file || 'the exposure report') + '.'};
+        }
+      }
       if(U == null || (!U && !P))
         return {v: null, from: 'cmr', field: 'limit_utilization_aed', raw: p.limit_utilization_aed, cite,
                 note: 'The borrower\'s CMR Limit Details print no parent limit or utilization' + (U === 0 ? ' (0.00)' : '') + ': fill from the CMR.'};

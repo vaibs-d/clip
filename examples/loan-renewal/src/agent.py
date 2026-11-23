@@ -9729,9 +9729,10 @@ async def handle_case_snapshot(ctx, event):
             and "conf" not in (fparty.get(str(it.get("fileId"))) or {})
             and str(it.get("fileId")) not in clsmeta]
     # Re-queue after 10 minutes: a job lost in a rollout must not block the case for good.
-    if need and (time.time() - float(clsmeta.get("_queued") or 0)) > 600:
+    import time as _time
+    if need and (_time.time() - float(clsmeta.get("_queued") or 0)) > 600:
         try:
-            await ctx.memory.set(f"clsmeta:{cif}", {**clsmeta, "_queued": time.time()}, scope="agent")
+            await ctx.memory.set(f"clsmeta:{cif}", {**clsmeta, "_queued": _time.time()}, scope="agent")
             await ctx.jobs.schedule("cls_backfill", {"cif": cif, "fileIds": sorted(set(need))[:400]})
         except Exception:
             pass
@@ -13882,6 +13883,19 @@ async def compose_report(ctx, job):
                "that period, cited to it as usual. An in-house or management figure is still "
                "a verbatim sourced figure - label it in-house/unaudited where the data says "
                "so. Only write 'Not available' for a period no provided document states. "
+               "FINANCIAL HIGHLIGHTS TABLE SHAPE (UAT 23 Nov, row 317 - FYE'25 printed three "
+               "times): the COLUMNS are fiscal periods, each exactly ONCE, oldest first - "
+               "FYE'23, FYE'24, FYE'25, YTD, Projected - named by the fiscal year END (a "
+               "'Tax Year End Mar-2025' return is FYE'25). NEVER one column per document or "
+               "per party. The ROWS are the measures, one block per party when the case has "
+               "a co-borrower (e.g. 'Revenue - <borrower>', 'Revenue - <co-borrower>'). When "
+               "two documents state the same party and period, write ONE figure in that cell "
+               "using the bank's order - FYE'23 and FYE'24: the corporate tax return, then the "
+               "prior LA, then audited statements / spread; FYE'25: the prior LA, then audited "
+               "statements / spread, then the corporate tax return - and mention the other "
+               "source's figure in the section note only if it differs. A figure must sit "
+               "under the party whose document states it: a co-borrower's return or call-report "
+               "table is never the borrower's. "
                "NARRATIVE RULES (for narrative:true sections): (1) If the RM credit memo "
                "(docType credit_memo) supplies matching content - relationship_background, "
                "business_analysis, business_location, repayment_source, transaction_rationale, "

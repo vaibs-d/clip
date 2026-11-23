@@ -88,9 +88,9 @@ assert.strictEqual(cell('pre_screening!C241'), null);   // a dropdown: the revie
 assert.ok(/09-Oct-2026$/.test(cell('external_borrowings_heading!D181')), cell('external_borrowings_heading!D181'));
 // Group code: this year's report over last year's NA.
 assert.strictEqual(cell('group!B73'), 'GRP1');
-// Total O/s is the borrower's CMR only (UAT 19 Nov): no CMR here, so it stays blank
-// whatever the exposure reports print.
-assert.strictEqual(cell('facility_snapshot!G29'), null);
+// Total O/s: the borrower's CMR first; where it prints nothing, the borrower's exposure
+// report total (UAT 23 Nov, row 313 - replaces the CMR-only rule of 19 Nov).
+assert.strictEqual(cell('facility_snapshot!G29'), 900);
 // Corporate Tax: the newest filing; the margin is net profit over sales.
 assert.ok(/2025/.test(cell('corporate_tax!A144')));
 assert.strictEqual(cell('corporate_tax!B145'), 2000000);
@@ -476,8 +476,10 @@ console.log('uat_repeatable one party ok');
   // Two of the borrower's: the latest report.
   assert.strictEqual(g29({'cmr#part0': cmr('1234567', 'borrower', '8210587.6', '8869236.53', '11/10/2026'),
                           'cmr#part1': cmr('1234567', 'borrower', '8210587.6', '8107367.1', '11/04/2026')}), 8869236.53);
-  // Limit Details printing 0.00 throughout: blank, not 0.
-  assert.strictEqual(g29({'bank_exposure#part0': cer, 'cmr#part0': cmr('1234567', 'borrower', '0.0', '0.0', '04/06/2026')}), null);
+  // Limit Details printing 0.00 throughout: the borrower's exposure report total stands in
+  // (UAT 23 Nov, row 313, Arrow); without one, blank, not 0.
+  assert.strictEqual(g29({'bank_exposure#part0': cer, 'cmr#part0': cmr('1234567', 'borrower', '0.0', '0.0', '04/06/2026')}), 500000);
+  assert.strictEqual(g29({'cmr#part0': cmr('1234567', 'borrower', '0.0', '0.0', '04/06/2026')}), null);
 }
 console.log('uat_repeatable total os ok');
 
