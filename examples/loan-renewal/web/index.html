@@ -22276,8 +22276,8 @@ function _knownFact(sec, cell){
         if(!v || !/^(screening|rb5|cbrb)(#|$)/.test(k)) continue;
         const f = String(v._file || '');
         if(!/\bENC\d{6,}/i.test(f)) continue;
-        let st = null, nm = null;
-        if(Array.isArray(v.parties) && v.parties.length === 1 && v.parties[0]){ st = v.parties[0].firco; nm = v.parties[0].name; }
+        let st = null, nm = null, bl = null, pt = '';
+        if(Array.isArray(v.parties) && v.parties.length === 1 && v.parties[0]){ st = v.parties[0].firco; nm = v.parties[0].name; bl = v.parties[0].blacklist; pt = String(v.parties[0].party_type || ''); }
         if(st == null) st = v.ofac_status_description || v.ofac_status || v.firco_status;
         // A screen re-typed by hand can carry its read nested under `result`.
         if(st == null && v.result){
@@ -22289,13 +22289,45 @@ function _knownFact(sec, cell){
         if(!nm) continue;
         const m = f.match(/\((20\d{2})_(\d{2})_(\d{2})_/);
         if(m && m[1] + m[2] + m[3] > dk){ dk = m[1] + m[2] + m[3]; date = m[3] + '/' + m[2] + '/' + m[1]; }
-        const key = _nameKey(nm);
+        // A PERSON named in full on one print and shortened on another is one party: 'SAMIR
+        // GUPTA' and 'Samir Gupta Jagdish Chandra Gupta' (UAT 23 Nov, row 321, Arrow - two
+        // lines, one 'match found', one 'NIL'). Every word of the shorter name, in order, at
+        // least two words, and neither name a company. Companies merge on the exact name only:
+        // a borrower and its own branch are two screens.
+        const words = s => String(s || '').toLowerCase().replace(/^\s*(mr|mrs|ms|dr)\.?\s+/, '').split(/[^a-z]+/).filter(Boolean);
+        const NOT_MAN = /\b(wll|w\.l\.l|plc|spc|corp|corporation|oil|gas|and|&)\b|&/i;
+        const sameMan = (a, b, aInd, bInd) => {
+          // Only two screens the prints call individuals ('TECBUILD OIL AND GAS' and its Qatar
+          // WLL are two companies with no company word CLIP knows).
+          if(!aInd || !bInd) return false;
+          if(_CORP_RE.test(a) || _CORP_RE.test(b) || NOT_MAN.test(a) || NOT_MAN.test(b)) return false;
+          let x = words(a), y = words(b); if(x.length > y.length) [x, y] = [y, x];
+          if(x.length < 2) return false;
+          let j = 0; for(const w of y) if(j < x.length && w === x[j]) j++;
+          return j === x.length;
+        };
+        let key = _nameKey(nm);
         if(!key) continue;
+        // An individual by the print's own party type, or - where it states none - by its
+        // personal-guarantor tag (a corporate guarantor is tagged corp_guarantor).
+        const ind = /individual|person/i.test(pt) || (!pt.trim() && String(v._party || '').toLowerCase() === 'guarantor');
+        const same = rows.find(r => r.key !== key && sameMan(r.nm, nm, r.ind, ind));
+        if(same){
+          key = same.key;
+          // The fuller name is the one shown, as declared where it is.
+          if(words(nm).length > words(same.nm).length) same.nm = String(nm).trim();
+        }
+        const dr = null;
         // One line per party, its worst answer: a hit outranks No Hit outranks unread.
         const hit = st != null && !/^\s*no\s*hit\s*$/i.test(String(st));
         const had = rows.find(r => r.key === key);
         if(had){ if(hit || (had.st == null && st != null)) had.st = st; }
-        else rows.push({key, nm: String(nm).trim(), st, party: String(v._party || '').toLowerCase()});
+        else rows.push({key, nm: String(dr ? dr.name : nm).trim(), st, ind, party: String((dr && dr.k) || v._party || '').toLowerCase()});
+        // The blacklist answer: BLACKLISTED is a match; a plain no is none; anything else
+        // ('name-match alerts only - none confirmed') is said as printed, never upgraded.
+        const blS = String(bl == null ? '' : bl).trim();
+        if(blS && !/^(no|nil|none|na|n\/a|not\s*blacklisted|no\s*(match|hit|record)s?(\s*found)?)$/i.test(blS))
+          rows.find(r => r.key === key).bl = /^\s*blacklisted\s*$/i.test(blS) ? 'match (BLACKLISTED)' : 'as printed - ' + blS;
         // What the print says the match is, for the BU / RM to investigate.
         const det = String(v.ofac_match_details || '').trim();
         if(det) rows.find(r => r.key === key).det = det;
@@ -22310,15 +22342,25 @@ function _knownFact(sec, cell){
       // A Blacklist / Firco / ENC match states the party and the match found, and the BU /
       // RM investigates and updates, including any approval obtained (bank answer, Nov,
       // items 28-29). 'Pending' (FFFPEN) is such a match: not a clear screen.
-      const enc = r => r.st == null ? r.nm + ' - ENC status not read, please check the print'
-        : /^\s*no\s*hit\s*$/i.test(String(r.st)) ? r.nm + ' - NIL Adverse Findings'
-        : /pending/i.test(String(r.st)) ? r.nm + ' - ENC match found (status Pending): ' + (r.det || 'details on the ENC print') + '. BU / RM to investigate and update'
-        : r.nm + ' - ADVERSE: ' + String(r.st).trim();
+      // The RB5 checklist's three checks, each stated for every party (UAT 23 Nov, row 321,
+      // Arrow: "should clearly say whether any Blacklist, Firco or RB5 exposure match was
+      // found"). Firco is the ENC (FIRCO / OFAC) screen; RB5 exposure the CBRB match.
+      const firco = r => r.st == null ? 'not read, please check the ENC print'
+        : /^\s*no\s*hit\s*$/i.test(String(r.st)) ? 'no match'
+        : /pending/i.test(String(r.st)) ? 'match found, status Pending (' + (r.det || 'details on the ENC print') + ') - BU / RM to investigate and update'
+        : 'match found: ' + String(r.st).trim();
       // Each party's CBRB match as the RB5 checklist / screenshot deck of the latest run
       // states it (UAT 19 Nov, Pradeep, LA-9502116: 'RB5 remarks should also mention any
       // CBRB match found or not as per RB5 checklist').
       const cb = _cbrbMatchByParty(raw);
-      const line = r => { const m = cb(r.nm); return enc(r) + (m ? '; ' + m : ''); };
+      const rb5 = r => {
+        const m = String(cb(r.nm) || '').trim();
+        if(!m) return 'not stated on the RB5 checklist';
+        if(/no\s*match/i.test(m)) return 'no match';
+        return m.replace(/^CBRB:?\s*/i, '').replace(/^match found/i, 'match found');
+      };
+      const line = r => r.nm + ' - Blacklist: ' + (r.bl || 'no match')
+        + '; Firco: ' + firco(r) + '; RB5 exposure: ' + rb5(r);
       return {v: 'As per CBRB Reports Dated ' + date + ':\n\n' + rows.map(line).join('\n'),
               from: 'screening', field: 'firco', cite,
               note: 'One line per party from the ENC (FIRCO / OFAC) screens in the CBRB Checks pack, with its CBRB match per the RB5 checklist; the date is the pack\'s run date.'};

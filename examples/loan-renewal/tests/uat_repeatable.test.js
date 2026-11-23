@@ -99,7 +99,7 @@ assert.strictEqual(cell('financial_highlights!C89'), 0.02);
 // An auto loan is not an RBL / RIF takeover.
 assert.ok(!cell('conduct_of_loans!A311'));
 // An ENC match names the party and the match, and hands it to the BU / RM.
-assert.ok(/SARA ONE - ENC match found \(status Pending\): INTERNAL_LIST: S ONE\. BU \/ RM to investigate/.test(cell('pre_screening!C236')), cell('pre_screening!C236'));
+assert.ok(/SARA ONE - Blacklist: no match; Firco: match found, status Pending \(INTERNAL_LIST: S ONE\) - BU \/ RM to investigate/.test(cell('pre_screening!C236')), cell('pre_screening!C236'));
 // Additional Information applies only above AED 4 Mn clean.
 run(`flow.edits['facility_snapshot!G25'] = {value: 1500000}; cvInvalidate();`);
 assert.ok(run(`_condLock('additional_info_ntb!F280')`));
@@ -428,7 +428,7 @@ load({borrowerName: 'NOVA LLC'}, {'structure#part0': {customer_name: 'NOVA LLC',
   'cbrb#part0': {_file: 'CBRB Checks(2026_10_09_20_16_31)(ENC1786961729751.pdf).pdf', subject_name: 'SARA ONE', ofac_status_description: 'Pending', ofac_match_details: 'OFAC: S ONE'}});
 // A128 is filled (UAT 19 Nov, Pradeep: 'Perfios Related FCU Indicators is not commented'): the label, then what Perfios raised.
 assert.ok(/^Comment - Perfios related_FCU Indicators: .*Interest Credit Transactions - Y, count 12/.test(String(cell('banking_conduct_comments!A128'))), String(cell('banking_conduct_comments!A128')));
-assert.ok(/SARA ONE - ENC match found \(status Pending\): OFAC: S ONE/.test(cell('pre_screening!C236')), cell('pre_screening!C236'));
+assert.ok(/SARA ONE - Blacklist: no match; Firco: match found, status Pending \(OFAC: S ONE/.test(cell('pre_screening!C236')), cell('pre_screening!C236'));
 console.log('uat_repeatable real run ok');
 
 // A covenant row holding only a line number is not a covenant.

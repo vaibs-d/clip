@@ -114,12 +114,12 @@ const enc = (n, nm, st) => ({['cbrb#part' + n]: Object.assign({_file: `CBRB Chec
 load({borrowerName: 'ALPHA TRADING LLC'}, Object.assign({}, enc(1, 'Clear Co', 'No Hit'), enc(2, 'Hit Co', 'Hit - review'), enc(3, 'Unread Co'), enc(4, 'Pending Co', 'Pending')));
 const rb5 = cell('pre_screening!C236');
 assert.ok(/06\/10\/2026/.test(rb5));
-assert.ok(/Clear Co - NIL Adverse Findings/.test(rb5));
-assert.ok(/Hit Co - ADVERSE: Hit - review/.test(rb5));
-assert.ok(/Unread Co - ENC status not read/.test(rb5));
+assert.ok(/Clear Co - Blacklist: no match; Firco: no match/.test(rb5));
+assert.ok(/Hit Co - Blacklist: no match; Firco: match found: Hit - review/.test(rb5));
+assert.ok(/Unread Co - Blacklist: no match; Firco: not read/.test(rb5));
 assert.ok(!/Unread Co - NIL/.test(rb5));
 // Pending is an uncleared alert: neither clear nor a finding.
-assert.ok(/Pending Co - ENC match found \(status Pending\): details on the ENC print\. BU \/ RM to investigate and update/.test(rb5));
+assert.ok(/Pending Co - Blacklist: no match; Firco: match found, status Pending \(details on the ENC print\) - BU \/ RM to investigate and update/.test(rb5));
 assert.ok(!/Pending Co - (NIL|ADVERSE)/.test(rb5));
 
 // Item 12: a CIF on the bank's report, spelled its way, reaches a guarantor.
