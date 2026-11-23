@@ -20784,6 +20784,13 @@ function _twcLimits(ex){
     const termLoan = _ladderRow(nm, f.purpose) === 37;
     if(_ladderRow(nm, f.purpose) === 35){ left.push(nm + ' ' + _aed(n)); continue; }
     if((!termLoan && _LADDER_RULES.some(([, re]) => re.test(nm))) || _NOT_TWC_RE.test(nm)){ left.push(nm + ' ' + _aed(n)); continue; }
+    // ...but only a NEW or enhanced one. An existing term loan running down (proposed at or
+    // below its existing limit) is not new business and pays no fee (UAT 23 Nov, row 301,
+    // LA-9332785: the existing Term Loan's AED 447,558 was added to the TWC base).
+    if(termLoan){
+      const ex0 = parseFloat(String(f.existing_limit_aed == null ? '' : f.existing_limit_aed).replace(/[^0-9.\-]/g, ''));
+      if(isFinite(ex0) && ex0 > 0 && n <= ex0){ left.push(nm + ' ' + _aed(n) + ' (existing term loan)'); continue; }
+    }
     sum += n; any = true; names.push(nm + ' ' + _aed(n));
   }
   return any ? {sum, names, left} : null;
