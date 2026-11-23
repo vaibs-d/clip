@@ -23474,7 +23474,89 @@ function _ctExtraHtml(){
   return `<div class="ctextra"><div class="vnote" style="margin:10px 0 4px">Added under this block in the workbook: each further co-borrower's corporate tax (left) and VAT (right), then the totals of every borrowing entity.</div>`
     + `<table class="fdg"><thead><tr><th colspan="2">Corporate tax</th><th colspan="4">VAT</th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
+// Financial Highlights after the normal reading (UAT 23 Nov: "so many times the financial
+// highlights doesn't have the last 3 years, YTD and projected sales" - YTD filled on 16 of
+// 85 saved cases, Projected on 9):
+// - YTD (row 90) from this year's own VAT returns when no spread or statement states a YTD:
+//   the borrower's quarters that fall wholly in the current year, added up, in AED '000,
+//   and the period label says which months.
+// - A year read 1,000 times its neighbours is an AED figure scaled twice (9626856: FY'25
+//   28,201,000 thousand = AED 28.2 bn); it is brought back to thousands and the note says so.
 function _machineValue(sec, cell){
+  const v = _machineValue0(sec, cell);
+  if(!sec || sec.k !== 'financial_highlights') return v;
+  try{ return _fhAfter(sec, cell, v); }catch(e){ return v; }
+}
+function _fhVatYtd(){
+  const raw = (state && state.rawExtractions) || {};
+  // The year after the ladder's last full year: the template's "FYE'25 (Last year)" makes
+  // YTD 2026. A pack's own dates can be older (a 2025 structure sheet), and a YTD in the
+  // ladder's last year would double-count FYE'25.
+  const ly = (String(KNOWN_STATIC['financial_highlights!A89'] || '').match(/'(\d{2})/) || [])[1];
+  const cy = ly ? 2001 + +ly : _cycleYear();
+  const num = x => { const n = parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : null; };
+  let all = [];
+  for(const k of Object.keys(raw)){
+    if(k.split('#part')[0] !== 'vat_returns' || !raw[k]) continue;
+    for(const q of (Array.isArray(raw[k].quarters) ? raw[k].quarters : [])) if(q) all.push(Object.assign({}, q, {_party: raw[k]._party, trn: q.trn || raw[k].trn, _chunk: k, _file: raw[k]._file}));
+  }
+  const own = _vatBorrowerRows(all);
+  all = own || all.filter(q => !q._party || q._party === 'borrower');
+  const dmy = s => { const m = String(s).match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](20\d{2})/g) || []; return m.map(x => { const p = x.split(/[\/.\-]/); return {d: +p[0], m: +p[1], y: +p[2]}; }); };
+  const byP = {};
+  for(const q of all){
+    const ds = dmy(q.period), s = num(q.sales_aed);
+    if(ds.length < 2 || s == null) continue;
+    if(ds[0].y !== cy || ds[ds.length - 1].y !== cy) continue;
+    byP[ds[0].m + '-' + ds[ds.length - 1].m] = {from: ds[0].m, to: ds[ds.length - 1].m, s, q};
+  }
+  const qs = Object.values(byP).sort((a, b) => a.from - b.from);
+  if(!qs.length) return null;
+  const sum = qs.reduce((a, x) => a + x.s, 0);
+  if(!(sum > 0)) return null;   // returns showing no sales are not a YTD of nil (9704903)
+  const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return {k: Math.round(sum / 1000), sum, label: 'YTD (' + M[qs[0].from - 1] + '-' + M[qs[qs.length - 1].to - 1] + "'" + cy + ')',
+          n: qs.length, cite: {chunk: qs[qs.length - 1].q._chunk, file: qs[qs.length - 1].q._file}};
+}
+function _fhAfter(sec, cell, v){
+  const empty = x => !x || x.v == null || x.v === '';
+  if(cell.addr === 'B90' && empty(v)){
+    const y = _fhVatYtd();
+    if(y) return {v: y.k, from: 'vat_returns', field: 'quarters[].sales_aed', raw: y.sum, cite: y.cite,
+                  note: 'No spread or statement states a YTD figure: the sum of the ' + y.n + ' VAT quarter' + (y.n === 1 ? '' : 's')
+                    + ' the borrower filed for ' + y.label.replace(/^YTD \(|\)$/g, '') + ' (VAT-declared sales, AED ' + Math.round(y.sum).toLocaleString('en-US') + ').'};
+  }
+  if(cell.addr === 'A90'){
+    const b = _machineValue0(sec, {it: sec.it.find(i => i.a === 'B'), addr: 'B90', row: 90});
+    if(empty(b)){ const y = _fhVatYtd(); if(y) return {v: y.label, from: 'vat_returns', field: 'quarters[].period', cite: y.cite}; }
+  }
+  // Projected Sales (row 91) from the call report's stated projection when no spread or
+  // statement gives one.
+  if(cell.addr === 'B91' && empty(v)){
+    const raw = (state && state.rawExtractions) || {};
+    const n0 = x => parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, ''));
+    const k = Object.keys(raw).find(x => x.split('#part')[0] === 'call_report' && raw[x] && n0(raw[x].projected_sales_aed) > 0);
+    if(k){
+      const p = raw[k], n = n0(p.projected_sales_aed);
+      return {v: Math.round(n / 1000), from: 'call_report', field: 'projected_sales_aed', raw: p.projected_sales_aed,
+              cite: {chunk: k, file: p._file, fileId: p._fileId || null, pages: p._pages || null},
+              note: 'Projected sales as the call report states them' + (p.projected_sales_period ? ' (' + p.projected_sales_period + ')' : '') + '.'};
+    }
+  }
+  if(/^B(8[7-9]|9[01])$/.test(cell.addr) && !empty(v) && typeof v.v === 'number'){
+    const bIt = sec.it.find(i => i.a === 'B');
+    const others = [87, 88, 89, 90, 91].filter(r => r !== cell.row)
+      .map(r => _machineValue0(sec, {it: bIt, addr: 'B' + r, row: r})).map(x => x && typeof x.v === 'number' ? x.v : null)
+      .filter(n => n != null && n > 0).sort((a, b) => a - b);
+    if(others.length){
+      const med = others[Math.floor(others.length / 2)];
+      if(v.v > med * 300 && v.v / 1000 < med * 30)
+        return Object.assign({}, v, {v: Math.round(v.v / 1000), note: 'Read as ' + v.v.toLocaleString('en-US') + " thousand, 1,000 times the other years: the source's AED figure was scaled twice. Shown in AED '000."});
+    }
+  }
+  return v;
+}
+function _machineValue0(sec, cell){
   if(_manualNoPy(sec, cell)) return {v: null, from: null};
   { const ctv = _ctEntityCell(sec, cell); if(ctv !== undefined) return ctv; }
   const ex = (state && state.extractions) || {};

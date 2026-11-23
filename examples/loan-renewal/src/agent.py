@@ -1477,6 +1477,17 @@ EXTRACTION_SCHEMAS = {
                 # through one mapping instead of two.
                 "local_sales_pct", "exports_pct", "local_purchase_pct",
                 "imports_pct")},
+            # The LA's Projected Sales row (UAT 23 Nov: projected sales filled on 9 of 85
+            # saved cases - no reader took it from the call report).
+            "projected_sales_aed": {"type": "number",
+                "description": "The projected / expected / estimated sales or turnover the RM "
+                               "or customer states for the current or next financial year, "
+                               "in AED as printed (convert 'Mn' / 'M' / 'K' to the full "
+                               "number). Null when the report states none - never derived "
+                               "from past figures."},
+            "projected_sales_period": {"type": "string",
+                "description": "The year that projection is for, as printed (e.g. 'FY 2026', "
+                               "'2027'). Empty when not stated."},
             "export_countries": {"type": "array", "items": {"type": "string"}},
             "import_countries": {"type": "array", "items": {"type": "string"}},
             # The form prints four blocks of five - export sales, local sales,
