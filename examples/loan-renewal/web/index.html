@@ -15607,7 +15607,8 @@ function _xlCellHtml0(sec, cell){
     prov = ` data-doc="${escAttr(gateLabel(val.from))}" data-file="${escAttr(c.file || '')}"`
       + ` data-page="${escAttr(c.pages && c.pages !== '?' ? c.pages : '')}"`
       + ` data-field="${escAttr(val.field || '')}" data-loc="${escAttr(c.locator || val.note || '')}"`
-      + ` data-hint="${escAttr(cell.addr + ' - ' + cell.it.l + ' - click to edit')}"`;
+      + ` data-hint="${escAttr(cell.addr + ' - ' + cell.it.l + ' - click to edit')}"`
+      + (Array.isArray(val.cites) && val.cites.length > 1 ? ` data-cites="${escAttr(JSON.stringify(val.cites))}"` : '');
   } else if(has && val.edited){
     prov = ` data-doc="Entered by ${escAttr(val.by || 'reviewer')}"`
       + ` data-field="${escAttr(cell.it.l)}"`
@@ -22856,7 +22857,7 @@ function _knownFact(sec, cell){
             if(slotKind[slot] && slotKind[slot] !== kind) continue;
             if(slots[slot][key] && slots[slot][key].kind !== kind) continue;
             if(slots[slot][key] && String(_fileDateKey(p._file || '')) <= String(slots[slot][key].date)) continue;
-            slots[slot][key] = {n, kind, date: _fileDateKey(p._file || '')};
+            slots[slot][key] = {n, kind, date: _fileDateKey(p._file || ''), file: p._file || '', fileId: p._fileId || null, pages: p._pages || null};
             slotKind[slot] = kind;
             if(!citeDoc) citeDoc = kind;
             any = true;
@@ -22868,8 +22869,15 @@ function _knownFact(sec, cell){
       const parts = ['Borrower: ' + sum(slots.borrower)];
       if(Object.keys(slots.branch).length) parts.push('Branch: ' + sum(slots.branch));
       if(Object.keys(slots.coborrower).length) parts.push('Co-Borrower: ' + sum(slots.coborrower));
+      // One source per party's list, so each one opens (UAT 23 Nov, row 315, Arrow: only
+      // the co-borrower's MOL opened for "Borrower 10, Co-borrower 3").
+      const SL = {borrower: 'Borrower', branch: 'Branch', coborrower: 'Co-Borrower'};
+      const cites = [];
+      for(const s of ['borrower', 'branch', 'coborrower'])
+        for(const x of Object.values(slots[s])) if(x.file && !cites.some(c => c.file === x.file))
+          cites.push({label: SL[s] + ' (' + x.n + ')', doc: gateLabel(x.kind), file: x.file, fileId: x.fileId, pages: x.pages});
       return {v: parts.join('; '), from: citeDoc, field: 'establishments[].employee_count',
-              raw: parts.join('; '), cite: _cite(citeDoc, 'employee_count'),
+              raw: parts.join('; '), cite: _cite(citeDoc, 'employee_count'), cites: cites.length > 1 ? cites : undefined,
               note: 'Number of employees per MOL list, split Borrower / Branch / Co-Borrower (bank, 23 Oct).'};
     }
     case 'financial_highlights!A90': {
@@ -27682,6 +27690,23 @@ function showCitePop(pill){
   if(doc && !manual && !fid) ensureCaseFilesIndexed();   // warm the index for the next hover
   const canOpen = !manual && !!(fid || file);
   const row = (k, v) => v ? `<div class="cprow"><span class="cpk">${k}</span><span class="cpv">${escapeHtml(v)}</span></div>` : '';
+  // A value built from several documents names them all, each with its own Open button.
+  let many = null;
+  try{ many = JSON.parse(g('data-cites') || 'null'); }catch(e){ many = null; }
+  if(Array.isArray(many) && many.length > 1){
+    pop.innerHTML = `<div class="cptitle">${escapeHtml(doc || 'Source')}<span class="cpfile">From ${many.length} documents</span></div>`
+      + row('Section', loc) + row('Field', field)
+      + many.map(c => `<button class="cpopen" onclick="openCaseFile('${escJsAttr(c.fileId || '')}','${escJsAttr(c.file || '')}','${escJsAttr(c.doc || doc)}','${escJsAttr(c.pages || '')}')">${escapeHtml(c.label)}: open ${escapeHtml(String(c.file || '').split(/[\\/]/).pop().slice(-60))} \u2197</button>`).join('');
+    if(!_citePinned) pop.classList.remove('pinned');
+    cancelHideCitePop();
+    pop.style.display = 'block';
+    const r = pill.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let top = r.top - pr.height - 2; if(top < 8) top = r.bottom + 2;
+    let left = r.left; if(left + pr.width > window.innerWidth - 8) left = window.innerWidth - 8 - pr.width;
+    if(left < 8) left = 8;
+    pop.style.top = top + 'px'; pop.style.left = left + 'px';
+    return;
+  }
   pop.innerHTML = `<div class="cptitle">${escapeHtml(doc || 'Source')}${file ? `<span class="cpfile">${escapeHtml(file)}</span>` : ''}</div>`
     + row('Page', page) + row('Section', loc) + row('Field', field)
     + (canOpen ? `<button class="cpopen" onclick="openCaseFile('${escJsAttr(fid || '')}','${escJsAttr(file || '')}','${escJsAttr(doc)}','${escJsAttr(page)}')">Open the source document${page ? ' at page ' + escapeHtml(page) : ''} \u2197</button>`
