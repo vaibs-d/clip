@@ -23140,13 +23140,27 @@ function _knownFact(sec, cell){
     case 'additional_info_ntb!F280': {
       const items = _latestRows(_dig(_exDoc(ex, 'structure'), 'security_items'));
       if(!Array.isArray(items)) return null;
-      const hit = items.find(it => it && /undated\s+cheque|\budc\b/i.test(String(it.security_type || '') + ' ' + String(it.description || ''))
+      const udcs = items.filter(it => it && /undated\s+cheque|\budc\b/i.test(String(it.security_type || '') + ' ' + String(it.description || ''))
                                   && isFinite(parseFloat(String(it.value_aed).replace(/[^0-9.\-]/g, ''))));
-      if(!hit) return null;
-      const n = parseFloat(String(hit.value_aed).replace(/[^0-9.\-]/g, ''));
-      return {v: n, from: 'structure', field: 'security_items[].value_aed', raw: hit.value_aed,
-              cite: _cite('structure', 'security_items'),
-              note: 'Signed undated cheque amount as printed in the structure sheet security list.'};
+      if(!udcs.length) return null;
+      const amt = it => parseFloat(String(it.value_aed).replace(/[^0-9.\-]/g, ''));
+      if(udcs.length === 1)
+        return {v: amt(udcs[0]), from: 'structure', field: 'security_items[].value_aed', raw: udcs[0].value_aed,
+                cite: _cite('structure', 'security_items'),
+                note: 'Signed undated cheque amount as printed in the structure sheet security list.'};
+      // Borrower and co-borrower each give one: both in the one cell, 'Company A: <value>;
+      // Company B: <value>', as the section map says (UAT 23 Nov, row 298, LA-9341946).
+      const who = it => { const m = String(it.security_type || it.description || '').match(/from\s+(?:m\/s\.?\s*)?(.+?)(?:\s+(?:current|savings|call)\s+account|\s+a\/c|,|$)/i);
+        return m ? m[1].trim() : ''; };
+      const seen = new Set(), parts = [];
+      for(const it of udcs){
+        const w = who(it), k = _nameKey(w) || String(parts.length);
+        if(seen.has(k)) continue; seen.add(k);
+        parts.push((w || 'UDC') + ': ' + amt(it).toLocaleString('en-US'));
+      }
+      return {v: parts.join('; '), from: 'structure', field: 'security_items[].value_aed',
+              raw: udcs.map(it => it.value_aed).join('; '), cite: _cite('structure', 'security_items'),
+              note: 'Each signed undated cheque on the structure sheet security list, by the company that gives it.'};
     }
     // CROPS processing-fee base for TWC: the proposed OUTER working-capital limits
     // on the latest structure sheet, each facility once. Inner sub-limits sit under
