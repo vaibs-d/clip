@@ -5515,6 +5515,37 @@ async def handle_classify_result(ctx, event):
     return {"fileId": file_id, **got}
 
 
+@agent.job("cls_backfill")
+async def cls_backfill(ctx, job):
+    """Copy each committed file's classifier answer (confidence, party, subject, CIF)
+    into clsmeta:<cif>, for cases committed before the commit kept them."""
+    cif = str(job.payload.get("cif") or "")
+    if not cif:
+        return {"ignored": "no cif"}
+    meta = await ctx.memory.get(f"clsmeta:{cif}", scope="agent") or {}
+    got = 0
+    for fid in job.payload.get("fileIds") or []:
+        fid = str(fid)
+        if fid in meta:
+            continue
+        try:
+            ai = await ctx.memory.get(f"classify:{fid}", scope="agent") or {}
+        except Exception:
+            ai = {}
+        row = {}
+        if ai.get("status") == "done":
+            row = {k: v for k, v in {
+                "conf": ai.get("confidence") if isinstance(ai.get("confidence"), (int, float)) else None,
+                "party": ai.get("party") or "", "subject": ai.get("subjectName") or "",
+                "cif": re.sub(r"\D", "", str(ai.get("subjectCif") or ""))}.items() if v not in (None, "")}
+            got += 1
+        meta[fid] = row
+    meta.pop("_queued", None)
+    meta["_done"] = True
+    await ctx.memory.set(f"clsmeta:{cif}", meta, scope="agent")
+    return {"cif": cif, "filled": got}
+
+
 @agent.job("classify_file")
 async def classify_file(ctx, job):
     file_id = job.payload["fileId"]
@@ -6317,6 +6348,26 @@ async def _classify_read(ctx, file_id, doc, roster=None):
             **({"note": note[:300]} if note else {})}
 
 
+def _cls_meta(a):
+    """The classification confidence, source and hand-confirmed flag a commit carries."""
+    a = a or {}
+    out = {}
+    try:
+        c = a.get("conf")
+        if c is not None and 0 <= float(c) <= 1:
+            out["conf"] = round(float(c), 3)
+    except (TypeError, ValueError):
+        pass
+    if a.get("src") in ("ai", "human"):
+        out["src"] = a["src"]
+    if a.get("byHand"):
+        out["byHand"] = True
+    cif = re.sub(r"\D", "", str(a.get("cif") or ""))
+    if 4 <= len(cif) <= 12:
+        out["cif"] = cif
+    return out
+
+
 async def handle_classify_commit(ctx, event):
     """Attach a batch of already-stored files to the case under reviewer-confirmed
     docTypes, then run the normal checklist/fan-out. Used by bulk ZIP upload after
@@ -6344,9 +6395,12 @@ async def handle_classify_commit(ctx, event):
         # attribution must not rest on the page restating the name.
         party = str((a or {}).get("party") or "").strip().lower()
         subject = str((a or {}).get("subject") or "").strip()
-        if party and party != "unknown" or subject:
+        # The classification confidence and who decided go with it (bank, 23 Nov):
+        # without them a case opened in another browser shows no confidence at all.
+        meta = _cls_meta(a)
+        if party and party != "unknown" or subject or meta:
             case.setdefault("fileParty", {})[str(file_id)] = {
-                "party": party, "subject": subject}
+                "party": party, "subject": subject, **meta}
         for dt in _commit_doc_types(doc_type, file_name):
             if _attach_file(case, dt, file_id):
                 attached += 1
@@ -9662,11 +9716,44 @@ async def handle_case_snapshot(ctx, event):
     # The reviewer's party tag rides with each committed file, so every browser
     # shows the case's own parties, not its saved copy (UAT 11 Nov, item 6).
     fparty = case.get("fileParty") or {}
+    # Cases committed before the confidence was kept: the classifier's own answer is
+    # still in classify:<fileId>. A background job copies it into one record per case
+    # (one read here, not one per file), so the next open shows the scores.
+    clsmeta = {}
+    try:
+        clsmeta = await ctx.memory.get(f"clsmeta:{cif}", scope="agent") or {}
+    except Exception:
+        clsmeta = {}
+    need = [str(it.get("fileId")) for it in received if it.get("docType") and it.get("fileId")
+            and "conf" not in (fparty.get(str(it.get("fileId"))) or {})
+            and str(it.get("fileId")) not in clsmeta]
+    if need and not clsmeta.get("_queued"):
+        try:
+            await ctx.memory.set(f"clsmeta:{cif}", {**clsmeta, "_queued": True}, scope="agent")
+            await ctx.jobs.schedule("cls_backfill", {"cif": cif, "fileIds": sorted(set(need))[:400]})
+        except Exception:
+            pass
     for it in received:
-        pm = fparty.get(str(it.get("fileId") or "")) if it.get("docType") else None
+        fid = str(it.get("fileId") or "")
+        pm = fparty.get(fid) if it.get("docType") else None
+        bm = clsmeta.get(fid) if it.get("docType") and fid else None
+        if bm and isinstance(bm, dict):
+            if bm.get("conf") is not None:
+                it["conf"] = bm["conf"]
+            if bm.get("party"):
+                it["party"] = bm["party"]
+            if bm.get("subject"):
+                it["subject"] = bm["subject"]
+            if bm.get("cif"):
+                it["cif"] = bm["cif"]
         if pm:
-            it["party"] = pm.get("party") or ""
-            it["subject"] = pm.get("subject") or ""
+            if pm.get("party"):
+                it["party"] = pm["party"]
+            if pm.get("subject"):
+                it["subject"] = pm["subject"]
+            for k in ("conf", "src", "byHand", "cif"):
+                if pm.get(k) is not None:
+                    it[k] = pm[k]
 
     return {"found": True, "caseId": case.get("caseId"), "cif": cif,
             "extractions": case.get("extractions") or {},

@@ -64,6 +64,24 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
   ok(T._clsConf({key: 'vat_returns', src: 'ai', conf: 0.96, party: 'coborrower', subject: 'Gulf Star Logistics FZE'}, lk, rows).lv === 'low', 'their files are Low');
   ok(T._clsConf({key: 'vat_returns', src: 'ai', conf: 0.96, party: 'borrower', subject: 'Desert Falcon Trading LLC'}, lk, rows).lv === 'high', 'the borrower is not dragged in');
 }
+// Related entities named like the borrower (bank, 23 Nov: Arrow case). Made-up names.
+{
+  const rows = [row('b', 'borrower', 'Falconer Aviation Services (FZE)', '1000001'),
+                row('c1', 'coborrower', 'Skyline Spare Parts Trading LLC', '9625640'),
+                row('r1', 'related', 'FALCONER AVIATION SERVICES PVT. LTD- India'),
+                row('r2', 'related', 'Blue Harbour Foods LLC')];
+  const T = load(rows);
+  const lk = T._borrowerLookAlikes();
+  ok(lk && lk.withB && lk.rel.map(r => r.id).join() === 'r1' && !lk.like.length, 'look-alike related entity flagged, others not');
+  const f = (party, subject) => ({key: 'trade_licence', src: 'ai', conf: 0.96, party, subject});
+  ok(T._clsConf(f('related', 'FALCONER AVIATION SERVICES PVT. LTD- India'), lk, rows).lv === 'low', 'related look-alike file is Low');
+  ok(T._clsConf(f('borrower', 'Falconer Aviation Services (FZE)'), lk, rows).lv === 'low', 'borrower file is Low too');
+  ok(T._clsConf(f('coborrower', 'Skyline Spare Parts Trading LLC'), lk, rows).lv === 'high', 'distinct co-borrower keeps High');
+  ok(T._clsConf(f('related', 'Blue Harbour Foods LLC'), lk, rows).lv === 'high', 'distinct related entity keeps High');
+}
+// Saved with the case: the commit sends the score, and a reopened case restores it.
+ok(/conf: f\.src === 'ai' && typeof f\.conf === 'number' \? f\.conf : null,/.test(script), 'commit sends the score');
+ok(/f\.conf = it\.src === 'human' \|\| typeof it\.conf !== 'number' \? null : it\.conf;/.test(script), 'reopened case keeps the score');
 // Wiring on the screen.
 ok(/\$\{confPill\(f, i\)\}/.test(script), 'each row shows the confidence pill');
 ok(/tray\.innerHTML = tallyHtml \+ lookHtml/.test(script), 'tally of High / Medium / Low above the list');

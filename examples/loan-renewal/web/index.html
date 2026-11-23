@@ -9034,7 +9034,8 @@ async function runBulkUpload(){
         headers:{'content-type':'application/json'},
         body: JSON.stringify({type:'classify.commit', payload:{cif: state.cif,
           assignments: picked.map(e => ({fileId: e.fileId, docType: e.key, name: e.name,
-            party: e.party || '', subject: (e.subject || '').trim()}))}})});
+            party: e.party || '', subject: (e.subject || '').trim(),
+            conf: typeof e.conf === 'number' ? e.conf : null}))}})});
       const run = await runResult(runId);
       for(const e of picked){
         state.uploaded[e.key] = true; state.filenames[e.key] = e.name; state.sizes[e.key] = e.bytes.byteLength;
@@ -11471,9 +11472,10 @@ function renderClassify(){
       + ['high', 'medium', 'low'].map(k => ` <span class="fcf ${k}${tally[k] ? '' : ' zero'}">${CLS_T[k]} <b>${tally[k]}</b></span>`).join('')
       + `<span class="why">High 90%+, Medium 75-89%, Low under 75% or a party whose name looks like another's.</span></div>` : '';
   const cifTxt = r => r.cif ? ' (CIF ' + r.cif + ')' : '';
-  const lookHtml = look ? `<div class="flook"><b>${look.withB ? 'The borrower and co-borrower names look alike' : 'The co-borrower names look alike'}</b>`
+  const lookHtml = look ? `<div class="flook"><b>${look.withB ? 'Party names look like the borrower\'s' : 'Party names look alike'}</b>`
       + (look.withB ? `<div>Borrower: <span class="flookn">${escapeHtml(look.b.name)}</span>${escapeHtml(cifTxt(look.b))}</div>` : '')
       + look.like.map(r => `<div>Co-borrower: <span class="flookn">${escapeHtml(r.name)}</span>${escapeHtml(cifTxt(r))}</div>`).join('')
+      + (look.rel || []).map(r => `<div>Related entity: <span class="flookn">${escapeHtml(r.name)}</span>${escapeHtml(cifTxt(r))}</div>`).join('')
       + `<div class="why">Check each file's party against the name and CIF printed on it. A file on the wrong side puts one company's figures in the other's rows of the LA.`
       + (lookN ? ` ${lookN} file${lookN === 1 ? ' is' : 's are'} marked <i>Low</i> below until you confirm each one's party.` : '') + `</div></div>` : '';
   tray.innerHTML = tallyHtml + lookHtml + (failedUp.length ? `<div class="fissues"><b>${failedUp.length} file${failedUp.length === 1 ? '' : 's'} did not upload, so CLIP has not read ${failedUp.length === 1 ? 'it' : 'them'}</b>`
@@ -11592,8 +11594,15 @@ function _borrowerLookAlikes(){
   // co-borrower's (bank, 23 Nov): two co-borrowers' papers mix up just as easily.
   const like = cos.filter(r => _lookAlikeNames(b.name, r.name)
     || cos.some(o => o !== r && _lookAlikeNames(o.name, r.name)));
-  const withB = like.some(r => _lookAlikeNames(b.name, r.name));
-  return like.length ? {b, cos, like, withB} : null;
+  // A related entity named like the borrower or a co-borrower (bank, 23 Nov: Arrow
+  // Aviation Services FZE beside Arcus Aviation Services Pvt Ltd, India) mixes up the
+  // same way. Its files and the party it resembles are Low until confirmed.
+  const rel = rows.filter(r => r.k === 'related' && (_lookAlikeNames(b.name, r.name)
+    || cos.some(o => _lookAlikeNames(o.name, r.name))));
+  for(const r of rel) for(const o of cos)
+    if(_lookAlikeNames(o.name, r.name) && like.indexOf(o) < 0) like.push(o);
+  const withB = like.concat(rel).some(r => _lookAlikeNames(b.name, r.name));
+  return like.length || rel.length ? {b, cos, like, rel, withB} : null;
 }
 // Which side a borrower / co-borrower file reads as, when the names look alike:
 // the CIF it prints first, else the name. '' = nothing to flag.
@@ -11629,8 +11638,8 @@ function _clsLevel(pct){ return pct == null ? null : pct >= 90 ? 'high' : pct >=
 function _clsLookAlikeParty(f, look, rows){
   if(!look || !f || f.partySetByHand) return '';
   const p = f.party || guessParty(f.name, f.key);
-  if(p !== 'borrower' && p !== 'coborrower') return '';
-  const grp = (look.withB ? [look.b] : []).concat(look.like);
+  if(p !== 'borrower' && p !== 'coborrower' && p !== 'related') return '';
+  const grp = (look.withB ? [look.b] : []).concat(look.like, look.rel || []);
   const ids = grp.map(r => r.id);
   const r = _fileRow(f, rows || _declaredRows());
   const s = String(f.subject || '').trim();
@@ -11845,7 +11854,7 @@ function renderQuiz(){
       // A joint limit means named co-borrowers, each with its own document set.
       if(d.grp === 'limit' && q.limit === 'joint')
         rows.push(_partyListHtml('coBorrowerNames', 'Co-borrowers', 'Add co-borrower')
-          + ((lk => lk ? `<div class="flook"><b>${lk.withB ? (lk.like.length === 1 ? 'This co-borrower\'s name looks' : 'These co-borrowers\' names look') + ' like the borrower\'s' : 'These co-borrowers\' names look alike'}</b>`
+          + ((lk => lk && lk.like.length ? `<div class="flook"><b>${lk.withB ? (lk.like.length === 1 ? 'This co-borrower\'s name looks' : 'These co-borrowers\' names look') + ' like the borrower\'s' : 'These co-borrowers\' names look alike'}</b>`
               + `<div class="why">${escapeHtml((lk.withB ? [lk.b] : []).concat(lk.like).map(r => r.name).join(', '))}. Their files are classified Low confidence until you confirm each one's party. On the Classify step, check each file's party against the name and CIF printed on it.</div></div>` : '')(_borrowerLookAlikes())));
     } else if(!asked || isEdit){
       asked = true;
@@ -13398,7 +13407,13 @@ async function flowApproveDocs(){
         assignments: picked.map(f => ({fileId: f.fileId, docType: pipeDocType(f.key),
                                        name: f.name,
                                        party: f.party || guessParty(f.name, f.key),
-                                       subject: (f.subject || '').trim()}))}})});
+                                       subject: (f.subject || '').trim(),
+                                       // kept with the case so every browser shows the
+                                       // classification confidence (bank, 23 Nov)
+                                       conf: f.src === 'ai' && typeof f.conf === 'number' ? f.conf : null,
+                                       src: f.src === 'human' ? 'human' : 'ai',
+                                       byHand: !!f.partySetByHand,
+                                       cif: f.cif || ''}))}})});
     const run = await runResult(runId);
     // The checklist rail and the extraction results are both keyed on the pipeline's
     // docTypes, so record what was actually attached and not the LA name it was
@@ -27436,7 +27451,9 @@ async function loadSnapshot(){
       for(const it of missing)
         flow.files.push({name: it.name, buf: null, size: it.size || 0,
           key: it.docType, party: FLOW_PARTIES.some(p => p.k === it.party) ? it.party : null,
-          subject: it.subject || null, src: 'ai', conf: null,
+          subject: it.subject || null, src: it.src === 'human' ? 'human' : 'ai',
+          conf: it.src !== 'human' && typeof it.conf === 'number' ? it.conf : null,
+          partySetByHand: !!it.byHand, cif: it.cif ? String(it.cif).replace(/\D/g, '') : null,
           fileId: it.fileId || null});
       for(const it of missingUnc){
         const f = {name: it.name, buf: null, size: it.size || 0,
@@ -27500,7 +27517,12 @@ async function loadSnapshot(){
         const id = String(it.fileId);
         const was = JSON.stringify([f.key, f.conf, f.party, f.subject]);
         if(!types.get(id).has(f.key)) f.key = it.docType;
-        f.conf = null;
+        // The AI score is kept with the case now (bank, 23 Nov); a type the analyst
+        // picked has none.
+        f.conf = it.src === 'human' || typeof it.conf !== 'number' ? null : it.conf;
+        if(it.src === 'human') f.src = 'human'; else if(f.src !== 'human') f.src = 'ai';
+        if(it.byHand) f.partySetByHand = true;
+        if(it.cif && !f.cif) f.cif = String(it.cif).replace(/\D/g, '');
         if(FLOW_PARTIES.some(p => p.k === it.party)) f.party = it.party;
         if(it.subject) f.subject = it.subject;
         if(JSON.stringify([f.key, f.conf, f.party, f.subject]) !== was) synced++;

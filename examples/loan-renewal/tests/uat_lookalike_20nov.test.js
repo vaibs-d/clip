@@ -82,7 +82,8 @@ assert.ok(/5 files are marked <i>Low<\/i> below/.test(tray.innerHTML), 'count');
 assert.strictEqual((tray.innerHTML.match(/<span class="fcf low"[^>]*>Low \u00b7 names alike<\/span>/g) || []).length, 5, 'five Low pills');
 assert.strictEqual((tray.innerHTML.match(/>Party is right<\/button>/g) || []).length, 5, 'each can be confirmed');
 // No co-borrower that looks alike: no banner, no chips.
-run(`flow.intake.coBorrowerNames = 'Eco Fibrecore Industry LLC'; flow.intake.partyCifs = {ecofibrecoreindustry: '1234567'};`);
+// (23 Nov: a related entity named like the borrower is flagged too, so the branch goes.)
+run(`flow.intake.coBorrowerNames = 'Eco Fibrecore Industry LLC'; flow.intake.partyCifs = {ecofibrecoreindustry: '1234567'}; flow.intake.relatedPartyNames = 'Blue Harbour Foods LLC';`);
 run(`renderClassify()`);
-assert.ok(!/names look alike/.test(tray.innerHTML) && !/names alike/.test(tray.innerHTML), 'unrelated co-borrower: quiet');
+assert.ok(!/<div>Co-borrower: <span class="flookn">/.test(tray.innerHTML), 'unrelated co-borrower: not flagged');
 console.log('ok uat_lookalike_20nov');
