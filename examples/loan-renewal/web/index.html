@@ -24376,7 +24376,10 @@ function secBody(sec){
   // Bank-policy guidance stays available but collapsed - it was drowning the data.
   const note = sec.n ? `<details class="secnote"><summary>Section guidance</summary><div>${escapeHtml(sec.n)}</div></details>` : '';
   const cells = sec.sh === 'f' ? secFieldRows(sec) : secTableGrid(sec);
-  const extra = sec.k === 'corporate_tax_coborrower' ? _ctExtraHtml() : '';
+  // The co-borrowers' VAT quarters and the all-entity total show under the VAT block as
+  // well: a reviewer checks VAT there, not under the co-borrower's corporate tax (UAT
+  // 23 Nov, row 319, Arrow: "VAT not pulled for the co-borrower" - it was, one block over).
+  const extra = (sec.k === 'corporate_tax_coborrower' || sec.k === 'vat') ? _ctExtraHtml() : '';
   return note + cells + extra + fbBox(sec);
 }
 // The badge on a cell names WHERE the value comes from, not just the mechanism:

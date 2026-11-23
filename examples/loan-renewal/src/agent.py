@@ -3869,6 +3869,12 @@ async def la_workbook(input: dict) -> dict:
             continue
         a = "A%d" % int(t["r1"])
         at = _la.translate_la_addr(a, layout) if layout and layout != _la.TEMPLATE_LAYOUT else a
+        # June has no co-borrower tax block (Jul 154-161): the further entities' corporate
+        # tax and VAT rows go under June's VAT block instead (Jun 152, the last row of the
+        # VAT and CTO variance lines), so a June download still carries the co-borrower's
+        # VAT quarters (UAT 23 Nov, row 319, Arrow).
+        if not at and layout == "Jun_2026" and int(t["r1"]) == 161:
+            at = "A152"
         if not at:
             unmapped.append(a)
             continue
