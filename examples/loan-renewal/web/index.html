@@ -23498,10 +23498,12 @@ function _knownFact(sec, cell){
               cite: {chunk, file: part._file, fileId: part._fileId, pages: part._pages}};
     }
     case 'financial_highlights!B89': case 'financial_highlights!C89': {
-      // FY'25: the prior LA first, then the audited statements / spread (the
-      // table), and the corporate tax filing only when neither states that year
-      // (bank, 22 Oct order). So this resolves ONLY on a pack where the others
-      // carry no FY'25 row; otherwise the cell map and the table take it.
+      // FY'25 like FY'23 and FY'24: the corporate tax return of that year first, then the
+      // prior LA, then the audited statements / spread (UAT call 24 Nov, Arrow: "first point
+      // will be the corporate tax; if the corporate tax is not having information, then it
+      // will go to previous LA" - the return's 29,065 over the prior LA's 29,778; this
+      // replaces the bank's 22 Oct order, prior LA first).
+      { const ct = _ctHighlight(cell, '2025', state); if(ct && ct.v != null && ct.v !== '') return ct; }
       const hasYr = (doc, arr) => {
         const a = _dig(_exDoc(ex, doc), arr);
         // A full-year FY'25 row only: last cycle's "YTD (Jan-Jul-2025)" or "Projected
@@ -23533,9 +23535,7 @@ function _knownFact(sec, cell){
                   note: 'FY\'25 from the audited statements (' + aud.period + '), ahead of the prior LA\'s FY\'25 column.'};
         }
       }
-      if(hasYr('la_prior', 'financial_highlights') || hasYr('financials', 'financial_highlights')
-         || hasYr('spread', 'financial_highlights')) return null;
-      return _ctHighlight(cell, '2025', state);
+      return null;
     }
     case 'financial_highlights!B87': case 'financial_highlights!C87':
     case 'financial_highlights!B88': case 'financial_highlights!C88': {
@@ -23655,7 +23655,13 @@ function _machineMayFill(sec, cell, base){
 }
 // No PY LA: Industry, Sector, Activity, Activity in Detail and Effective LOB stay for
 // the RM, even where the CMR or licence could fill them (UAT Nov, items 15-16).
+// YTD and Projected sales (rows 90-91) are the customer's own declaration, typed by the RM:
+// never from VAT returns, a spread or the call report (UAT call 24 Nov: "YTD figures will be
+// manually filled... don't take the VAT returns"; "projected sales, there will be no data...
+// right now this will be manual"). Later they will come from the amended call report.
 function _manualNoPy(sec, cell){
+  if(sec.k === 'financial_highlights' && (cell.row === 90 || cell.row === 91) && (cell.it.a === 'B' || cell.it.a === 'C'))
+    return true;
   return sec.k === 'industry' && cell.row != null && ['C', 'E', 'G', 'I', 'L'].indexOf(cell.it.a) >= 0
     && !!(typeof flow !== 'undefined' && flow && flow.intake && flow.intake.priorLa === 'no');
 }
@@ -24014,6 +24020,7 @@ function _fhIsCobTable(chunk){
   return revs.some(r => cob.some(s => near(r, s))) && !revs.some(r => own.some(s => near(r, s)) && !cob.some(s => near(r, s)));
 }
 function _fhAfter(sec, cell, v){
+  if(_manualNoPy(sec, cell)) return v;      // YTD and Projected: the RM's to type (UAT 24 Nov)
   const empty = x => !x || x.v == null || x.v === '';
   if(/^[ABC](8[7-9]|9[01])$/.test(cell.addr) && !empty(v) && v.cite && v.cite.chunk && /^spread(#|$)/.test(String(v.cite.chunk))
      && _fhIsCobTable(v.cite.chunk)){

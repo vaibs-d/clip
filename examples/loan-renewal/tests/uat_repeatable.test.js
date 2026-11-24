@@ -616,8 +616,9 @@ console.log('uat_repeatable recurring debits ok');
 }
 console.log('uat_repeatable screening parties ok');
 
-// A YTD margin equal to last year's stays when the YTD sales are their own (Silver Bay);
-// a YTD line that repeats last year's sales is still no YTD.
+// YTD and Projected are the RM's to type since 24 Nov (UAT call: "YTD figures will be manually
+// filled... projected sales, right now this will be manual"): even a spread's own YTD line,
+// with sales of its own, stays out; the label is the template's.
 {
   const fh = ytd => ({'spread#part2': {_file: 'Spread.xlsx', financial_highlights: [
     {period: "FYE'23", revenues_aed: 33000000, net_profit_margin_pct: 4.55},
@@ -625,12 +626,28 @@ console.log('uat_repeatable screening parties ok');
     {period: "FYE'25", revenues_aed: 40000000, net_profit_margin_pct: 4.55}, ytd,
     {period: "Projected FYE'26", revenues_aed: 28000000, net_profit_margin_pct: 4.55}]}});
   load({borrowerName: 'SILVER BAY FOODSTUFF TRADING LLC'}, fh({period: "YTD (Jan-Jun'2026)", revenues_aed: 16500000, net_profit_margin_pct: 4.55}));
-  assert.strictEqual(String(cell('financial_highlights!B90')), '16500');
-  assert.strictEqual(String(cell('financial_highlights!C90')), '0.0455');
+  assert.ok(cell('financial_highlights!B90') == null && cell('financial_highlights!C90') == null);
+  assert.ok(cell('financial_highlights!B91') == null && cell('financial_highlights!C91') == null);
+  assert.strictEqual(cell('financial_highlights!A90'), 'YTD');
   load({borrowerName: 'SILVER BAY FOODSTUFF TRADING LLC'}, fh({period: "YTD (Dec'2025)", revenues_aed: 40000000, net_profit_margin_pct: 4.55}));
   assert.ok(cell('financial_highlights!B90') == null && cell('financial_highlights!C90') == null);
 }
 console.log('uat_repeatable ytd margin ok');
+
+// FY'25: the corporate tax return first, then the prior LA (UAT call 24 Nov, Arrow: the return's
+// sales over the prior LA's figure for the same year).
+{
+  const py = {'la_prior#part0': {_file: 'PY LA.xlsx', financial_highlights: [
+    {period: "FYE'25 (Last year)", revenues_aed: 29778000, net_profit_margin_pct: 4}]}};
+  const ct = {'corporate_tax#part0': {_file: 'CT 2025.pdf', _party: 'borrower', _subject: 'VEGA AVIATION FZE',
+    tax_period: 'Tax Year End Mar-2025', sales_aed: 29065259, net_profit_aed: 964020}};
+  load({borrowerName: 'VEGA AVIATION FZE'}, Object.assign({}, py, ct));
+  assert.strictEqual(cell('financial_highlights!B89'), 29065);
+  assert.strictEqual(cell('financial_highlights!C89'), 0.0332);
+  load({borrowerName: 'VEGA AVIATION FZE'}, py);
+  assert.ok(cell('financial_highlights!B89') != null && cell('financial_highlights!B89') !== 29065, 'the prior LA without a return');
+}
+console.log('uat_repeatable fy25 tax first ok');
 
 // Import countries from the call report's international suppliers when no country list
 // was read; a branch licence does not give its head office's activities (Brightway).
