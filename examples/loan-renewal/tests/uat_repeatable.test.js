@@ -255,6 +255,7 @@ assert.ok(!run(`_coNameNear('Noor Gold Trading', 'Noor Gulf Trading')`));
   const rows = JSON.parse(run(`JSON.stringify(_tabRows(LA_TABLE_MAP.vat, state.extractions))`));
   assert.strictEqual(rows.find(r => r.payable_tax_aed === 60320.68 && r.period).paid_on, '27/07/2026');
   assert.ok(!rows.find(r => r.payable_tax_aed === 146145.04).paid_on);
+  assert.strictEqual(rows.filter(r => !r.period).length, 0, 'the receipt is not a VAT row of its own');
   ctx.__x = {'cmr#part0': {cif: '9007889', dpd: 0, _file: 'c.pdf', loans: [{product: 'TERM', remarks: 'Past Dues: 0.00; Next Due', outstanding_aed: 900}]}};
   assert.ok(run(`(() => { state.rawExtractions = __x; return !!_cmrPastDueNil(); })()`));
 }

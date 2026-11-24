@@ -18396,6 +18396,10 @@ function _tabRowsRaw(tab, ex){
         const dates = [...new Set(receipts.filter(r => tax(r) === tax(x) && (r._party || '') === (x._party || '')).map(r => r.paid_on))];
         return dates.length === 1 ? Object.assign({}, x, {paid_on: dates[0]}) : x;
       });
+      // The receipt only dates a return: it is never a quarter of its own (it showed as
+      // a '3rd Quarter' with a tax and a date and no period or sales).
+      const isReceipt = new Set(receipts.filter(r => !sales(r)));
+      arr = arr.filter(x => !isReceipt.has(x));
     }
     const groups = {};
     arr.forEach(x => { if(x && x.period) (groups[x.period] = groups[x.period] || []).push(x); });
