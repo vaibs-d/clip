@@ -10177,16 +10177,16 @@ const LA_TABLE_MAP = {
       // amount for 06M, for both the borrower and co-borrower" - the % read as 1 and 0).
       cols:{A:{path:'product', xf:'party_product'}, D:{path:'beneficiaries_text'},
             F:{doc:'avg_balance_report', arr:'accounts', path:'average_balance_12m_aed',
-               joinOn:{rowPath:'product', elPath:'product', cifIn:'account_number'}},
+               joinOn:{rowPath:'product', elPath:'product', cifIn:'account_number', word:true}},
             H:{doc:'avg_balance_report', arr:'accounts', path:'average_balance_6m_aed',
-               joinOn:{rowPath:'product', elPath:'product', cifIn:'account_number'}},
+               joinOn:{rowPath:'product', elPath:'product', cifIn:'account_number', word:true}},
           }},
     {doc:'bank_exposure', arr:'utilization', dedupe:{path:'product'}, partyDedupe:true,
       cols:{A:{path:'product', xf:'party_product'}, D:{path:'beneficiary'},
             F:{doc:'avg_balance_report', arr:'accounts', path:'average_balance_12m_aed',
-               joinOn:{rowPath:'product', elPath:'product', cifIn:'account_number'}},
+               joinOn:{rowPath:'product', elPath:'product', cifIn:'account_number', word:true}},
             H:{doc:'avg_balance_report', arr:'accounts', path:'average_balance_6m_aed',
-               joinOn:{rowPath:'product', elPath:'product', cifIn:'account_number'}},
+               joinOn:{rowPath:'product', elPath:'product', cifIn:'account_number', word:true}},
           }},
   ]},
   // Conduct of Loans (RBL / RIF takeover): the CMR's loan lines (bank, 22 Oct).
@@ -20549,6 +20549,12 @@ function _joinElBase(col, row, ex){
     const have = _nameKey(_dig(el, col.joinOn.elPath));
     if(!have) return false;
     if(exact) return have === want;
+    // word: a product code is matched whole - 'STLI' is its own facility, not the 'STL'
+    // line with a letter added (9874995: the STLI row took the STL row's averages).
+    if(col.joinOn.word && have !== want){
+      const w1 = x => (String(x == null ? '' : x).toUpperCase().match(/[A-Z0-9]+/) || [''])[0];
+      if(w1(_dig(el, col.joinOn.elPath)) !== w1(_dig(row, col.joinOn.rowPath))) return false;
+    }
     return have === want || have.indexOf(want) === 0 || want.indexOf(have) === 0;
   });
   // A prefix is a fallback for a shortened name, never a rival to the full one: a
