@@ -13933,7 +13933,17 @@ function laWorkbookValues(){
   if(py6) overflow.py6m = {sheet: 'LA', r1: 126, below: true, plain: true, rows: {127: py6}};
   // Each further co-borrower's corporate tax block and the total, under the co-borrower block.
   const ctRows = _ctExtraRows();
-  if(ctRows) overflow.ct_entities = {sheet: 'LA', r1: 161, below: true, plain: true, rows: ctRows};
+  if(ctRows){
+    overflow.ct_entities = {sheet: 'LA', r1: 161, below: true, plain: true, rows: ctRows, like: _ctExtraLike()};
+    // With more than one taxpayer the borrower's own blocks say whose they are, as each
+    // co-borrower's do (UAT 23 Nov, item 8). Only in the file: the cell keeps its period.
+    const b = _ctEntities().find(e => e.role === 'borrower');
+    if(b){
+      const la = values.LA = values.LA || {};
+      la.A144 = (la.A144 ? la.A144 + ' - ' : '') + 'Borrower: ' + b.label;
+      la.D144 = 'B. Value Added Tax - Borrower: ' + b.label;
+    }
+  }
   return {values, overflow: Object.values(overflow), held, byKind, confidence,
           sheets: Object.keys(values).map(s => s + ' ' + Object.keys(values[s]).length)};
 }
@@ -23523,11 +23533,21 @@ function _ctNum(v){ if(v == null || v === '') return null; const n = Number(Stri
 function _ctEntities(){
   const raw = (state && state.rawExtractions) || {};
   const ents = {};
+  // One return read in two chunks where only one chunk printed the TRN is one taxpayer, not
+  // two: 9183124's return came back as a borrower with its TRN and a 'co-borrower' of the same
+  // name without, and the all-entity total counted its 17.2m of sales twice.
+  const withTrn = new Set();
+  for(const k of Object.keys(raw)){
+    const d = k.split('#part')[0], p = raw[k] || {};
+    if((d === 'corporate_tax' || d === 'corporate_tax_coborrower') && String(p.trn || '').replace(/\D/g, '').length >= 12)
+      withTrn.add(String(p._file || '') + '|' + _nameKey(p._subject || ''));
+  }
   for(const k of Object.keys(raw).sort()){
     const d = k.split('#part')[0], p = raw[k] || {};
     if(d !== 'corporate_tax' && d !== 'corporate_tax_coborrower') continue;
     if(_ctNum(p.sales_aed) == null) continue;               // a certificate or a receipt, not a return
     const trn = String(p.trn || '').replace(/\D/g, '');
+    if(trn.length < 12 && withTrn.has(String(p._file || '') + '|' + _nameKey(p._subject || ''))) continue;
     const key = trn.length >= 12 ? 'trn' + trn.slice(0, 12) : 'n' + _nameKey(p._subject || '') + '|' + (d === 'corporate_tax_coborrower' ? 'co' : '');
     const e = ents[key] = ents[key] || {key, name: String(p._subject || '').trim(), trn, co: false, tagged: false, emirate: '', filings: []};
     if(d === 'corporate_tax_coborrower' || p._party === 'coborrower') e.co = true;
@@ -23601,43 +23621,6 @@ function _ctEntityCell(sec, cell){
   return {v, from: sec.k, field: {sales: 'sales_aed', np: 'net_profit_aed', ebitda: 'ebitda_aed', equity: 'equity_aed', audit: 'audit_opinion'}[what],
           raw: v, cite: f.cite, note: who + "'s own corporate tax return" + (e.trn ? ' (TRN ' + e.trn + ')' : '') + '.'};
 }
-// Rows added under the co-borrower block (row 161): each further co-borrower's block,
-// then the total of every borrowing entity. {row: {A, B}}; null when there is one entity.
-function _ctExtraList(){
-  const ents = _ctEntities();
-  if(ents.length < 2) return [];
-  const pct = x => x == null ? null : (Math.round(x * 10000) / 100).toFixed(2) + '%';
-  const rows = [];
-  const block = (head, f) => {
-    rows.push({A: head});
-    rows.push({A: 'Corporate Tax period', B: f ? _xf(f.period, 'fye_label', f.p, (state && state.extractions) || {}) : 'Not available'});
-    rows.push({A: 'Sales', B: f && f.sales != null ? f.sales : null});
-    rows.push({A: 'Net Profit', B: f && f.np != null ? f.np : null});
-    rows.push({A: 'NPM', B: f && f.sales && f.np != null ? pct(f.np / f.sales) : null});
-    rows.push({A: 'EBITDA', B: f && f.ebitda != null ? f.ebitda : null});
-    rows.push({A: 'EBITDA Margin', B: f && f.sales && f.ebitda != null ? pct(f.ebitda / f.sales) : null});
-    rows.push({A: 'EQUITY', B: f && f.equity != null ? f.equity : null});
-  };
-  const cos = ents.filter(e => e.role === 'coborrower');
-  for(const e of cos.slice(1)){
-    const f = _ctFigs(e);
-    block('Co-borrower: ' + e.label, f);
-    rows.push({A: 'Audit Opinion', B: f && f.audit || null});
-  }
-  // The total: every entity's return for the borrower's year, or a note saying whose is missing.
-  const b = ents.find(e => e.role === 'borrower'), yr = (_ctFigs(b) || {}).yr;
-  const figs = ents.map(e => ({e, f: yr ? _ctFigs(e, yr) : null}));
-  const missing = figs.filter(x => !x.f).map(x => x.e.label);
-  const head = 'Total - all borrowing entities (' + ents.map(e => e.label).join(' + ') + ')';
-  if(!yr || missing.length){
-    rows.push({A: head, B: 'Not totalled: no ' + (yr ? "FYE'" + String(yr).slice(2) + ' ' : '') + 'return for ' + missing.join(', ')});
-  }else{
-    const sum = k => figs.some(x => x.f[k] == null) ? null : figs.reduce((a, x) => a + x.f[k], 0);
-    const t = {yr, period: figs[0].f.period, p: figs[0].f.p, sales: sum('sales'), np: sum('np'), ebitda: sum('ebitda'), equity: sum('equity')};
-    block(head, t);
-  }
-  return rows;
-}
 // VAT per taxpayer. A row's TRN is its return's; the 12 digits before the suffix are
 // the taxpayer (corporate tax ...001 and VAT ...003 are the same company).
 function _vatTrn(r){
@@ -23661,69 +23644,155 @@ function _vatEnd(period){
   const m = ds.length ? ds[ds.length - 1].match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d{2})/) : null;
   return m ? +m[3] * 10000 + +m[2] * 100 + +m[1] : 0;
 }
-// Each co-borrower's last four VAT quarters, then the total of every entity's last four.
-function _vatExtraList(){
-  const ents = _ctEntities();
-  if(ents.length < 2) return [];
+// Each co-borrower's last four VAT quarters ({entity key: [quarter]}, oldest first): by TRN
+// where the return prints one, else by the name on it.
+function _vatByEntity(ents){
   const raw = (state && state.rawExtractions) || {};
-  // No VAT return anywhere in the pack: nothing to add.
-  if(!Object.keys(raw).some(k => k.split('#part')[0] === 'vat_returns' && Array.isArray((raw[k] || {}).quarters) && raw[k].quarters.length)) return [];
   const groups = {};
   for(const k of Object.keys(raw)){
     if(k.split('#part')[0] !== 'vat_returns') continue;
     const p = raw[k] || {}, qs = Array.isArray(p.quarters) ? p.quarters : [];
     const trn = String(p.trn || '').replace(/\D/g, '');
-    // Whose return: by TRN where it prints one, else by the name on it.
     let e = trn.length >= 12 ? ents.find(x => String(x.trn || '').slice(0, 12) === trn.slice(0, 12)) : null;
     if(!e) e = ents.find(x => _nameKey(x.name) === _nameKey(p._subject || '') && (x.role === 'coborrower' || ents.filter(y => _nameKey(y.name) === _nameKey(x.name)).length === 1));
     if(!e || e.role === 'borrower') continue;
-    const g = groups[e.key] = groups[e.key] || {e, q: {}};
+    const g = groups[e.key] = groups[e.key] || {};
     for(const q of qs){
       const sales = _ctNum(q && q.sales_aed);
       if(!q || !q.period || sales == null) continue;
-      g.q[String(q.period).trim()] = {period: String(q.period).trim(), sales, tax: _ctNum(q.payable_tax_aed)};
+      g[String(q.period).trim()] = {period: String(q.period).trim(), sales, tax: _ctNum(q.payable_tax_aed)};
     }
   }
-  const rows = [];
-  let total = 0, missing = [];
-  // The borrower's own last four, as the template's block holds them.
-  try{
-    const own = _tabRows(LA_TABLE_MAP.vat, (state && state.extractions) || {}) || [];
-    const vals = own.map(r => _ctNum(_dig(r, 'sales_aed'))).filter(v => v != null);
-    if(vals.length) total += vals.reduce((a, v) => a + v, 0); else missing.push('the borrower');
-  }catch(e){ missing.push('the borrower'); }
-  const order = ents.filter(e => e.role === 'coborrower');
-  for(const e of order){
-    const g = groups[e.key];
-    const qs = g ? Object.values(g.q).sort((a, b) => _vatEnd(a.period) - _vatEnd(b.period)).slice(-4) : [];
-    rows.push({D: 'Co-borrower VAT: ' + e.label});
-    if(!qs.length){ rows.push({D: 'No VAT return in the pack'}); missing.push(e.label); continue; }
-    qs.forEach((q, i) => rows.push({D: ['1st', '2nd', '3rd', '4th'][i] + ' Quarter', E: q.period, F: q.sales, G: q.tax}));
-    const sum = qs.reduce((a, q) => a + q.sales, 0);
-    rows.push({D: 'Last ' + qs.length + ' Quarter Sales', F: sum});
-    total += sum;
-  }
-  rows.push(missing.length
-    ? {D: 'Total VAT sales - all borrowing entities', F: 'Not totalled: no VAT return for ' + missing.join(', ')}
-    : {D: 'Total VAT sales - all borrowing entities (last 4 quarters each)', F: Math.round(total * 100) / 100});
-  return rows;
-}
-// Rows added under row 161: corporate tax in A-B, VAT in D-G, side by side as the
-// template lays the two blocks. {row: {col: value}}; null when there is one taxpayer.
-function _ctExtraRows(){
-  const a = _ctExtraList(), b = _vatExtraList();
-  if(!a.length && !b.length) return null;
   const out = {};
-  for(let i = 0; i < Math.max(a.length, b.length); i++) out[162 + i] = Object.assign({}, a[i] || {}, b[i] || {});
+  for(const key of Object.keys(groups))
+    out[key] = Object.values(groups[key]).sort((a, b) => _vatEnd(a.period) - _vatEnd(b.period)).slice(-4);
+  return out;
+}
+// Rows added under the tax blocks for a case with more than one taxpayer (UAT 23 Nov call,
+// item 8, Pradeep: corporate tax and VAT for any number of co-borrowers, then totals).
+// Each co-borrower gets a block shaped like the borrower's own (template rows 144-151): its
+// corporate tax in A-B and its own VAT quarters in D-G on the same rows, under a heading that
+// names it. Then the totals of every borrowing entity. {rows: [{col: value}], like: [{col:
+// template cell}]}: each added cell takes its look from that template cell (bold heading,
+// money, 0.00%). The first co-borrower's rows carry _cob1: the July template has rows of its
+// own for that company's corporate tax (154-161), the June one has none. null: one taxpayer.
+function _ctExtraBlock(){
+  const ents = _ctEntities();
+  if(ents.length < 2) return null;
+  const raw = (state && state.rawExtractions) || {};
+  const anyVat = Object.keys(raw).some(k => k.split('#part')[0] === 'vat_returns' && Array.isArray((raw[k] || {}).quarters) && raw[k].quarters.length);
+  const vat = anyVat ? _vatByEntity(ents) : {};
+  const exts = (state && state.extractions) || {};
+  const rows = [], like = [];
+  const put = (r, l) => { rows.push(r); like.push(l || {}); };
+  const frac = (a, b) => a != null && b ? Math.round(a / b * 1e6) / 1e6 : null;
+  const r2 = x => Math.round(x * 100) / 100;
+  const sum = qs => r2(qs.reduce((a, q) => a + q.sales, 0));
+  const QLAB = ['1st Quarter', '02nd Quarter', '03rd Quarter', '04th Quarter'];    // as D146:D149 print them
+  const CT_LAB = ['Sales', 'Net Profit ', 'NPM', 'EBITDA', 'EBITDA Margin', 'EQUITY', 'Audit Opinion'];
+  ents.filter(e => e.role === 'coborrower').forEach((e, i) => {
+    const f = _ctFigs(e), qs = vat[e.key] || [];
+    const per = f ? _xf(f.period, 'fye_label', f.p, exts) : '';
+    const mark = i === 0 ? {_cob1: true} : {};
+    put(Object.assign({A: (per ? per + ' - ' : 'Corporate Tax - ') + 'Co-borrower: ' + e.label},
+                      anyVat ? {D: 'B. Value Added Tax - Co-borrower: ' + e.label} : {}, mark), {A: 'A144', D: 'D144'});
+    const ct = f ? [f.sales, f.np, frac(f.np, f.sales), f.ebitda, frac(f.ebitda, f.sales), f.equity, f.audit || null] : [];
+    for(let j = 0; j < 7; j++){
+      const r = Object.assign({A: CT_LAB[j]}, mark), l = {A: 'A' + (145 + j), B: 'B' + (145 + j)};
+      if(!f){ if(j === 0) r.B = 'No corporate tax return in the pack'; }
+      else if(ct[j] != null) r.B = ct[j];
+      if(anyVat){
+        if(j === 0){
+          if(qs.length){ Object.assign(r, {E: 'Period', F: 'Sales', G: 'Payable Tax'}); Object.assign(l, {E: 'E145', F: 'F145', G: 'G145'}); }
+          else { r.E = 'No VAT return in the pack'; l.E = 'E145'; }
+        }else if(j <= 4){
+          const q = qs[j - 1];
+          if(q){
+            Object.assign(r, {D: QLAB[j - 1], E: q.period, F: q.sales}, q.tax != null ? {G: q.tax} : {});
+            Object.assign(l, {D: 'D' + (145 + j), E: 'E146', F: 'F146', G: 'G146'});
+          }
+        }else if(j === 5 && qs.length){
+          Object.assign(r, {D: qs.length === 4 ? 'Last 4 Quarter Sales' : 'Last ' + qs.length + ' Quarter Sales', F: sum(qs)});
+          Object.assign(l, {D: 'D150', F: 'F150'});
+        }else if(j === 6 && qs.length >= 2){
+          Object.assign(r, {D: 'Last 2 Quarter Sales', F: sum(qs.slice(-2))});
+          Object.assign(l, {D: 'D151', F: 'F151'});
+        }
+      }
+      put(r, l);
+    }
+    put({}, {});    // a blank row between one company's block and the next
+  });
+  // The totals: every entity's return for the borrower's year, or a line saying whose is missing.
+  const b = ents.find(e => e.role === 'borrower'), bf = _ctFigs(b), yr = (bf || {}).yr;
+  const figs = ents.map(e => ({e, f: yr ? _ctFigs(e, yr) : null}));
+  const missing = figs.filter(x => !x.f).map(x => x.e.label);
+  const per = bf ? _xf(bf.period, 'fye_label', bf.p, exts) : '';
+  put(Object.assign({A: (per ? per + ' - ' : '') + 'Total - all borrowing entities (' + ents.map(e => e.label).join(' + ') + ')'},
+                    anyVat ? {D: 'B. Value Added Tax - Total of all borrowing entities'} : {}), {A: 'A144', D: 'D144'});
+  const tot = [];
+  if(!yr || missing.length){
+    tot.push([{A: 'Sales', B: 'Not totalled: no ' + (yr ? "FYE'" + String(yr).slice(2) + ' ' : '') + 'return for ' + missing.join(', ')}, {A: 'A145', B: 'B145'}]);
+  }else{
+    const s = k => figs.some(x => x.f[k] == null) ? null : figs.reduce((a, x) => a + x.f[k], 0);
+    const t = [s('sales'), s('np'), null, s('ebitda'), null, s('equity')];
+    t[2] = frac(t[1], t[0]); t[4] = frac(t[3], t[0]);
+    for(let j = 0; j < 6; j++){
+      const r = {A: CT_LAB[j]};
+      if(t[j] != null) r.B = t[j];
+      tot.push([r, {A: 'A' + (145 + j), B: 'B' + (145 + j)}]);
+    }
+  }
+  if(anyVat){
+    // The borrower's own last four, as the template's block holds them, then each co-borrower's.
+    let total = 0;
+    const vmiss = [];
+    try{
+      const own = _tabRows(LA_TABLE_MAP.vat, exts) || [];
+      const vals = own.map(r => _ctNum(_dig(r, 'sales_aed'))).filter(v => v != null);
+      if(vals.length) total += vals.reduce((a, v) => a + v, 0); else vmiss.push(b ? b.label : 'the borrower');
+    }catch(err){ vmiss.push(b ? b.label : 'the borrower'); }
+    for(const e of ents.filter(x => x.role === 'coborrower')){
+      const qs = vat[e.key] || [];
+      if(qs.length) total += sum(qs); else vmiss.push(e.label);
+    }
+    Object.assign(tot[0][0], {D: 'Last 4 Quarter Sales - all entities',
+      F: vmiss.length ? 'Not totalled: no VAT return for ' + vmiss.join(', ') : r2(total)});
+    Object.assign(tot[0][1], {D: 'D150', F: vmiss.length ? 'E146' : 'F150'});
+  }
+  for(const [r, l] of tot) put(r, l);
+  return {rows, like};
+}
+// The block as rows numbered on from 162, as the download adds them under the co-borrower
+// block (row 161); null when there is one taxpayer.
+function _ctExtraRows(){
+  const x = _ctExtraBlock();
+  if(!x) return null;
+  const out = {};
+  x.rows.forEach((r, i) => { out[162 + i] = r; });
+  return out;
+}
+function _ctExtraLike(){
+  const x = _ctExtraBlock();
+  if(!x) return null;
+  const out = {};
+  x.like.forEach((l, i) => { out[162 + i] = l; });
   return out;
 }
 function _ctExtraHtml(){
-  const r = _ctExtraRows();
-  if(!r) return '';
-  const fmt = v => v == null || v === '' ? '' : escapeHtml(typeof v === 'number' ? v.toLocaleString('en-US') : String(v));
-  const body = Object.values(r).map(x => `<tr><td${x.A && x.B === undefined ? ' style="font-weight:600"' : ''}>${fmt(x.A)}</td><td class="num">${fmt(x.B)}</td>`
-    + `<td${x.D && x.F === undefined ? ' style="font-weight:600"' : ''}>${fmt(x.D)}</td><td>${fmt(x.E)}</td><td class="num">${fmt(x.F)}</td><td class="num">${fmt(x.G)}</td></tr>`).join('');
-  return `<div class="ctextra"><div class="vnote" style="margin:10px 0 4px">Added under this block in the workbook: each further co-borrower's corporate tax (left) and VAT (right), then the totals of every borrowing entity.</div>`
+  const x = _ctExtraBlock();
+  if(!x) return '';
+  const PCT = new Set(['B147', 'B149']), HEAD = new Set(['A144', 'D144']);
+  const fmt = (v, l) => v == null || v === '' ? '' : typeof v === 'number'
+    ? (PCT.has(l) ? (v * 100).toFixed(2) + '%' : v.toLocaleString('en-US', {maximumFractionDigits: 2}))
+    : escapeHtml(String(v));
+  const td = (r, l, c, num) => `<td${num ? ' class="num"' : ''}${HEAD.has(l[c]) ? ' style="font-weight:600"' : ''}>${fmt(r[c], l[c])}</td>`;
+  const body = x.rows.map((r, i) => {
+    const l = x.like[i];
+    if(!Object.keys(r).some(k => k[0] !== '_')) return '<tr><td colspan="6" style="height:8px;border:0"></td></tr>';
+    return '<tr>' + td(r, l, 'A') + td(r, l, 'B', true) + td(r, l, 'D') + td(r, l, 'E') + td(r, l, 'F', true) + td(r, l, 'G', true) + '</tr>';
+  }).join('');
+  return `<div class="ctextra"><div class="vnote" style="margin:10px 0 4px">Added under the tax blocks in the workbook: each co-borrower's corporate tax (left) and its own VAT (right), then the totals of every borrowing entity.</div>`
     + `<table class="fdg"><thead><tr><th colspan="2">Corporate tax</th><th colspan="4">VAT</th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
 // Financial Highlights after the normal reading (UAT 23 Nov: "so many times the financial

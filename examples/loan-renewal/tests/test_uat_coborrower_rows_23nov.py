@@ -1,0 +1,103 @@
+"""UAT 23 Nov call, item 8 (Pradeep): corporate tax and VAT for any number of co-borrowers,
+then totals. Each co-borrower's block is added under the tax blocks, shaped and formatted
+like the borrower's own, and on the bank's June template the first co-borrower gets a block
+too instead of a line in the Corporate Tax comment. Made-up figures throughout."""
+import asyncio
+import base64
+import io
+import pathlib
+import re
+import sys
+import zipfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+import la_workbook as W  # noqa: E402
+import sme_la as L  # noqa: E402
+
+TPL = (ROOT / "data" / "la-template.xlsx").read_bytes()
+ROWS = {"162": {"A": "FYE'2025 - Co-borrower: Luce Trading LLC", "D": "B. Value Added Tax - Co-borrower: Luce Trading LLC", "_cob1": True},
+        "163": {"A": "Sales", "B": 1000000, "E": "Period", "F": "Sales", "G": "Payable Tax", "_cob1": True},
+        "164": {"A": "Net Profit ", "B": 50000, "D": "1st Quarter", "E": "01/01/2026 - 31/03/2026", "F": 250000.5, "G": 12500, "_cob1": True},
+        "165": {"A": "NPM", "B": 0.05, "_cob1": True},
+        "166": {},
+        "167": {"A": "Total - all borrowing entities (Nova LLC + Luce Trading LLC)"}}
+LIKE = {"162": {"A": "A144", "D": "D144"}, "163": {"A": "A145", "B": "B145", "E": "E145"},
+        "164": {"A": "A146", "B": "B146", "D": "D146", "F": "F146"}, "165": {"A": "A147", "B": "B147"},
+        "167": {"A": "A144"}}
+
+
+def _sheet(xlsx):
+    z = zipfile.ZipFile(io.BytesIO(xlsx))
+    wb = z.read("xl/workbook.xml").decode()
+    rels = z.read("xl/_rels/workbook.xml.rels").decode()
+    rid = re.search(r'<sheet [^>]*name="LA"[^>]*r:id="([^"]+)"', wb).group(1)
+    target = re.search(r'Id="%s"[^>]*Target="([^"]+)"' % rid, rels) or re.search(r'Target="([^"]+)"[^>]*Id="%s"' % rid, rels)
+    return z.read("xl/" + target.group(1).lstrip("/").replace("xl/", "")).decode("utf-8", "replace")
+
+
+def _style(xml, addr):
+    m = re.search(r'<c r="%s"[^>]*?\bs="(\d+)"' % addr, xml)
+    return int(m.group(1)) if m else None
+
+
+def _xf(xlsx, xml, addr, key):
+    """An attribute (fontId, numFmtId) of the format cell addr carries."""
+    st = zipfile.ZipFile(io.BytesIO(xlsx)).read("xl/styles.xml").decode()
+    xfs = re.findall(r'<xf\b[^>]*?(?:/>|>.*?</xf>)', re.search(r'<cellXfs[^>]*>(.*?)</cellXfs>', st, re.S).group(1), re.S)
+    m = re.search(r'\b%s="(\d+)"' % key, xfs[_style(xml, addr)])
+    return m and m.group(1)
+
+
+def _fill(payload):
+    import agent
+    out = asyncio.run(agent.la_workbook(payload))
+    assert out.get("ok"), out
+    return base64.b64decode(out["base64"]), out.get("report") or {}
+
+
+def test_june_download_gives_the_first_co_borrower_a_block_not_a_comment_line():
+    la = {"A60": "Luce Trading LLC", "A144": "FYE'2025 - Borrower: Nova LLC", "B145": 900000,
+          "A154": "FYE'2025", "B155": 1000000, "B156": 50000, "B161": "Unqualified"}
+    xlsx, rep = _fill({"caseId": "LA-0000001", "values": {"LA": la},
+                       "overflow": [{"sheet": "LA", "r1": 161, "below": True, "plain": True, "rows": ROWS, "like": LIKE}]})
+    xml = _sheet(xlsx)
+    assert "Co-borrower Luce Trading LLC Corporate Tax" not in xml        # no comment line
+    assert "FYE'2025 - Co-borrower: Luce Trading LLC" in xml               # the block's heading
+    assert "_cob1" not in xml
+    # June: the block goes under row 152; its heading looks like the borrower's (A144),
+    # its NPM like B147 (0.00%), its money like B145.
+    assert _xf(xlsx, xml, "A153", "fontId") == _xf(xlsx, xml, "A144", "fontId")
+    assert _xf(xlsx, xml, "B156", "numFmtId") == _xf(xlsx, xml, "B147", "numFmtId")
+    assert _xf(xlsx, xml, "B154", "numFmtId") == _xf(xlsx, xml, "B145", "numFmtId")
+    assert re.search(r'<c r="B154"[^>]*><v>1000000</v>', xml)
+
+
+def test_the_writer_reads_a_self_closing_cell_as_one_cell():
+    # An added row written with nothing in column A kept A as <c .../>; read as an open
+    # tag it swallowed the next cell's formula and the sheet would not open.
+    out, _ = W.fill_template(TPL, {"LA": {}}, anchors=L.LAYOUTS["Jun_2026"]["anchors"], layout="Jun_2026",
+                             overflow={"LA": [{"r1": 152, "below": True, "plain": True,
+                                               "rows": {153: {"D": "x"}, 154: {}}}]})
+    xml = _sheet(out)
+    assert "//>" not in xml
+    import xml.dom.minidom as md
+    md.parseString(xml.encode("utf-8"))
+
+
+def test_like_copies_the_template_cells_format():
+    out, _ = W.fill_template(TPL, {"LA": {}}, anchors=L.LAYOUTS["Jun_2026"]["anchors"], layout="Jun_2026",
+                             overflow={"LA": [{"r1": 152, "below": True, "plain": True,
+                                               "rows": {153: {"A": "Heading"}, 154: {"B": 0.25}},
+                                               "like": {153: {"A": "A144"}, 154: {"B": "B147"}}}]})
+    xml = _sheet(out)
+    # Highlighting clones the style, so compare font and number format, not the index.
+    assert _xf(out, xml, "A153", "fontId") == _xf(out, xml, "A144", "fontId")
+    assert _xf(out, xml, "B154", "numFmtId") == _xf(out, xml, "B147", "numFmtId")
+
+
+if __name__ == "__main__":
+    for k, fn in list(globals().items()):
+        if k.startswith("test_"):
+            fn()
+    print("test_uat_coborrower_rows_23nov: ok")

@@ -261,7 +261,7 @@ class Workbook(object):
     # ---- writing ---------------------------------------------------------
 
     def fill(self, values, allow_overwrite_formula=False, highlight=True,
-             percent=None, grow_sheets=None, overwrite=None, confidence=None):
+             percent=None, grow_sheets=None, overwrite=None, confidence=None, style_as=None):
         """values: {sheet name: {address: value}}. Addresses may be merged
         ranges as the section map declares them.
 
@@ -278,6 +278,9 @@ class Workbook(object):
 
         overwrite names the few cells ({sheet: [addr]}) whose template formula
         cannot work on the value being written, and is replaced by that value.
+
+        style_as gives a cell another cell's format ({sheet: {addr: cellXfs index}}):
+        an added row's cells look like the template block they repeat.
 
         Returns a report - never a bare success. Every address that did not
         get written says why, because a filler that quietly drops a third of
@@ -298,6 +301,7 @@ class Workbook(object):
             self._conf = {str(a).split(':')[0]: lv for a, lv in ((confidence or {}).get(name) or {}).items()
                           if lv in self.CONFIDENCE_RGB}
             self._formula_ok = set((overwrite or {}).get(name) or ())
+            self._style_as = dict((style_as or {}).get(name) or {})
             n, notes = self._fill_sheet(part, cells, allow_overwrite_formula,
                                         grow=name in (grow_sheets or ()))
             rep['written'] += n
@@ -553,8 +557,10 @@ class Workbook(object):
             rn = re.search(r'\br="(\d+)"', m.group(1))
             if not rn or int(rn.group(1)) not in wanted or not m.group(2):
                 return m.group(0)
-            inner = re.sub(r'<c\b([^>]*?)>(.*?)</c>',
-                           lambda c: '<c%s/>' % re.sub(r'\s+t="[^"]*"', '', c.group(1)) if '<f' in c.group(2) else c.group(0),
+            # A self-closing cell (<c r="A173" s="290" />) is one cell: read as an open
+            # tag it ran on into the next cell's formula and broke the sheet's XML.
+            inner = re.sub(r'<c\b([^>]*?)(?:/>|>(.*?)</c>)',
+                           lambda c: '<c%s/>' % re.sub(r'\s+t="[^"]*"', '', c.group(1)) if c.group(2) and '<f' in c.group(2) else c.group(0),
                            m.group(2), flags=re.S)
             return '<row%s>%s</row>' % (m.group(1), inner)
         self._parts[part] = re.sub(r'<row\b([^>]*?)(?:/>|>(.*?)</row>)', row, xml, flags=re.S).encode('utf-8')
@@ -679,7 +685,19 @@ class Workbook(object):
         pieces.sort(key=lambda p: col_to_num(p[0]) if p[0] else 0)
         return ''.join(p[1] for p in pieces), written, notes
 
+    def cell_style(self, sheet, addr):
+        """The cellXfs index cell addr of sheet carries, or None."""
+        part = self._sheets.get(sheet)
+        if not part:
+            return None
+        xml = self._parts[part].decode('utf-8', 'replace')
+        m = re.search(r'<c\b[^>]*\br="%s"[^>]*?(?:/>|>)' % re.escape(addr), xml)
+        st = m and re.search(r'\bs="(\d+)"', m.group(0))
+        return int(st.group(1)) if st else None
+
     def _cell_xml(self, addr, sidx, val):
+        if addr in getattr(self, '_style_as', {}):
+            sidx = self._style_as[addr]
         if addr in getattr(self, '_percent', ()) and _num(val) is not None:
             sidx = self._pct_style(sidx)
         if getattr(self, '_highlight', False):
@@ -970,7 +988,10 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
     keeps its range, or under it with 'below': True where r1 is a labelled row that
     must stay in place; everything else in these arguments is moved to match. A row
     added under a total takes 'plain': True, keeping the styles and not its formulas.
-    A value sent for an added row replaces the formula that row copied."""
+    A value sent for an added row replaces the formula that row copied. A table's
+    'like' ({extra row number: {col: template addr}}) gives an added cell that template
+    cell's format: a block repeated for another company looks like the template's own
+    (bold heading, money, 0.00%) instead of like the row it was inserted under."""
     wb = Workbook(template_bytes)
     # Layout first. A template from another LA release accepts every write and
     # puts each value in the wrong row, so nothing is written unless every anchor
@@ -980,6 +1001,7 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
         if bad:
             raise LayoutMismatch(bad, layout)
     grown = {}
+    style_as = {}
     for sheet, tables in (overflow or {}).items():
         if sheet not in wb.sheet_names():
             continue
@@ -1027,6 +1049,17 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
             if t.get('plain'):
                 base = move(t['r1'])
                 wb.strip_formulas(sheet, [base + int(r) - t['r1'] for r in t['rows']])
+        for t in tables:
+            base = move(t['r1']) if t.get('below') else move(t['r1'] - 1) + 1
+            for r, cols in (t.get('like') or {}).items():
+                for col, a in (cols or {}).items():
+                    try:
+                        rc, rr = split_addr(a)
+                    except ValueError:
+                        continue
+                    sidx = wb.cell_style(sheet, '%s%d' % (rc, move(rr)))
+                    if sidx is not None:
+                        style_as.setdefault(sheet, {})['%s%d' % (col, base + int(r) - t['r1'])] = sidx
     if blank:
         pruned = {}
         for sheet, addrs in blank.items():
@@ -1037,7 +1070,8 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
     else:
         cleared = 0
     rep = wb.fill(values, allow_overwrite_formula=allow_overwrite_formula, overwrite=overwrite,
-                  highlight=highlight, percent=percent, grow_sheets=grow_sheets, confidence=confidence)
+                  highlight=highlight, percent=percent, grow_sheets=grow_sheets, confidence=confidence,
+                  style_as=style_as)
     rep['blanked'] = cleared
     rep['rowsAdded'] = grown
     ranges = {}

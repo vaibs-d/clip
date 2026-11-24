@@ -3865,7 +3865,13 @@ async def la_workbook(input: dict) -> dict:
         # 29 Oct, Brightway 143). The cell holds its own label, as the VAT comment
         # does, so an empty comment keeps it. The block's cells stay listed as
         # notInLayout.
-        line = _la.jun_coborrower_ct_comment(values["LA"]) if layout == "Jun_2026" else None
+        # Since UAT 23 Nov (item 8) the page sends the first co-borrower as a block of
+        # rows of its own (overflow rows marked _cob1), as every further one: the line
+        # is kept only for a payload without that block.
+        has_block = any(isinstance(r, dict) and r.get("_cob1")
+                        for t in (input.get("overflow") or []) if isinstance(t, dict)
+                        for r in (t.get("rows") or {}).values())
+        line = _la.jun_coborrower_ct_comment(values["LA"]) if layout == "Jun_2026" and not has_block else None
         if line:
             have = str(moved.get("A153") or "").strip() or "Comment on Corporate Tax (if any):"
             moved["A153"] = have + "\n" + line
@@ -3892,11 +3898,27 @@ async def la_workbook(input: dict) -> dict:
             unmapped.append(a)
             continue
         r1 = int(re.sub(r"\D", "", at))
+        june = layout == "Jun_2026"
+
+        def cells(row, june=june):
+            # _cob1: the first co-borrower's rows. The July template prints that company's
+            # corporate tax in rows of its own (154-161), so there only its VAT is added.
+            keep = {c: v for c, v in row.items() if not str(c).startswith("_")}
+            if row.get("_cob1") and not june:
+                keep = {c: v for c, v in keep.items() if c not in ("A", "B")}
+            return keep
+
+        def ref(a):
+            # The template cell an added cell looks like; rows up to 152 sit at the same
+            # address in both layouts.
+            return (_la.translate_la_addr(a, layout) if layout and layout != _la.TEMPLATE_LAYOUT else a) or None
         overflow.setdefault("LA", []).append(
             {"r1": r1, "below": bool(t.get("below")), "plain": bool(t.get("plain")),
              "rows": {r1 + int(r) - int(t["r1"]):
-                      ({**row, **_la.nil_totals_of_row(row)} if int(t["r1"]) == 192 else row)
-                      for r, row in t["rows"].items()}})
+                      ({**cells(row), **_la.nil_totals_of_row(row)} if int(t["r1"]) == 192 else cells(row))
+                      for r, row in t["rows"].items()},
+             "like": {r1 + int(r) - int(t["r1"]): {c: ref(a) for c, a in lk.items() if ref(a)}
+                      for r, lk in (t.get("like") or {}).items() if isinstance(lk, dict)}})
     try:
         out, report = _wb.fill_template(tpl_bytes, values, blank=blank, overflow=overflow, confidence=confidence,
                                         anchors=_la.LAYOUTS[layout or _la.TEMPLATE_LAYOUT]["anchors"],
