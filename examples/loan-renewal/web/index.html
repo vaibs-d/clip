@@ -18853,6 +18853,12 @@ function _sasOntoConduct(p, has6){
     const o = Object.assign({}, r), set = (f, v) => { if(num(v) != null) o[f] = num(v); };
     set('credit_turnover_aed', a.turnover); set('average_balance_aed', a.avg_balance);
     set('outward_returns_amount_aed', a.outward_returns_amount);
+    // A sheet that states re-presented returns (Cleared On) is counted gross: every return in
+    // the count and the amount, the re-presented ones in J/K, and the LA's % nets them off.
+    // The Summary's outward figure is already net, so with K beside it I - K went negative
+    // (189303 re-read 23 Nov: I 10, K 55).
+    if(num(a.outward_returns_represented_count) != null && num(a.outward_returns_listed_amount) != null)
+      o.outward_returns_amount_aed = num(a.outward_returns_listed_amount);
     // The Summary's inward column is a COUNT (1 and 4 on Brand Connection's workbook),
     // the outward one an amount; an inward amount comes from the account sheet's list.
     // The Summary's own inward column is the count the bank asks for - 'No of Cheque
@@ -19166,6 +19172,23 @@ function _conductGrouped(arr, ex, months){
       const acct = r => String(r._party || '') + '|' + (_bankTag(_sasLabel(r)) || _nameKey(_sasLabel(r)));
       const read = new Set(win.filter(r => !r._mom_basis).map(acct));
       win = win.filter(r => !r._mom_basis || !read.has(acct(r)));
+    }
+    // One account of one workbook is one row: the Summary's own read (_summ, cell by cell)
+    // over a model unit's read of the same account sheet. A re-read split 9791577's 6M
+    // workbook so both landed - 'RAK AED' twice, periods printed 'May-26' and '2026-05-01'.
+    {
+      const lk = r => String(r._fileId || r._file || '') + '|' + String(r.bank_name || '').trim().toUpperCase() + '|' + (r.months_covered ?? '');
+      const summ = new Map();
+      for(const r of win) if(r._summ && !summ.has(lk(r))) summ.set(lk(r), r);
+      const FILL = ['credit_turnover_aed', 'average_balance_aed', 'inward_returns_count', 'inward_returns_amount_aed',
+                    'outward_returns_count', 'outward_returns_amount_aed'];
+      win = win.filter(r => {
+        const s = !r._summ && summ.get(lk(r));
+        if(!s) return true;
+        // A figure only the model's row read stays (an older read put the outward count there).
+        for(const f of FILL) if((s[f] == null || s[f] === '') && r[f] != null && r[f] !== '') s[f] = r[f];
+        return false;
+      });
     }
     const fk = r => {
       const base = String(r._file || '').split(/[\\/]/).pop().replace(/\.[a-z0-9]+$/i, '').trim();
