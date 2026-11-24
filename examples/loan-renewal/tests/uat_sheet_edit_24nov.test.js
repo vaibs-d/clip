@@ -75,4 +75,10 @@ assert.ok(/\.xc\{[^}]*white-space:pre-wrap/.test(css), 'Workbook cells wrap');
 assert.ok(/\.xc\.xnum\{white-space:nowrap\}/.test(css));
 assert.ok(/\.xbank td\{[^}]*white-space:pre-wrap/.test(css), 'bank sheet cells wrap');
 assert.ok(!/\.xc\{[^}]*text-overflow:ellipsis/.test(css), 'no cell is cut off with an ellipsis');
+// Screening remarks: each party's name leads its line in bold, the findings in normal weight;
+// the heading line and a remark with no party separator stay as they are (UAT call 24 Nov).
+const h = run(`_boldLeadHtml('As per CBRB Reports Dated 26/09/2026:\\nNOVA FZE - Blacklist: no match; Firco: no match\\nSAM LEE; Role: guarantor\\nfree text <x>')`);
+assert.strictEqual(h, 'As per CBRB Reports Dated 26/09/2026:\n<b>NOVA FZE</b> - Blacklist: no match; Firco: no match\n<b>SAM LEE</b>; Role: guarantor\nfree text &lt;x>');
+run(`flow.edits['pre_screening!C237'] = {value: 'NOVA FZE; Role: borrower', was: ''}; cvInvalidate();`);
+assert.deepStrictEqual([...run('laWorkbookValues().boldLead').LA], ['C237']);
 console.log('uat_sheet_edit ok');

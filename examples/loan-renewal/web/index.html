@@ -14027,7 +14027,9 @@ function laWorkbookValues(){
       held++;
     }
   }
-  return {values, overflow: Object.values(overflow), held, byKind, confidence, overwrite, formulas,
+  // The screening remarks' party names in bold in the file too (UAT 24 Nov).
+  const boldLead = {LA: [..._BOLD_LEAD].map(k => k.split('!')[1]).filter(a => values.LA && values.LA[a] != null)};
+  return {values, overflow: Object.values(overflow), held, byKind, confidence, overwrite, formulas, boldLead,
           sheets: Object.keys(values).map(s => s + ' ' + Object.keys(values[s]).length)};
 }
 // ---- editing the bank's own sheets ----
@@ -14144,7 +14146,7 @@ document.addEventListener('keydown', e => {
 async function downloadLaWorkbook(){
   const btn = $('revXlsx'), note = $('repNote') || $('revNote');
   const said = m => { if(note) note.textContent = m; };
-  const {values, overflow, held, confidence, overwrite, formulas} = laWorkbookValues();
+  const {values, overflow, held, confidence, overwrite, formulas, boldLead} = laWorkbookValues();
   if(!held){ said('Nothing to write yet - no cell holds a value.'); return; }
   if(btn){ btn.disabled = true; btn.textContent = 'Filling...'; }
   try{
@@ -14152,7 +14154,7 @@ async function downloadLaWorkbook(){
       headers: {'content-type': 'application/json'},
       body: JSON.stringify({type: 'la.workbook', payload: {
         caseId: state.caseId, cif: state.cif,
-        customerName: caseName(), values, overflow, confidence, overwrite, formulas}})});
+        customerName: caseName(), values, overflow, confidence, overwrite, formulas, boldLead}})});
     const {runId} = await r.json();
     // The fill is a turn a worker runs; read once immediately it is still
     // `running` with no output and the button said "could not be filled" on a
@@ -15835,9 +15837,24 @@ function renderReportStage(){
 let laSheetTab = 'LA';
 const _RM_COMMENT_CELLS = new Set(['banking_conduct_comments!A127', 'vat_variance!A164',
   'projects_orders!D179', 'pre_screening!F240', 'pre_screening!F241', 'past_dues_remarks!G245']);
+// The screening remarks give one line per party; the party's name leads its line in bold and
+// the findings follow in the normal weight (UAT call 24 Nov: "party name has to be highlighted
+// in bold... the comment should be a normal font... each line item for one company"). The
+// name is what comes before the line's first ' - ' or '; '; a line with neither (the 'As per
+// CBRB Reports Dated ...' heading, a hand-typed remark) stays as it is. The download bolds the
+// same names (la_workbook bold_lead).
+const _BOLD_LEAD = new Set(['pre_screening!C236', 'pre_screening!C237', 'pre_screening!C238', 'pre_screening!C239']);
+const _LEAD_RE = /^([^;:\n]{2,160}?)(\s-\s|;\s)/;
+function _boldLeadHtml(s){
+  return String(s).split('\n').map(l => {
+    const m = l.match(_LEAD_RE);
+    return m ? '<b>' + escapeHtml(m[1]) + '</b>' + escapeHtml(l.slice(m[1].length)) : escapeHtml(l);
+  }).join('\n');
+}
 function _xlDisp(sec, cell, v){
   if(v == null || v === '') return '';
   const s = String(v), ty = cell.it.ty;
+  if(sec && _BOLD_LEAD.has(sec.k + '!' + cell.addr)) return _boldLeadHtml(s);
   if(ty === 'date') return _lnShowVal(cell, v).replace(/\s*<small>.*<\/small>/, '');
   if((ty === 'money' || ty === 'number') && /^-?\d+(\.\d+)?$/.test(s))
     return Number(s).toLocaleString('en-US', {maximumFractionDigits: 2});

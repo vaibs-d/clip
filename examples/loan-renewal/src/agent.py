@@ -3943,6 +3943,15 @@ async def la_workbook(input: dict) -> dict:
             at = (_la.translate_la_addr(a, layout) if s == "LA" and layout and layout != _la.TEMPLATE_LAYOUT else a)
             if at:
                 formulas.setdefault(s, {})[at] = re.sub(r"\{\{(\d+):(\d+)\}\}", _tok, str(text))
+    # The screening remarks: each party's name in bold at the head of its line (UAT 24 Nov).
+    bold_lead = {}
+    for s, addrs in (input.get("boldLead") or {}).items():
+        for a in (addrs if isinstance(addrs, list) else []):
+            if not re.match(r"^[A-Z]{1,3}\d+$", str(a)):
+                continue
+            at = (_la.translate_la_addr(a, layout) if s == "LA" and layout and layout != _la.TEMPLATE_LAYOUT else a)
+            if at:
+                bold_lead.setdefault(s, []).append(at)
     # Cells a reviewer typed on the bank's own sheets (CAM, ROA, ...; UAT 24 Nov) are written
     # as typed, over the template's formula where the cell has one. The LA sheet's own
     # formulas stay the template's.
@@ -3952,7 +3961,7 @@ async def la_workbook(input: dict) -> dict:
             typed_over[s] = [str(a) for a in addrs if re.match(r"^[A-Z]{1,3}\d+$", str(a))]
     try:
         out, report = _wb.fill_template(tpl_bytes, values, blank=blank, overflow=overflow, confidence=confidence,
-                                        formulas=formulas,
+                                        formulas=formulas, bold_lead=bold_lead,
                                         anchors=_la.LAYOUTS[layout or _la.TEMPLATE_LAYOUT]["anchors"],
                                         layout=layout or _la.TEMPLATE_LAYOUT,
                                         percent=percent, lists=lists,

@@ -147,7 +147,22 @@ def test_the_variance_cells_point_at_the_group_total_rows_24nov():
     assert "188287" in _cell_xml(xlsx, "LA", "B101")
 
 
+def test_screening_remarks_bold_each_party_name_24nov():
+    # UAT call 24 Nov: one line per party, the party's name in bold, the comment in normal font.
+    # Rich text runs in the cell's own font; the heading line stays plain. June: C237 -> C256.
+    text = "NOVA FZE; Role: borrower; AECB score: 700\nSAM LEE; Role: guarantor\nno party here"
+    xlsx, _ = _fill({"caseId": "LA-0000001", "_noCalc": True, "values": {"LA": {"A59": "Nova FZE", "C237": text}},
+                     "boldLead": {"LA": ["C237"]}})
+    c = _cell_xml(xlsx, "LA", L.translate_la_addr("C237", "Jun_2026"))
+    runs = re.findall(r"<r><rPr>(.*?)</rPr><t[^>]*>(.*?)</t></r>", c, re.S)
+    assert [(("<b/>" in p), t) for p, t in runs] == [
+        (True, "NOVA FZE"), (False, "; Role: borrower; AECB score: 700\n"),
+        (True, "SAM LEE"), (False, "; Role: guarantor\n"), (False, "no party here")], runs
+    assert all("<sz " in p for p, _ in runs), "each run keeps the cell's font size"
+
+
 if __name__ == "__main__":
+    test_screening_remarks_bold_each_party_name_24nov()
     test_the_variance_cells_point_at_the_group_total_rows_24nov()
     test_a_cell_typed_on_a_bank_sheet_replaces_its_formula_24nov()
     for k, fn in list(globals().items()):

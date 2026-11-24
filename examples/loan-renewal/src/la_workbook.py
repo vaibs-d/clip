@@ -261,7 +261,8 @@ class Workbook(object):
     # ---- writing ---------------------------------------------------------
 
     def fill(self, values, allow_overwrite_formula=False, highlight=True,
-             percent=None, grow_sheets=None, overwrite=None, confidence=None, style_as=None):
+             percent=None, grow_sheets=None, overwrite=None, confidence=None, style_as=None,
+             bold_lead=None):
         """values: {sheet name: {address: value}}. Addresses may be merged
         ranges as the section map declares them.
 
@@ -302,6 +303,7 @@ class Workbook(object):
                           if lv in self.CONFIDENCE_RGB}
             self._formula_ok = set((overwrite or {}).get(name) or ())
             self._style_as = dict((style_as or {}).get(name) or {})
+            self._bold_lead = set((bold_lead or {}).get(name) or ())
             n, notes = self._fill_sheet(part, cells, allow_overwrite_formula,
                                         grow=name in (grow_sheets or ()))
             rep['written'] += n
@@ -695,6 +697,60 @@ class Workbook(object):
         st = m and re.search(r'\bs="(\d+)"', m.group(0))
         return int(st.group(1)) if st else None
 
+    # ---- rich text: a party's name in bold at the head of each line -----------
+
+    _LEAD = re.compile(r'^([^;:\n]{2,160}?)(\s-\s|;\s)')
+
+    def _font_rpr(self, sidx, bold):
+        """<rPr> carrying the cell's own font (so a run keeps its size and face), bold or not."""
+        st = self._parts.get('xl/styles.xml', b'').decode('utf-8', 'replace')
+        xfs = re.search(r'<cellXfs[^>]*>(.*?)</cellXfs>', st, re.S)
+        fonts = re.search(r'<fonts[^>]*>(.*?)</fonts>', st, re.S)
+        font = ''
+        if xfs and fonts:
+            elems = re.findall(r'<xf\b[^>]*?(?:/>|>.*?</xf>)', xfs.group(1), re.S)
+            fl = re.findall(r'<font\b[^>]*?(?:/>|>.*?</font>)', fonts.group(1), re.S)
+            xf = elems[sidx] if sidx is not None and sidx < len(elems) else (elems[0] if elems else '')
+            m = re.search(r'\bfontId="(\d+)"', xf)
+            if m and int(m.group(1)) < len(fl):
+                font = fl[int(m.group(1))]
+        get = lambda tag: (re.search(r'<%s\b[^>]*/>' % tag, font) or [None])[0] if font else None
+        parts = []
+        name = re.search(r'<name val="([^"]*)"', font or '')
+        if name:
+            parts.append('<rFont val="%s"/>' % name.group(1))
+        for tag in ('family',):
+            if get(tag):
+                parts.append(get(tag))
+        if bold:
+            parts.append('<b/>')
+        if get('i'):
+            parts.append('<i/>')
+        for tag in ('color', 'sz'):
+            if get(tag):
+                parts.append(get(tag))
+        if get('scheme'):
+            parts.append(get('scheme'))
+        return '<rPr>%s</rPr>' % ''.join(parts)
+
+    def _bold_lead_xml(self, addr, s, sidx):
+        lines = str(val_text(s)).split('\n')
+        runs = []
+        for i, line in enumerate(lines):
+            tail = '\n' if i < len(lines) - 1 else ''
+            m = self._LEAD.match(line)
+            if m:
+                runs.append((m.group(1), True))
+                runs.append((line[len(m.group(1)):] + tail, False))
+            else:
+                runs.append((line + tail, False))
+        if not any(b for _, b in runs):
+            return None
+        rp = {True: self._font_rpr(sidx, True), False: self._font_rpr(sidx, False)}
+        body = ''.join('<r>%s<t xml:space="preserve">%s</t></r>' % (rp[b], _esc(t)) for t, b in runs if t)
+        st = ' s="%d"' % sidx if sidx is not None else ''
+        return '<c r="%s"%s t="inlineStr"><is>%s</is></c>' % (addr, st, body)
+
     def _cell_xml(self, addr, sidx, val):
         if addr in getattr(self, '_style_as', {}):
             sidx = self._style_as[addr]
@@ -719,6 +775,10 @@ class Workbook(object):
         n = None if isinstance(val, str) and re.match(r'^0\d+$', val.strip()) else _num(val)
         if n is not None:
             return '<c r="%s"%s><v>%s</v></c>' % (addr, s, _fmt_num(n))
+        if addr in getattr(self, '_bold_lead', ()) and isinstance(val, str):
+            rich = self._bold_lead_xml(addr, val, sidx)
+            if rich:
+                return rich
         # inlineStr rather than a sharedStrings index: it keeps this writer from
         # having to rewrite sharedStrings.xml and its count/uniqueCount, which is
         # the part of a hand-rolled xlsx edit that most often produces the
@@ -955,6 +1015,10 @@ def _fmt_num(n):
     return repr(float(n))
 
 
+def val_text(v):
+    return v if isinstance(v, str) else str(v)
+
+
 def _unesc(s):
     return (s.replace('&lt;', '<').replace('&gt;', '>').replace('&quot;', '"')
              .replace('&apos;', "'").replace('&amp;', '&'))
@@ -975,7 +1039,7 @@ class LayoutMismatch(ValueError):
 def fill_template(template_bytes, values, allow_overwrite_formula=False,
                   highlight=True, blank=None, anchors=None, layout=None,
                   percent=None, lists=None, grow_sheets=None, list_columns=None,
-                  overwrite=None, overflow=None, confidence=None, formulas=None):
+                  overwrite=None, overflow=None, confidence=None, formulas=None, bold_lead=None):
     """One-shot: template bytes plus {sheet: {addr: value}} -> (bytes, report).
     highlight paints every cell this writer fills so the reviewer can see what
     was populated versus what the template already carried. blank names cells
@@ -1048,6 +1112,8 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
             overwrite = {**overwrite, sheet: [place(a) for a in overwrite[sheet] if a]}
         if lists and sheet in lists:
             lists = {**lists, sheet: {place(a): v for a, v in lists[sheet].items()}}
+        if bold_lead and sheet in bold_lead:
+            bold_lead = {**bold_lead, sheet: [place(a) for a in bold_lead[sheet]]}
         grown[sheet] = sum(c for _, c in ins)
         # What is written to an added row wins over the formula it copied.
         added = ['%s%d' % (col, (move(t['r1']) if t.get('below') else move(t['r1'] - 1) + 1) + int(r) - t['r1'])
@@ -1091,7 +1157,7 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
         cleared = 0
     rep = wb.fill(values, allow_overwrite_formula=allow_overwrite_formula, overwrite=overwrite,
                   highlight=highlight, percent=percent, grow_sheets=grow_sheets, confidence=confidence,
-                  style_as=style_as)
+                  style_as=style_as, bold_lead=bold_lead)
     rep['blanked'] = cleared
     rep['rowsAdded'] = grown
     ranges = {}
