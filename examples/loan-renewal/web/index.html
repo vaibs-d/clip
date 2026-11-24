@@ -25667,7 +25667,12 @@ function laListFor(sec, cell){
 }
 // The NTB / clean > AED 4 Mn block applies when C5 is New, or the proposed clean
 // exposure (G25, else the approved C25) exceeds AED 4,000,000. Unknown -> closed.
+// UAT: open on every case while the bank tests it (UAT call 24 Nov, Pradeep: "it's testing
+// phase, this should be enabled... after the testing is finalized, once you sign off, then we
+// will disable this"). Set to false at sign-off and the rule below applies again.
+let _NTB_OPEN_FOR_UAT = true;
 function _ntbBlockOpen(){
+  if(_NTB_OPEN_FOR_UAT) return true;
   const val = (k, a) => {
     try{
       const sec = LA_SECTIONS.find(s => s.k === k);

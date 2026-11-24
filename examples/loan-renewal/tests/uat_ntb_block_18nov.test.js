@@ -49,6 +49,12 @@ const set = (id, v) => { ctx.__id = id; ctx.__v = v; run(v == null ? `delete flo
 
 load({borrowerName: 'ACME TOOLS LLC'}, exts, '1234567');
 assert.strictEqual(cell('additional_info_ntb!B280'), 'JANE TESTER');   // the extraction is there...
+// While the bank tests it the block is open on every case (UAT call 24 Nov, Pradeep); the rule
+// below is what applies once _NTB_OPEN_FOR_UAT is switched off at sign-off.
+set('facility_snapshot!G25', 2000000);
+assert.strictEqual(run(`_condLock('additional_info_ntb!B280')`), null);
+assert.ok(wbBlock().includes('B280'));
+run(`_NTB_OPEN_FOR_UAT = false; cvInvalidate();`);
 
 // 1. Renewal, proposed clean 2 Mn: every cell held blank, on screen, in review rows and in the workbook.
 set('facility_snapshot!G25', 2000000);

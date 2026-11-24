@@ -100,11 +100,12 @@ assert.strictEqual(cell('financial_highlights!C89'), 0.02);
 assert.ok(!cell('conduct_of_loans!A311'));
 // An ENC match names the party and the match, and hands it to the BU / RM.
 assert.ok(/SARA ONE - Blacklist: no match; Firco: match found, status Pending \(INTERNAL_LIST: S ONE\) - BU \/ RM to investigate/.test(cell('pre_screening!C236')), cell('pre_screening!C236'));
-// Additional Information applies only above AED 4 Mn clean.
-run(`flow.edits['facility_snapshot!G25'] = {value: 1500000}; cvInvalidate();`);
+// Additional Information applies only above AED 4 Mn clean (once the UAT switch is off, 24 Nov).
+run(`_NTB_OPEN_FOR_UAT = false; flow.edits['facility_snapshot!G25'] = {value: 1500000}; cvInvalidate();`);
 assert.ok(run(`_condLock('additional_info_ntb!F280')`));
 run(`flow.edits['facility_snapshot!G25'] = {value: 5000000}; cvInvalidate();`);
 assert.ok(!run(`_condLock('additional_info_ntb!F280')`));
+run(`_NTB_OPEN_FOR_UAT = true; cvInvalidate();`);
 console.log('uat_repeatable ok');
 
 // More rows than the template holds: on screen and sent as overflow, not over the next section.
