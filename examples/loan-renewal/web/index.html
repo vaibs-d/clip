@@ -10468,9 +10468,9 @@ const LA_TABLE_MAP = {
       cols:{A:{path:'name', xf:'person_full'},
             D:{doc:'bank_exposure', arr:'related_parties', path:'cif',
                joinOn:{rowPath:'name', elPath:'name'}},
-            E:[{doc:'trade_licence', arr:'entities', path:'address', xf:'latin_text',
-                joinOn:{rowPath:'name', elPath:'name', exact:true}}],
-            // Mobile # (H) is manual until the Finacle lookup in phase 2 (UAT call 10 Nov, Pradeep).
+            // Address (E) and Mobile # (H) stay blank in phase 1, for the RM: they change, and
+            // the Finacle lookup fills them in phase 2 (UAT calls 10 and 24 Nov, Pradeep: "it
+            // has to be blank for phase one").
             }},
     {doc:'term_sheet', arr:'guarantors', dedupe:{path:'name'}, sort:{path:'name', by:'guarantor_kind'},
       cols:{A:{path:'name', xf:'person_full'},
@@ -10479,10 +10479,7 @@ const LA_TABLE_MAP = {
             // there, joined on the name. Not stated in the report = blank.
             D:{doc:'bank_exposure', arr:'related_parties', path:'cif',
                joinOn:{rowPath:'name', elPath:'name'}},
-            E:[{path:'address', xf:'latin_text'},
-               {doc:'trade_licence', arr:'entities', path:'address', xf:'latin_text',
-                joinOn:{rowPath:'name', elPath:'name', exact:true}}],
-            // Mobile # (H) is manual until the Finacle lookup in phase 2 (UAT call 10 Nov, Pradeep).
+            // Address (E) and Mobile # (H): blank in phase 1, as above.
             }},
   ]},
   // One row per PARTY, aggregated across all of that party's banks: the borrower

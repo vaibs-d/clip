@@ -101,4 +101,12 @@ assert.strictEqual(run('_fxTrTotal("C294")'), 5194);
   load({borrowerName: 'Nova Trading LLC'}, {'cmr#part0': cmr, 'bank_exposure#part0': gua, 'bank_exposure#part1': mar, 'bank_exposure#part2': crm});
   assert.strictEqual(cell('facility_snapshot!G29'), 6206780.89);
 }
+// Notes for CROPS: a guarantor's Address and Mobile stay blank in phase 1 even when the
+// licence or the term sheet prints them (UAT call 24 Nov: "it has to be blank for phase one").
+load({borrowerName: 'Nova Trading LLC'}, {
+  'term_sheet#part0': {_file: 'ts.pdf', guarantors: [{name: 'SAM LEE', guarantor_kind: 'personal', address: 'Villa 9, Dubai', mobile: '0501234567'}]},
+  'trade_licence#part0': {_file: 'tl.pdf', _party: 'borrower', entities: [{name: 'SAM LEE', address: 'Office 1, Dubai'}]}});
+assert.ok(/sam lee/i.test(cell('guarantors!A353')));
+assert.strictEqual(cell('guarantors!E353'), null);
+assert.strictEqual(cell('guarantors!H353'), null);
 console.log('uat_sheet_edit ok');
