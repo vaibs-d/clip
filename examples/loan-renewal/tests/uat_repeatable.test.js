@@ -142,10 +142,19 @@ console.log('uat_repeatable rows ok');
   assert.deepStrictEqual(rows.slice(1, 4).map(r => r.A), lad);
   assert.deepStrictEqual([rows[1].B, rows[2].B], [undefined, undefined]);
   assert.deepStrictEqual([rows[3].B, rows[3].C], [1000, 0.05]);
-  assert.strictEqual(rows[4].A, 'Group total (Borrower + Co-borrower)');
-  assert.deepStrictEqual(rows.slice(5, 8).map(r => r.A), lad);
-  assert.deepStrictEqual([rows[5].B, rows[6].B], [undefined, undefined]);
-  assert.deepStrictEqual([rows[7].B, rows[7].C], [3000, 0.03]);
+  // YTD and Projected close every block, for the RM to type (UAT call 24 Nov).
+  const proj = cell('financial_highlights!A91');
+  assert.deepStrictEqual([rows[4].A, rows[5].A, rows[4].B, rows[5].B], ['YTD', proj, undefined, undefined]);
+  assert.strictEqual(rows[6].A, 'Group total (Borrower + Co-borrower)');
+  assert.deepStrictEqual(rows.slice(7, 10).map(r => r.A), lad);
+  assert.deepStrictEqual([rows[7].B, rows[8].B], [undefined, undefined]);
+  assert.deepStrictEqual([rows[9].B, rows[9].C], [3000, 0.03]);
+  assert.deepStrictEqual([rows[10].A, rows[11].A], ['YTD', proj]);
+  // The CTO Sales Variance takes the group total's last year, not the borrower's row (Rowan,
+  // Pradeep, 24 Nov): in the download a formula pointing at that added row.
+  const fx = run('laWorkbookValues().formulas');
+  assert.strictEqual(fx.LA.I152, '=((B126/6)*12-B{{91:101}})/B{{91:101}}');
+  assert.strictEqual(Object.keys(out.rows).sort((a, b) => a - b)[9], '101');
   assert.ok(!rows.some(r => /FYE'20\d\d/.test(r.A || '')), 'a four-digit year label');
   // An added row's number is not the next section's cell: the 12M total still reads its own rows.
   assert.ok(!run(`addrIndex()['B92'] && addrIndex()['B92'].sec.k === 'financial_highlights'`));

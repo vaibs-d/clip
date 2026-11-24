@@ -124,7 +124,31 @@ def test_a_cell_typed_on_a_bank_sheet_replaces_its_formula_24nov():
     assert "CAM!B84" in rep2.get("formula_cells", [])
 
 
+def test_the_variance_cells_point_at_the_group_total_rows_24nov():
+    # UAT call 24 Nov (Rowan, Pradeep): with borrower, co-borrower and group total rows, the CTO
+    # Sales Variance (I152) and CTO VAT Variance (I151) take the group total. The page names an
+    # added row as {{r1:row}}; on the June template the server moves it with the rows added.
+    fh = {str(r): {"A": "x%d" % r} for r in range(92, 104)}
+    fh["101"] = {"A": "FYE'25 (Last year)", "B": 188287}
+    vt = {str(r): {"D": "y"} for r in range(162, 177)}
+    vt["176"] = {"D": "Last 2 Quarter Sales - all entities", "F": 48973242.8}
+    payload = {"caseId": "LA-0000001", "_noCalc": True, "values": {"LA": {"A59": "Nova Trading LLC"}},
+               "overflow": [{"sheet": "LA", "r1": 91, "below": True, "rows": fh},
+                            {"sheet": "LA", "r1": 161, "below": True, "plain": True, "rows": vt}],
+               "formulas": {"LA": {"I152": "=((B126/6)*12-B{{91:101}})/B{{91:101}}",
+                                   "I151": '=IFERROR((F{{161:176}}/1000)/(B126)-1,"")'}}}
+    xlsx, rep = _fill(payload)
+    # 12 rows go in under 91, so I151/I152 are I163/I164, B126 is B138 and the group's FYE'25 is
+    # row 101; the VAT rows go in under June's 152 (now 164), the 2-quarter total at 164 + 15.
+    i152, i151 = _cell_xml(xlsx, "LA", "I164"), _cell_xml(xlsx, "LA", "I163")
+    assert "<f>((B138/6)*12-B101)/B101</f>" in i152, i152
+    assert "<f>IFERROR((F179/1000)/(B138)-1,&quot;&quot;)</f>" in i151 or 'IFERROR((F179/1000)/(B138)-1,"")' in i151, i151
+    assert "Last 2 Quarter Sales - all entities" in _cell_xml(xlsx, "LA", "D179")
+    assert "188287" in _cell_xml(xlsx, "LA", "B101")
+
+
 if __name__ == "__main__":
+    test_the_variance_cells_point_at_the_group_total_rows_24nov()
     test_a_cell_typed_on_a_bank_sheet_replaces_its_formula_24nov()
     for k, fn in list(globals().items()):
         if k.startswith("test_"):

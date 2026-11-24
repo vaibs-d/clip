@@ -698,6 +698,10 @@ class Workbook(object):
     def _cell_xml(self, addr, sidx, val):
         if addr in getattr(self, '_style_as', {}):
             sidx = self._style_as[addr]
+        if isinstance(val, dict) and val.get('f'):
+            # A formula the caller wrote: no cached result, Excel (or the calculator) works it.
+            s = ' s="%d"' % sidx if sidx is not None else ''
+            return '<c r="%s"%s><f>%s</f></c>' % (addr, s, _esc(val['f']))
         if addr in getattr(self, '_percent', ()) and _num(val) is not None:
             sidx = self._pct_style(sidx)
         if getattr(self, '_highlight', False):
@@ -971,7 +975,7 @@ class LayoutMismatch(ValueError):
 def fill_template(template_bytes, values, allow_overwrite_formula=False,
                   highlight=True, blank=None, anchors=None, layout=None,
                   percent=None, lists=None, grow_sheets=None, list_columns=None,
-                  overwrite=None, overflow=None, confidence=None):
+                  overwrite=None, overflow=None, confidence=None, formulas=None):
     """One-shot: template bytes plus {sheet: {addr: value}} -> (bytes, report).
     highlight paints every cell this writer fills so the reviewer can see what
     was populated versus what the template already carried. blank names cells
@@ -991,7 +995,11 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
     A value sent for an added row replaces the formula that row copied. A table's
     'like' ({extra row number: {col: template addr}}) gives an added cell that template
     cell's format: a block repeated for another company looks like the template's own
-    (bold heading, money, 0.00%) instead of like the row it was inserted under."""
+    (bold heading, money, 0.00%) instead of like the row it was inserted under.
+    formulas ({sheet: {addr: '=...'}}) replaces a template cell's formula. Addresses and
+    references are the template's own rows, moved with any rows added; '{{r1:row}}' names
+    row `row` of the rows an overflow table adds under template row r1, so a template cell
+    can point at an added row (the variance cells at the group total, UAT 24 Nov)."""
     wb = Workbook(template_bytes)
     # Layout first. A template from another LA release accepts every write and
     # puts each value in the wrong row, so nothing is written unless every anchor
@@ -1049,6 +1057,18 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
             if t.get('plain'):
                 base = move(t['r1'])
                 wb.strip_formulas(sheet, [base + int(r) - t['r1'] for r in t['rows']])
+        bases = {int(t['r1']): (move(t['r1']) if t.get('below') else move(t['r1'] - 1) + 1) for t in tables}
+        for addr, text in ((formulas or {}).get(sheet) or {}).items():
+            def tok(m, bases=bases):
+                r1, r = int(m.group(1)), int(m.group(2))
+                return str(bases[r1] + r - r1) if r1 in bases else m.group(0)
+            f = re.sub(r'\{\{(\d+):(\d+)\}\}', tok, shift_formula(str(text), sheet, True, move))
+            if '{{' in f:
+                continue                    # names rows that were not added: the template's stays
+            at = place(addr)
+            vals[at] = {'f': f.lstrip('=')}
+            overwrite = {**(overwrite or {}), sheet: list((overwrite or {}).get(sheet) or []) + [at]}
+        values = {**values, sheet: vals}
         for t in tables:
             base = move(t['r1']) if t.get('below') else move(t['r1'] - 1) + 1
             for r, cols in (t.get('like') or {}).items():

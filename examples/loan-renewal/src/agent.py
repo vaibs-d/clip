@@ -3919,6 +3919,30 @@ async def la_workbook(input: dict) -> dict:
                       for r, row in t["rows"].items()},
              "like": {r1 + int(r) - int(t["r1"]): {c: ref(a) for c, a in lk.items() if ref(a)}
                       for r, lk in (t.get("like") or {}).items() if isinstance(lk, dict)}})
+    # Formulas the page asks for in template cells (the variance cells pointing at the group
+    # total rows, UAT 24 Nov). '{{r1:row}}' names an added row by the template row its table
+    # is added under; both move to this layout the way the overflow tables above do.
+    def _ov_r1(r1):
+        a = "A%d" % r1
+        at = _la.translate_la_addr(a, layout) if layout and layout != _la.TEMPLATE_LAYOUT else a
+        if not at and layout == "Jun_2026" and r1 == 161:
+            at = "A152"
+        return int(re.sub(r"\D", "", at)) if at else None
+
+    def _tok(m):
+        r1, r = int(m.group(1)), int(m.group(2))
+        n1 = _ov_r1(r1)
+        return "{{%d:%d}}" % (n1, n1 + r - r1) if n1 else m.group(0)
+    formulas = {}
+    for s, cells in (input.get("formulas") or {}).items():
+        if not isinstance(cells, dict):
+            continue
+        for a, text in cells.items():
+            if not re.match(r"^[A-Z]{1,3}\d+$", str(a)) or not str(text).startswith("="):
+                continue
+            at = (_la.translate_la_addr(a, layout) if s == "LA" and layout and layout != _la.TEMPLATE_LAYOUT else a)
+            if at:
+                formulas.setdefault(s, {})[at] = re.sub(r"\{\{(\d+):(\d+)\}\}", _tok, str(text))
     # Cells a reviewer typed on the bank's own sheets (CAM, ROA, ...; UAT 24 Nov) are written
     # as typed, over the template's formula where the cell has one. The LA sheet's own
     # formulas stay the template's.
@@ -3928,6 +3952,7 @@ async def la_workbook(input: dict) -> dict:
             typed_over[s] = [str(a) for a in addrs if re.match(r"^[A-Z]{1,3}\d+$", str(a))]
     try:
         out, report = _wb.fill_template(tpl_bytes, values, blank=blank, overflow=overflow, confidence=confidence,
+                                        formulas=formulas,
                                         anchors=_la.LAYOUTS[layout or _la.TEMPLATE_LAYOUT]["anchors"],
                                         layout=layout or _la.TEMPLATE_LAYOUT,
                                         percent=percent, lists=lists,

@@ -13646,7 +13646,8 @@ function _fhBlocks(){
   if(ents.length >= 2){
     parties.length = 0;
     for(const k of Object.keys(years)) if(k.indexOf('coborrower|') === 0) delete years[k];
-    for(const e of ents.filter(x => x.role === 'coborrower')){
+    // Only declared co-borrowers, or a return filed as the co-borrower's (24 Nov, as the tax blocks).
+    for(const e of ents.filter(_ctCountsAsCob)){
       parties.push(e.label);
       for(const f of e.filings){
         const sales = _ctNum(f.p.sales_aed), np = _ctNum(f.p.net_profit_aed);
@@ -13675,6 +13676,12 @@ function _fhBlocks(){
   if(!ladder.length) return [];
   const rows = [];
   const cob = who => years['coborrower|' + who] || {};
+  // YTD and Projected follow the years in every block, as the borrower's ladder has them,
+  // for the RM to type: a co-borrower with standalone sales declares them as the borrower
+  // does, and one without leaves them blank (UAT call 24 Nov, Pradeep).
+  const ytdProj = () => [{A: 'YTD', manual: true, note: 'YTD sales as the customer declares them - for the RM to enter.'},
+    {A: KNOWN_STATIC['financial_highlights!A91'] || 'Projected Sales', manual: true,
+     note: 'Projected sales as the customer declares them - for the RM to enter.'}];
   for(const who of parties){
     rows.push({A: 'Co-borrower: ' + who});
     for(const L of ladder){
@@ -13683,6 +13690,7 @@ function _fhBlocks(){
                      note: 'Sales and net profit margin per ' + who + "'s " + L.yr + ' corporate tax filing.'}
                   : {A: L.label, note: 'No ' + L.yr + ' corporate tax filing for ' + who + ' in the pack.'});
     }
+    rows.push(...ytdProj());
   }
   rows.push({A: 'Group total (Borrower + Co-borrower)'});
   for(const L of ladder){
@@ -13696,10 +13704,56 @@ function _fhBlocks(){
     // The ladder holds sales in AED '000 and the margin; net profit follows from them.
     const sales = L.sales * 1000 + xs.reduce((a, x) => a + x.sales, 0);
     const np = L.sales * 1000 * L.margin + xs.reduce((a, x) => a + x.np, 0);
-    rows.push({A: L.label, B: Math.round(sales / 1000), C: Math.round(np / sales * 10000) / 10000,
+    rows.push({A: L.label, B: Math.round(sales / 1000), C: Math.round(np / sales * 10000) / 10000, total: L.yr,
                note: 'The borrower’s ' + L.label + ' row above plus each co-borrower’s ' + L.yr + ' corporate tax filing; margin on the summed figures.'});
   }
+  rows.push(...ytdProj());
   return rows;
+}
+// I151 / I152 on a case with co-borrowers: the template's formula with the group's figures in
+// place of the borrower's own (FYE'25 sales B89 -> the group total's; VAT F151 -> every
+// entity's last two quarters). The download writes the same formula, pointing at those rows.
+function _fhGroupVariance(addr){
+  const g = _fhGroup();
+  if(!g) return null;
+  const c6 = _tcCell('B126');
+  if(!c6 || c6.n == null || !c6.n) return null;
+  if(addr === 'I152'){
+    const v = ((c6.n / 6) * 12 - g.sales) / g.sales;
+    return {v: Math.round(v * 1e6) / 1e6, from: 'formula', derived: true, field: 'formula',
+            fx: '=((B126/6)*12-B' + g.row + ')/B' + g.row, inputs: [],
+            note: "Annualised 6-month CTO against the group's " + g.label + ' sales (borrower and co-borrowers together, '
+              + g.sales.toLocaleString('en-US') + " AED '000)."};
+  }
+  if(addr === 'I151' && g.vat2 != null){
+    const v = (g.vat2 / 1000) / c6.n - 1;
+    return {v: Math.round(v * 1e6) / 1e6, from: 'formula', derived: true, field: 'formula',
+            fx: '=IFERROR((F' + g.vatRow + '/1000)/(B126)-1,"")', inputs: [],
+            note: "Every borrowing entity's VAT sales for the last two quarters (AED " + Math.round(g.vat2).toLocaleString('en-US')
+              + ') against the 6-month CTO.'};
+  }
+  return null;
+}
+// The group's own figures for the variance cells (UAT call 24 Nov, Rowan / Pradeep: with
+// borrower, co-borrower and group total rows, "instead of the borrower it will take from the
+// group total"). The group total's last full year: its row as added under row 91 and its sales
+// in AED '000; the VAT of every borrowing entity for the last two quarters, as the tax blocks
+// add it under row 161. null without a co-borrower, or when a figure is not totalled.
+function _fhGroup(){
+  let rows;
+  try{ rows = _fhBlocks(); }catch(e){ return null; }
+  const sec = LA_SECTIONS.find(s => s.k === 'financial_highlights');
+  if(!sec || !rows.length) return null;
+  const yr = String(_FH_LAST);
+  const i = rows.findIndex(r => r.total === yr && r.B != null);
+  if(i < 0) return null;
+  const out = {row: sec.r1 + 1 + i, sales: rows[i].B, label: rows[i].A};
+  try{
+    const x = _ctExtraBlock();
+    const j = x ? x.rows.findIndex(r => r.D === 'Last 2 Quarter Sales - all entities' && typeof r.F === 'number') : -1;
+    if(j >= 0) Object.assign(out, {vatRow: 162 + j, vat2: x.rows[j].F});
+  }catch(e){}
+  return out;
 }
 let _secR1Busy = false;
 // Rows the reviewer adds under a table's own (UAT call 10 Nov, Pradeep: a new deviation
@@ -13952,6 +14006,17 @@ function laWorkbookValues(){
       la.D144 = 'B. Value Added Tax - Borrower: ' + b.label;
     }
   }
+  // The variance cells point at the group's rows on a case with co-borrowers (UAT call 24 Nov):
+  // a formula the writer places once the added rows have their final numbers - {{r1:row}} is
+  // row `row` of the rows added under template row r1.
+  const formulas = {};
+  { const g = _fhGroup();
+    if(g){
+      const L = formulas.LA = {};
+      L.I152 = '=((B126/6)*12-B{{91:' + g.row + '}})/B{{91:' + g.row + '}}';
+      if(g.vatRow) L.I151 = '=IFERROR((F{{161:' + g.vatRow + '}}/1000)/(B126)-1,"")';
+      if(values.LA){ delete values.LA.I151; delete values.LA.I152; }
+    } }
   // Cells typed on the bank's own sheets (CAM, ROA, ...): written as typed, over the
   // template's formula where the cell has one (UAT 24 Nov: every sheet editable).
   const overwrite = {}, se = _sheetEdits();
@@ -13962,7 +14027,7 @@ function laWorkbookValues(){
       held++;
     }
   }
-  return {values, overflow: Object.values(overflow), held, byKind, confidence, overwrite,
+  return {values, overflow: Object.values(overflow), held, byKind, confidence, overwrite, formulas,
           sheets: Object.keys(values).map(s => s + ' ' + Object.keys(values[s]).length)};
 }
 // ---- editing the bank's own sheets ----
@@ -14079,7 +14144,7 @@ document.addEventListener('keydown', e => {
 async function downloadLaWorkbook(){
   const btn = $('revXlsx'), note = $('repNote') || $('revNote');
   const said = m => { if(note) note.textContent = m; };
-  const {values, overflow, held, confidence, overwrite} = laWorkbookValues();
+  const {values, overflow, held, confidence, overwrite, formulas} = laWorkbookValues();
   if(!held){ said('Nothing to write yet - no cell holds a value.'); return; }
   if(btn){ btn.disabled = true; btn.textContent = 'Filling...'; }
   try{
@@ -14087,7 +14152,7 @@ async function downloadLaWorkbook(){
       headers: {'content-type': 'application/json'},
       body: JSON.stringify({type: 'la.workbook', payload: {
         caseId: state.caseId, cif: state.cif,
-        customerName: caseName(), values, overflow, confidence, overwrite}})});
+        customerName: caseName(), values, overflow, confidence, overwrite, formulas}})});
     const {runId} = await r.json();
     // The fill is a turn a worker runs; read once immediately it is still
     // `running` with no output and the button said "could not be filled" on a
@@ -16383,14 +16448,14 @@ async function loadBankSheets(force){
   const key = _bankKey();
   if(!force && (bankSheets.busy || key === bankSheets.key)) return;
   if(bankSheets.busy){ bankSheets.want = key; return; }
-  const {values, overflow, held, overwrite} = laWorkbookValues();
+  const {values, overflow, held, overwrite, formulas} = laWorkbookValues();
   if(!held){ bankSheets = {...bankSheets, key, sheets: {}, err: 'Nothing on the LA yet to calculate from.'}; renderLaSheet(); return; }
   bankSheets.busy = true; bankSheets.err = ''; renderLaSheet();
   try{
     const r = await apiFetch('/agents/loan-renewal/events', {method: 'POST',
       headers: {'content-type': 'application/json'},
       body: JSON.stringify({type: 'la.sheets', payload: {
-        caseId: state.caseId, cif: state.cif, customerName: caseName(), values, overflow, overwrite,
+        caseId: state.caseId, cif: state.cif, customerName: caseName(), values, overflow, overwrite, formulas,
         sheets: LINKED_SHEETS}})});
     const {runId} = await r.json();
     const out = ((await runResult(runId)) || {}).output || {};
@@ -23662,6 +23727,9 @@ function _machineMayFill(sec, cell, base){
 function _manualNoPy(sec, cell){
   if(sec.k === 'financial_highlights' && (cell.row === 90 || cell.row === 91) && (cell.it.a === 'B' || cell.it.a === 'C'))
     return true;
+  if(sec.k === 'financial_highlights' && cell.row > sec.r1 && (cell.it.a === 'B' || cell.it.a === 'C')){
+    try{ if((_fhBlocks()[cell.row - sec.r1 - 1] || {}).manual) return true; }catch(e){}
+  }
   return sec.k === 'industry' && cell.row != null && ['C', 'E', 'G', 'I', 'L'].indexOf(cell.it.a) >= 0
     && !!(typeof flow !== 'undefined' && flow && flow.intake && flow.intake.priorLa === 'no');
 }
@@ -23921,6 +23989,24 @@ function _ctExtraBlock(){
     Object.assign(tot[0][0], {D: 'Last 4 Quarter Sales - all entities',
       F: vmiss.length ? 'Not totalled: no VAT return for ' + vmiss.join(', ') : r2(total)});
     Object.assign(tot[0][1], {D: 'D150', F: vmiss.length ? 'E146' : 'F150'});
+    // The last two quarters of every entity too: the CTO VAT variance (I151) compares them
+    // with the 6-month CTO of all the group's accounts (UAT call 24 Nov).
+    if(!vmiss.length){
+      if(!tot[1]) tot.push([{}, {}]);
+      let two = 0, ok = true;
+      try{
+        const own = (_tabRows(LA_TABLE_MAP.vat, exts) || []).map(r => _ctNum(_dig(r, 'sales_aed'))).filter(v => v != null);
+        if(own.length >= 2) two += own.slice(-2).reduce((a, v) => a + v, 0); else ok = false;
+      }catch(err){ ok = false; }
+      for(const e of ents.filter(x => x.role === 'coborrower')){
+        const qs = vat[e.key] || [];
+        if(qs.length >= 2) two += sum(qs.slice(-2)); else ok = false;
+      }
+      if(ok){
+        Object.assign(tot[1][0], {D: 'Last 2 Quarter Sales - all entities', F: r2(two)});
+        Object.assign(tot[1][1], {D: 'D151', F: 'F151'});
+      }
+    }
   }
   for(const [r, l] of tot) put(r, l);
   return {rows, like};
@@ -23966,6 +24052,10 @@ function _ctExtraHtml(){
 // - A year read 1,000 times its neighbours is an AED figure scaled twice (9626856: FY'25
 //   28,201,000 thousand = AED 28.2 bn); it is brought back to thousands and the note says so.
 function _machineValue(sec, cell){
+  if(sec && sec.k === 'vat_variance' && (cell.addr === 'I151' || cell.addr === 'I152')){
+    const g = _fhGroupVariance(cell.addr);
+    if(g) return g;
+  }
   const v = _machineValue0(sec, cell);
   if(!sec || sec.k !== 'financial_highlights') return v;
   try{ return _fhAfter(sec, cell, v); }catch(e){ return v; }
