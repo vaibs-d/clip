@@ -11216,8 +11216,12 @@ def _sas_returns(sg):
         # column every listed row counts, as before.
         why = next((c for c, v in head.items() if re.search(r"reason", _pla_txt(v), re.I)), None)
         clr = next((c for c, v in head.items() if re.search(r"clear", _pla_txt(v), re.I)), None)
-        ok_why = (r"insufficient|\bfunds?\b|\binf\b" if which == "inward"
-                  else r"insufficient|\bfunds?\b|\binf\b|clos")
+        # Pradeep's rule (UAT call 24 Nov): "in both the cases, ignore the technical reasons
+        # and other thing else you should be counted". Only a technical return is left out;
+        # insufficient funds, a closed account, 'Cannot be determined' or a blank reason count.
+        # The SAS dropdown says 'Technical Reasons'; a sheet typed by hand names the usual
+        # technical causes instead (signature, stale or post-dated cheque, alteration...).
+        tech = r"technical|signature|stale|post[\s-]*dated|mismatch|alter|mutilat|endorse"
         n, amt, rn, ramt, r = 0, 0.0, 0, 0.0, h + 2
         while r in rows and not any(re.match(r"total count|whether breach", _pla_txt(v), re.I) for v in rows[r].values()):
             d, a = rows[r].get(1), _pla_num(rows[r].get(3))
@@ -11230,8 +11234,7 @@ def _sas_returns(sg):
                 # analyst's mark decides, as before.
                 by_reason = bool(why and clr)
                 if not (cons and not by_reason and re.match(r"^no\b", _pla_txt(rows[r].get(cons)).strip(), re.I)) \
-                        and not (why and _pla_txt(rows[r].get(why)).strip()
-                                 and not re.search(ok_why, _pla_txt(rows[r].get(why)), re.I)):
+                        and not (why and re.search(tech, _pla_txt(rows[r].get(why)), re.I)):
                     n += 1
                     amt += a
                     if clr and _pla_txt(rows[r].get(clr)).strip():

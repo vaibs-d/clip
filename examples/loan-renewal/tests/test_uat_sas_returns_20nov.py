@@ -36,8 +36,8 @@ def test_returns_marked_no_are_not_counted():
 
 
 def test_reason_and_cleared_columns_23nov():
-    # UAT 23 Nov rows 259 / 271 / 272: inward counts insufficient funds only; outward counts
-    # insufficient funds or account closed; a 'Cleared On' date makes it re-presented.
+    # UAT 23 Nov rows 259 / 271 / 272: a technical return is left out; a 'Cleared On' date
+    # makes a counted return re-presented.
     g = _grid({
         10: {1: "Inward Cheque Return"},
         11: {1: "Date", 3: "Amount", 4: "Reason"},
@@ -74,7 +74,34 @@ def test_represented_rows_marked_no_still_count_23nov():
     assert out["outward_returns_count"] == 3 and out["outward_returns_listed_amount"] == 2000
     assert out["outward_returns_represented_count"] == 2 and out["outward_returns_represented_amount"] == 1600
 
+def test_only_technical_returns_are_left_out_24nov():
+    # UAT call 24 Nov, Pradeep: "in both the cases, ignore the technical reasons and other thing
+    # else you should be counted" - the SAS dropdown's four reasons, and a blank one.
+    g = _grid({
+        10: {1: "Inward Cheque Return"},
+        11: {1: "Date", 3: "Amount", 4: "Reasons for Return", 5: "Cleared On"},
+        12: {1: "2026-03-01", 3: 1000, 4: "Insufficient Funds", 5: "2026-03-09"},
+        13: {1: "2026-03-02", 3: 200, 4: "Technical Reasons"},
+        14: {1: "2026-03-03", 3: 30, 4: "Closed Account"},
+        15: {3: "Total Count", 4: 3},
+        20: {1: "Outward Cheque Return"},
+        21: {1: "Date", 3: "Amount", 4: "Reasons for Return", 5: "Cleared On"},
+        22: {1: "2026-06-01", 3: 5000, 4: "Insufficient Funds"},
+        23: {1: "2026-06-02", 3: 2000, 4: "Closed Account", 5: "2026-06-08"},
+        24: {1: "2026-06-03", 3: 900, 4: "Cannot be determined"},
+        25: {1: "2026-06-04", 3: 80, 4: "Technical Reasons", 5: "2026-06-05"},
+        26: {1: "2026-06-05", 3: 7},
+        27: {3: "Total Count", 4: 5},
+    })
+    out = NS["_sas_returns"](g)
+    assert (out["inward_returns_count"], out["inward_returns_listed_amount"]) == (2, 1030)
+    assert (out["inward_returns_represented_count"], out["inward_returns_represented_amount"]) == (1, 1000)
+    assert (out["outward_returns_count"], out["outward_returns_listed_amount"]) == (4, 7907)
+    assert (out["outward_returns_represented_count"], out["outward_returns_represented_amount"]) == (1, 2000)
+
+
 if __name__ == "__main__":
+    test_only_technical_returns_are_left_out_24nov()
     test_returns_marked_no_are_not_counted()
     test_reason_and_cleared_columns_23nov()
     test_represented_rows_marked_no_still_count_23nov()
