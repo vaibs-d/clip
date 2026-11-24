@@ -45,10 +45,11 @@ const tabs = run(`_laSheetHtml()`);
 for(const n of ['CAM', 'ROA', 'Credit Tracker', 'Call Report Scheduler', 'Simplified Questionnaire'])
   assert.ok(tabs.includes(`>${n}</button>`), 'no tab for ' + n);
 
-// A linked tab shows the calculated bank sheet, read-only, with a way back to its cells.
+// A linked tab shows the calculated bank sheet, editable since 24 Nov, with a way back to its cells.
 run(`laSheetTab = 'CAM'; bankSheets = {key: _bankKey(), sheets: {CAM: '<table><tr><td>CREDIT ASSESSMENT MEMO</td></tr></table>'}, busy: false, err: '', want: null, at: 0};`);
 const cam = run(`_laSheetHtml()`);
-assert.ok(/class="xbank"><table><tr><td>CREDIT ASSESSMENT MEMO/.test(cam), cam.slice(0, 400));
+assert.ok(/class="xbank" data-sheet="CAM"><table><tr><td>CREDIT ASSESSMENT MEMO/.test(cam), cam.slice(0, 400));
+assert.ok(/Click any cell to edit it/.test(cam));
 assert.ok(/bank’s own formulas/.test(cam));
 assert.ok(/laSheetCellsToggle\(\)">Cells to fill/.test(cam), 'CAM has cells of its own to reach');
 run(`laSheetTab = 'Credit Tracker'`);

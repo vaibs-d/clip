@@ -1314,7 +1314,12 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 .xbankbar span{flex:1}
 .xbank{padding:10px 12px;overflow:auto;background:#fff;color:#000}
 .xbank table{border-collapse:collapse;font-size:11px;font-family:Verdana,Arial,sans-serif}
-.xbank td{padding:2px 5px;vertical-align:bottom}
+.xbank td{padding:2px 5px;vertical-align:bottom;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+/* Every cell of the bank's sheets can be typed into (UAT 24 Nov); an amended one shows as the LA's do. */
+.xbank td.xbc{cursor:cell}
+.xbank td.xbc:hover,.xbank td.xbc:focus{outline:2px solid #1a7340;outline-offset:-2px}
+.xbank td.xbamend,.xbank td.xbamend *{color:#0b57d0 !important;font-weight:600}
+.xbank td textarea.xin{min-width:120px}
 .xbank font[size="4"]{font-size:14px}
 .xtabs{display:flex;align-items:center;gap:2px;padding:8px 10px 0;border-bottom:1px solid var(--line-2);background:var(--bg);flex-wrap:wrap}
 .xtb{border:1px solid var(--line-2);border-bottom:0;border-radius:7px 7px 0 0;background:var(--bg);
@@ -1382,13 +1387,16 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 .xtab th,.xtab td{border:1px solid #dde1e6;padding:0}
 .xh{background:#eef1f4;color:#5a6572;font-weight:600;font-size:10px;text-align:center;padding:2px 4px !important;width:132px;min-width:96px}
 .xg{background:#eef1f4;color:#5a6572;font-weight:500;font-size:10px;text-align:center;padding:2px 6px !important;width:34px;min-width:34px}
+/* Long text wraps and the row grows, so every word of a cell can be read (UAT call 24 Nov:
+   "we can't read this comment"); figures stay on one line. */
 .xlbl{background:#f7f8fa;color:var(--ink-2);font-weight:600;font-size:10.5px;text-align:left;
-  padding:4px 7px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+  padding:4px 7px !important;white-space:normal;overflow-wrap:anywhere;max-width:170px}
 .xc{background:var(--surface);padding:3px 7px !important;color:var(--ink);cursor:cell;min-height:24px;height:auto;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px;vertical-align:top}
+  white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:230px;vertical-align:top}
+.xc.xnum{white-space:nowrap}
 /* the template's own heading for the cell, always visible above the value */
 .xcl{display:block;font-size:9.5px;font-weight:600;color:#8a93a0;letter-spacing:.01em;
-  line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  line-height:1.3;white-space:normal;overflow-wrap:anywhere}
 .xc.xman .xcl,.xc.xnd .xcl,.xc.xns .xcl,.xc.xbk .xcl,.xc.xfx .xcl{color:#a9b1bc}
 /* the source lineage under the value - doc, page, locator */
 .xsrc{display:block;font:400 9.5px ui-monospace,Menlo,Consolas,monospace;color:#9aa38f;
@@ -1469,6 +1477,8 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
   padding:0 5px;cursor:pointer;appearance:auto}
 .xin{width:100%;height:24px;border:0;background:#fff;font:inherit;font-size:11.5px;padding:0 6px;
   outline:2px solid #1a7340;outline-offset:-2px}
+/* a long text's editor: grows with what is typed; Enter saves, Shift+Enter is a new line */
+textarea.xin{display:block;height:auto;min-height:48px;padding:4px 6px;line-height:1.4;resize:vertical;white-space:pre-wrap}
 /* key-figures summary above the LA sheet */
 .kfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:4px 0 6px}
 .kfcard{border:1px solid var(--line-2);border-radius:10px;background:var(--surface);padding:10px 13px;min-width:0}
@@ -13942,13 +13952,134 @@ function laWorkbookValues(){
       la.D144 = 'B. Value Added Tax - Borrower: ' + b.label;
     }
   }
-  return {values, overflow: Object.values(overflow), held, byKind, confidence,
+  // Cells typed on the bank's own sheets (CAM, ROA, ...): written as typed, over the
+  // template's formula where the cell has one (UAT 24 Nov: every sheet editable).
+  const overwrite = {}, se = _sheetEdits();
+  for(const sh of Object.keys(se)){
+    for(const a of Object.keys(se[sh])){
+      (values[sh] = values[sh] || {})[a] = se[sh][a];
+      (overwrite[sh] = overwrite[sh] || []).push(a);
+      held++;
+    }
+  }
+  return {values, overflow: Object.values(overflow), held, byKind, confidence, overwrite,
           sheets: Object.keys(values).map(s => s + ' ' + Object.keys(values[s]).length)};
 }
+// ---- editing the bank's own sheets ----
+// The linked sheets show as the bank's template lays them out, calculated by its formulas
+// (la.sheets). Every cell can be typed into (UAT 24 Nov: "all sheets in the LA report need
+// to be editable"): the edit is kept with the case as 'sheet:<name>!<cell>' beside the LA's
+// own edits, shows in blue as an amendment, is written to that cell in the download (over a
+// formula too), and the sheet recalculates with it. Clearing the cell restores the template.
+const SHEET_EDIT = 'sheet:';
+function _sheetEdits(){
+  const out = {};
+  const ed = (typeof flow !== 'undefined' && flow && flow.edits) || {};
+  for(const id of Object.keys(ed)){
+    if(id.indexOf(SHEET_EDIT) !== 0) continue;
+    const i = id.lastIndexOf('!');
+    const sh = id.slice(SHEET_EDIT.length, i), a = id.slice(i + 1), e = ed[id];
+    if(sh && /^[A-Z]+\d+$/.test(a) && e && String(e.value == null ? '' : e.value).trim() !== '')
+      (out[sh] = out[sh] || {})[a] = e.value;
+  }
+  return out;
+}
+function _xlColName(n){ let s = ''; while(n > 0){ const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = (n - m - 1) / 26; } return s; }
+// The sheet's table with each cell's address on it (one table row per sheet row; columns
+// counted through colspans and rowspans), a fixed layout at the template's column widths so
+// long text wraps inside its column, and this case's edits shown in their cells.
+let _bankHtmlCache = {};
+function _bankSheetEditable(name, html){
+  const edits = _sheetEdits()[name] || {};
+  const key = JSON.stringify(edits);
+  const c = _bankHtmlCache[name];
+  if(c && c.html === html && c.key === key) return c.out;
+  let out = html;
+  try{
+    const d = new DOMParser().parseFromString(html, 'text/html');
+    const t = d.querySelector('table');
+    if(t){
+      let w = 0;
+      t.querySelectorAll('colgroup').forEach(g => { w += (+g.getAttribute('width') || 0) * (+g.getAttribute('span') || 1); });
+      if(w) t.setAttribute('style', 'table-layout:fixed;width:' + w + 'px');
+      const occ = new Set();
+      let r = 0;
+      for(const tr of t.rows){
+        r++;
+        let col = 1;
+        for(const td of tr.cells){
+          while(occ.has(r + ',' + col)) col++;
+          const cs = +td.getAttribute('colspan') || 1, rs = +td.getAttribute('rowspan') || 1;
+          const a = _xlColName(col) + r;
+          td.setAttribute('data-addr', a);
+          td.setAttribute('tabindex', '0');
+          td.classList.add('xbc');
+          if(Object.prototype.hasOwnProperty.call(edits, a)){
+            td.classList.add('xbamend');
+            td.textContent = String(edits[a]);
+            td.setAttribute('title', a + ' - amended. Click to edit; clear it to restore the template.');
+          }else td.setAttribute('title', a + ' - click to edit');
+          for(let i = 0; i < rs; i++) for(let j = 0; j < cs; j++) occ.add((r + i) + ',' + (col + j));
+          col += cs;
+        }
+      }
+      out = t.outerHTML;
+    }
+  }catch(e){ out = html; }
+  _bankHtmlCache[name] = {html, key, out};
+  return out;
+}
+function _bankEdit(td){
+  const host = td.closest('.xbank');
+  if(!host || !flow || td.querySelector('textarea')) return;
+  const sheet = host.dataset.sheet, a = td.dataset.addr;
+  if(!sheet || !a) return;
+  const id = SHEET_EDIT + sheet + '!' + a, e = flow.edits[id];
+  const shown = td.textContent.replace(/\u00a0/g, ' ').trim();
+  const orig = e ? String(e.was == null ? '' : e.was) : shown;
+  td.innerHTML = '<textarea class="xin" rows="2"></textarea>';
+  const ta = td.querySelector('textarea');
+  const size = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+  ta.value = e ? String(e.value) : shown;
+  ta.focus(); size(); ta.select();
+  let done = false;
+  const finish = save => {
+    if(done) return;
+    done = true;
+    // Let go of the editor first: a focused cell is never redrawn under the reviewer.
+    ta.onblur = null; ta.blur();
+    if(save) _bankPut(sheet, a, ta.value, orig);
+    else { renderLaSheet(); renderCellLineage(); }
+  };
+  ta.oninput = size;
+  ta.onkeydown = ev => {
+    if((ev.key === 'Enter' && !ev.shiftKey) || ev.key === 'Tab'){ ev.preventDefault(); finish(true); }
+    else if(ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); finish(false); }
+  };
+  ta.onblur = () => finish(true);
+}
+function _bankPut(sheet, a, value, orig){
+  const v = String(value == null ? '' : value).trim(), sk = SHEET_EDIT + sheet, id = sk + '!' + a;
+  const had = !!flow.edits[id];
+  let msg = '';
+  if(v && v !== String(orig).trim()){ putEdit(sk, a, v, orig); msg = 'Saved - the sheet recalculates'; }
+  else if(had){ clearEdit(sk, a); msg = 'Cleared - template value restored'; }
+  renderLaSheet(); renderCellLineage();
+  if(msg) ackSave(a, msg);
+}
+document.addEventListener('click', e => {
+  const td = e.target.closest && e.target.closest('.xbank td.xbc');
+  if(td) _bankEdit(td);
+});
+document.addEventListener('keydown', e => {
+  const td = e.target.closest && e.target.closest('.xbank td.xbc');
+  if(!td || e.target.tagName === 'TEXTAREA') return;
+  if(e.key === 'Enter' || e.key === 'F2'){ e.preventDefault(); _bankEdit(td); }
+});
 async function downloadLaWorkbook(){
   const btn = $('revXlsx'), note = $('repNote') || $('revNote');
   const said = m => { if(note) note.textContent = m; };
-  const {values, overflow, held, confidence} = laWorkbookValues();
+  const {values, overflow, held, confidence, overwrite} = laWorkbookValues();
   if(!held){ said('Nothing to write yet - no cell holds a value.'); return; }
   if(btn){ btn.disabled = true; btn.textContent = 'Filling...'; }
   try{
@@ -13956,7 +14087,7 @@ async function downloadLaWorkbook(){
       headers: {'content-type': 'application/json'},
       body: JSON.stringify({type: 'la.workbook', payload: {
         caseId: state.caseId, cif: state.cif,
-        customerName: caseName(), values, overflow, confidence}})});
+        customerName: caseName(), values, overflow, confidence, overwrite}})});
     const {runId} = await r.json();
     // The fill is a turn a worker runs; read once immediately it is still
     // `running` with no output and the button said "could not be filled" on a
@@ -15798,12 +15929,24 @@ function _xlCellHtml0(sec, cell){
 }
 function laSheetEdit(td, id){
   _xlPending = null;   // the click landed - no deferred reopen needed
-  if(td.querySelector('input')) return;
+  if(td.querySelector('input,textarea')) return;
   const [secKey, addr] = id.split('!');
   const sec = LA_SECTIONS.find(s => s.k === secKey);
   const cell = secCells(sec).find(c => c.addr === addr);
   const val = cellValue(sec, cell);
   const cur = val.v == null ? '' : String(val.v);
+  // A long text edits in a box that shows all of it (UAT 24 Nov); a short value keeps the
+  // one-line editor.
+  if(cur.length > 40 || /\n/.test(cur) || cell.it.ty === 'prose'){
+    td.innerHTML = `<textarea class="xin" rows="3"`
+      + ` oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"`
+      + ` onkeydown="laSheetKeyInInput(event, '${escJsAttr(id)}', this)"`
+      + ` onblur="laSheetPut('${escJsAttr(id)}', this.value)"></textarea>`;
+    const ta = td.querySelector('textarea');
+    ta.value = cur; ta.focus(); ta.style.height = ta.scrollHeight + 'px';
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+    return;
+  }
   td.innerHTML = `<input class="xin" value="${escAttr(cur)}"`
     + ` onkeydown="laSheetKeyInInput(event, '${escJsAttr(id)}', this)"`
     + ` onblur="laSheetPut('${escJsAttr(id)}', this.value)">`;
@@ -15819,7 +15962,7 @@ let _xlPending = null;
 document.addEventListener('pointerdown', e => {
   const td = e.target.closest && e.target.closest('.xc[data-cid]');
   // A dropdown cell edits through its own select, never the text editor.
-  _xlPending = (td && !td.querySelector('input') && !td.querySelector('select')) ? td.dataset.cid : null;
+  _xlPending = (td && !td.querySelector('input,textarea') && !td.querySelector('select')) ? td.dataset.cid : null;
 }, true);
 function _xlOpenPending(){
   if(!_xlPending) return;
@@ -15909,6 +16052,7 @@ function _xlDropEditor(){
   if(ae && ae.classList && ae.classList.contains('xin')){ ae.onblur = null; ae.blur(); }
 }
 function laSheetKeyInInput(e, id, inp){
+  if(e.key === 'Enter' && e.shiftKey && inp.tagName === 'TEXTAREA') return;   // a new line
   if(e.key === 'Enter' || e.key === 'Tab'){
     e.preventDefault();
     _xlFocus = {id, dir: e.key === 'Tab' ? (e.shiftKey ? 'prev' : 'next') : 'down'};
@@ -15931,7 +16075,7 @@ function _xlRefocus(id, dir){
 }
 document.addEventListener('keydown', e => {
   const td = e.target.closest && e.target.closest('.xc[data-cid]');
-  if(!td || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;  const id = td.dataset.cid;
+  if(!td || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;  const id = td.dataset.cid;
   if(e.key === 'Tab'){ e.preventDefault(); _xlMove(td, e.shiftKey ? 'prev' : 'next'); }
   else if(e.key === 'ArrowRight'){ e.preventDefault(); _xlMove(td, 'next'); }
   else if(e.key === 'ArrowLeft'){ e.preventDefault(); _xlMove(td, 'prev'); }
@@ -15942,7 +16086,7 @@ document.addEventListener('keydown', e => {
   else if(e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey){
     // start typing straight into the cell, Excel-style
     laSheetEdit(td, id);
-    const inp = td.querySelector('input');
+    const inp = td.querySelector('input,textarea');
     if(inp){ inp.value = e.key; e.preventDefault(); }
   }
 });
@@ -16239,14 +16383,14 @@ async function loadBankSheets(force){
   const key = _bankKey();
   if(!force && (bankSheets.busy || key === bankSheets.key)) return;
   if(bankSheets.busy){ bankSheets.want = key; return; }
-  const {values, overflow, held} = laWorkbookValues();
+  const {values, overflow, held, overwrite} = laWorkbookValues();
   if(!held){ bankSheets = {...bankSheets, key, sheets: {}, err: 'Nothing on the LA yet to calculate from.'}; renderLaSheet(); return; }
   bankSheets.busy = true; bankSheets.err = ''; renderLaSheet();
   try{
     const r = await apiFetch('/agents/loan-renewal/events', {method: 'POST',
       headers: {'content-type': 'application/json'},
       body: JSON.stringify({type: 'la.sheets', payload: {
-        caseId: state.caseId, cif: state.cif, customerName: caseName(), values, overflow,
+        caseId: state.caseId, cif: state.cif, customerName: caseName(), values, overflow, overwrite,
         sheets: LINKED_SHEETS}})});
     const {runId} = await r.json();
     const out = ((await runResult(runId)) || {}).output || {};
@@ -16266,11 +16410,11 @@ function _bankSheetView(name, hasCells){
   const say = bankSheets.busy ? 'Calculating with the bank\u2019s formulas\u2026'
     : bankSheets.err ? bankSheets.err
     : stale ? 'The LA changed since this was calculated.'
-    : 'Calculated by the bank\u2019s own formulas from this LA' + (bankSheets.at ? ' at ' + new Date(bankSheets.at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) : '') + '. Read-only: change the LA and recalculate.';
+    : 'Calculated by the bank\u2019s own formulas from this LA' + (bankSheets.at ? ' at ' + new Date(bankSheets.at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) : '') + '. Click any cell to edit it: an edited cell shows in blue, goes into the download, and the sheet recalculates.';
   const bar = `<div class="xbankbar"><span>${escapeHtml(say)}</span>`
     + `<button class="quiet" onclick="loadBankSheets(true)"${bankSheets.busy ? ' disabled' : ''}>Recalculate</button>`
     + (hasCells ? `<button class="quiet" onclick="laSheetCellsToggle()">Cells to fill</button>` : '') + `</div>`;
-  const body = s ? `<div class="xbank">${s}</div>`
+  const body = s ? `<div class="xbank" data-sheet="${escAttr(name)}">${_bankSheetEditable(name, s)}</div>`
     : `<div class="xchkintro">${bankSheets.busy ? 'Calculating\u2026' : escapeHtml(bankSheets.err || 'Not calculated yet.')}</div>`;
   return bar + body;
 }
@@ -16483,10 +16627,12 @@ function _morphSheet(oldRoot, html){
   tpl.innerHTML = html;
   const neu = tpl.content.firstElementChild;
   if(!neu) return false;
+  // The bank sheets' cells patch in place too (td.xbc, UAT 24 Nov: editable), and their
+  // status line with them.
   const pick = root => ({
-    heads: root.querySelectorAll('.xsech'),
+    heads: root.querySelectorAll('.xsech, .xbankbar'),
     rows: root.querySelectorAll('tr'),
-    cells: root.querySelectorAll('td.xc')});
+    cells: root.querySelectorAll('td.xc, td.xbc')});
   const a = pick(oldRoot), b = pick(neu);
   const ca = oldRoot.querySelector('.xchecks'), cb = neu.querySelector('.xchecks');
   if(!!ca !== !!cb) return false;

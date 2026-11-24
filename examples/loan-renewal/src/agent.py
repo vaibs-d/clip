@@ -3919,13 +3919,21 @@ async def la_workbook(input: dict) -> dict:
                       for r, row in t["rows"].items()},
              "like": {r1 + int(r) - int(t["r1"]): {c: ref(a) for c, a in lk.items() if ref(a)}
                       for r, lk in (t.get("like") or {}).items() if isinstance(lk, dict)}})
+    # Cells a reviewer typed on the bank's own sheets (CAM, ROA, ...; UAT 24 Nov) are written
+    # as typed, over the template's formula where the cell has one. The LA sheet's own
+    # formulas stay the template's.
+    typed_over = {}
+    for s, addrs in (input.get("overwrite") or {}).items():
+        if s != "LA" and isinstance(addrs, list):
+            typed_over[s] = [str(a) for a in addrs if re.match(r"^[A-Z]{1,3}\d+$", str(a))]
     try:
         out, report = _wb.fill_template(tpl_bytes, values, blank=blank, overflow=overflow, confidence=confidence,
                                         anchors=_la.LAYOUTS[layout or _la.TEMPLATE_LAYOUT]["anchors"],
                                         layout=layout or _la.TEMPLATE_LAYOUT,
                                         percent=percent, lists=lists,
                                         list_columns=list_columns,
-                                        overwrite={"LA": [(_la.translate_la_addr(a, layout) if layout and layout != _la.TEMPLATE_LAYOUT else a)
+                                        overwrite={**typed_over,
+                                                   "LA": [(_la.translate_la_addr(a, layout) if layout and layout != _la.TEMPLATE_LAYOUT else a)
                                                           for a in nil_totals]},
                                         # The System checklist's party grid sits
                                         # below the template's last stored row.

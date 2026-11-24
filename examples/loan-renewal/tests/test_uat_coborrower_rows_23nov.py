@@ -96,7 +96,36 @@ def test_like_copies_the_template_cells_format():
     assert _xf(out, xml, "B154", "numFmtId") == _xf(out, xml, "B147", "numFmtId")
 
 
+def _cell_xml(xlsx, sheet, addr):
+    z = zipfile.ZipFile(io.BytesIO(xlsx))
+    wb = z.read("xl/workbook.xml").decode()
+    rels = z.read("xl/_rels/workbook.xml.rels").decode()
+    rid = re.search(r'<sheet [^>]*name="%s"[^>]*r:id="([^"]+)"' % re.escape(sheet), wb).group(1)
+    target = re.search(r'Id="%s"[^>]*Target="([^"]+)"' % rid, rels) or re.search(r'Target="([^"]+)"[^>]*Id="%s"' % rid, rels)
+    xml = z.read("xl/" + target.group(1).lstrip("/").replace("xl/", "")).decode("utf-8", "replace")
+    m = re.search(r'<c r="%s"[^>]*?(?:/>|>.*?</c>)' % addr, xml, re.S)
+    return m.group(0) if m else ""
+
+
+def test_a_cell_typed_on_a_bank_sheet_replaces_its_formula_24nov():
+    # UAT 24 Nov: every sheet editable. CAM!B84 is =SUM(B74:B83) in the template; a value typed
+    # there is written as typed. An LA formula cell is never in the list.
+    payload = {"caseId": "LA-0000001", "_noCalc": True,
+               "values": {"LA": {"A59": "Nova Trading LLC"}, "CAM": {"B84": "12,500", "C3": "Renewal note"}},
+               "overwrite": {"CAM": ["B84", "C3"], "LA": ["B147"]}}
+    xlsx, rep = _fill(payload)
+    b84 = _cell_xml(xlsx, "CAM", "B84")
+    assert "<v>12500</v>" in b84 and "<f" not in b84, b84
+    assert "Renewal note" in _cell_xml(xlsx, "CAM", "C3")
+    assert "CAM!B84" not in rep.get("formula_cells", []), rep.get("formula_cells")
+    # Without the overwrite list the template's formula stays (the old behaviour).
+    xlsx2, rep2 = _fill({**payload, "overwrite": {}})
+    assert "<f" in _cell_xml(xlsx2, "CAM", "B84")
+    assert "CAM!B84" in rep2.get("formula_cells", [])
+
+
 if __name__ == "__main__":
+    test_a_cell_typed_on_a_bank_sheet_replaces_its_formula_24nov()
     for k, fn in list(globals().items()):
         if k.startswith("test_"):
             fn()

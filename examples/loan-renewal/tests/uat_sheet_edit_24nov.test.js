@@ -1,0 +1,78 @@
+// UAT 24 Nov: every sheet of the LA report can be edited. A cell typed on one of the bank's
+// own sheets (CAM, ROA, ...) is kept with the case as 'sheet:<name>!<cell>', goes into the
+// workbook values for that sheet, and is listed so the writer may replace the template's
+// formula there. Long text wraps instead of being cut off. Made-up data.
+//   node tests/uat_sheet_edit_24nov.test.js
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+const html = fs.readFileSync(path.join(__dirname, '..', 'web', 'index.html'), 'utf8');
+const script = html.match(/<script>([\s\S]*?)<\/script>/g).pop().replace(/^<script>|<\/script>$/g, '');
+function stub(){
+  const f = function(){ return P; };
+  const P = new Proxy(f, {get(t, k){
+    if(k === Symbol.toPrimitive) return () => ''; if(k === 'length') return 0;
+    if(k === Symbol.iterator) return function*(){}; if(k === 'then') return undefined; return P; },
+    set(){ return true; }, apply(){ return P; }, construct(){ return P; }});
+  return P;
+}
+const S = stub();
+const ctx = {console, setTimeout: () => 0, clearTimeout(){}, setInterval: () => 0, clearInterval(){},
+  requestAnimationFrame: () => 0, document: S, location: {hash: '', search: '', pathname: '/', href: 'http://x/'},
+  navigator: {userAgent: 'node', clipboard: S},
+  localStorage: {getItem: () => null, setItem(){}, removeItem(){}}, sessionStorage: {getItem: () => null, setItem(){}, removeItem(){}},
+  fetch: () => new Promise(() => {}), getComputedStyle: () => S, matchMedia: () => ({matches: false, addEventListener(){}, addListener(){}}),
+  history: S, MutationObserver: function(){ return S; }, ResizeObserver: function(){ return S; }, IntersectionObserver: function(){ return S; },
+  addEventListener(){}, removeEventListener(){}, performance: {now: () => Date.now()}, URL, URLSearchParams,
+  TextEncoder, TextDecoder, Blob: function(){ return S; }, FileReader: function(){ return S; }, Event: function(){ return S; },
+  CustomEvent: function(){ return S; }, HTMLElement: function(){}, atob: s => Buffer.from(s, 'base64').toString('binary'),
+  btoa: s => Buffer.from(s, 'binary').toString('base64'), crypto: require('crypto').webcrypto, Intl, structuredClone: x => JSON.parse(JSON.stringify(x))};
+ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
+vm.createContext(ctx);
+vm.runInContext(script, ctx, {filename: 'index.js'});
+const run = code => vm.runInContext(code, ctx);
+ctx.__j = null;
+function load(intake, exts, opts){
+  ctx.__i = intake; ctx.__e = exts;
+  run(`state = {caseId: 'LA-1', cif: '9007889', extractions: {}, rawExtractions: {}, citations: {}, files: []};
+       flow = {step: 'review', files: [], edits: {}, quiz: {}, intake: JSON.parse(JSON.stringify(__i)), declaredName: __i.borrowerName || '', declaredCif: '9007889'};
+       cvInvalidate(); applyExtractions(JSON.parse(JSON.stringify(__e))); cvInvalidate();`);
+}
+const cell = ref => { ctx.__r = ref; return run(`(() => { const [s, a] = __r.split('!'); const sec = LA_SECTIONS.find(x => x.k === s);
+  let c = secCells(sec).find(x => x.addr === a); const v = cellValue(sec, c); return v ? v.v : null; })()`); };
+const cellHtml = ref => { ctx.__r = ref; return run(`(() => { const [s, a] = __r.split('!'); const sec = LA_SECTIONS.find(x => x.k === s);
+  return _xlCellHtml(sec, secCells(sec).find(x => x.addr === a)); })()`); };
+
+
+const ct = (file, party, subject, trn, yr, sales, np, more) => Object.assign({_file: file, _fileId: file, _party: party, _subject: subject,
+  trn, tax_period: 'Tax Year End Dec-' + yr, sales_aed: String(sales), net_profit_aed: String(np), ebitda_aed: String(np + 100), equity_aed: String(sales / 2),
+  audit_opinion: 'Unqualified'}, more || {});
+const base = {'structure#part0': {customer_name: 'NOVA LIGHTING TRADING L.L.C', _file: 's.xlsx', _party: 'borrower'},
+  'trade_licence#part0': {_file: 'tl.pdf', _party: 'borrower', emirate: 'Sharjah'}};
+
+load({borrowerName: 'Nova Trading LLC'}, {'structure#part0': {customer_name: 'NOVA TRADING LLC', _file: 's.xlsx', _party: 'borrower'}});
+run(`flow.edits['sheet:CAM!B84'] = {value: '12,500', was: '28,949'};
+     flow.edits['sheet:ROA!C5'] = {value: '0.6', was: ''};
+     flow.edits['sheet:CAM!C9'] = {value: '', was: 'x'};`);
+const se = run('_sheetEdits()');
+assert.strictEqual(se.CAM.B84, '12,500');
+assert.strictEqual(se.ROA.C5, '0.6');
+assert.ok(!('C9' in se.CAM), 'a cleared edit is not written');
+const wv = run('laWorkbookValues()');
+assert.strictEqual(wv.values.CAM.B84, '12,500');
+assert.strictEqual(wv.values.ROA.C5, '0.6');
+assert.deepStrictEqual([...wv.overwrite.CAM], ['B84']);
+assert.ok(!wv.overwrite.LA, 'the LA sheet\'s own formulas are never listed');
+// The bank sheets recalculate when an edit changes (their key holds the values).
+const k1 = run('_bankKey()');
+run(`flow.edits['sheet:CAM!B84'].value = '13,000'`);
+assert.notStrictEqual(run('_bankKey()'), k1);
+// LA keys are untouched by sheet edits.
+assert.ok(!Object.keys(wv.values.LA || {}).some(a => a === 'B84' && wv.values.LA[a] === '12,500'));
+// Column names past Z.
+assert.deepStrictEqual(['A', 'Z', 'AA', 'AT'].map(x => x), [1, 26, 27, 46].map(n => run('_xlColName(' + n + ')')));
+// Long text wraps on the Workbook and on the bank sheets; figures stay on one line.
+const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+assert.ok(/\.xc\{[^}]*white-space:pre-wrap/.test(css), 'Workbook cells wrap');
+assert.ok(/\.xc\.xnum\{white-space:nowrap\}/.test(css));
+assert.ok(/\.xbank td\{[^}]*white-space:pre-wrap/.test(css), 'bank sheet cells wrap');
+assert.ok(!/\.xc\{[^}]*text-overflow:ellipsis/.test(css), 'no cell is cut off with an ellipsis');
+console.log('uat_sheet_edit ok');
