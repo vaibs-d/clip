@@ -24556,11 +24556,16 @@ function _fxTrTotal(ref, sh){
   const sec = LA_SECTIONS.find(s => s.sh === 't' && s.tr === row && (s.s || 'LA') === sheet);
   const it = sec && sec.it.find(i => i.a === m[1] && (i.ty === 'money' || i.ty === 'number'));
   if(!it) return null;
+  // Structure Proposed totals the outer limits only: the template's =SUMIF(C284:C293,">0"),
+  // its inner limits (1a, 1b) entered as negatives and left out. Summing them too showed
+  // 3,194 against the download's 5,194 on Arrow (UAT call 24 Nov, Pradeep: "5 million plus
+  // 178 plus 16... ending A, B should be excluded"). Every other total row is a plain SUM.
+  const positiveOnly = sec.k === 'structure_proposed';
   let sum = 0, saw = false;
   for(let r = sec.r0, last = _secR1(sec); r <= last; r++){
     const v = cellValue(sec, {it, addr: it.a + r, row: r}).v;
     const n = typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(/,/g, ''));
-    if(isFinite(n)){ sum += n; saw = true; }
+    if(isFinite(n) && !(positiveOnly && n <= 0)){ sum += n; saw = true; }
   }
   return saw ? sum : null;
 }

@@ -81,4 +81,12 @@ const h = run(`_boldLeadHtml('As per CBRB Reports Dated 26/09/2026:\\nNOVA FZE -
 assert.strictEqual(h, 'As per CBRB Reports Dated 26/09/2026:\n<b>NOVA FZE</b> - Blacklist: no match; Firco: no match\n<b>SAM LEE</b>; Role: guarantor\nfree text &lt;x>');
 run(`flow.edits['pre_screening!C237'] = {value: 'NOVA FZE; Role: borrower', was: ''}; cvInvalidate();`);
 assert.deepStrictEqual([...run('laWorkbookValues().boldLead').LA], ['C237']);
+// Structure Proposed's total row counts the outer limits only, as the template's SUMIF(">0") does:
+// inner limits (1a, 1b) are negative and left out (UAT call 24 Nov, Arrow: 3,194 on screen
+// against 5,194 in the file). Other total rows still add every row.
+load({borrowerName: 'Nova Trading LLC'}, {'structure#part0': {customer_name: 'NOVA TRADING LLC', _file: 's.xlsx', _party: 'borrower'}});
+run(`for(const [r, a, c] of [[284, '1', 5000], [285, '1a', -1000], [286, '1b', -1000], [287, '2', 178], [288, '3', 16]]){
+       flow.edits['structure_proposed!A' + r] = {value: a}; flow.edits['structure_proposed!C' + r] = {value: String(c)}; }
+     flow.edits['local_sponsor!C317'] = {value: '10'}; flow.edits['local_sponsor!C318'] = {value: '-4'}; cvInvalidate();`);
+assert.strictEqual(run('_fxTrTotal("C294")'), 5194);
 console.log('uat_sheet_edit ok');
