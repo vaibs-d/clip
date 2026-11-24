@@ -11200,7 +11200,14 @@ def _sas_returns(sg):
         while r in rows and not any(re.match(r"total count|whether breach", _pla_txt(v), re.I) for v in rows[r].values()):
             d, a = rows[r].get(1), _pla_num(rows[r].get(3))
             if _pla_txt(d) and a:
-                if not (cons and re.match(r"^no\b", _pla_txt(rows[r].get(cons)).strip(), re.I)) \
+                # With a reason and a 'Cleared On' column the reason decides (UAT 23 Nov): every
+                # insufficient-funds / closed-account return counts, and those cleared later are
+                # the re-presented ones. The analyst's 'To be considered: No' marks exactly those
+                # cleared rows, so honouring it there dropped them from both figures (live check,
+                # 189303: 11 returns listed, 3 counted, 0 re-presented). Without both columns the
+                # analyst's mark decides, as before.
+                by_reason = bool(why and clr)
+                if not (cons and not by_reason and re.match(r"^no\b", _pla_txt(rows[r].get(cons)).strip(), re.I)) \
                         and not (why and _pla_txt(rows[r].get(why)).strip()
                                  and not re.search(ok_why, _pla_txt(rows[r].get(why)), re.I)):
                     n += 1

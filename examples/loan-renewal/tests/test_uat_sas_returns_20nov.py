@@ -57,7 +57,25 @@ def test_reason_and_cleared_columns_23nov():
     assert out["outward_returns_represented_count"] == 1 and out["outward_returns_represented_amount"] == 5000
 
 
+
+def test_represented_rows_marked_no_still_count_23nov():
+    # Live check 23 Nov: the analyst marks re-presented returns 'To be considered: No'. With a
+    # reason and a 'Cleared On' column, they are returns all the same and the re-presented ones.
+    g = _grid({
+        20: {1: "Outward Cheque Return"},
+        21: {1: "Date", 3: "Amount", 4: "Cleared On", 5: "Reasons for Return", 6: "To be considered"},
+        22: {1: "2026-02-01", 3: 1000, 4: "2026-02-10", 5: "Insufficient Funds", 6: "No"},
+        23: {1: "2026-03-01", 3: 400, 5: "Insufficient Funds", 6: "Yes"},
+        24: {1: "2026-04-01", 3: 600, 4: "2026-04-03", 5: "Closed Account", 6: "No"},
+        25: {1: "2026-05-01", 3: 50, 5: "Technical Reasons", 6: "No"},
+        26: {3: "Total Count", 4: 4},
+    })
+    out = NS["_sas_returns"](g)
+    assert out["outward_returns_count"] == 3 and out["outward_returns_listed_amount"] == 2000
+    assert out["outward_returns_represented_count"] == 2 and out["outward_returns_represented_amount"] == 1600
+
 if __name__ == "__main__":
     test_returns_marked_no_are_not_counted()
     test_reason_and_cleared_columns_23nov()
+    test_represented_rows_marked_no_still_count_23nov()
     print("ok test_uat_sas_returns_20nov")
