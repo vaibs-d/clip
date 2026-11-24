@@ -23117,13 +23117,19 @@ function _knownFact(sec, cell){
       const {k, p} = mine[0];
       const U = num(p.limit_utilization_aed), P = num(p.parent_limit_aed);
       const cite = {chunk: k, file: p._file, fileId: p._fileId || null, pages: p._pages || null};
-      // The CMR prints nothing outstanding: the borrower's own exposure report states the
-      // total when the pack has one (UAT 23 Nov, row 313, Arrow: CMR 0.00, Guarantees
-      // Outstanding report 193,115.32). One report's printed total, never a sum of several.
+      // The CMR prints nothing outstanding: the total printed on the borrower's customer
+      // exposure report, and only that report (UAT call 24 Nov, Pradeep: "if there's no amount
+      // in the CMR, it will go to customer exposure report. Only these two documents" - a
+      // Guarantees Outstanding print had been read on Arrow, 193,115.32, and a Margin OS Report
+      // on Lumora, 82,699.64, where its exposure report prints 6,206,780.89). The borrower's
+      // own CIF first; one report's printed total, never a sum of several or of its lines.
       if(U == null || (!U && !P)){
+        const notExp = f => /guarantee|margin\s*o\.?\/?s|(^|[(\s_])outstanding_/i.test(String(f || ''));
         const exps = Object.keys(raw).filter(x => x.split('#part')[0] === 'bank_exposure' && raw[x]
-            && String(raw[x]._party || '') === 'borrower' && num(raw[x].total_outstanding_aed) > 0)
-          .sort((a, b) => String(_fileStampKey(raw[b]._file)).localeCompare(String(_fileStampKey(raw[a]._file))));
+            && !notExp(raw[x]._file) && num(raw[x].total_outstanding_aed) > 0
+            && (own ? _cifDigits(raw[x].cif) === own : String(raw[x]._party || '') === 'borrower'))
+          .sort((a, b) => (/crm[\s_]*report/i.test(String(raw[b]._file)) - /crm[\s_]*report/i.test(String(raw[a]._file)))
+            || String(_fileStampKey(raw[b]._file)).localeCompare(String(_fileStampKey(raw[a]._file))));
         if(exps.length){
           const e = raw[exps[0]];
           return {v: Math.round(num(e.total_outstanding_aed) * 100) / 100, from: 'bank_exposure', field: 'total_outstanding_aed',

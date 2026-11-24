@@ -89,4 +89,16 @@ run(`for(const [r, a, c] of [[284, '1', 5000], [285, '1a', -1000], [286, '1b', -
        flow.edits['structure_proposed!A' + r] = {value: a}; flow.edits['structure_proposed!C' + r] = {value: String(c)}; }
      flow.edits['local_sponsor!C317'] = {value: '10'}; flow.edits['local_sponsor!C318'] = {value: '-4'}; cvInvalidate();`);
 assert.strictEqual(run('_fxTrTotal("C294")'), 5194);
+// Total O/s: the CMR, else the customer exposure report's printed total - never a Guarantees
+// Outstanding or Margin OS print (UAT call 24 Nov, Pradeep: "only these two documents").
+{
+  const cmr = {_file: 'BBG Customer Monitoring.docx', _party: 'borrower', cif: '9007889', limit_utilization_aed: 0, parent_limit_aed: 0};
+  const gua = {_file: 'Outstanding_9007889_Guarantees Outstanding_20260713.pdf', _party: 'borrower', cif: '9007889', total_outstanding_aed: 193115.32};
+  const mar = {_file: 'Margin OS Report 9007889.pdf', _party: 'borrower', cif: '9007889', total_outstanding_aed: 82699.64};
+  const crm = {_file: 'CRM 9007889.pdf', _party: 'borrower', cif: '9007889', total_outstanding_aed: 6206780.89, accounts: []};
+  load({borrowerName: 'Nova Trading LLC'}, {'cmr#part0': cmr, 'bank_exposure#part0': gua, 'bank_exposure#part1': mar});
+  assert.strictEqual(cell('facility_snapshot!G29'), null);
+  load({borrowerName: 'Nova Trading LLC'}, {'cmr#part0': cmr, 'bank_exposure#part0': gua, 'bank_exposure#part1': mar, 'bank_exposure#part2': crm});
+  assert.strictEqual(cell('facility_snapshot!G29'), 6206780.89);
+}
 console.log('uat_sheet_edit ok');
