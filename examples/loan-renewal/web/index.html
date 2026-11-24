@@ -1337,6 +1337,11 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 #cellsBox .xscroll{max-height:calc(100vh - 330px)}
 #cellsBox .xlwrap{box-shadow:var(--sh-sm)}
 /* full-screen sheet: the wrapper pins to the viewport and the scroll pane takes the rest */
+/* Full screen fills the window, not the card: a card's 'rise' animation leaves a transform
+   behind, and a transformed ancestor makes position:fixed relative to IT - the sheet stayed
+   under the case header and tab bar at 150px high (UAT 23 Nov, Pradeep). While a sheet or
+   the document grid is full screen, nothing around it is transformed. */
+*:has(> .xfull),*:has(.xfull),*:has(.fdgfull){animation:none !important;transform:none !important;filter:none !important}
 .xfull{position:fixed !important;inset:0 !important;z-index:420;margin:0 !important;border:none !important;border-radius:0 !important;background:var(--surface);box-shadow:none !important}
 #laSheet.xfull>div{height:100%;display:flex;flex-direction:column}
 .xlwrap.xfull{display:flex;flex-direction:column}
