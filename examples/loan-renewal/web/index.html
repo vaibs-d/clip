@@ -22336,7 +22336,7 @@ function _knownFact(sec, cell){
     // A seated account row (102-106) is read from its table row like rows 97-101, whose
     // columns default to zero themselves (z0): the early zero hid a real account's returns
     // (9329494 re-read 24 Nov: RAK AED AGT on row 103, 1 return of 5,443 read as 0).
-    if(row >= 102 && row <= 106 && ['D','E','F','G','H','I','J','K'].indexOf(col) >= 0 && _rowSeated(sec, row))
+    if(row >= 102 && row <= 106 && ['D','E','F','G','H','I','J','K','L'].indexOf(col) >= 0 && _rowSeated(sec, row))
       return null;
     if(row >= 102 && row <= 107 && ['D','E','F','G','H','I','J','K','L'].indexOf(col) >= 0)
       return _rowSeated(sec, row) ? {v:0, from:'formula', field:'template.default_zero'} : null;
