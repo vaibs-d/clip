@@ -9268,9 +9268,14 @@ function _storedParts(f){
       const p = raw[k];
       if(!p || !p._file) continue;
       const nm = String(p._file).replace(/\.p\d+-\d+(?=\.[a-z0-9]+$|$)/i, '');
-      const e = m.by[nm] || (m.by[nm] = {types: new Set(), party: '', subject: '', cifs: new Set()});
+      const e = m.by[nm] || (m.by[nm] = {types: new Set(), filled: new Set(), party: '', subject: '', cifs: new Set()});
       const dt = k.split('#')[0];
       e.types.add(dt);
+      // Which reads found anything: a corporate-tax return filed in the iBPS 'VAT Return'
+      // folder is read as both, and its VAT read comes back empty.
+      if(Object.entries(p).some(([fk, v]) => fk[0] !== '_' && v != null && v !== ''
+           && !(Array.isArray(v) && !v.length) && !(typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length)))
+        e.filled.add(dt);
       const cf = (dt === 'cmr' || dt === 'bank_exposure') ? _digitsCif(p.cif) : '';
       if(cf) e.cifs.add(cf);
       if(!e.party && p._party) e.party = p._party;
@@ -12594,6 +12599,19 @@ function _docGridTypes(f){
   const readLic = !(f.src === 'human' || f.was) && !!((_storedParts(f) || {types: new Set()}).types.has('trade_licence'));
   if(!lic && !readLic && (f.key === 'id' || /(^|[^a-z])(pp|passport|eid|emirates[\s_-]*id|visa|residen(ce|cy))([^a-z]|$)/i.test(f.name || ''))){
     types.delete('trade_licence'); types.add('personal_id');
+  }
+  // One upload is one document (UAT call 23 Nov, Pradeep, on 9930998: 'we uploaded only one
+  // document of corporate tax, but it's showing two'). A type whose read of this file came back
+  // empty is not a second document when another read of the same file found the content:
+  // 'VAT Return(...)(CT FOR AL NOOR.pdf)' was read as VAT (its folder, empty) and as
+  // corporate tax (its content), and ticked both rows. A type set by hand stays.
+  {
+    const e = !(f.src === 'human' || f.was) && _storedParts(f);
+    if(e && e.filled && e.filled.size){
+      const g = t => { const p = pipeDocType(t); return DOC_GRID_ALIAS[p] || p; };
+      const kept = new Set([...e.filled].map(g));
+      for(const t of e.types) if(!e.filled.has(t) && !kept.has(g(t))) types.delete(g(t));
+    }
   }
   const cat = _docCategory(f.name);
   if(/^fts[_ ]*statement/i.test(cat)) types.add('fts_statement');
