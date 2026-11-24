@@ -23596,6 +23596,16 @@ function _ctFigs(e, yr){
           cite: {chunk: f.k, file: p._file, fileId: p._fileId || null, pages: p._pages || null}};
 }
 const _CT_CELLS = {A144: 'period', B145: 'sales', B146: 'np', B148: 'ebitda', B150: 'equity', B151: 'audit'};
+// A co-borrower's block and its share of the totals only for a company the case names as a
+// co-borrower: declared at Declare, or its return filed as the co-borrower's. A group company
+// whose return is in the pack but which nobody declared stays out (UAT 24 Nov, 9412141: two
+// Al Qamari companies were blocks and totals on a case declaring no co-borrower).
+function _ctCountsAsCob(e){
+  if(!e || e.role !== 'coborrower') return false;
+  if(e.co) return true;
+  const decl = (typeof _rosterNames === 'function' ? _rosterNames('coBorrowerNames') : []).map(_nameKey).filter(Boolean);
+  return decl.some(n => n === _nameKey(e.name) || _coNameNear(n, e.name));
+}
 // undefined: not this rule's cell, or a single-entity case - the cell map answers as before.
 function _ctEntityCell(sec, cell){
   if(sec.k !== 'corporate_tax' && sec.k !== 'corporate_tax_coborrower') return undefined;
@@ -23605,7 +23615,7 @@ function _ctEntityCell(sec, cell){
   if(!what) return undefined;
   const ents = _ctEntities();
   if(ents.length < 2) return undefined;
-  const e = co ? ents.find(x => x.role === 'coborrower') : ents.find(x => x.role === 'borrower');
+  const e = co ? ents.find(_ctCountsAsCob) : ents.find(x => x.role === 'borrower');
   const f = _ctFigs(e);
   if(!f) return {v: null, from: null};
   const who = e.label;
@@ -23675,7 +23685,9 @@ function _vatByEntity(ents){
 // money, 0.00%). The first co-borrower's rows carry _cob1: the July template has rows of its
 // own for that company's corporate tax (154-161), the June one has none. null: one taxpayer.
 function _ctExtraBlock(){
-  const ents = _ctEntities();
+  const all = _ctEntities();
+  if(all.length < 2) return null;
+  const ents = all.filter(e => e.role === 'borrower' || _ctCountsAsCob(e));
   if(ents.length < 2) return null;
   const raw = (state && state.rawExtractions) || {};
   const anyVat = Object.keys(raw).some(k => k.split('#part')[0] === 'vat_returns' && Array.isArray((raw[k] || {}).quarters) && raw[k].quarters.length);

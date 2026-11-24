@@ -133,3 +133,20 @@ load({borrowerName: 'Nova Lighting Trading L.L.C'}, Object.assign({}, base, {
 assert.strictEqual(run('_ctEntities().length'), 1);
 assert.strictEqual(run('_ctExtraRows()'), null);
 console.log('uat_ct_entities one return in two chunks ok');
+
+// A group company's return in the pack, not declared and not filed as a co-borrower's: no block,
+// not in the totals, nothing in the co-borrower cells (UAT 24 Nov, 9412141). A declared one, or
+// one filed as the co-borrower's, still counts.
+const group = {
+  'corporate_tax#part1': ct('Nova CT 2025.pdf', 'borrower', 'Nova Lighting Trading L.L.C', '100029150800001', 2025, 900000, 90000),
+  'corporate_tax#part2': ct('Orbit CT 2025.pdf', 'borrower', 'Orbit HVAC Trading L.L.C', '104073399800001', 2025, 400000, 10000)};
+load({borrowerName: 'Nova Lighting Trading L.L.C', coBorrowerNames: ''}, Object.assign({}, base, group));
+assert.strictEqual(run('_ctExtraRows()'), null);
+assert.ok(!cell('corporate_tax_coborrower!B155'), 'no co-borrower figures for an undeclared company');
+assert.strictEqual(+cell('corporate_tax!B145'), 900000);
+load({borrowerName: 'Nova Lighting Trading L.L.C', coBorrowerNames: 'Orbit HVAC Trading LLC'}, Object.assign({}, base, group));
+assert.ok(Object.values(run('_ctExtraRows()')).some(r => /Co-borrower: Orbit HVAC/.test(r.A || '')));
+load({borrowerName: 'Nova Lighting Trading L.L.C', coBorrowerNames: ''}, Object.assign({}, base, group,
+  {'corporate_tax#part2': ct('Orbit CT 2025.pdf', 'coborrower', 'Orbit HVAC Trading L.L.C', '104073399800001', 2025, 400000, 10000)}));
+assert.ok(Object.values(run('_ctExtraRows()')).some(r => /Co-borrower: Orbit HVAC/.test(r.A || '')));
+console.log('uat_ct_entities undeclared group company ok');
