@@ -111,4 +111,19 @@ const struct = (file, who, facs) => ({customer_name: who, _file: file, _party: '
   assert.ok(!s.includes('01/03/2025 - 31/05/2025'), 'the fifth, older quarter is not in the LA');
   assert.ok(/Last 4 Quarter Sales AED 1,000/.test(s), s.slice(s.indexOf('B. VAT'), s.indexOf('B. VAT') + 600));
 }
+// AECB summary: each party's newest report, not the fullest older one.
+{
+  load({borrowerName: 'Nova Trading LLC'}, {
+    'aecb#part0': {_file: 'AECB(2026_08_06_08_00_00)(nova.pdf).pdf', _party: 'borrower', parties: [{name: 'NOVA TRADING LLC', credit_score: 761, bounced_cheques: 0, defaults: 0, worst_delinquency_bucket: 'Active Payments', total_outstanding_liabilities_aed: 100}]},
+    'aecb#part1': {_file: 'AECB(2026_09_07_08_00_00)(nova.pdf).pdf', _party: 'borrower', parties: [{name: 'NOVA TRADING LLC', credit_score: 783}]}});
+  const s = txt(run(`_dsAecbHtml(state.extractions)`));
+  assert.ok(/NOVA TRADING LLC 783/.test(s) && !/ 761 /.test(s), s.slice(0, 400));
+}
+// Corporate tax summary: two returns under one name are two columns (by TRN).
+{
+  const ct = (file, trn, sales) => ({_file: file, _party: 'borrower', _subject: 'Nova Trading LLC', trn, tax_period: 'Tax Year End Dec-2024', sales_aed: sales, net_profit_aed: 1});
+  load({borrowerName: 'Nova Trading LLC'}, {'corporate_tax#part0': ct('ct dubai.pdf', '100022424400001', 54565033), 'corporate_tax#part1': ct('ct sharjah.pdf', '100029150800001', 93474385)});
+  const n = run(`_ctFilings().length`);
+  assert.strictEqual(n, 2, 'both returns listed');
+}
 console.log('ok - total rows follow the template and can be typed over; summaries match the LA');

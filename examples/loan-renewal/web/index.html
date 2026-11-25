@@ -7371,9 +7371,16 @@ function _dsAecbHtml(ex){
   // brief keeps the fullest row per name - the one that states the most fields.
   const byName = new Map();
   const fullness = p => Object.values(p || {}).filter(v => v != null && v !== '' && !/not available/i.test(String(v))).length;
+  // The newest report first, as the LA's pre-screening reads it, then the fullest row of
+  // that report: by fullness alone an older pull won (Al Qamari: score 761 of 06.08.2026
+  // beside the LA's 783 of 07.09.2026).
+  // The report's own printed date, then its upload date: a re-upload of an older pull
+  // (Lumora's 17 Aug report filed again on 28 Sep) is still the older report.
+  const when = p => { const d = p && (_periodKey(p.report_date || '') || p._rdate); return d ? 'r' + d : 'f' + String((p && p._fdate) || ''); };
   for(const p of rawParties){
     const k = _nameKey((p && p.name) || '') || String(byName.size);
-    if(!byName.has(k) || fullness(p) > fullness(byName.get(k))) byName.set(k, p);
+    const o = byName.get(k);
+    if(!o || when(p) > when(o) || (when(p) === when(o) && fullness(p) > fullness(o))) byName.set(k, p);
   }
   const parties = [...byName.values()];
   const flagged = s => _DS_AECB_FLAGS.some(f => String(s || '').toLowerCase().includes(f));
@@ -7752,12 +7759,23 @@ function _ctFilings(){
     if(d !== 'corporate_tax' && d !== 'corporate_tax_coborrower') continue;
     const party = d === 'corporate_tax_coborrower' ? 'coborrower' : String(p._party || 'borrower');
     if((party !== 'borrower' && party !== 'coborrower') || p.sales_aed == null || p.sales_aed === '') continue;
-    const yr = _periodYear(p.tax_period) || 0, key = party + '|' + _nameKey(p._subject || '') + '|' + yr;
+    // By TRN where printed: Lumora's Dubai and Sharjah returns share a name, and the
+    // summary kept the first (54.6m) where the LA reads the Sharjah one (93.5m).
+    const trn = String(p.trn || '').replace(/\D/g, '');
+    const yr = _periodYear(p.tax_period) || 0, key = party + '|' + (trn.length >= 12 ? 'trn' + trn.slice(0, 12) : _nameKey(p._subject || '')) + '|' + yr;
     if(seen.has(key)) continue;
     seen.add(key);
     out.push(Object.assign({}, p, {yr, co: party === 'coborrower', who: party === 'coborrower' ? String(p._subject || 'Co-borrower') : ''}));
   }
-  return out.sort((a, b) => (a.co ? 1 : 0) - (b.co ? 1 : 0) || b.yr - a.yr);
+  // The return the LA's B145 reads comes first, as the borrower's column (Al Qamari's first
+  // column was a nil return under another TRN, AED 0 beside the LA's 67.4m).
+  let laFile = '';
+  try{
+    const sec = LA_SECTIONS.find(s => s.k === 'corporate_tax'), cell = secCells(sec).find(x => x.addr === 'B145');
+    const v = cellValue(sec, cell); laFile = (v && v.cite && (v.cite.file || v.cite._file || (typeof v.cite === 'string' ? v.cite : ''))) || '';
+  }catch(e){}
+  return out.sort((a, b) => (laFile ? (b._file === laFile ? 1 : 0) - (a._file === laFile ? 1 : 0) : 0)
+    || (a.co ? 1 : 0) - (b.co ? 1 : 0) || b.yr - a.yr);
 }
 function _dsVatCtHtml(ex){
   const v = ex.vat_returns;
@@ -7770,7 +7788,8 @@ function _dsVatCtHtml(ex){
   const filings = _ctFilings();
   if(filings.length){
     const bName = (typeof caseName === 'function' && caseName()) || '';
-    const hd = filings.map(f => `<th>${escapeHtml(String(f.tax_period || ''))}${(f.who || (filings.some(g => g.co) && bName)) ? '<br>' + escapeHtml(f.who || bName) : ''}</th>`).join('');
+    const nm = (f, i) => f.who || (i === 0 ? bName : String(f._subject || '') || (f.trn ? 'TRN ' + f.trn : ''));
+    const hd = filings.map((f, i) => `<th>${escapeHtml(String(f.tax_period || ''))}${filings.length > 1 && nm(f, i) ? '<br>' + escapeHtml(nm(f, i)) : ''}</th>`).join('');
     const line = (l, get) => `<tr><td style="background:#F4F4F4;font-weight:700;width:31%">${l}</td>${filings.map(f => `<td>${_dsVal(get(f))}</td>`).join('')}</tr>`;
     const amt = n => f => f[n] != null && f[n] !== '' ? _aed(f[n]) : null;
     ctFirst = filings[0];
