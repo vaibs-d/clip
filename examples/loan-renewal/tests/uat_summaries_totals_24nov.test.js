@@ -119,6 +119,13 @@ const struct = (file, who, facs) => ({customer_name: who, _file: file, _party: '
   const s = txt(run(`_dsAecbHtml(state.extractions)`));
   assert.ok(/NOVA TRADING LLC 783/.test(s) && !/ 761 /.test(s), s.slice(0, 400));
 }
+// ...but a newer row that does not state the score does not blank it.
+{
+  load({borrowerName: 'Nova Trading LLC'}, {
+    'aecb#part0': {_file: 'AECB(2026_08_06_08_00_00)(nova.pdf).pdf', _party: 'borrower', parties: [{name: 'NOVA TRADING LLC', credit_score: 726}]},
+    'aecb#part1': {_file: 'AECB(2026_09_07_08_00_00)(nova.pdf).pdf', _party: 'borrower', parties: [{name: 'NOVA TRADING LLC', defaults: 0}]}});
+  assert.ok(/NOVA TRADING LLC 726/.test(txt(run(`_dsAecbHtml(state.extractions)`))));
+}
 // Corporate tax summary: two returns under one name are two columns (by TRN).
 {
   const ct = (file, trn, sales) => ({_file: file, _party: 'borrower', _subject: 'Nova Trading LLC', trn, tax_period: 'Tax Year End Dec-2024', sales_aed: sales, net_profit_aed: 1});

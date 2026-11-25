@@ -7380,7 +7380,8 @@ function _dsAecbHtml(ex){
   for(const p of rawParties){
     const k = _nameKey((p && p.name) || '') || String(byName.size);
     const o = byName.get(k);
-    if(!o || when(p) > when(o) || (when(p) === when(o) && fullness(p) > fullness(o))) byName.set(k, p);
+    const sc = x => x && x.credit_score != null && x.credit_score !== '' ? 1 : 0;   // a row stating the score beats one without (Panavex 9644793)
+    if(!o || sc(p) > sc(o) || (sc(p) === sc(o) && (when(p) > when(o) || (when(p) === when(o) && fullness(p) > fullness(o))))) byName.set(k, p);
   }
   const parties = [...byName.values()];
   const flagged = s => _DS_AECB_FLAGS.some(f => String(s || '').toLowerCase().includes(f));
