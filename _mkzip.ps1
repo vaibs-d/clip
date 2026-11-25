@@ -1,8 +1,8 @@
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
-$root = 'C:\Users\xvaibey\dev\rya'
-$zipPath = 'C:\Users\xvaibey\Downloads\_orchid_real\source_new.zip'
+$root = $PSScriptRoot
+$zipPath = Join-Path $env:USERPROFILE 'Downloads\source_new.zip'
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 
 # Only what Dockerfile.project needs: pyproject, README, src/, deploy/, the project, buildspec

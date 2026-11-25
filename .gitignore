@@ -27,3 +27,12 @@ examples/loan-renewal/data/_case_*/
 examples/loan-renewal/data/bank.sqlite3
 examples/loan-renewal/web/calibration.local.js
 examples/loan-renewal/web/_pack/
+
+# Local tool settings and debug output - never part of the shared repo.
+.claude/
+/*.json
+!/package.json
+/hz.txt
+examples/loan-renewal/*.json
+!examples/loan-renewal/package.json
+examples/loan-renewal/*.txt

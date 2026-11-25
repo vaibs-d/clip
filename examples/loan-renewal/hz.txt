@@ -1,1 +1,0 @@
-{"ok":true,"agent":"loan-renewal","authEnabled":true,"multiTenant":true,"store":"postgres"}
