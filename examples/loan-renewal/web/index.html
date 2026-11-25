@@ -19197,6 +19197,20 @@ function _sasOntoConduct(p, has6){
   if(Array.isArray(p.conduct_by_bank)) q.conduct_by_bank = p.conduct_by_bank.map(r => {
     const a = r && ap.accounts.find(x => x && lab(x.label) && lab(x.label) === lab(r.bank_name));
     if(!a) return r;
+    // The Summary sheet's figures are its own period's: the 6-month line worked out from a
+    // 12-month workbook's M-O-M sheet (_mom_basis) took the 12-month turnover and balance,
+    // so the LA's 6-month table repeated the 12-month row (9954357: 13,981 / 450 where the
+    // last six months are 6,929 / 462).
+    const wm = num(p.number_of_months);
+    if(r._mom_basis || (wm != null && num(r.months_covered) != null && num(r.months_covered) !== wm)) return r;
+    // More lines under one label than the Summary has entries for it (9704903's 6-month SAS:
+    // two 'RAKBANK' accounts, one Summary entry): a line takes the entry only where its own
+    // turnover is that entry's, else the second account was given the first's figures.
+    const sameLab = p.conduct_by_bank.filter(x => x && lab(x.bank_name) === lab(r.bank_name) && !x._mom_basis
+      && (wm == null || num(x.months_covered) == null || num(x.months_covered) === wm)).length;
+    const entries = ap.accounts.filter(x => x && lab(x.label) === lab(r.bank_name)).length;
+    if(sameLab > entries && num(r.credit_turnover_aed) != null && num(a.turnover) != null
+       && Math.abs(num(r.credit_turnover_aed) - num(a.turnover)) > Math.max(1, Math.abs(num(a.turnover)) * 0.01)) return r;
     const o = Object.assign({}, r), set = (f, v) => { if(num(v) != null) o[f] = num(v); };
     set('credit_turnover_aed', a.turnover); set('average_balance_aed', a.avg_balance);
     set('outward_returns_amount_aed', a.outward_returns_amount);
@@ -19632,7 +19646,19 @@ function _conductGrouped(arr, ex, months){
     // turnover) it repeats - the same account, two reports - and a row matching
     // neither is the bank's aggregate and is dropped rather than seated as a
     // third account.
-    if(sasMode) key = role + '|' + _sasLabel(r).toUpperCase();
+    if(sasMode){
+      key = role + '|' + _sasLabel(r).toUpperCase();
+      // Two accounts one workbook labels alike are two rows: 9704903's 6-month SAS prints
+      // 'RAKBANK' for the borrower's account (1,112,678) and the co-borrower's (5,032,265),
+      // and the second took the first's seat - the LA's 6-month table lost an account its
+      // SAS total counts. The same account read twice (equal figures) still shares a seat.
+      const fid = x => String(x._fileId || x._file || '');
+      const same = (x, y) => { const a1 = +x.credit_turnover_aed, b1 = +y.credit_turnover_aed;
+        return !(isFinite(a1) && isFinite(b1) && x.credit_turnover_aed != null && y.credit_turnover_aed != null && Math.abs(a1 - b1) > Math.max(1, Math.abs(b1) * 0.001)); };
+      let k = key, i = 1;
+      while(pick[k] && fid(pick[k]) === fid(r) && !same(pick[k], r)) k = key + '#' + (++i);
+      key = k;
+    }
     if(!sasMode && !acct && numbered[role + '|' + bank]){
       const near = (a, b) => a != null && b != null && isFinite(+a) && isFinite(+b) && +b !== 0
                              && Math.abs(+a - +b) / Math.abs(+b) <= 0.01;
