@@ -7444,8 +7444,17 @@ function _cmrOnly(ex){
   const parts = Object.keys(raw).filter(k => /^cmr(#|$)/.test(k) && raw[k] && typeof raw[k] === 'object');
   if(!parts.length) return null;
   const own = parts.filter(k => !raw[k]._party || raw[k]._party === 'borrower');
+  // The borrower's own CMR is the one under the case's CIF, newest first: every part tagged
+  // borrower or untagged was merged, and the first one read won, so the summary showed a
+  // group company's or an individual's CMR (0951051: CIF 0991510; 9301537-c2: 8795033).
+  const cn = x => String(x == null ? '' : x).replace(/\D/g, '').replace(/^0+/, '');
+  const cif = cn((state && state.cif) || (typeof flow !== 'undefined' && flow && flow.declaredCif) || '');
+  const fd = k => _fileDateKey(String(raw[k]._file || ''));
+  const base = k => String(raw[k]._file || k).split(/[\\/]/).pop().replace(/\.p\d+-\d+(?=\.[a-z0-9]+$|$)/i, '');
+  const mine0 = cif.length >= 5 ? parts.filter(k => cn(raw[k].cif) === cif).sort((x, y) => fd(y).localeCompare(fd(x))) : [];
+  const mine = mine0.length ? mine0.filter(k => base(k) === base(mine0[0])) : [];   // the newest file, all its parts
   const out = {};
-  for(const k of (own.length ? own : parts)){
+  for(const k of (mine.length ? mine : own.length ? own : parts)){
     for(const [f, v] of Object.entries(raw[k])){
       if(f.startsWith('_') || v == null || v === '') continue;
       if(Array.isArray(v)) out[f] = (out[f] || []).concat(v);
@@ -7504,8 +7513,23 @@ function _dsCmrHtml(ex){
 // the extractor reads exist; score-area detail is not extracted, so that section
 // is omitted rather than invented (prompt rule: no heading the material cannot
 // populate).
+// The rating report the LA's CL rating (J59) is taken from: the summary read the first rating
+// part in the pack, another MRA than J59's on 5 saved cases (9874995-c2: '6+' beside J59's '6 (1)').
+function _dsClrPart(ex){
+  try{
+    const sec = LA_SECTIONS.find(s => s.k === 'profile'), cell = secCells(sec).find(x => x.addr === 'J59');
+    const v = cellValue(sec, cell), file = v && v.from === 'rating' && v.cite && (v.cite.file || v.cite._file || (typeof v.cite === 'string' ? v.cite : ''));
+    const raw = (state && state.rawExtractions) || {};
+    if(file){
+      const k = Object.keys(raw).find(k => k.split('#part')[0] === 'rating' && raw[k] && raw[k]._file === file);
+      if(k) return raw[k];
+    }
+  }catch(e){}
+  return ex.rating;
+}
 function _dsClrHtml(ex){
-  const r = ex.rating; if(!r) return null;
+  if(!ex.rating) return null;
+  const r = _dsClrPart(ex) || ex.rating;
   const row = (l, v) => `<tr><td style="background:#F4F4F4;font-weight:700;width:28%">${l}</td><td>${v == null || v === '' ? 'Not stated in the report' : escapeHtml(String(v))}</td></tr>`;
   return _dsDoc('CREDITLENS REVIEW SUMMARY',
     `<h2>1. Entity / Rating Snapshot</h2><table><tbody>`
@@ -7553,7 +7577,12 @@ function _rb5Parties(rows){
 }
 function _dsRb5Html(ex){
   const s = ex.screening; if(!s) return null;
-  const ps = _rb5Parties(Array.isArray(s.parties) ? s.parties : []);
+  // A party with no outcome in any column is a name the system-check print cut off ('lendra
+  // Jlonoj Singh', 'TRADING LLC (AS)*' on Arrow) or listed without a check: it was a row of
+  // 'Not available' beside the real party's own row.
+  const told = v => v != null && String(v).trim() !== '' && !/^none$/i.test(String(v).trim());
+  const ps0 = _rb5Parties(Array.isArray(s.parties) ? s.parties : []);
+  const ps = ps0.some(p => told(p.blacklist) || told(p.firco) || told(p.rb5_exp)) ? ps0.filter(p => told(p.blacklist) || told(p.firco) || told(p.rb5_exp)) : ps0;
   // A checklist's bare YES says the check was run (UAT 3 Nov, Mustufa 7-8); "No Data
   // Found" is a clear answer.
   const isBad = v => /yes|match|hit|found|pending/i.test(String(v || '')) && !/^\s*yes\s*$/i.test(String(v || ''))
@@ -7682,6 +7711,27 @@ function _dsCallHtml(ex){
 // papers - or a co-borrower's return - was added again and the Sales total did
 // not match the LA (UAT 27 Oct, theme 9 item 22). sales_aed itself is the bank's
 // definition, boxes 1a-1g + 4 + 5 as printed, added on save (agent._fix_vat_sales).
+// The VAT quarters as the LA shows them: the borrower's (E146:H149, the latest four) and,
+// on a joint case, each co-borrower's from its own block, each under its name. The summary
+// listed every period read (five on Arrow, AED 27.6m against the LA's 22.15m) and left the
+// co-borrower out.
+function _dsVatBlocks(ex){
+  const bName = (typeof caseName === 'function' && caseName()) || 'Borrower';
+  let rows = [];
+  try{ rows = (_tabRows(LA_TABLE_MAP.vat, ex) || []).filter(r => r && r.period); }catch(e){ rows = _dsVatQuarters(ex); }
+  const out = [{who: bName, qs: rows}];
+  try{
+    const all = _ctEntities(), ents = all.filter(e => e.role === 'borrower' || _ctCountsAsCob(e));
+    if(ents.length > 1){
+      const v = _vatByEntity(ents);
+      for(const e of ents.filter(x => x.role === 'coborrower'))
+        out.push({who: e.label, qs: (v[e.key] || []).map(q => ({period: q.period, sales_aed: q.sales, payable_tax_aed: q.tax, paid_on: null}))});
+      const b = ents.find(x => x.role === 'borrower');
+      if(b && b.label) out[0].who = b.label;
+    }
+  }catch(e){}
+  return out.filter((b, i) => i === 0 || b.qs.length);
+}
 function _dsVatQuarters(ex){
   const raw = (ex && ex.vat_returns && Array.isArray(ex.vat_returns.quarters)) ? ex.vat_returns.quarters : [];
   try{
@@ -7719,7 +7769,8 @@ function _dsVatCtHtml(ex){
   // filing's period over another's sales (UAT 26 Oct, Pradeep 22).
   const filings = _ctFilings();
   if(filings.length){
-    const hd = filings.map(f => `<th>${escapeHtml(String(f.tax_period || ''))}${f.who ? '<br>' + escapeHtml(f.who) : ''}</th>`).join('');
+    const bName = (typeof caseName === 'function' && caseName()) || '';
+    const hd = filings.map(f => `<th>${escapeHtml(String(f.tax_period || ''))}${(f.who || (filings.some(g => g.co) && bName)) ? '<br>' + escapeHtml(f.who || bName) : ''}</th>`).join('');
     const line = (l, get) => `<tr><td style="background:#F4F4F4;font-weight:700;width:31%">${l}</td>${filings.map(f => `<td>${_dsVal(get(f))}</td>`).join('')}</tr>`;
     const amt = n => f => f[n] != null && f[n] !== '' ? _aed(f[n]) : null;
     ctFirst = filings[0];
@@ -7737,10 +7788,23 @@ function _dsVatCtHtml(ex){
     + row('Corporate Tax Paid / Payable', ct && ct.tax_paid_aed != null ? _aed(ct.tax_paid_aed) : null)
     + `</tbody></table>`;
   if(ctFirst) ct = ctFirst;
-  const qs = v ? _dsVatQuarters(ex) : [];
+  const blocks = v ? _dsVatBlocks(ex) : [];
+  const qs = blocks.length ? blocks[0].qs : [];
   const num = x => Number(String(x == null ? '' : x).replace(/[^0-9.\-]/g, ''));
   const haveSales = qs.filter(q => !isNaN(num(q.sales_aed)) && q.sales_aed != null && q.sales_aed !== '');
   const haveTax = qs.filter(q => !isNaN(num(q.payable_tax_aed)) && q.payable_tax_aed != null && q.payable_tax_aed !== '');
+  const vatTable = b => {
+    const ok = b.qs.filter(q => q.sales_aed != null && q.sales_aed !== '' && !isNaN(num(q.sales_aed)));
+    const tx = b.qs.filter(q => q.payable_tax_aed != null && q.payable_tax_aed !== '' && !isNaN(num(q.payable_tax_aed)));
+    const body = b.qs.length ? b.qs.map(q => `<tr><td>${_dsVal(q.period)}</td><td class="num">${_dsAed(q.sales_aed)}</td>`
+      + `<td class="num">${_dsAed(q.payable_tax_aed)}</td><td class="center">${_dsVal(q.paid_on)}</td></tr>`).join('')
+      + `<tr style="font-weight:700;background:#FAFAFA"><td>Last ${ok.length} Quarter Sales</td>`
+      + `<td class="num">${ok.length ? escapeHtml(_aed(ok.reduce((a, q) => a + num(q.sales_aed), 0))) : 'Not available'}</td>`
+      + `<td class="num">${tx.length ? escapeHtml(_aed(tx.reduce((a, q) => a + num(q.payable_tax_aed), 0))) : 'Not available'}</td><td></td></tr>`
+      : `<tr><td colspan="4">No VAT return in the pack.</td></tr>`;
+    return (blocks.length > 1 ? `<p><b>${escapeHtml(b.who)}</b></p>` : '')
+      + `<table><thead><tr><th style="width:25%">VAT Period</th><th style="width:27%">Sales / Output (AED)</th><th style="width:23%">Payable Tax (AED)</th><th style="width:25%">Paid On</th></tr></thead><tbody>${body}</tbody></table>`;
+  };
   const vatRows = qs.length ? qs.map(q =>
     `<tr><td>${_dsVal(q.period)}</td><td class="num">${_dsAed(q.sales_aed)}</td>`
     + `<td class="num">${_dsAed(q.payable_tax_aed)}</td><td class="center">${_dsVal(q.paid_on)}</td></tr>`).join('')
@@ -7750,7 +7814,8 @@ function _dsVatCtHtml(ex){
     + `<td class="num">${haveTax.length ? escapeHtml(_aed(haveTax.reduce((a, q) => a + num(q.payable_tax_aed), 0))) : 'Not available'}</td><td></td></tr>` : '';
   return _dsDoc('VAT RETURNS & CORPORATE TAX SUMMARY',
     ctTbl
-    + `<h2>B. VAT Summary</h2><table><thead><tr><th style="width:25%">VAT Period</th><th style="width:27%">Sales / Output (AED)</th><th style="width:23%">Payable Tax (AED)</th><th style="width:25%">Paid On</th></tr></thead><tbody>${vatRows}${totals}</tbody></table>`
+    + `<h2>B. VAT Summary</h2>` + (blocks.length ? blocks.map(vatTable).join('')
+      : `<table><thead><tr><th style="width:25%">VAT Period</th><th style="width:27%">Sales / Output (AED)</th><th style="width:23%">Payable Tax (AED)</th><th style="width:25%">Paid On</th></tr></thead><tbody>${vatRows}${totals}</tbody></table>`)
     + `<h2>C. Reconciliation & Exceptions</h2><table><tbody>`
     + row('Missing / Pending Information', qs.length >= 4 ? 'Nil noted.' : qs.length ? ('Only ' + qs.length + ' VAT period' + (qs.length === 1 ? '' : 's') + ' available; totals are available-period only.') : 'No VAT returns available.')
     + row('Adverse / Exception', ct && num(ct.net_profit_aed) < 0 ? '<span class="adverse">Net loss reported in the corporate tax filing.</span>' : 'Nil noted.')
@@ -7773,7 +7838,14 @@ function _dsLatestDoc(dt){
   if(!keys.length) return null;
   const base = k => String(raw[k]._file || k).split(/[\\/]/).pop().replace(/\.p\d+-\d+(?=\.[a-z0-9]+$|$)/i, '');
   const names = (typeof flow !== 'undefined' && flow && Array.isArray(flow.files)) ? flow.files.map(f => f.name) : [];
-  const files = [...new Set(keys.map(base))];
+  // A sheet that names another customer is not this case's: 9306450's newest structure sheet
+  // is Creative Lab Interiors', filed into Silver Bay's pack, and the summary printed it.
+  const me = _nameKey((typeof caseName === 'function' && caseName()) || '');
+  const named = k => String(raw[k].customer_name || raw[k].borrower_name || '').trim();
+  const other = f => !!me && keys.some(k => base(k) === f && named(k) && (() => { const n = _nameKey(named(k));
+    return !(n === me || n.indexOf(me) === 0 || me.indexOf(n) === 0); })());
+  const files0 = [...new Set(keys.map(base))], own = files0.filter(f => !other(f));
+  const files = own.length ? own : files0;
   const pick = files.map((f, i) => ({f, i, d: _fileDateKey(f), u: names.lastIndexOf(f)}))
     .sort((a, b) => b.d.localeCompare(a.d) || b.u - a.u || b.i - a.i)[0].f;
   const out = {};
@@ -7781,7 +7853,7 @@ function _dsLatestDoc(dt){
     const src = raw[k];
     for(const f in src){
       if(f.charAt(0) === '_') continue;
-      if(Array.isArray(src[f])) out[f] = (out[f] || []).concat(src[f]);
+      if(Array.isArray(src[f])) out[f] = (Array.isArray(out[f]) ? out[f] : []).concat(src[f]);   // a part that printed it as one value (9011441) crashed the summary
       else if(out[f] == null || out[f] === '') out[f] = src[f];
     }
   }
@@ -7793,7 +7865,10 @@ function _dsStructHtml(ex){
   const st = st0 ? (_dsLatestDoc('structure') || st0) : null;
   const ts = ts0 ? (_dsLatestDoc('term_sheet') || ts0) : null;
   const src = st || ts;
-  const facs = _dedupeRows(Array.isArray(src.facilities) ? src.facilities : [], {path: 'name'});
+  // Two facilities can share a name (Arrow's 2 and 3 are both CAC-backed guarantees): a
+  // repeat is the same number, name and amount, not the name alone - by name, facility 3
+  // dropped out and the outer total read 5,177,593.22 against the sheet's 5,193,115.32.
+  const facs = _dedupeRows(Array.isArray(src.facilities) ? src.facilities : [], {path: ['limit_no', 'name', 'proposed_limit_aed']});
   const num = x => Number(String(x == null ? '' : x).replace(/[^0-9.\-]/g, ''));
   const isInner = f => st ? /inner/i.test(String(f.usage || '')) : false;
   const facRows = facs.length ? facs.map((f, i) => {
@@ -14095,8 +14170,9 @@ function _bankSheetEditable(name, html){
 }
 function _bankEdit(td){
   const host = td.closest('.xbank');
-  if(!host || !flow || td.querySelector('textarea')) return;
-  const sheet = host.dataset.sheet, a = td.dataset.addr;
+  const tot = td.dataset.tot ? td.dataset.tot.split('!') : null;
+  if((!host && !tot) || !flow || td.querySelector('textarea')) return;
+  const sheet = tot ? tot[0] : host.dataset.sheet, a = tot ? tot[1] : td.dataset.addr;
   if(!sheet || !a) return;
   const id = SHEET_EDIT + sheet + '!' + a, e = flow.edits[id];
   const shown = td.textContent.replace(/\u00a0/g, ' ').trim();
@@ -14132,11 +14208,11 @@ function _bankPut(sheet, a, value, orig){
   if(msg) ackSave(a, msg);
 }
 document.addEventListener('click', e => {
-  const td = e.target.closest && e.target.closest('.xbank td.xbc');
+  const td = e.target.closest && e.target.closest('.xbank td.xbc, td.xtot[data-tot]');
   if(td) _bankEdit(td);
 });
 document.addEventListener('keydown', e => {
-  const td = e.target.closest && e.target.closest('.xbank td.xbc');
+  const td = e.target.closest && e.target.closest('.xbank td.xbc, td.xtot[data-tot]');
   if(!td || e.target.tagName === 'TEXTAREA') return;
   if(e.key === 'Enter' || e.key === 'F2'){ e.preventDefault(); _bankEdit(td); }
 });
@@ -16346,9 +16422,20 @@ function _xlTotalRow(sec){
       any = true;
       let ck = [];
       try{ ck = _laChecksFor(sec.k + '!' + it.a + sec.tr); }catch(e){}
-      return `<td class="xc xnum xtot${ck.length ? ' xchk' : ''}"${ck.length ? ` data-chk="${escAttr(sec.k + '!' + it.a + sec.tr)}" title="${escAttr('CHECK: ' + ck.map(c => c.text).join(' | '))}"` : ''}>${escapeHtml(t.toLocaleString('en-US', {maximumFractionDigits: 2}))}</td>`;
+      // The total can be typed over too (UAT 24 Nov: every cell of every sheet editable):
+      // kept as 'sheet:<sheet>!<cell>' like the bank sheets' edits, shown in blue, and
+      // written over the template's formula in the download.
+      const ta = it.a + sec.tr, ed = (_sheetEdits()[sh] || {})[ta];
+      const pct = it.ty === 'percent';
+      const fmt = n => pct ? (Math.round(n * 1000) / 10).toLocaleString('en-US') + '%' : n.toLocaleString('en-US', {maximumFractionDigits: 2});
+      const shown = ed != null ? String(ed) : fmt(t);
+      const tip = ed != null ? ta + ' - amended (the sheet\u2019s own total is ' + fmt(t) + '). Click to edit; clear it to restore the total.'
+        : (ck.length ? 'CHECK: ' + ck.map(c => c.text).join(' | ') + ' - ' : '') + ta + ' - total of the rows above. Click to type over it.';
+      return `<td class="xc xnum xtot xbc${ed != null ? ' xbamend' : ''}${ck.length ? ' xchk' : ''}" tabindex="0" data-tot="${escAttr(sh + '!' + ta)}"`
+        + `${ck.length ? ` data-chk="${escAttr(sec.k + '!' + ta)}"` : ''} title="${escAttr(tip)}">${escapeHtml(shown)}</td>`;
     }
-    return i === 0 ? `<td class="xc xtot">Total</td>` : `<td class="xc xoff"></td>`;
+    const lab = _TR_LABEL[sec.k] || {a: sec.it[0].a, t: 'Total'};
+    return it.a === lab.a ? `<td class="xc xtot">${escapeHtml(lab.t)}</td>` : `<td class="xc xoff"></td>`;
   }).join('');
   return any ? `<tr><th class="xg tnum">${_xr(sec, sec.tr)}</th>${cells}</tr>` : '';
 }
@@ -24563,11 +24650,27 @@ function _fxHit(ref, sh){
 }
 // A table's total row (L44, I222): the template sums the band; the section map has no
 // cell for it, so =L44 could never resolve and Group Exposure stayed blank.
+// A total row's columns and label where they differ from 'every number column, "Total" in
+// the first': as the bank's template lays the row out (June template, checked cell by cell).
+const _TR_COLS = {structure_proposed: 'CD'};
+const _TR_LABEL = {structure_proposed: {a: 'B', t: 'Total'}, related_party_exposure: {a: 'D', t: 'Total'},
+  crops: {a: 'A', t: 'Total Processing Fees (In AED)'}};
 function _fxTrTotal(ref, sh){
   const m = /^([A-Z]+)(\d+)$/.exec(ref); if(!m) return null;
   const sheet = sh || _fxSheet || 'LA', row = +m[2];
   const sec = LA_SECTIONS.find(s => s.sh === 't' && s.tr === row && (s.s || 'LA') === sheet);
-  const it = sec && sec.it.find(i => i.a === m[1] && (i.ty === 'money' || i.ty === 'number'));
+  if(!sec) return null;
+  // Only the columns the template totals: its Structure Proposed row sums the limits (C, D),
+  // not the Limit# numbering in A (the screen showed '8' there).
+  const only = _TR_COLS[sec.k];
+  if(only && only.indexOf(m[1]) < 0) return null;
+  // Other Bank Facilities' Security % total is the template's =IF(E>0, G/E): the secured
+  // total over the limit total, not a sum of the rows' percentages.
+  if(sec.k === 'other_bank_facilities' && m[1] === 'H'){
+    const e = _fxTrTotal('E' + row, sheet), g = _fxTrTotal('G' + row, sheet);
+    return e > 0 ? (g || 0) / e : null;
+  }
+  const it = sec.it.find(i => i.a === m[1] && (i.ty === 'money' || i.ty === 'number'));
   if(!it) return null;
   // Structure Proposed totals the outer limits only: the template's =SUMIF(C284:C293,">0"),
   // its inner limits (1a, 1b) entered as negatives and left out. Summing them too showed

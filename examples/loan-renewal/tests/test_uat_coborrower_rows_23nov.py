@@ -169,3 +169,20 @@ if __name__ == "__main__":
         if k.startswith("test_"):
             fn()
     print("test_uat_coborrower_rows_23nov: ok")
+
+
+def test_a_total_typed_over_on_the_la_replaces_its_formula_24nov():
+    # UAT 24 Nov: every cell of every sheet editable, the LA's total rows too. Group Exposure's
+    # B44 is =SUM(B34:B43); Structure Proposed's total (D294 on screen) is the June D284
+    # =SUMIF(...). A total typed over is written as typed, at its June address.
+    payload = {"caseId": "LA-0000001", "_noCalc": True,
+               "values": {"LA": {"A59": "Nova Trading LLC", "B44": "4,321", "D294": "999"}},
+               "overwrite": {"LA": ["B44", "D294"]}}
+    xlsx, rep = _fill(payload)
+    b44 = _cell_xml(xlsx, "LA", "B44")
+    assert "<v>4321</v>" in b44 and "<f" not in b44, b44
+    d284 = _cell_xml(xlsx, "LA", "D284")
+    assert "<v>999</v>" in d284 and "<f" not in d284, d284
+    # Not typed over: the template's own total stays.
+    xlsx2, _ = _fill({**payload, "values": {"LA": {"A59": "Nova Trading LLC"}}, "overwrite": {}})
+    assert "<f>SUM(B34:B43)</f>" in _cell_xml(xlsx2, "LA", "B44")

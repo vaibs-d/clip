@@ -3964,6 +3964,10 @@ async def la_workbook(input: dict) -> dict:
     for s, addrs in (input.get("overwrite") or {}).items():
         if s != "LA" and isinstance(addrs, list):
             typed_over[s] = [str(a) for a in addrs if re.match(r"^[A-Z]{1,3}\d+$", str(a))]
+    # On the LA sheet itself only a total row the reviewer typed over is sent (the screen's
+    # totals are the template's formulas): written as typed, at its June address.
+    la_typed = [a for a in ((input.get("overwrite") or {}).get("LA") or [])
+                if re.match(r"^[A-Z]{1,3}\d+$", str(a))]
     try:
         out, report = _wb.fill_template(tpl_bytes, values, blank=blank, overflow=overflow, confidence=confidence,
                                         formulas=formulas, bold_lead=bold_lead,
@@ -3973,7 +3977,7 @@ async def la_workbook(input: dict) -> dict:
                                         list_columns=list_columns,
                                         overwrite={**typed_over,
                                                    "LA": [(_la.translate_la_addr(a, layout) if layout and layout != _la.TEMPLATE_LAYOUT else a)
-                                                          for a in nil_totals]},
+                                                          for a in list(nil_totals) + la_typed]},
                                         # The System checklist's party grid sits
                                         # below the template's last stored row.
                                         grow_sheets={"System checklist_BU"})
