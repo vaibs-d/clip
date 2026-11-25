@@ -27,7 +27,7 @@ def _load():
 
 fix = _load()["_constitution_party"]
 ROSTER = {"borrower": "P Q R S DIGITAL SOLUTIONS TRADING LLC", "coBorrowerNames": "CMYK PRINT SOLUTIONS",
-          "guarantorNames": "KAMAL MOHAMED ABDALLAH ALI; Mohamed Ahmed Wael Aly Shalaby"}
+          "guarantorNames": "KAMAL MOHAMED ABDALLAH ALI; Mohamed Ahmed Wael Aly Shalabi"}
 
 
 def test_moa_under_a_person_goes_to_the_borrower():

@@ -353,9 +353,9 @@ console.log('uat_repeatable returns ok');
 console.log('uat_repeatable batch ok');
 
 // CBRB as per PY LA: one party's own line, under its other printing too, and no group-word matches.
-assert.ok(run(`_samePerson('Almadar Rest Equip & Supplies Tr', 'AlMakaan Rest. Equip. Supplies Tr LLC SP (AR)')`));
+assert.ok(run(`_samePerson('Almadar Rest Equip & Supplies Tr', 'Almadar Rest. Equip. Supplies Tr LLC SP (AR)')`));
 assert.ok(!run(`_samePerson('CORVIX UNITED FZCO', 'Corvix LLC')`));
-assert.ok(!run(`_samePerson('ALMADAR GENERAL TRADING LLC', 'AlMakaan Trading DMCC')`));
+assert.ok(!run(`_samePerson('ALMADAR GENERAL TRADING LLC', 'Almadar Trading DMCC')`));
 load({borrowerName: 'NOVA LLC'}, {'structure#part0': {customer_name: 'NOVA LLC', _file: 's.xlsx', _party: 'borrower'},
   'la_prior#part0': {_file: 'LA.xlsx', _pages: 'sheet LA', expat_risk: 'No', overseas_risk: 'Yes', name_lending: 'No'}});
 // Expat / Overseas / Name Lending are dropdowns: the reviewer's in phase 1 (UAT call 10 Nov).
@@ -489,7 +489,7 @@ console.log('uat_repeatable one party ok');
   assert.strictEqual(g29({'cmr#part0': cmr('1234567', 'borrower', '8210587.6', '8869236.53', '11/10/2026'),
                           'cmr#part1': cmr('1234567', 'borrower', '8210587.6', '8107367.1', '11/04/2026')}), 8869236.53);
   // Limit Details printing 0.00 throughout: the borrower's exposure report total stands in
-  // (UAT 23 Nov, row 313, Arrow); without one, blank, not 0.
+  // (UAT 23 Nov, row 313, Arcus); without one, blank, not 0.
   assert.strictEqual(g29({'bank_exposure#part0': cer, 'cmr#part0': cmr('1234567', 'borrower', '0.0', '0.0', '04/06/2026')}), 500000);
   assert.strictEqual(g29({'cmr#part0': cmr('1234567', 'borrower', '0.0', '0.0', '04/06/2026')}), null);
 }

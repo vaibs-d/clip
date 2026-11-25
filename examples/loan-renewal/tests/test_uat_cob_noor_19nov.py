@@ -68,14 +68,14 @@ def _bank(title, company, bank, acct):
 
 
 def test_each_bank_sheet_names_its_company():
-    summ = _WS("Summary", {(2, 1): "Name of the Company", (2, 3): "AlTaqwaElectWareTrLLC",
+    summ = _WS("Summary", {(2, 1): "Name of the Company", (2, 3): "AlNoorElectWareTrLLC",
                            (5, 1): "Turnover", (8, 1): "RAK BANK Borrower", (8, 3): 7721167.94,
                            (9, 1): "EmiratesNBD, UAE", (9, 3): 750854.46, (10, 1): "ADCB, UAE", (10, 3): 2911706.74,
                            (18, 1): "Total Turnover", (18, 3): 11383729.14,
                            (20, 1): "Average Balance", (23, 1): "RAK BANK Borrower", (23, 3): 575781.29,
                            (34, 1): "Total Average Balance", (34, 3): 575781.29})
     wb = _WB([summ, _WS("M-O-M", {}),
-              _bank("Bank1", "AlTaqwaElectWareTrLLC", "RAK BANK Borrower", "0249007889001"),
+              _bank("Bank1", "AlNoorElectWareTrLLC", "RAK BANK Borrower", "0249007889001"),
               _bank("Bank3", "AL TAMANI SWITCHGEAR ASSEMBLY LLC SOLE PROPRIETORSHIP", "EmiratesNBD, UAE", "AE030331111222233334444"),
               _bank("Bank4", "AL NOOR ELECT WARE TR LLC", "ADCB, UAE", "AE840331555566667777888")])
     ap = NS["_ap_sas"](wb, "Standard Account Statement - 6M NOOR.xls")

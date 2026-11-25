@@ -68,7 +68,7 @@ load({borrowerName: 'Falcon Widgets Trading LLC'}, {
 assert(has(/KAMAL DEV: two dates of birth: 1966-08-29 \(PP\.pdf\) and 29\/08\/1986 \(EID\.pdf\)/), 'conflicting dates of birth flagged');
 assert(has(/carries the birth year 1985, but the date of birth read is/), 'EID year against date of birth');
 // Father and son are two people.
-assert.strictEqual(run(`_idSamePerson('Mohamad El Bemmiuhu', 'Jamil Mohamad El Bemmiuhu')`), false);
+assert.strictEqual(run(`_idSamePerson('Mohamad El Bemmiuhu', 'Coguf Mohamad El Bemmiuhu')`), false);
 assert.strictEqual(run(`_idSamePerson('DOEMBOF GOBOCOH', 'Doembof Gobocoh Pujoh Kumar Gobocoh')`), true);
 
 // --- Group exposure ---

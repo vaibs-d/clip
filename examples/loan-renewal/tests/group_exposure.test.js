@@ -173,7 +173,7 @@ assert.strictEqual(cell('profile!G59'), '20-May-19');
 load('9185451', {
   'structure#part0': {_file: 'Structure_Sheet(2026_07_16_12_10_46).xlsx', _party: 'borrower', customer_name: 'DELTA ENTERPRISES FZC', structure_date: '16-Jul-2026',
     guarantors: [{name: 'Delta Technologies L.L.C', guarantor_type: 'corporate'}, {name: 'Mr. Ram Hopiih Gohudonb', guarantor_type: 'personal'},
-                 {name: 'Delta Enterprises (FZC)', guarantor_type: 'corporate'}, {name: 'Mr. Gohac Kumar Pillai', guarantor_type: 'personal'},
+                 {name: 'Delta Enterprises (FZC)', guarantor_type: 'corporate'}, {name: 'Mr. Gohac Kumar Juffou', guarantor_type: 'personal'},
                  {name: 'Mr. Narendran Gohudonb Nair', guarantor_type: 'personal'}]},
   'bank_exposure#part0': {_file: 'CRM Borrower.pdf', _party: 'borrower', customer_name: 'DELTA ENTERPRISES FZC', cif: 9185451, related_parties: []},
   'bank_exposure#part1': {_file: 'CRM RAM.pdf', _party: 'related', customer_name: 'RAM HOPIIH GOHUDONB', cif: 9080765},

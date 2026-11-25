@@ -44,7 +44,7 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 # audited financials/business writeup). reference_report (the prior-year approved
 # LA / renewal report) is NOT required: a simplified SME renewal legitimately
 # carries a BA Letter / FOL instead of a prior renewal report, and hard-gating on
-# it blocked those packs from starting at all (EduPlan and every simplified pack).
+# it blocked those packs from starting at all (Learnwell and every simplified pack).
 # It stays OPTIONAL - it drives the output FORMAT when present, but the schema
 # derivation falls back to the built-in reference format without it, exactly as
 # every TWC case (which never required it) already composes end-to-end.
@@ -290,7 +290,7 @@ def _custom_known_type(doc_type):
     """The defined type a custom category was named after, if any.
 
     A tester whose page did not yet offer a type names it by hand ('Businesss Banking
-    Facility Request Form', UAT 20 Nov, United 0978989): same words, a letter doubled.
+    Facility Request Form', UAT 20 Nov, Unity 0978989): same words, a letter doubled.
     The file then also attaches under the defined type, so its extractor runs and a
     required document is not reported missing."""
     if not _is_custom_doc_type(doc_type):
@@ -3896,7 +3896,7 @@ async def la_workbook(input: dict) -> dict:
         # June has no co-borrower tax block (Jul 154-161): the further entities' corporate
         # tax and VAT rows go under June's VAT block instead (Jun 152, the last row of the
         # VAT and CTO variance lines), so a June download still carries the co-borrower's
-        # VAT quarters (UAT 23 Nov, row 319, Arrow).
+        # VAT quarters (UAT 23 Nov, row 319, Arcus).
         if not at and layout == "Jun_2026" and int(t["r1"]) == 161:
             at = "A152"
         if not at:
@@ -4311,7 +4311,7 @@ async def handle_message(ctx, event):
     product = intent.get("product") or "LA"
 
     # Conversational two-step: if we earlier asked "which CIF?" treat the next
-    # message that carries a number (even a bare "9608906") as the answer.
+    # message that carries a number (even a bare "1234567") as the answer.
     pending = await ctx.memory.get("pending_renewal", scope="agent")
     if pending and cif:
         product = product or pending.get("product") or "LA"
@@ -4319,7 +4319,7 @@ async def handle_message(ctx, event):
         # They want a renewal but gave no CIF - ask for it and remember.
         await ctx.memory.set("pending_renewal", {"product": product}, scope="agent")
         return {"reply": "Sure - which CIF would you like to renew? "
-                         "Just send the CIF number (for example 9608906)."}
+                         "Just send the CIF number (for example 1234567)."}
     elif intent["action"] != "start_renewal" and not (pending and cif):
         # Not a start request - hand off to the tool-using copilot: it answers
         # questions, guides the RM, tells them which documents are still missing,
@@ -11349,7 +11349,7 @@ def _ap_sas(wb, file_name):
         # Each bank sheet names the company whose account it is: on a joint case one
         # workbook carries the borrower's and the co-borrower's banks (UAT 19 Nov,
         # LA-9007889-c3: ENBD the co-borrower's, ADCB and FAB the borrower's).
-        # The account sheet's own return lists and OD line (UAT 20 Nov, United 0978989):
+        # The account sheet's own return lists and OD line (UAT 20 Nov, Unity 0978989):
         # an outward return the analyst marked 'To be considered: No' (cleared next day)
         # is not counted, and the OD utilisation prints as a fraction beside the limit.
         rets = _sas_returns(sg)

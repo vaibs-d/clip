@@ -42,3 +42,15 @@ shots/
 # repository even after it verifies clean. It is baked into the runtime image at
 # deploy time, or mounted through LA_TEMPLATE_PATH.
 data/la-template.xlsx
+
+# Customer data never lives in this repo (bank coding standard 18: no personal or
+# account data). Real reports, live-app snapshots, log dumps and customer packs
+# belong in ~/code/clip-uat-data; tests/test_no_customer_data.py enforces it.
+.claude/settings.local.json
+*_REPORT_*CIF*.md
+LIVE_REPORT_*.md
+live_app*.html
+/lg.json
+/s2.json
+/*err.txt
+web/results.html

@@ -1,4 +1,4 @@
-// UAT 20 Nov: a co-borrower whose name looks like the borrower's (Al Noor Elect. Ware Tr.
+// UAT 20 Nov: a co-borrower whose name looks like the borrower's (Al Tamim Elect. Ware Tr.
 // / Al Tamani Switchgear) is called out on Declare and Classify, and each file whose party
 // disagrees with the name or CIF it prints is marked "check party".
 // node tests/uat_lookalike_20nov.test.js
@@ -34,25 +34,25 @@ const J = c => JSON.parse(JSON.stringify(run(c)));
 run(`renderQuiz = () => {}; flowSave = () => {}; renderCoverage = () => {};`);
 // Which pairs look alike
 const like = (a, b) => run(`_lookAlikeNames(${JSON.stringify(a)}, ${JSON.stringify(b)})`);
-assert.ok(like('Al Noor Elect. Ware Tr. LLC', 'Al Tamani Switchgear Assembly LLC – Sole Proprietorship'), 'noor/tamani');
+assert.ok(like('Al Tamim Elect. Ware Tr. LLC', 'Al Tamani Switchgear Assembly LLC – Sole Proprietorship'), 'tamim/tamani');
 assert.ok(like('NEBULA MIDDLE EAST TR', 'Nebula Extruplast Polymer Industry L.L.C'), 'nebula sister');
 assert.ok(like('Lumora Lighting Sharjah', 'Lumora Lighting Dubai'), 'same name two emirates');
 assert.ok(like('Bluedot Enviromental Cleaning Services LLC', 'BLUEDOT ENVIRONMENTAL CLEANING SERVICES L.L.C'), 'near spelling');
 assert.ok(!like('Bluedot Enviromental Cleaning Services LLC', 'Lavorini Trading LLC'), 'unrelated');
 assert.ok(!like('Grantix Technical Services LLC', 'Pole Star General Trading LLC'), 'unrelated 2');
-assert.ok(!like('Al Noor Elect. Ware Tr. LLC', 'Al Noor Building Materials Trading'), 'only Al shared');
+assert.ok(!like('Al Tamim Elect. Ware Tr. LLC', 'Al Noor Building Materials Trading'), 'only Al shared');
 assert.ok(!like('Brightway Gen. Trdg. LLC', 'Okavia FZE'), 'unrelated 3');
-// The Al Noor case as declared
-const intake = {structure: 'joint', borrowerName: 'Al Noor Elect. Ware Tr. LLC',
+// The Al Tamim case as declared
+const intake = {structure: 'joint', borrowerName: 'Al Tamim Elect. Ware Tr. LLC',
   coBorrowerNames: 'Al Tamani Switchgear Assembly LLC – Sole Proprietorship',
-  partyCifs: {altawasulswitchgearassemblysoleproprietorship: '9094029'},
-  relatedPartyNames: 'Al Noor Elect. Ware Tr. LLC  Branch 1; Eco Fibrecore Industry LLC'};
+  partyCifs: {altamaniswitchgearassemblysoleproprietorship: '9094029'},
+  relatedPartyNames: 'Al Tamim Elect. Ware Tr. LLC  Branch 1; Eco Fibrecore Industry LLC'};
 const files = [
-  {name: 'TL noor.pdf', key: 'trade_licence', party: 'borrower', subject: 'Al Noor Elect. Ware Tr. LLC', src: 'ai'},
+  {name: 'TL tamim.pdf', key: 'trade_licence', party: 'borrower', subject: 'Al Tamim Elect. Ware Tr. LLC', src: 'ai'},
   {name: 'TL tamani.pdf', key: 'trade_licence', party: 'borrower', subject: 'AL TAMANI SWITCHGEAR ASSEMBLY LLC - SOLE PROPRIETORSHIP', src: 'ai'},
-  {name: 'cmr co.pdf', key: 'cmr', party: 'coborrower', subject: 'Al Noor Elect. Ware Tr. LLC', cif: '9007889', src: 'ai'},
+  {name: 'cmr co.pdf', key: 'cmr', party: 'coborrower', subject: 'Al Tamim Elect. Ware Tr. LLC', cif: '9007889', src: 'ai'},
   {name: 'cmr co2.pdf', key: 'cmr', party: 'coborrower', subject: 'Al Tamani Switchgear Assembly LLC – Sole Proprietorship', cif: '9094029', src: 'ai'},
-  {name: 'aecb.pdf', key: 'aecb', party: 'borrower', subject: 'AL NOOR ELECT WARE TR LLC BRANCH 2', src: 'ai'},
+  {name: 'aecb.pdf', key: 'aecb', party: 'borrower', subject: 'AL TAMIM ELECT WARE TR LLC BRANCH 2', src: 'ai'},
   {name: 'TL tamani hand.pdf', key: 'trade_licence', party: 'borrower', subject: 'Al Tamani Switchgear Assembly LLC – Sole Proprietorship', src: 'human', partySetByHand: true},
   {name: 'eco.pdf', key: 'cbrb', party: 'related', subject: 'Eco Fibrecore Industry LLC', src: 'ai'},
 ];
@@ -74,7 +74,7 @@ ctx.document = new Proxy({}, {get: (t, k) => k === 'getElementById' ? (id => id 
   : k === 'querySelectorAll' ? (() => []) : k === 'activeElement' ? null : doc0[k]});
 run(`renderClassify()`);
 assert.ok(/names look alike/.test(tray.innerHTML), 'banner');
-assert.ok(/Al Noor Elect\. Ware Tr\. LLC<\/span> \(CIF 9007889\)/.test(tray.innerHTML), 'borrower named with CIF');
+assert.ok(/Al Tamim Elect\. Ware Tr\. LLC<\/span> \(CIF 9007889\)/.test(tray.innerHTML), 'borrower named with CIF');
 assert.ok(/\(CIF 9094029\)/.test(tray.innerHTML), 'co-borrower CIF');
 // 23 Nov: every file of the look-alike pair is Low confidence until its party is
 // confirmed - not only the three whose tag contradicts the name or CIF printed.

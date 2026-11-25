@@ -189,7 +189,7 @@ assert.strictEqual(atCol('financials', 'Beta Foods LLC'), '');
 // The % of the bank's wildcard search is not part of a name, in the Dedupe remarks or anywhere.
 T.state = {caseId: 'LA-1', cif: '1', extractions: {}, rawExtractions: {}};
 T.flow = pack();
-T.applyExtractions({'screening#part0': {_subject: '%AI %Noor', parties: [{name: '%AI %Noor %Elect.% Ware %Tr.% LLC', blacklist: 'N'}, {name: 'Techno% Plus %Tech.%Sole% Proprietorship'}, {name: 'Plain LLC'}]},
+T.applyExtractions({'screening#part0': {_subject: '%AI %Noor', parties: [{name: '%AI %Noor %Elect.% Ware %Tr.% LLC', blacklist: 'N'}, {name: 'Techno% Max %Tech.%Sole% Proprietorship'}, {name: 'Plain LLC'}]},
   'aecb#part0': {parties: [{name: '100% Owner LLC'}]}});
 assert.deepStrictEqual(Array.from(T.raw['screening#part0'].parties, x => x.name), ['AI Noor Elect. Ware Tr. LLC', 'Techno Max Tech. Sole Proprietorship', 'Plain LLC']);
 assert.strictEqual(T.raw['screening#part0']._subject, 'AI Noor');

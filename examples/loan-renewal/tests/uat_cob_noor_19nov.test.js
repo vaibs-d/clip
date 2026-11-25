@@ -47,7 +47,7 @@ const sysCell = ref => { ctx.__r = ref; return run(`(() => { const sec = LA_SECT
   const c = secCells(sec).find(x => x.addr === __r); const v = c && cellValue(sec, c); return v ? v.v : null; })()`); };
 const B = 'Al Noor Elect. Ware Tr. LLC', CO = 'Al Tamani Switchgear Assembly LLC – Sole Proprietorship';
 const intake = {borrowerName: B, structure: 'joint', coBorrowerNames: CO,
-  partyCifs: {altawasulswitchgearassemblysoleproprietorship: '9094029'},
+  partyCifs: {altamaniswitchgearassemblysoleproprietorship: '9094029'},
   guarantorNames: 'Sayed Mohammed Jowuhcoli Nbusonb',
   relatedPartyNames: 'Al Tamani Switchgear Assembly LLC  Sole Proprietorship; Techno Max Tech. Cont. LLC  Sole Proprietorship'};
 const lic = (file, party, ent, partners, extra) => Object.assign({_file: file, _fileId: file, _party: party, entities: [{name: ent, emirate: 'Sharjah'}],
@@ -105,11 +105,11 @@ const sas6 = {_file: 'Bank Statement(2026_10_15_16_23_36)(Standard Account State
     {bank_name: 'EmiratesNBD, UAE', months_covered: 6, credit_turnover_aed: 750854, average_balance_aed: 494946, inward_returns_count: 0, outward_returns_count: 0},
     {bank_name: 'ADCB, UAE', months_covered: 6, credit_turnover_aed: 2911707, average_balance_aed: 505737, inward_returns_count: 0, outward_returns_count: 0},
     {bank_name: 'First Abu Dhabi Bank, UAE', months_covered: 6, credit_turnover_aed: 778707, average_balance_aed: 103730, inward_returns_count: 0, outward_returns_count: 0}],
-  _account_performance: {source: 'sas', window: 6, company: 'AlTaqwaElectWareTrLLC', accounts: [
-    {label: 'RAK BANK Borrower', company: 'AlTaqwaElectWareTrLLC'}, {label: 'RAKBANK Co Borrower', company: CO},
+  _account_performance: {source: 'sas', window: 6, company: 'AlNoorElectWareTrLLC', accounts: [
+    {label: 'RAK BANK Borrower', company: 'AlNoorElectWareTrLLC'}, {label: 'RAKBANK Co Borrower', company: CO},
     {label: 'EmiratesNBD, UAE', company: 'AL TAMANI SWITCHGEAR ASSEMBLY LLC SOLE PROPRIETORSHIP'},
     {label: 'ADCB, UAE', company: 'AL NOOR ELECT WARE TR LLC'}, {label: 'First Abu Dhabi Bank, UAE', company: 'AL NOOR ELECT.WARE TR. L.L.C'}]}};
-const lic2 = lic('MOA AL NOOR.pdf', 'borrower', 'AL NOOR ELECT. WARE TRADING (L.L.C)', [['SAYED MUHAMMED JOWUHCOLI NBISONB', 'India', 48]]);
+const lic2 = lic('MOA AL NOOR.pdf', 'borrower', 'AL NOOR ELECT. WARE TRADING (L.L.C)', [['SAYED MUHAMMED PALLI KUNNEL', 'India', 48]]);
 load(intake, Object.assign({}, base, {'bank_statement#part0': sas6, 'trade_licence#part9': lic2}), '9007889');
 const rows6 = [];
 for(let r = 111; r <= 125; r++){ const a = cell('banking_conduct_6m!A' + r); if(a) rows6.push([a, cell('banking_conduct_6m!B' + r), cell('banking_conduct_6m!D' + r)]); }
@@ -125,15 +125,15 @@ console.log('ok 3 conduct blocks');
 
 // 4 System Checks: cropped names go; a title-prefixed twin and a short real name stay.
 load(intake, Object.assign({}, base, {'screening#part0': {_file: 'system checks.docx', _party: 'borrower', parties: [
-  {name: 'Mohammed Yotunb Jowuhcolinbusonb', blacklist: 'N'},
+  {name: 'Mohammed Zaid Pallikunnel', blacklist: 'N'},
   {name: 'ECO FIBRECORE INDUSTRY LLC', blacklist: 'N'},
   {name: 'Al Noor Elect. Ware Branch of Abu Dhabi', blacklist: 'N'},
   {name: 'ALS TRADING LLC', blacklist: 'N'}, {name: 'GULF ALLOYS TRADING LLC', blacklist: 'N'},
-  {name: 'ith Jowuhcolinbusonb', raknet_reject: 'No record found'},
-  {name: 'eglass Industry LLC', raknet_reject: 'No record found'},
+  {name: 'aid Pallikunnel', raknet_reject: 'No record found'},
+  {name: 'ecore Industry LLC', raknet_reject: 'No record found'},
   {name: 'Branch of Abu Dhab*', raknet_reject: 'No record found'}]}}), '9007889');
 const names = []; for(let r = 12; r <= 26; r++){ const v = sysCell('B' + r); if(v) names.push(String(v)); }
-assert.ok(!names.some(n => /^(ith|eglass|branch of abu)/i.test(n)), JSON.stringify(names));
+assert.ok(!names.some(n => /^(aid|ecore|branch of abu)/i.test(n)), JSON.stringify(names));
 // A real party inside another's name, not cropped, stays.
 assert.ok(names.includes('ALS TRADING LLC'), JSON.stringify(names));
 const eco = names.findIndex(n => /eco fibrecore/i.test(n));

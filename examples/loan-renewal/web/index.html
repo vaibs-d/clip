@@ -11735,7 +11735,7 @@ function _borrowerLookAlikes(){
   // co-borrower's (bank, 23 Nov): two co-borrowers' papers mix up just as easily.
   const like = cos.filter(r => _lookAlikeNames(b.name, r.name)
     || cos.some(o => o !== r && _lookAlikeNames(o.name, r.name)));
-  // A related entity named like the borrower or a co-borrower (bank, 23 Nov: Arrow
+  // A related entity named like the borrower or a co-borrower (bank, 23 Nov: Arcus
   // Aviation Services FZE beside Arcus Aviation Services Pvt Ltd, India) mixes up the
   // same way. Its files and the party it resembles are Low until confirmed.
   const rel = rows.filter(r => r.k === 'related' && (_lookAlikeNames(b.name, r.name)
@@ -11779,7 +11779,7 @@ function _clsLevel(pct){ return pct == null ? null : pct >= 90 ? 'high' : pct >=
 function _clsLookAlikeParty(f, look, rows){
   // Only a file whose party the classifier actually read is judged: a file with no
   // party and no name (an older case reopened) defaulted to 'borrower' and every one
-  // of them went Low (164, Arrow).
+  // of them went Low (164, Arcus).
   if(!look || !f || f.partySetByHand || !f.party) return '';
   const p = f.party;
   if(p !== 'borrower' && p !== 'coborrower' && p !== 'related') return '';
@@ -16905,7 +16905,7 @@ function cellValue(sec, cell){
 // "<party>; Blacklist: YES; Finacle (CRM): YES" with only YES / NA answers. Any line
 // stating anything else is left exactly as read.
 // One party under two printings: every distinctive word of the shorter name is in the
-// longer ('Almadar Rest Equip & Supplies Tr' / 'AlMakaan Rest. Equip. Supplies Tr LLC SP
+// longer ('Almadar Rest Equip & Supplies Tr' / 'Almadar Rest. Equip. Supplies Tr LLC SP
 // (AR)'). One shared word is a group name, not a party ('Corvix' / 'Corvix United').
 // A name read off a licence that repeats itself: "A B C C B" (a word twice running) or
 // "A B C B C" (a run printed twice). Other repeats are real names and stay.
@@ -18891,7 +18891,7 @@ function _nameTokens(s){
     .replace(/\bl[\s.]+l[\s.]+c\b/g, 'llc')
     .replace(/\b(bank|p\.?s\.?c|p\.?j\.?s\.?c|llc|l\.l\.c|limited|ltd|the|of)\b/g, ' ')
     // Arabic names transliterate inconsistently between documents - one licence
-    // prints "ABDEL SALAM ... EL QAMARI", another "ABDELSALAM ... ELGERGAWI",
+    // prints "ABDEL SALAM ... EL QAMARI", another "ABDELSALAM ... ELQAMARI",
     // a third "Mohd" for "Mohammed". Canonicalise before tokenising so the same
     // person keys the same whatever the typist did: common prefixes (el/al/abd/
     // abu/bin/ibn) weld onto the word that follows, and known short forms map to
@@ -18902,7 +18902,7 @@ function _nameTokens(s){
     .sort();
 }
 // Two spellings of one name token, one typo apart. Licences in the same pack
-// print the same partner as "Kamil"/"Kamal" and "Abdelsalam"/"Abelsalam" -
+// print the same partner as "Kamil"/"Kamal" and "Abdelrahman"/"Abelrahman" -
 // one vowel swapped or one letter dropped - and the exact-token match seats the
 // person twice in the ownership block. One edit (substitute, insert or delete)
 // is tolerated on tokens of five letters or more with the SAME FIRST LETTER;
@@ -19185,11 +19185,11 @@ function _nickEntity(nick){
 // workbook does not list keeps what the model read.
 // A licence lists its partners' shares in percent points: when any share in the list is
 // above 1, a share of 1 or less is points too, and is written with its % sign so the
-// sheet's fraction reads 0.01, not 1 (UAT 20 Nov, United 0978989: the 1% local sponsor
+// sheet's fraction reads 0.01, not 1 (UAT 20 Nov, Unity 0978989: the 1% local sponsor
 // showed 100% beside partners at 66% and 33%).
 // A past-due list whose every row carries the same count, equal to the number of rows,
 // each with its own due date: that is the report's total repeated on each line, and
-// each line is one instance (UAT 20 Nov, United 0978989: two past dues read 2 and 2).
+// each line is one instance (UAT 20 Nov, Unity 0978989: two past dues read 2 and 2).
 function _pastDueEach(p){
   const a = p && p.past_due_instances;
   if(!Array.isArray(a) || a.length < 2) return p;
@@ -20673,7 +20673,7 @@ function _joinElBase(col, row, ex){
     })());
     if(!hits.length) return null;
     // The fullest passport name of the matches, without a title ('MR VANIYAM ...') and in
-    // one case style ('MuthuKattil' as printed becomes 'Genbedonnuf').
+    // one case style ('Genbedonnuf' as printed becomes 'Genbedonnuf').
     const best = hits.sort((a, b) => toks(_dig(b, col.joinOn.elPath)).length - toks(_dig(a, col.joinOn.elPath)).length)[0];
     const nm = String(_dig(best, col.joinOn.elPath) || '').replace(/^\s*(mr|mrs|ms|miss|dr)\.?\s+/i, '')
       .toLowerCase().replace(/(^|[\s\-'])([a-z])/g, (m, a, b) => a + b.toUpperCase());
@@ -21760,7 +21760,7 @@ function _exposureLadder(ex){
   const fullCard = n => { const s = String(n == null ? '' : n).replace(/\s/g, ''); return /^\d{16}$/.test(s) ? s : null; };
   // One card under two numbers: the CMR prints a card by its CRN ('024337100'), the
   // holder's CRM print by its card number ('5239...8738'). Same holder CIF, limit and
-  // outstanding on another report is the same card (UAT 20 Nov, United 0978989: Naresh's
+  // outstanding on another report is the same card (UAT 20 Nov, Unity 0978989: Naresh's
   // two cards counted twice, F41 482 for 241).
   {
     const alias = {};
@@ -21982,7 +21982,7 @@ function _idTokens(p){
 }
 // Same person across reads: the same first name, and every word of the shorter name in the
 // longer ('DOEMBOF GOBOCOH' / 'Doembof Gobocoh Pujoh Kumar Gobocoh'). 'Mohamad El Bemmiuhu' is
-// not 'Jamil Mohamad El Bemmiuhu' (father and son on one pack, 0405110).
+// not 'Coguf Mohamad El Bemmiuhu' (father and son on one pack, 0405110).
 function _idSamePerson(a, b){
   const w = s => String(s || '').toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[^a-z0-9]+/).filter(x => x.length > 1 && !/^(mr|mrs|ms|dr)$/.test(x));
   const x = w(a), y = w(b);
@@ -22751,7 +22751,7 @@ function _knownFact(sec, cell){
       return null;
   }
   // A UAE national holds no residence visa, so has no visa sponsor: 'NA', as the
-  // analysts write it (UAT 20 Nov, United 0978989: the local sponsor's J77 was blank).
+  // analysts write it (UAT 20 Nov, Unity 0978989: the local sponsor's J77 was blank).
   if(sec.k === 'ownership' && col === 'J' && row >= 77 && row <= 82){
     const dc = secCells(sec).find(c => c.addr === 'D' + row);
     let nat = null; try { nat = dc ? cellValue(sec, dc) : null; } catch(e){ nat = null; }
@@ -23738,7 +23738,7 @@ function _knownFact(sec, cell){
         // for FYE 2025" is not this year's FY'25 and must not block the tax filing.
         // ...and one printing both sales and margin: a spread row with sales alone (an
         // email's '24.11 Million') kept the filed return out and left C89 empty (UAT 20
-        // Nov, United 0978989); the return then gives both, so B and C never mix.
+        // Nov, Unity 0978989); the return then gives both, so B and C never mix.
         const fig = x => isFinite(parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')));
         return Array.isArray(a) && a.some(r => r && /25/.test(String(r.period || ''))
                                              && !/ytd|proj/i.test(String(r.period || ''))
@@ -28763,7 +28763,7 @@ function startPolling(){ if(state && !state.polling) state.polling = setInterval
 
 async function guided(cif){
   const b = $('guidedBtn'); if(b) b.disabled = true;
-  cif = cif && SAMPLE_SETS[cif] ? cif : '9608906';
+  cif = cif && SAMPLE_SETS[cif] ? cif : '1234567';
   await send(`Start an LA renewal application for CIF ${cif}`);
   if(!state.caseId) return;
   for(const d of DOCS.map(x => x.key)){

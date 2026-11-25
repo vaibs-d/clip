@@ -71,7 +71,7 @@ assert.strictEqual(rows[1].B, 500000);
 assert.strictEqual(rows[3].B, 0.04);                                     // NPM as a fraction, shown 0.00%
 assert.strictEqual(Object.keys(rows[8]).length, 0, 'a blank row between blocks');
 const ti = rows.findIndex(r => /Total - all borrowing entities/.test(r.A || ''));
-assert.ok(ti > 0 && /\(Sharjah\) \+ Nova Lighting Trading L\.L\.C \(Dubai\) \+ Luce/.test(rows[ti].A), rows[ti] && rows[ti].A);
+assert.ok(ti > 0 && /\(Sharjah\) \+ Nova Lighting Trading L\.L\.C \(Dubai\) \+ Lucida/.test(rows[ti].A), rows[ti] && rows[ti].A);
 assert.strictEqual(rows[ti + 1].A, 'Sales');
 assert.strictEqual(rows[ti + 1].B, 1500000);
 assert.strictEqual(rows[ti + 2].B, 107000);

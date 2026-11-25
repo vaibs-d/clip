@@ -47,7 +47,7 @@ assert.strictEqual(cls('AECB consent form.pdf'), 'aecb_consent');
 // The type picker offers it, and a label sent back by the server maps to it.
 assert.ok(J(`laDocKeys()`).includes('facility_request'), 'type picker');
 assert.strictEqual(run(`DOC_TYPE_BY_LABEL['Business Banking Facility Request Form']`), 'facility_request');
-// UAT 20 Nov (United 0978989): the form filed as 'BUSINESS BANKING FACILITY.pdf' under a
+// UAT 20 Nov (Unity 0978989): the form filed as 'BUSINESS BANKING FACILITY.pdf' under a
 // hand-made custom category with a doubled letter still counts as the required form.
 assert.strictEqual(cls('Additional Documents(2026_11_12_13_24_35)(BUSINESS BANKING FACILITY.pdf).pdf'), 'facility_request');
 assert.deepStrictEqual(J(`commitDocTypes('custom__businesss_banking_facility_request_form', 'BUSINESS BANKING FACILITY.pdf')`),
