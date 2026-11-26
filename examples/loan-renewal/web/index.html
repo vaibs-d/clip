@@ -28210,7 +28210,11 @@ function renderNewDocWarn(){
 function applyExtractions(exts){
   const src = v => v && (v._fileId || v._file);
   const had = new Set(Object.values((state && state.rawExtractions) || {}).map(src).filter(Boolean));
-  const fresh = had.size && flow && exts ? Object.values(exts).filter(v => src(v) && !had.has(src(v))) : [];
+  // Only documents arriving after the case was opened count as new: the first load of a
+  // case (state just built) is not an upload. A case opened with nothing on file still
+  // warns on its first upload - typed entries there are kept and listed too.
+  const opened = !!(state && state._extSeen);
+  const fresh = opened && flow && exts ? Object.values(exts).filter(v => src(v) && !had.has(src(v))) : [];
   let before = null;
   if(fresh.length){ try{ cvInvalidate(); before = _laReadSnap(); }catch(e){ before = null; } }
   const ok = _applyExtractionsRaw(exts);
@@ -28228,6 +28232,7 @@ function applyExtractions(exts){
     }catch(e){ console.error('newDocDiff:', e); }
     cvInvalidate();
   }
+  if(state) state._extSeen = true;
   try{ renderNewDocWarn(); }catch(e){}
   return ok;
 }
