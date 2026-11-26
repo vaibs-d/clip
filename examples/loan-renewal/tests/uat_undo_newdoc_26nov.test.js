@@ -80,6 +80,14 @@ console.log('ok 3 typed entries kept and listed');
 run(`state.newDocWarn = null; applyExtractions(${JSON.stringify(Object.assign({}, base, cmr))})`);
 assert.strictEqual(run('state.newDocWarn'), null);
 console.log('ok 4 no warning without a new file');
+// 6 A new line inside a cell: Shift+Enter or Alt+Enter; Enter alone saves. Every text
+// cell edits in a box that can take one.
+assert.ok(run(`_nlKey({key: 'Enter', shiftKey: true}) && _nlKey({key: 'Enter', altKey: true})`));
+assert.ok(run(`!_nlKey({key: 'Enter'}) && !_nlKey({key: 'Enter', shiftKey: true, ctrlKey: true}) && !_nlKey({key: 'Tab', shiftKey: true})`));
+assert.strictEqual(run(`(() => { const ta = {value: 'Item 1Item 2', selectionStart: 6, selectionEnd: 6, style: {}, scrollHeight: 40,
+  setRangeText(t, a, b){ this.value = this.value.slice(0, a) + t + this.value.slice(b); } }; _insertNl(ta); return ta.value; })()`), 'Item 1\nItem 2');
+assert.ok(run(`_multiLineCell({ty: 'text'}, 'short') && _multiLineCell({ty: 'prose'}, '') && !_multiLineCell({ty: 'money'}, '100')`));
+console.log('ok 6 Shift+Enter / Alt+Enter add a line; Enter saves');
 // 5 Undo: the last change goes back, one per click. The page's own start-up finishes
 // first (it resets the case once its awaits settle), then the case is loaded again.
 const ask = code => new Promise((res, rej) => { ctx.__ok = res; ctx.__no = rej; run(`(async () => { ${code} })().then(__ok, __no)`); });

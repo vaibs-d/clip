@@ -762,6 +762,9 @@ class Workbook(object):
             sidx = self._pct_style(sidx)
         if getattr(self, '_highlight', False):
             sidx = self._hl_style(sidx, self.CONFIDENCE_RGB.get(getattr(self, '_conf', {}).get(addr)))
+        if isinstance(val, str) and '\n' in val:
+            # A cell typed over several lines (Shift+Enter, UAT 26 Nov) shows them as lines.
+            sidx = self._wrap_style(sidx)
         s = ' s="%d"' % sidx if sidx is not None else ''
         if isinstance(val, bool):
             # Excel's boolean, not the words - so a Yes/No cell the template
@@ -785,6 +788,47 @@ class Workbook(object):
         # "we found a problem with some content" repair prompt.
         return '<c r="%s"%s t="inlineStr"><is><t xml:space="preserve">%s</t></is></c>' % (
             addr, s, _esc(val))
+
+    # ---- wrap styles -------------------------------------------------------
+
+    def _wrap_style(self, sidx):
+        """The cellXfs index of 'this cell's own format, with wrap text on', so a
+        value holding line breaks shows them as lines in Excel. Cloned once per
+        source style; font, borders, fill and number format survive."""
+        if not hasattr(self, '_wrap_map'):
+            self._wrap_map = {}
+        key = -1 if sidx is None else sidx
+        if key in self._wrap_map:
+            return self._wrap_map[key]
+        st = self._parts.get('xl/styles.xml', b'').decode('utf-8', 'replace')
+        xfs = re.search(r'<cellXfs count="(\d+)">(.*?)</cellXfs>', st, re.S)
+        if not xfs:
+            self._wrap_map[key] = sidx
+            return sidx
+        count, body = int(xfs.group(1)), xfs.group(2)
+        elems = re.findall(r'<xf\b[^>]*?(?:/>|>.*?</xf>)', body, re.S)
+        src = elems[sidx] if (sidx is not None and sidx < len(elems)) \
+            else (elems[0] if elems else '<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>')
+        if re.search(r'<alignment\b[^>]*\bwrapText="(1|true)"', src):
+            self._wrap_map[key] = sidx
+            return sidx
+        head = re.match(r'<xf\b([^>]*?)(/?)>', src)
+        attrs, selfclose = head.group(1), head.group(2)
+        attrs = re.sub(r'\s*applyAlignment="[^"]*"', '', attrs) + ' applyAlignment="1"'
+        inner = '' if selfclose else src[head.end():src.rfind('</xf>')]
+        if re.search(r'<alignment\b', inner):
+            inner = re.sub(r'<alignment\b([^>]*?)(/?)>',
+                           lambda m: '<alignment%s wrapText="1"%s>' % (
+                               re.sub(r'\s*wrapText="[^"]*"', '', m.group(1)), m.group(2)),
+                           inner, count=1)
+        else:
+            inner = '<alignment wrapText="1"/>' + inner    # alignment comes before protection
+        clone = '<xf' + attrs + '>' + inner + '</xf>'
+        st = st.replace(xfs.group(0), '<cellXfs count="%d">%s%s</cellXfs>'
+                        % (count + 1, body, clone), 1)
+        self._parts['xl/styles.xml'] = st.encode('utf-8')
+        self._wrap_map[key] = count
+        return count
 
     # ---- percent styles ----------------------------------------------------
 

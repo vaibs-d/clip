@@ -1483,6 +1483,7 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
   outline:2px solid #1a7340;outline-offset:-2px}
 /* a long text's editor: grows with what is typed; Enter saves, Shift+Enter is a new line */
 textarea.xin{display:block;height:auto;min-height:48px;padding:4px 6px;line-height:1.4;resize:vertical;white-space:pre-wrap}
+textarea.xin.xin1{min-height:24px}
 /* key-figures summary above the LA sheet */
 .kfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:4px 0 6px}
 .kfcard{border:1px solid var(--line-2);border-radius:10px;background:var(--surface);padding:10px 13px;min-width:0}
@@ -14219,7 +14220,8 @@ function _bankEdit(td){
   };
   ta.oninput = size;
   ta.onkeydown = ev => {
-    if((ev.key === 'Enter' && !ev.shiftKey) || ev.key === 'Tab'){ ev.preventDefault(); finish(true); }
+    if(_nlKey(ev)){ ev.preventDefault(); _insertNl(ta); }
+    else if(ev.key === 'Enter' || ev.key === 'Tab'){ ev.preventDefault(); finish(true); }
     else if(ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); finish(false); }
   };
   ta.onblur = () => finish(true);
@@ -16118,14 +16120,17 @@ function laSheetEdit(td, id){
   const cur = val.v == null ? '' : String(val.v);
   // A long text edits in a box that shows all of it (UAT 24 Nov); a short value keeps the
   // one-line editor.
-  if(cur.length > 40 || /\n/.test(cur) || cell.it.ty === 'prose'){
-    td.innerHTML = `<textarea class="xin" rows="3"`
+  // Every text cell edits in a box that takes Shift+Enter (UAT 26 Nov); a short one keeps
+  // a one-line height until it grows.
+  const long = cur.length > 40 || /\n/.test(cur) || cell.it.ty === 'prose';
+  if(long || cell.it.ty === 'text'){
+    td.innerHTML = `<textarea class="xin${long ? '' : ' xin1'}" rows="${long ? 3 : 1}" title="${_NL_HINT}"`
       + ` oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"`
       + ` onkeydown="laSheetKeyInInput(event, '${escJsAttr(id)}', this)"`
       + ` onblur="laSheetPut('${escJsAttr(id)}', this.value)"></textarea>`;
     const ta = td.querySelector('textarea');
     ta.value = cur; ta.focus(); ta.style.height = ta.scrollHeight + 'px';
-    ta.setSelectionRange(ta.value.length, ta.value.length);
+    if(long) ta.setSelectionRange(ta.value.length, ta.value.length); else ta.select();
     return;
   }
   td.innerHTML = `<input class="xin" value="${escAttr(cur)}"`
@@ -16232,8 +16237,18 @@ function _xlDropEditor(){
   const ae = document.activeElement;
   if(ae && ae.classList && ae.classList.contains('xin')){ ae.onblur = null; ae.blur(); }
 }
+// A new line inside a cell (UAT 26 Nov: long lists in one cell): Shift+Enter, or Alt+Enter
+// as in Excel. Enter alone still saves. The line break is put in by hand so both keys
+// behave the same in every browser.
+const _nlKey = e => e.key === 'Enter' && (e.shiftKey || e.altKey) && !e.ctrlKey && !e.metaKey;
+function _insertNl(ta){
+  const a = ta.selectionStart, b = ta.selectionEnd;
+  ta.setRangeText('\n', a, b, 'end');
+  ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px';
+}
+const _NL_HINT = 'Enter saves - Shift+Enter (or Alt+Enter) starts a new line';
 function laSheetKeyInInput(e, id, inp){
-  if(e.key === 'Enter' && e.shiftKey && inp.tagName === 'TEXTAREA') return;   // a new line
+  if(_nlKey(e) && inp.tagName === 'TEXTAREA'){ e.preventDefault(); _insertNl(inp); return; }
   if(e.key === 'Enter' || e.key === 'Tab'){
     e.preventDefault();
     _xlFocus = {id, dir: e.key === 'Tab' ? (e.shiftKey ? 'prev' : 'next') : 'down'};
@@ -27077,7 +27092,7 @@ function startLnEdit(id){
     ? `<select class="cin" id="${inId}"><option value=""></option>`
       + list.map(o => `<option${o === cur ? ' selected' : ''}>${escapeHtml(o)}</option>`).join('') + `</select>`
     : _multiLineCell(cell.it, cur)
-    ? `<textarea class="cin" id="${inId}" onkeydown="if(event.key==='Escape') renderCellLineage()">${escapeHtml(cur)}</textarea>`
+    ? `<textarea class="cin" id="${inId}" title="${_NL_HINT}" onkeydown="if(_nlKey(event)){event.preventDefault();_insertNl(this)}else if(event.key==='Enter'){event.preventDefault();commitLnEdit('${escJsAttr(id)}')}else if(event.key==='Escape') renderCellLineage()">${escapeHtml(cur)}</textarea>`
     : `<input class="cin" id="${inId}" value="${escAttr(cur)}"`
       + ` placeholder="${cell.it.ty === 'date' ? 'DD-MMM-YYYY' : cell.it.ty === 'money' ? (cell.it.u || 'AED') : cell.it.ty === 'percent' ? '%' : ''}"`
       + ` onkeydown="if(event.key==='Enter') commitLnEdit('${escJsAttr(id)}'); if(event.key==='Escape') renderCellLineage()">`;
@@ -27122,7 +27137,7 @@ function startCellEdit(id){
   }else if(it.ty === 'date'){
     control = `<input class="cin" id="in-${cssId(id)}" type="text" value="${escapeHtml(cur)}" placeholder="DD-MMM-YYYY">`;
   }else if(_multiLineCell(it, cur)){
-    control = `<textarea class="cin" id="in-${cssId(id)}">${escapeHtml(cur)}</textarea>`;
+    control = `<textarea class="cin" id="in-${cssId(id)}" title="${_NL_HINT}">${escapeHtml(cur)}</textarea>`;
   }else{
     control = `<input class="cin" id="in-${cssId(id)}" value="${escapeHtml(cur)}"`
       + (typeof list === 'string' ? ` placeholder="vocabulary: ${escapeHtml(list)}"` : '') + `>`;
@@ -27141,7 +27156,10 @@ function startCellEdit(id){
     if(ev.key === 'Tab'){
       ev.preventDefault();
       commitCellEdit(id, ev.shiftKey ? -1 : 1);
-    } else if(ev.key === 'Enter' && inp.tagName !== 'TEXTAREA'){
+    } else if(_nlKey(ev) && inp.tagName === 'TEXTAREA'){
+      ev.preventDefault();
+      _insertNl(inp);
+    } else if(ev.key === 'Enter'){
       ev.preventDefault();
       commitCellEdit(id);
     } else if(ev.key === 'Escape'){
@@ -27175,7 +27193,7 @@ function cancelCellEdit(id){
 // A remark spans lines (one per party in RB5 / ALOC remarks). A one-line box drops
 // the breaks, and the saved remark ran every party together (UAT 17 Nov, Shamira C236).
 function _multiLineCell(it, cur){
-  return it.ty === 'prose' || (it.ty === 'text' && cur.length > 90) || cur.includes('\n');
+  return it.ty === 'prose' || it.ty === 'text' || cur.includes('\n');
 }
 // One save for the cell editors. Save with nothing changed stores nothing: an entry
 // equal to the machine value pins the cell, so a later fix to what the agent reads

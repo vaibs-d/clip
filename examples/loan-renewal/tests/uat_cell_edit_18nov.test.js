@@ -35,7 +35,8 @@ const run = code => vm.runInContext(code, ctx);
   // Which cells get the multi-line box.
   assert.strictEqual(run(`_multiLineCell({ty: 'prose'}, '')`), true);
   assert.strictEqual(run(`_multiLineCell({ty: 'text'}, 'a\\nb')`), true);
-  assert.strictEqual(run(`_multiLineCell({ty: 'text'}, 'short')`), false);
+  // Every text cell edits in a box that takes Shift+Enter (UAT 26 Nov), short ones too.
+  assert.strictEqual(run(`_multiLineCell({ty: 'text'}, 'short')`), true);
   assert.strictEqual(run(`_multiLineCell({ty: 'money'}, '1200')`), false);
 
   // Saves: stub the store and the machine value.
