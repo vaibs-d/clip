@@ -2284,7 +2284,7 @@ EXTRACTION_PROMPTS = {
                  "the exchange house used; and whether recurring debits run in the review "
                  "period (`recurring_debits_present` true/false) with a short description. "
                  "On a Perfios report, `fcu_indicators` lists the fraud-control (FCU) indicators "
-                 "it raises, with each one's count or amount as printed, in one line; null where "
+                 "it raises - only those it marks Y, never the ones marked N - with each one's count or amount as printed, in one line; null where "
                  "the document has no such section. Name each indicator block's account by the "
                  "account number its own sheet or the report's account list prints for it "
                  "(Perfios numbers its accounts Xns1, Xns2 ... in the order of that list); never "

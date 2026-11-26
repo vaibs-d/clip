@@ -717,6 +717,10 @@ tr:hover .rowedit .filledit,.rowedit:focus-within .filledit,.filled .filledit{op
 .callout{display:flex;gap:12px;border:1px solid var(--line-2);border-left:2.5px solid var(--pos);
   background:var(--pos-bg);border-radius:6px;padding:14px 16px;font-size:13px;color:var(--ink-2);line-height:1.55}
 .callout b{color:var(--ink)}
+.newdocwarn{border:1px solid var(--line-2);border-left:2.5px solid var(--warn);background:var(--warn-bg);border-radius:6px;
+  padding:12px 16px;margin:0 0 12px;font-size:13px;color:var(--ink-2);line-height:1.5}
+.newdocwarn h4{margin:0 0 6px;font-size:13px;color:var(--warn)}.newdocwarn ul{margin:4px 0 8px 18px;padding:0}
+.newdocwarn .x{float:right;background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px}
 .checkdraw{width:19px;height:19px;flex:none;margin-top:1px}
 .checkdraw circle{stroke:var(--pos);stroke-width:1.6;fill:none;stroke-dasharray:57;
   stroke-dashoffset:57;animation:draw .5s var(--ease) .1s forwards}
@@ -4794,7 +4798,7 @@ function workspaceHtml(){
           <div class="ftray" id="cTray"></div>
           <div class="flowfoot">
             <span class="fnote grow" id="classNote"></span>
-            <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button>
+            <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button><button class="quiet undoBtn" onclick="flowUndo(this)" title="Nothing to undo" disabled>Undo</button>
             <button class="quiet" id="classAi" onclick="flowRunAi()">Re-run AI classification</button>
             <button onclick="flowGo('intake')">Back</button>
             <button class="primary" id="classGo" onclick="flowApproveDocs()">Approve and extract</button>
@@ -4807,7 +4811,7 @@ function workspaceHtml(){
           <div class="fbuild" id="fBuild"></div>
           <div class="flowfoot">
             <span class="fnote grow">Each section pulls from its own source documents, then the template formulas derive the rest.</span>
-            <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button>
+            <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button><button class="quiet undoBtn" onclick="flowUndo(this)" title="Nothing to undo" disabled>Undo</button>
             <button onclick="flowGo('classify')">Back</button>
             <button class="primary" id="buildGo" onclick="flowGo('summaries')" disabled>Open the summaries</button>
           </div>
@@ -4822,7 +4826,7 @@ function workspaceHtml(){
           <div id="xDocs"></div>
           <div class="flowfoot">
             <span class="fnote grow">Every value here is verbatim from the named document and page. Nothing is computed at this stage.</span>
-            <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button>
+            <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button><button class="quiet undoBtn" onclick="flowUndo(this)" title="Nothing to undo" disabled>Undo</button>
             <button onclick="flowGo('report')">Back to the LA report</button>
             <button class="primary" onclick="flowGo('report')">Done - back to the LA report</button>
           </div>
@@ -4830,6 +4834,7 @@ function workspaceHtml(){
         <div class="card flowstep" id="fstep-review">
           <h2>${IC_FILE}The LA sheet, with sources<span class="tail chip tnum" id="revStat"></span></h2>
           <div id="needsReview"></div>
+          <div class="newDocWarnHost"></div>
           <div class="secfilter">
             <input id="secQ" placeholder="Filter sections or fields..." oninput="_deb('secQ', renderSections)">
             <button class="sfchip on" data-sf="all" onclick="setSecFilter('all')">All</button>
@@ -4841,7 +4846,7 @@ function workspaceHtml(){
           <div class="seclist" id="secList"></div>
           <div class="flowfoot">
             <span class="fnote grow" id="revNote"></span>
-            <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button>
+            <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button><button class="quiet undoBtn" onclick="flowUndo(this)" title="Nothing to undo" disabled>Undo</button>
             <button class="quiet" onclick="flowGo('extracted')" title="Every value each document yielded, verbatim, before any mapping">What each document said</button>
             <button class="quiet" onclick="flowGo('calcs')" title="Every template formula with its inputs">Calculations</button>
             <button onclick="flowGo('build')">Back</button>
@@ -4863,7 +4868,7 @@ function workspaceHtml(){
           <div id="calcList"></div>
           <div class="flowfoot">
             <span class="fnote grow">The template's own formulas, from sourced inputs only. A missing input leaves the figure blank, never zero.</span>
-            <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button>
+            <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button><button class="quiet undoBtn" onclick="flowUndo(this)" title="Nothing to undo" disabled>Undo</button>
             <button onclick="flowGo('report')">Back to the LA report</button>
             <button class="primary" onclick="flowGo('report')">Done - back to the LA report</button>
           </div>
@@ -4873,7 +4878,7 @@ function workspaceHtml(){
           <div id="traceHost"></div>
           <div class="flowfoot">
             <span class="fnote grow">Every number the workbook will hold and where it came from. This is the record the report stands on.</span>
-            <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button>
+            <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button><button class="quiet undoBtn" onclick="flowUndo(this)" title="Nothing to undo" disabled>Undo</button>
             <button class="primary" onclick="flowGo('report')">Back to the LA report</button>
           </div>
         </div>
@@ -4888,10 +4893,11 @@ function workspaceHtml(){
         <div class="card flowstep" id="fstep-report">
           <h2>${IC_FILE}LA report<span class="tail chip tnum" id="repStat"></span></h2>
           <div class="repsum" id="repSum"></div>
+          <div class="newDocWarnHost"></div>
           <div class="xlwrap" id="laSheet"></div>
           <div class="flowfoot" style="border-top:0;padding-top:0">
             <span class="fnote grow" id="repNote"></span>
-            <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button>
+            <button class="quiet" onclick="flowSync(this)" title="Pull the latest case state">Refresh</button><button class="quiet undoBtn" onclick="flowUndo(this)" title="Nothing to undo" disabled>Undo</button>
             <button class="quiet" onclick="flowGo('extracted')" title="Every value each document yielded, verbatim, before any mapping">What each document said</button>
             <button class="quiet" onclick="flowGo('calcs')" title="Every template formula with its inputs">Calculations</button>
             <button onclick="flowGo('summaries')">Back</button>
@@ -18849,6 +18855,27 @@ const BANK_ALIASES = [
 // two different banks that merely both end in "Bank".
 // FCU indicators in one line. The schema asks for a line of text, but a model can answer
 // with a table per account (UAT 6 Nov, Tecbuild: A128 printed [object Object]).
+// Only the indicators Perfios marks Y, with their counts (UAT 26 Nov: back to Y only).
+// An indicator printed N, or a run of them 'marked N', is left out of the comment; an
+// account's 'no indicators identified' and every Y line stay as read.
+function _fcuYesOnly(t){
+  const isN = s0 => { const seg = String(s0).replace(/(\s*\([^()]*\))+\s*\.?\s*$/, '').replace(/\.\s*$/, ''); return /(^|[\s:,(-])N\s*$/.test(seg) || /\bmarked\s+N\b/i.test(seg) || /\s-\s*N\s*(,|$)/.test(seg) || /\bidentified\s+N\b/i.test(seg); };
+  // An account's heading rides on its first indicator ('Xns2 (A/c ..): Rotation of Money N'):
+  // when that indicator goes, the heading moves onto the next one kept.
+  const out = [];
+  let head = '';
+  // Perfios' blocks run on with a full stop ('... 0 / 0. FCU Indicators 3 (RakUAE): ...').
+  for(let x of String(t || '').split(/;\s*|\.\s+(?=[A-Z][^.;]{0,80}\):)/)){
+    x = x.trim();
+    if(!x) continue;
+    const m = x.match(/^([^:;]{1,80}\):\s*)(.+)$/);
+    if(m && /\bN\b/.test(m[2]) && isN(m[2])){ head = m[1]; continue; }
+    if(isN(x)) continue;
+    out.push(m ? x : head + x);
+    head = '';
+  }
+  return out.join('; ');
+}
 function _fcuText(v){
   const lab = k => String(k).replace(/_/g, ' ').trim();
   const say = x => {
@@ -22575,7 +22602,7 @@ function _knownFact(sec, cell){
     const said = [];
     for(const k of Object.keys(raw)){
       if(k.split('#part')[0] !== 'bank_statement') continue;
-      const t = _fcuText((raw[k] || {}).fcu_indicators);
+      const t = _fcuYesOnly(_fcuText((raw[k] || {}).fcu_indicators));
       if(t && !said.includes(t)) said.push(t);
     }
     if(said.length)
@@ -27235,6 +27262,7 @@ function _onScreen(id){
 async function putEdit(secKey, addr, value, was){
   const id = secKey + '!' + addr;
   const by = (auth && auth.email) || 'reviewer';
+  _undoPush(id);
   flow.edits[id] = {value, was, enteredBy: by};
   cvInvalidate();
   try{
@@ -27253,6 +27281,7 @@ async function putEdit(secKey, addr, value, was){
 // same way the edit did - a local-only delete resurrects on the next reload.
 async function clearEdit(secKey, addr){
   const id = secKey + '!' + addr;
+  _undoPush(id);
   delete flow.edits[id];
   cvInvalidate();
   try{
@@ -27392,6 +27421,46 @@ async function loadReviewState(){
     for(const f of (out.feedback || []))
       (flow.feedback[f.sectionKey] = flow.feedback[f.sectionKey] || []).push(f);
   }catch(err){ /* an empty review screen is the honest fallback */ }
+}
+// Undo, beside Refresh (UAT 26 Nov): the reviewer's last change to a cell in this
+// session - an entry, or a clear back to what was read - is put back as it was, one
+// change per click. It reaches the server like any other entry.
+const _undoStack = [];
+let _undoing = false;
+function _undoPush(id){
+  if(_undoing || !flow) return;
+  const e = flow.edits[id];
+  _undoStack.push({id, prev: e ? Object.assign({}, e) : null});
+  if(_undoStack.length > 200) _undoStack.shift();
+  _undoBtns();
+}
+function _undoBtns(){
+  const u = _undoStack[_undoStack.length - 1];
+  const where = u ? u.id.replace(/^sheet:/, '') : '';
+  document.querySelectorAll('.undoBtn').forEach(b => { b.disabled = !u; b.title = u ? 'Undo your last change (' + where + ')' : 'Nothing to undo'; });
+}
+function _renderStep(){
+  if(!flow) return;
+  if(flow.step === 'review') renderSections();
+  if(flow.step === 'calcs') renderCalcs();
+  if(flow.step === 'report') renderReportStage();
+  try{ renderSectionsMeta(); }catch(e){}
+}
+async function flowUndo(btn){
+  const u = _undoStack.pop();
+  if(!u || !flow || !state || !state.caseId){ _undoBtns(); return; }
+  const i = u.id.lastIndexOf('!'), sk = u.id.slice(0, i), addr = u.id.slice(i + 1);
+  if(btn) btn.disabled = true;
+  _undoing = true;
+  try{
+    if(u.prev){
+      await putEdit(sk, addr, u.prev.value, u.prev.was);
+      if(flow.edits[u.id] && u.prev.enteredBy) flow.edits[u.id].enteredBy = u.prev.enteredBy;
+    }else await clearEdit(sk, addr);
+  }finally{ _undoing = false; }
+  _renderStep();
+  ackSave(addr, u.prev ? 'Undone - your earlier entry is back' : 'Undone - back to the value read from the documents');
+  _undoBtns();
 }
 // Manual pull of the latest case state, for the moments the background poll has
 // not caught up with a long extraction: it forces a fresh case.snapshot (the
@@ -28048,7 +28117,98 @@ function _mainBeforeMail(exts){
   }
   return out;
 }
+// A document read into the case after the reviewer has started must never change what
+// they typed, and must not change a value without saying so (UAT 26 Nov). Typed entries
+// already win over what is read, cell by cell; this compares every LA cell's read value
+// before and after the new file and tells the reviewer which entries the new file reads
+// differently (and which table row it moved), and which read values it changed.
+function _laReadSnap(){
+  const m = new Map();
+  for(const sec of LA_SECTIONS) for(const c of secCells(sec)){
+    let v = null;
+    try{ v = _machineValue(sec, c); }catch(e){ continue; }
+    const x = v && v.v;
+    if(x == null || x === '') continue;
+    m.set(sec.k + '!' + c.addr, String(x).trim());
+  }
+  return m;
+}
+function _laCellLabel(id){
+  const i = id.indexOf('!'), sec = LA_SECTIONS.find(s => s.k === id.slice(0, i)), addr = id.slice(i + 1);
+  if(!sec) return addr;
+  const c = secCells(sec).find(x => x.addr === addr);
+  return addr + ' - ' + sec.t + (c && c.it && c.it.l ? ' / ' + c.it.l : '');
+}
+function _newDocDiff(before, after, files){
+  const kept = [], changed = [];
+  const short = s => { s = String(s || ''); return s.length > 80 ? s.slice(0, 77) + '...' : s; };
+  for(const id of Object.keys(flow.edits || {})){
+    if(id.startsWith(SHEET_EDIT)) continue;
+    const b = before.get(id) || '', a = after.get(id) || '';
+    if(a === b) continue;
+    const it = {id, mine: short(flow.edits[id].value), a: short(a), b: short(b)};
+    // A table row the new file moved: the typed value now sits beside another party.
+    const m = id.match(/^([^!]+)!([A-Z]+)(\d+)$/), sec = m && LA_SECTIONS.find(s => s.k === m[1]);
+    if(sec && sec.r0 != null && m[2] !== 'A'){
+      const nb = before.get(m[1] + '!A' + m[3]) || '', na = after.get(m[1] + '!A' + m[3]) || '';
+      if(nb !== na) it.row = {b: short(nb), a: short(na)};
+    }
+    kept.push(it);
+  }
+  // Read values the new file changed, once the reviewer is on the LA (while the first
+  // extraction is still running every value is arriving, which is not a change).
+  if(/^(review|report|calcs|summaries)$/.test(flow.step))
+    for(const [id, b] of before){
+      if(flow.edits[id]) continue;
+      const a = after.get(id) || '';
+      if(a !== b) changed.push({id, a: short(a), b: short(b)});
+    }
+  return {files, kept, changed, at: Date.now()};
+}
+function renderNewDocWarn(){
+  const w = state && state.newDocWarn;
+  let html = '';
+  if(w && (w.kept.length || w.changed.length)){
+    const li = (r, mine) => '<li><b>' + escapeHtml(_laCellLabel(r.id)) + '</b>: '
+      + (mine ? 'your entry <b>' + escapeHtml(r.mine) + '</b> is kept; the documents now read <b>' + escapeHtml(r.a || 'blank') + '</b>'
+              + (r.b ? ' (was ' + escapeHtml(r.b) + ')' : '')
+              + (r.row ? '. <b>This row now holds ' + escapeHtml(r.row.a || 'nothing') + '</b>, not ' + escapeHtml(r.row.b || 'blank') + ' - check your entry is still on the right row' : '')
+              : '<b>' + escapeHtml(r.b || 'blank') + '</b> &rarr; <b>' + escapeHtml(r.a || 'blank') + '</b>') + '</li>';
+    const cap = 40, list = (rows, mine) => rows.slice(0, cap).map(r => li(r, mine)).join('')
+      + (rows.length > cap ? '<li>... and ' + (rows.length - cap) + ' more</li>' : '');
+    html = '<div class="newdocwarn"><button class="x" onclick="state.newDocWarn=null;renderNewDocWarn()">Dismiss</button>'
+      + '<h4>A new document changed what CLIP reads: ' + escapeHtml(w.files.slice(0, 4).join(', ') + (w.files.length > 4 ? ' and ' + (w.files.length - 4) + ' more' : '')) + '</h4>'
+      + (w.kept.length ? '<div>Your entries were <b>not</b> changed. The new document reads these differently:</div><ul>' + list(w.kept, true) + '</ul>' : '')
+      + (w.changed.length ? '<div>These values were updated from the new document. Check them:</div><ul>' + list(w.changed, false) + '</ul>' : '')
+      + '</div>';
+  }
+  document.querySelectorAll('.newDocWarnHost').forEach(h => { h.innerHTML = html; });
+}
 function applyExtractions(exts){
+  const src = v => v && (v._fileId || v._file);
+  const had = new Set(Object.values((state && state.rawExtractions) || {}).map(src).filter(Boolean));
+  const fresh = had.size && flow && exts ? Object.values(exts).filter(v => src(v) && !had.has(src(v))) : [];
+  let before = null;
+  if(fresh.length){ try{ cvInvalidate(); before = _laReadSnap(); }catch(e){ before = null; } }
+  const ok = _applyExtractionsRaw(exts);
+  if(ok && before){
+    try{
+      cvInvalidate();
+      const names = [...new Set(fresh.map(v => String(v._file || v._fileId)))];
+      const d = _newDocDiff(before, _laReadSnap(), names);
+      if(d.kept.length || d.changed.length){
+        state.newDocWarn = d;
+        say('agent', 'A new document was read: ' + names.slice(0, 3).join(', ') + (names.length > 3 ? ' and more' : '') + '. '
+          + (d.kept.length ? d.kept.length + ' of your entries were kept although it reads them differently. ' : '')
+          + (d.changed.length ? d.changed.length + ' read values changed. ' : '') + 'The list is above the LA.', {instant: true});
+      }
+    }catch(e){ console.error('newDocDiff:', e); }
+    cvInvalidate();
+  }
+  try{ renderNewDocWarn(); }catch(e){}
+  return ok;
+}
+function _applyExtractionsRaw(exts){
   cvInvalidate();
   if(!exts || !Object.keys(exts).length) return false;
   // Both callers hand over the whole case, so the merged view starts clean. It used
