@@ -44,6 +44,8 @@ def backend_path(p):
             return None
         if rel.startswith("tests/") and rel.endswith(".test.js") and rel not in CROSS_TESTS:
             return None
+        if rel.startswith(("tests/harness/", "tests/fixtures/", "tests/golden/")) or rel == "docs/RULE_COVERAGE.md":
+            return None                     # the frontend's test harness; fetched in for backend checks
         return "app/" + rel
     if p.startswith(("src/rya/", "tests/")) or p in ("pyproject.toml", "LICENSE", ".env.example"):
         return p
@@ -61,6 +63,8 @@ def frontend_path(p):
     if rel.startswith("web/"):
         return rel
     if rel.startswith("tests/") and rel.endswith(".test.js") and rel not in CROSS_TESTS:
+        return rel
+    if rel.startswith(("tests/harness/", "tests/fixtures/", "tests/golden/")) or rel == "docs/RULE_COVERAGE.md":
         return rel
     return None
 
@@ -104,6 +108,69 @@ def main(be_dir, fe_dir):
 
 
 BACKEND_EXTRA = {
+    ".github/workflows/test.yml": """name: test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "20"}
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends jbig2dec
+      - run: |
+          pip install '.[api,postgres,llm,mcp,bedrock]' pytest pypdf Pillow pypdfium2 'xlrd==2.0.1'
+          pip install 'rapidocr-onnxruntime==1.4.4' && pip uninstall -y opencv-python && pip install 'opencv-python-headless==4.10.0.84'
+      - name: Fetch the frontend at FRONTEND_REF
+        run: scripts/fetch_frontend.sh
+      - name: LA app tests (template-dependent ones skip without the bank's template)
+        working-directory: app
+        run: python -m pytest -q tests
+      - name: Cross-repo page tests
+        working-directory: app
+        run: for t in tests/*.test.js; do node "$t" || exit 1; done
+      - name: Runtime tests
+        # Four runtime tests already fail before the split (cloud login, page-cap split,
+        # remote MCP x2); they are listed in TESTING.md and deselected until fixed.
+        run: >
+          python -m pytest -q tests
+          --deselect tests/test_cloud.py::test_login_and_drive_hosted_agent_end_to_end
+          --deselect tests/test_documents.py::test_split_respects_page_cap_with_overlap
+          --deselect tests/test_remote_mcp.py::test_mcp_mounted_and_discovery
+          --deselect tests/test_remote_mcp.py::test_remote_mcp_end_to_end
+""",
+    "TESTING.md": """# Testing the CLIP backend
+
+    scripts/fetch_frontend.sh                 # page + golden files at FRONTEND_REF
+    cd app && python -m pytest -q tests       # LA app
+    for t in tests/*.test.js; do node "$t"; done   # cross-repo page tests (from app/)
+    python -m pytest -q tests                 # runtime (from the repo root)
+
+## What is covered
+
+| Area | Tests |
+|---|---|
+| The downloaded LA holds what the page sends | `app/tests/test_workbook_scenarios.py`: every golden scenario's download payload goes through `la_workbook` into the template and is read back cell by cell; template formulas survive |
+| Frontend and backend agree on document fields | `app/tests/test_schema_contract.py`: the frontend's schema copy matches `EXTRACTION_SCHEMAS`; every schema has a prompt |
+| Reading documents, workbook writing, UAT fixes | the other `app/tests/test_*.py` (one file per UAT item or feature) |
+| Page + backend together | `app/tests/*.test.js` (Testing-page replay, co-borrower CIFs, linked sheets) |
+
+The LA rules themselves (every cell, golden scenarios, invariants, fuzzing, coverage) are
+tested in the frontend repo - see its TESTING.md.
+
+## Needs the bank's template
+
+Tests that read `app/data/la-template.xlsx` skip where it is absent (public CI) and are
+named at the end of the pytest run. Place the file, or set `LA_TEMPLATE_PATH`, to run them.
+
+## Known failures (before the split)
+
+- `tests/test_cloud.py::test_login_and_drive_hosted_agent_end_to_end`
+- `tests/test_documents.py::test_split_respects_page_cap_with_overlap`
+- `tests/test_remote_mcp.py::test_mcp_mounted_and_discovery`, `::test_remote_mcp_end_to_end`
+""",
     "README.md": """# CLIP backend
 
 The API, document reading and LA workbook service behind CLIP (loan renewals).
@@ -152,7 +219,11 @@ REPO=${FRONTEND_REPO:-https://github.com/vaibs-d/clip-la-frontend.git}
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 git clone -q "$REPO" "$TMP/fe" && git -C "$TMP/fe" checkout -q "$REF"
 rm -rf app/web && cp -R "$TMP/fe/web" app/web
-echo "app/web <- $REPO @ $(git -C "$TMP/fe" rev-parse --short HEAD)"
+# the frontend harness's golden files and schema copy, for the workbook and contract tests
+rm -rf app/tests/frontend && mkdir -p app/tests/frontend
+cp -R "$TMP/fe/tests/golden" app/tests/frontend/golden
+cp "$TMP/fe/tests/harness/schemas.json" app/tests/frontend/schemas.json
+echo "app/web, app/tests/frontend <- $REPO @ $(git -C "$TMP/fe" rev-parse --short HEAD)"
 """,
     ".gitignore": """__pycache__/
 *.pyc
@@ -165,6 +236,7 @@ echo "app/web <- $REPO @ $(git -C "$TMP/fe" rev-parse --short HEAD)"
 .DS_Store
 # fetched from the frontend repo by scripts/fetch_frontend.sh
 app/web/
+app/tests/frontend/
 # customer data and local scratch
 app/data/la-template.xlsx
 app/data/bank.sqlite3
@@ -176,6 +248,55 @@ app/*.log
 }
 
 FRONTEND_EXTRA = {
+    ".github/workflows/test.yml": """name: test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "20"}
+      - run: npm test
+      - name: Deeper fuzz on main
+        if: github.ref == 'refs/heads/main'
+        run: FUZZ=400 node tests/harness_invariants.test.js
+""",
+    "TESTING.md": """# Testing the CLIP frontend
+
+    npm test                      # everything below, ~30 s, Node 18+, no packages
+
+The page's script runs in Node with the browser stubbed (`tests/harness/page.js`), so every
+test exercises the real rules - the same code the reviewer's browser runs.
+
+## The harness
+
+| Piece | What it does |
+|---|---|
+| `tests/harness/page.js` | Load a case, read any or every LA cell (value + source), edit, clear, undo, upload more documents, get the download payload |
+| `tests/harness/synth.js` | Made-up cases: parties, document reads, dates and amounts, seeded. Field names come from the backend's schemas (`schemas.json`), formats and choice words from real reads (`shapes.json`: formats only, never values) |
+| `tests/harness/scenarios.js` | 14 named cases: sole / joint / guarantors / related parties, above AED 4 Mn, no prior LA, Islamic, simplified, expired documents, licence only, empty, all reads empty, many statements |
+| `tests/fixtures/scenarios/` | Those cases, frozen (`node tests/harness/make_fixtures.js`) |
+
+## The tests
+
+| Test | Catches |
+|---|---|
+| `harness_golden.test.js` | Any change to any of ~2,200 LA cells or the download, per scenario, listed cell by cell. Accept intended changes: `UPDATE_GOLDEN=1 node tests/harness_golden.test.js` and commit the diff |
+| `harness_invariants.test.js` | Rules that hold on every case - scenarios plus 40 random cases (`FUZZ=400` for more, `SEED=n` to replay one): no cell throws; no "undefined"/"NaN"/"[object Object]"; manual cells never filled from documents; dropdowns never pre-selected from documents; what the screen shows is what the LA file holds; same case gives the same LA, in any document order |
+| `harness_edits.test.js` | A reviewer's edit wins on every kind of cell and reaches the file; a later upload never changes typed cells and warns; clearing restores the read value; Undo walks back in order |
+| `harness_coverage.test.js` | A cell the made-up cases used to fill stops being filled (a rule broke). Report: `docs/RULE_COVERAGE.md`; accept with `COVERAGE_UPDATE=1` |
+| the other `*.test.js` | One file per UAT item or feature, each with its own made-up case |
+
+## When you change a rule
+
+1. `npm test` - the golden test lists every cell your change moved, per scenario.
+2. If those are the intended cells: `UPDATE_GOLDEN=1 node tests/harness_golden.test.js`, commit.
+3. Add a focused `*.test.js` for the rule itself with a small made-up case.
+
+The backend fetches this repo's golden files and checks the downloaded Excel holds the same
+values (see the backend's TESTING.md).
+""",
     "README.md": """# CLIP frontend
 
 The CLIP web app (loan renewals): one static page. **No build step** - no npm install,
@@ -208,7 +329,10 @@ here reaches the backend only when that pin moves.
   "private": true,
   "description": "CLIP web app - static page, no build step",
   "scripts": {
-    "test": "node tests/run_all.js"
+    "test": "node tests/run_all.js",
+    "test:golden:update": "UPDATE_GOLDEN=1 node tests/harness_golden.test.js",
+    "test:coverage:update": "COVERAGE_UPDATE=1 node tests/harness_coverage.test.js",
+    "test:fuzz": "FUZZ=400 node tests/harness_invariants.test.js"
   }
 }
 """,

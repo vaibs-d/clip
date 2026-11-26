@@ -1,0 +1,1882 @@
+{
+ "cells": {
+  "header!L2": {
+   "v": "V.03_Jun_2026",
+   "from": "formula"
+  },
+  "header!A2": {
+   "v": "COVER SUMMARY - HARBOR FREIGHT TRADING LLC , CIF#4655062",
+   "from": "formula"
+  },
+  "header!F5": {
+   "v": "trading statement",
+   "from": "la_prior"
+  },
+  "header!E8": {
+   "v": 5,
+   "from": "cmr"
+  },
+  "header!H8": {
+   "v": "Conventional",
+   "from": "intake"
+  },
+  "header!B10": {
+   "v": "kindly fill the SICR checklist",
+   "from": "formula"
+  },
+  "header!E10": {
+   "v": "kindly fill the UTP checklist",
+   "from": "formula"
+  },
+  "header!B11": {
+   "v": "NA",
+   "from": "formula"
+  },
+  "header!L13": {
+   "v": 4315699,
+   "from": "formula"
+  },
+  "header!L14": {
+   "v": 4315699,
+   "from": "formula"
+  },
+  "header!L15": {
+   "v": 0,
+   "from": "formula"
+  },
+  "header!L16": {
+   "v": "6 (1)",
+   "from": "formula"
+  },
+  "facility_snapshot!A25": {
+   "v": 1211138,
+   "from": "formula"
+  },
+  "facility_snapshot!B25": {
+   "v": 722739,
+   "from": "la_prior"
+  },
+  "facility_snapshot!C25": {
+   "v": 488399,
+   "from": "la_prior"
+  },
+  "facility_snapshot!D25": {
+   "v": "payment credit repayment review",
+   "from": "la_prior"
+  },
+  "facility_snapshot!E25": {
+   "v": 4315699,
+   "from": "formula"
+  },
+  "facility_snapshot!F25": {
+   "v": 4315699,
+   "from": "structure"
+  },
+  "facility_snapshot!G25": {
+   "v": 0,
+   "from": "structure"
+  },
+  "facility_snapshot!K25": {
+   "v": "goods review repayment facility renewal supply credit monthly",
+   "from": "structure"
+  },
+  "facility_snapshot!B26": {
+   "v": 0.596744,
+   "from": "formula"
+  },
+  "facility_snapshot!F26": {
+   "v": 1,
+   "from": "formula"
+  },
+  "facility_snapshot!A29": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "facility_snapshot!B29": {
+   "v": 2,
+   "from": "bank_statement"
+  },
+  "facility_snapshot!C29": {
+   "v": -2,
+   "from": "formula"
+  },
+  "facility_snapshot!F29": {
+   "v": -2,
+   "from": "formula"
+  },
+  "facility_snapshot!G29": {
+   "v": 615575.75,
+   "from": "cmr"
+  },
+  "facility_snapshot!H29": {
+   "v": 0.508262,
+   "from": "formula"
+  },
+  "facility_snapshot!J29": {
+   "v": "20-Sep-26",
+   "from": "call_report"
+  },
+  "group_exposure!A34": {
+   "v": "SME",
+   "from": "formula"
+  },
+  "group_exposure!B34": {
+   "v": 0,
+   "from": "structure"
+  },
+  "group_exposure!C34": {
+   "v": 6930,
+   "from": "structure"
+  },
+  "group_exposure!D34": {
+   "v": 6930,
+   "from": "formula"
+  },
+  "group_exposure!J34": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K34": {
+   "v": 6930,
+   "from": "formula"
+  },
+  "group_exposure!L34": {
+   "v": 6930,
+   "from": "formula"
+  },
+  "group_exposure!A35": {
+   "v": "CREL",
+   "from": "formula"
+  },
+  "group_exposure!A36": {
+   "v": "ABF",
+   "from": "formula"
+  },
+  "group_exposure!D36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A37": {
+   "v": "Term Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A38": {
+   "v": "RBL/RIF",
+   "from": "formula"
+  },
+  "group_exposure!D38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A39": {
+   "v": "Mortgage/Home Finance",
+   "from": "formula"
+  },
+  "group_exposure!D39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A40": {
+   "v": "Auto Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!F40": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "group_exposure!G40": {
+   "v": 109,
+   "from": "cmr"
+  },
+  "group_exposure!H40": {
+   "v": 109,
+   "from": "formula"
+  },
+  "group_exposure!J40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K40": {
+   "v": 109,
+   "from": "formula"
+  },
+  "group_exposure!L40": {
+   "v": 109,
+   "from": "formula"
+  },
+  "group_exposure!A41": {
+   "v": "Credit card",
+   "from": "formula"
+  },
+  "group_exposure!D41": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!F41": {
+   "v": 588,
+   "from": "cmr"
+  },
+  "group_exposure!G41": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "group_exposure!H41": {
+   "v": 588,
+   "from": "formula"
+  },
+  "group_exposure!J41": {
+   "v": 588,
+   "from": "formula"
+  },
+  "group_exposure!K41": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L41": {
+   "v": 588,
+   "from": "formula"
+  },
+  "group_exposure!A42": {
+   "v": "Leverage Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A43": {
+   "v": "FIGP",
+   "from": "formula"
+  },
+  "group_exposure!D43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "exposure_summary!C45": {
+   "v": "HARBOR FREIGHT TRADING L.L.C - SME working capital (proposed structure): AED 6,930k (clean 0k, security 6,930k)\nHARBOR FREIGHT TRADING L.L.C - Auto Loan/Finance: AED 108,586 (2 lines) [related]\nCIF 524053884 - Credit card limit: AED 588,210 [related]\nCIF 320583407 - Credit card limit: AED 7 [related]",
+   "from": "bank_exposure"
+  },
+  "exposure_summary!B48": {
+   "v": 7627,
+   "from": "formula"
+  },
+  "exposure_summary!B49": {
+   "v": 588,
+   "from": "formula"
+  },
+  "profile!A59": {
+   "v": "HARBOR FREIGHT TRADING LLC",
+   "from": "trade_licence"
+  },
+  "profile!C59": {
+   "v": 4655062,
+   "from": "cmr"
+  },
+  "profile!E59": {
+   "v": "Ajman",
+   "from": "trade_licence"
+  },
+  "profile!F59": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "trade_licence"
+  },
+  "profile!G59": {
+   "v": "19-Oct-10",
+   "from": "id"
+  },
+  "profile!H59": {
+   "v": "28-Oct-25",
+   "from": "cmr"
+  },
+  "profile!I59": {
+   "v": "cheque balance",
+   "from": "la_prior"
+  },
+  "profile!J59": {
+   "v": "6 (1)",
+   "from": "rating"
+  },
+  "profile!L59": {
+   "v": "Borrower",
+   "from": "intake"
+  },
+  "profile!L60": {
+   "v": "Co-borrower",
+   "from": "intake"
+  },
+  "industry!A66": {
+   "v": "HARBOR FREIGHT TRADING LLC",
+   "from": "formula"
+  },
+  "industry!C66": {
+   "v": "SERVICES - SERVICES",
+   "from": "cmr"
+  },
+  "industry!E66": {
+   "v": "RT-AUTOMOTIVE",
+   "from": "cmr"
+  },
+  "industry!G66": {
+   "v": "AUTOMOTIVE",
+   "from": "formula"
+  },
+  "industry!I66": {
+   "v": "transfer supply customer statement facility repayment invoice cheque goods statement monthly credit statement transfer review monthly customer payment business statement account trading limit repayment invoice transfer deposit balance goods account payment goods transfer goods invoice repayment supply goods limit",
+   "from": "la_prior"
+  },
+  "industry!L66": {
+   "v": "invoice facility customer",
+   "from": "la_prior"
+  },
+  "group!A73": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "cmr"
+  },
+  "group!B73": {
+   "v": "9,452,739.79",
+   "from": "cmr"
+  },
+  "group!D73": {
+   "v": "7,805,848.43 - ZENITH FOODSTUFF TRADING L.L.C\n1,379,685.33 - DEV LENA DASHEL\n9,721,204.33 - ZENITH FOODSTUFF TRADING L.L.C\n5,763,606.76 - DEV LENA DASHEL",
+   "from": "cmr"
+  },
+  "ownership!A77": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "intake"
+  },
+  "ownership!A78": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "id"
+  },
+  "ownership!D78": {
+   "v": "United Arab Emirates (UAE)",
+   "from": "trade_licence"
+  },
+  "ownership!E78": {
+   "v": 0.5589999999999999,
+   "from": "trade_licence"
+  },
+  "ownership!G78": {
+   "v": 79,
+   "from": "id"
+  },
+  "ownership!J78": {
+   "v": "NA",
+   "from": "trade_licence"
+  },
+  "financial_highlights!A87": {
+   "v": "FYE'23 (3rd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A88": {
+   "v": "FYE'24 (2nd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A89": {
+   "v": "FYE'25 (Last year)",
+   "from": "formula"
+  },
+  "financial_highlights!B89": {
+   "v": 84675,
+   "from": "spread"
+  },
+  "financial_highlights!C89": {
+   "v": 0.11539999999999999,
+   "from": "spread"
+  },
+  "financial_highlights!D89": {
+   "v": 0.105014,
+   "from": "formula"
+  },
+  "financial_highlights!A90": {
+   "v": "YTD",
+   "from": "formula"
+  },
+  "financial_highlights!A91": {
+   "v": "Projected Sales FYE'27",
+   "from": "formula"
+  },
+  "banking_conduct_periods!E109": {
+   "v": "2-Dec-25",
+   "from": "bank_statement"
+  },
+  "banking_conduct_periods!G109": {
+   "v": "30-Jan-26",
+   "from": "bank_statement"
+  },
+  "py_conduct!A108": {
+   "v": "PY figures",
+   "from": "la_prior"
+  },
+  "py_conduct!B108": {
+   "v": 2430,
+   "from": "la_prior"
+  },
+  "py_conduct!C108": {
+   "v": 917,
+   "from": "la_prior"
+  },
+  "banking_conduct_comments!A128": {
+   "v": "Comment - Perfios related_FCU Indicators: limit trading renewal facility account review business repayment business trading; facility invoice credit deposit balance cheque limit trading deposit account payment supply balance credit; goods facility customer transfer credit transfer cheque renewal deposit account supply deposit goods trading business limit customer statement account account supply facility statement; account invoice goods supply cheque trading renewal deposit invoice cheque cheque payment balance account account",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!B132": {
+   "v": "17-Jul-26",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!C132": {
+   "v": "902,766.75",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!D132": {
+   "v": 24572.64,
+   "from": "bank_statement"
+  },
+  "inward_return_detail!F132": {
+   "v": "19-Jul-26",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!H132": {
+   "v": 957394.84,
+   "from": "bank_statement"
+  },
+  "inward_return_detail!B133": {
+   "v": "6-Jun-26",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!C133": {
+   "v": "581,504.10",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!D133": {
+   "v": 8833,
+   "from": "bank_statement"
+  },
+  "inward_return_detail!F133": {
+   "v": "28-Apr-26",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!H133": {
+   "v": 79023.46,
+   "from": "bank_statement"
+  },
+  "corporate_tax!B150": {
+   "v": 3678163,
+   "from": "financials"
+  },
+  "corporate_tax!B151": {
+   "v": "supply review invoice facility",
+   "from": "financials"
+  },
+  "vat!D146": {
+   "v": "1st Quarter",
+   "from": "formula"
+  },
+  "vat!E146": {
+   "v": "balance balance",
+   "from": "vat_returns"
+  },
+  "vat!F146": {
+   "v": 73219880.21,
+   "from": "vat_returns"
+  },
+  "vat!G146": {
+   "v": 899054.32,
+   "from": "vat_returns"
+  },
+  "vat!H146": {
+   "v": "goods review customer limit",
+   "from": "vat_returns"
+  },
+  "vat!D147": {
+   "v": "02nd Quarter",
+   "from": "formula"
+  },
+  "vat!D148": {
+   "v": "03rd Quarter",
+   "from": "formula"
+  },
+  "vat!D149": {
+   "v": "04th Quarter",
+   "from": "formula"
+  },
+  "vat_variance!F150": {
+   "v": 73219880.21,
+   "from": "formula"
+  },
+  "vat_variance!I151": {
+   "v": -1,
+   "from": "formula"
+  },
+  "vat_variance!I152": {
+   "v": -1,
+   "from": "formula"
+  },
+  "projects_orders!A179": {
+   "v": "PROJECTS / ORDERS IN HAND (if any, mention the value) :",
+   "from": "formula"
+  },
+  "external_borrowings_heading!D181": {
+   "v": "CBRB EXPOSURE AS PER CBRB REPORT DATED 01-Mar-2026",
+   "from": "cbrb"
+  },
+  "external_borrowings!A183": {
+   "v": "HARBOR FREIGHT TRADING LLC",
+   "from": "cbrb"
+  },
+  "external_borrowings!C183": {
+   "v": "Borrower",
+   "from": "cbrb"
+  },
+  "external_borrowings!D183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!E183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!F183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!G183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!H183": {
+   "v": 0,
+   "from": "formula"
+  },
+  "external_borrowings!I183": {
+   "v": 0,
+   "from": "formula"
+  },
+  "external_borrowings!J183": {
+   "v": "NA",
+   "from": "cbrb"
+  },
+  "external_borrowings!K183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!L183": {
+   "v": "payment review",
+   "from": "la_prior"
+  },
+  "pre_screening!C236": {
+   "v": "HARBOR FREIGHT TRADING L.L.C; RB5 exposure: business review business",
+   "from": "screening"
+  },
+  "pre_screening!C237": {
+   "v": "HARBOR FREIGHT TRADING L.L.C; Role: borrower; AECB score: 492; Total outstanding (AED): 7238851; Monthly obligations (AED): 30322; Active facilities: 1; Defaults: 3; Bounced cheques: 9; Worst delinquency: Active Payments; Adverse indicators: Bounced cheques; Bounced cheques detail: renewal goods cheque business statement balance transfer cheque; Court case detail: limit trading monthly business payment transfer payment deposit trading statement renewal review payment deposit repayment review; Report dated: 29.10.2025",
+   "from": "aecb"
+  },
+  "pre_screening!C238": {
+   "v": "HARBOR FREIGHT TRADING L.L.C; Blacklist: Y; Blacklist reason: credit goods supply transfer payment goods business facility payment credit payment renewal payment account limit cheque; Negation reason: invoice invoice monthly; Firco: No Hit; Finacle (CRM): facility invoice; Raknet reject: No record found; RFL case history: OK; RLS collection: No Records Found",
+   "from": "screening"
+  },
+  "pre_screening!C239": {
+   "v": "HARBOR FREIGHT TRADING L.L.C; ALOC: monthly balance account",
+   "from": "screening"
+  },
+  "pre_screening!C240": {
+   "v": "Yes",
+   "from": "cmr"
+  },
+  "pre_screening!D240": {
+   "v": "Comment on the reason for past dues transaction captured in Customer Monitoring Report",
+   "from": "formula"
+  },
+  "past_dues!A245": {
+   "v": "invoice review review supply",
+   "from": "cmr"
+  },
+  "past_dues!B245": {
+   "v": 4,
+   "from": "cmr"
+  },
+  "past_dues!C245": {
+   "v": 527839,
+   "from": "cmr"
+  },
+  "past_dues!D245": {
+   "v": "27-Apr-27",
+   "from": "cmr"
+  },
+  "past_dues!E245": {
+   "v": "1-Nov-25",
+   "from": "cmr"
+  },
+  "past_dues!F245": {
+   "v": "1.00",
+   "from": "cmr"
+  },
+  "past_dues!A246": {
+   "v": "invoice repayment goods",
+   "from": "bank_exposure"
+  },
+  "past_dues!B246": {
+   "v": 14,
+   "from": "bank_exposure"
+  },
+  "past_dues!C246": {
+   "v": 9,
+   "from": "bank_exposure"
+  },
+  "past_dues!F246": {
+   "v": "statement trading repayment",
+   "from": "bank_exposure"
+  },
+  "existing_covenants!A255": {
+   "v": "customer repayment monthly deposit balance supply balance invoice customer transfer",
+   "from": "la_prior"
+  },
+  "existing_covenants!H255": {
+   "v": "Internal",
+   "from": "la_prior"
+  },
+  "top_counterparties!A268": {
+   "v": "ZENITH FOODSTUFF TRADING L.L.C - China",
+   "from": "call_report"
+  },
+  "top_counterparties!A269": {
+   "v": "DEV LENA DASHEL - UAE",
+   "from": "call_report"
+  },
+  "top_counterparties!A270": {
+   "v": "DEV LENA DASHEL - China",
+   "from": "call_report"
+  },
+  "top_counterparties!A271": {
+   "v": "ZENITH FOODSTUFF TRADING L.L.C - UAE",
+   "from": "call_report"
+  },
+  "top_counterparties!A272": {
+   "v": "HARBOR FREIGHT TRADING L.L.C - UAE",
+   "from": "call_report"
+  },
+  "top_counterparties!B273": {
+   "v": 0.1549,
+   "from": "call_report"
+  },
+  "top_counterparties!D273": {
+   "v": 0.061,
+   "from": "call_report"
+  },
+  "top_counterparties!F273": {
+   "v": 0.2094,
+   "from": "call_report"
+  },
+  "top_counterparties!H273": {
+   "v": 0.0782,
+   "from": "call_report"
+  },
+  "top_counterparties!B274": {
+   "v": "Qatar",
+   "from": "call_report"
+  },
+  "top_counterparties!F274": {
+   "v": "India",
+   "from": "call_report"
+  },
+  "additional_info_ntb!B280": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "call_report"
+  },
+  "structure_proposed!A284": {
+   "v": "8.00",
+   "from": "structure"
+  },
+  "structure_proposed!B284": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "structure"
+  },
+  "structure_proposed!C284": {
+   "v": 8628,
+   "from": "structure"
+  },
+  "structure_proposed!D284": {
+   "v": 6930,
+   "from": "structure"
+  },
+  "related_party_details!A298": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "financials"
+  },
+  "related_party_details!F298": {
+   "v": "General Trading",
+   "from": "trade_licence"
+  },
+  "account_conduct!A305": {
+   "v": "Account conduct is conformity with business model :",
+   "from": "formula"
+  },
+  "account_conduct!K306": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "bank_statement"
+  },
+  "account_conduct!H307": {
+   "v": "Yes",
+   "from": "bank_statement"
+  },
+  "facility_utilization!A316": {
+   "v": "STL",
+   "from": "turnover_report"
+  },
+  "facility_utilization!D316": {
+   "v": "credit transfer invoice goods statement customer renewal credit balance statement renewal statement payment renewal business repayment monthly credit transfer limit transfer transfer repayment limit payment limit business renewal",
+   "from": "turnover_report"
+  },
+  "facility_utilization!F316": {
+   "v": 923514.73,
+   "from": "avg_balance_report"
+  },
+  "facility_utilization!H316": {
+   "v": 807484,
+   "from": "avg_balance_report"
+  },
+  "utilization_summary!A322": {
+   "v": "Borrowing/Financing Entity",
+   "from": "formula"
+  },
+  "utilization_summary!C322": {
+   "v": 0.0064,
+   "from": "avg_balance_report"
+  },
+  "utilization_summary!E322": {
+   "v": 0.1717,
+   "from": "avg_balance_report"
+  },
+  "utilization_summary!G322": {
+   "v": "deposit statement balance",
+   "from": "cmr"
+  },
+  "utilization_summary!A323": {
+   "v": "Related entity",
+   "from": "formula"
+  },
+  "local_sponsor!A327": {
+   "v": "Auto Loan/Finance",
+   "from": "formula"
+  },
+  "local_sponsor!A328": {
+   "v": "Credit Card",
+   "from": "formula"
+  },
+  "local_sponsor!A329": {
+   "v": "Personal Loan/Finance",
+   "from": "formula"
+  },
+  "local_sponsor!A330": {
+   "v": "Mortgage Loan/Home Finance",
+   "from": "formula"
+  },
+  "documents_attached!C333": {
+   "v": "HARBOR FREIGHT TRADING L.L.C - balance renewal",
+   "from": "call_report"
+  },
+  "crops!A337": {
+   "v": "TWC",
+   "from": "formula"
+  },
+  "crops!D337": {
+   "v": 6930208,
+   "from": "structure"
+  },
+  "crops!F337": {
+   "v": 68512.38,
+   "from": "structure"
+  },
+  "crops!G337": {
+   "v": 0.05,
+   "from": "formula"
+  },
+  "crops!H337": {
+   "v": 3425.619,
+   "from": "formula"
+  },
+  "crops!I337": {
+   "v": 71937.999,
+   "from": "formula"
+  },
+  "crops!A338": {
+   "v": "CREL (New/Enhancement)",
+   "from": "formula"
+  },
+  "crops!A339": {
+   "v": "FIGP (New/Enhancement)",
+   "from": "formula"
+  },
+  "keyman!A346": {
+   "v": "5,785,820.19",
+   "from": "la_prior"
+  },
+  "keyman!C346": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "la_prior"
+  },
+  "keyman!G346": {
+   "v": "INDIA",
+   "from": "la_prior"
+  },
+  "keyman!I346": {
+   "v": "invoice facility balance statement",
+   "from": "la_prior"
+  },
+  "guarantors!A353": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "term_sheet"
+  },
+  "guarantors!D353": {
+   "v": "8324495",
+   "from": "intake"
+  },
+  "guarantors!A354": {
+   "v": "ZENITH FOODSTUFF TRADING L.L.C",
+   "from": "term_sheet"
+  },
+  "guarantors!D354": {
+   "v": "7,805,848.43",
+   "from": "bank_exposure"
+  },
+  "call_report!B3": {
+   "v": "Renewal/Enhancement",
+   "from": "call_report"
+  },
+  "call_report!D3": {
+   "v": "20-Sep-26",
+   "from": "call_report"
+  },
+  "call_report!F3": {
+   "v": "deposit payment facility credit",
+   "from": "call_report"
+  },
+  "call_report!B4": {
+   "v": "goods monthly trading",
+   "from": "call_report"
+  },
+  "call_report!D4": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report!B5": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!D5": {
+   "v": "DEV LENA DASHEL",
+   "from": "call_report"
+  },
+  "call_report!F5": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B6": {
+   "v": 67051,
+   "from": "call_report"
+  },
+  "call_report!D6": {
+   "v": "payment repayment limit",
+   "from": "call_report"
+  },
+  "call_report!F6": {
+   "v": "Sharjah",
+   "from": "call_report"
+  },
+  "call_report!B7": {
+   "v": "transfer transfer customer goods statement trading deposit payment monthly trading",
+   "from": "call_report"
+  },
+  "call_report!B8": {
+   "v": "account account business renewal invoice business",
+   "from": "call_report"
+  },
+  "call_report!B9": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!A11": {
+   "v": "goods credit trading credit repayment statement deposit goods payment balance transfer credit monthly statement account customer limit limit business transfer supply business renewal balance",
+   "from": "call_report"
+  },
+  "call_report!A13": {
+   "v": "transfer trading facility renewal credit cheque business statement supply facility customer statement balance credit supply repayment deposit payment deposit customer renewal trading limit cheque invoice repayment",
+   "from": "call_report"
+  },
+  "call_report!B15": {
+   "v": "NA",
+   "from": "call_report"
+  },
+  "call_report!B16": {
+   "v": 0,
+   "from": "call_report"
+  },
+  "call_report!B17": {
+   "v": "monthly business",
+   "from": "call_report"
+  },
+  "call_report!B18": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B19": {
+   "v": "Private",
+   "from": "call_report"
+  },
+  "call_report!D19": {
+   "v": "business trading credit",
+   "from": "call_report"
+  },
+  "call_report!B20": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!D20": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!A21": {
+   "v": "payment monthly cheque trading facility payment monthly balance deposit",
+   "from": "call_report"
+  },
+  "call_report!B23": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B24": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!B25": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!B26": {
+   "v": "monthly business business",
+   "from": "call_report"
+  },
+  "call_report!B27": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B28": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B30": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B31": {
+   "v": "payment trading trading",
+   "from": "call_report"
+  },
+  "call_report!B32": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B33": {
+   "v": "No Impact",
+   "from": "call_report"
+  },
+  "call_report!B34": {
+   "v": "transfer limit account review review",
+   "from": "call_report"
+  },
+  "call_report!B36": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report!B38": {
+   "v": "facility limit trading",
+   "from": "call_report"
+  },
+  "call_report!D38": {
+   "v": "account cheque repayment statement",
+   "from": "call_report"
+  },
+  "call_report_visit!B42": {
+   "v": "DEV LENA DASHEL",
+   "from": "call_report"
+  },
+  "call_report_visit!D42": {
+   "v": "DEV LENA DASHEL",
+   "from": "call_report"
+  },
+  "call_report_visit!F42": {
+   "v": "Satisfactory",
+   "from": "call_report"
+  },
+  "call_report_visit!B43": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_visit!D43": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_visit!F43": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_visit!B45": {
+   "v": "transfer account invoice statement balance account",
+   "from": "call_report"
+  },
+  "call_report_visit!B46": {
+   "v": "renewal balance goods invoice customer monthly invoice credit business limit statement trading supply repayment repayment repayment credit limit goods review cheque limit repayment credit account payment",
+   "from": "call_report"
+  },
+  "call_report_visit!B47": {
+   "v": 8,
+   "from": "call_report"
+  },
+  "call_report_visit!D47": {
+   "v": 5,
+   "from": "call_report"
+  },
+  "call_report_visit!F47": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!B48": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D48": {
+   "v": "customer goods supply",
+   "from": "call_report"
+  },
+  "call_report_visit!F48": {
+   "v": "limit renewal",
+   "from": "call_report"
+  },
+  "call_report_visit!B50": {
+   "v": 1790,
+   "from": "call_report"
+  },
+  "call_report_visit!D50": {
+   "v": 15,
+   "from": "call_report"
+  },
+  "call_report_visit!F50": {
+   "v": "balance goods facility deposit",
+   "from": "call_report"
+  },
+  "call_report_visit!B51": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_visit!D51": {
+   "v": "business deposit trading deposit trading invoice account balance facility payment statement repayment deposit transfer",
+   "from": "call_report"
+  },
+  "call_report_visit!B53": {
+   "v": "credit facility",
+   "from": "call_report"
+  },
+  "call_report_visit!B55": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D55": {
+   "v": "transfer balance",
+   "from": "call_report"
+  },
+  "call_report_visit!B56": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D56": {
+   "v": "21-Feb-28",
+   "from": "call_report"
+  },
+  "call_report_visit!B57": {
+   "v": "review statement deposit renewal monthly facility business invoice",
+   "from": "call_report"
+  },
+  "call_report_ownership!A62": {
+   "v": "DEV LENA DASHEL",
+   "from": "call_report"
+  },
+  "call_report_ownership!B64": {
+   "v": "DEV LENA DASHEL",
+   "from": "call_report"
+  },
+  "call_report_ownership!B65": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_ownership!A66": {
+   "v": "deposit credit customer account invoice renewal renewal",
+   "from": "call_report"
+  },
+  "call_report_ownership!B67": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_ownership!D67": {
+   "v": "statement statement trading business",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A72": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B72": {
+   "v": "renewal credit monthly statement",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C72": {
+   "v": "deposit renewal renewal",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D72": {
+   "v": "International",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E72": {
+   "v": 0.5767,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F72": {
+   "v": "deposit transfer customer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G72": {
+   "v": "2004",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H72": {
+   "v": "facility trading invoice credit",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J72": {
+   "v": "invoice account account statement monthly limit customer monthly",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A73": {
+   "v": "ZENITH FOODSTUFF TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B73": {
+   "v": "UAE",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C73": {
+   "v": "Customer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D73": {
+   "v": "International",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E73": {
+   "v": 0.2647,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F73": {
+   "v": "customer credit deposit",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G73": {
+   "v": "2017",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H73": {
+   "v": "transfer statement account",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J73": {
+   "v": "customer supply deposit trading balance facility monthly",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A74": {
+   "v": "DEV LENA DASHEL",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B74": {
+   "v": "China",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C74": {
+   "v": "Customer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D74": {
+   "v": "Local",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E74": {
+   "v": 0.5463,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F74": {
+   "v": "payment renewal statement",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G74": {
+   "v": "2005",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H74": {
+   "v": "customer review",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J74": {
+   "v": "statement limit facility cheque",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A75": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B75": {
+   "v": "UAE",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C75": {
+   "v": "Customer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D75": {
+   "v": "Local",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E75": {
+   "v": 0.19640000000000002,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F75": {
+   "v": "customer credit",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G75": {
+   "v": "2022",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H75": {
+   "v": "transfer review cheque",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J75": {
+   "v": "supply credit limit",
+   "from": "call_report"
+  },
+  "call_report_referees!A84": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_referees!B84": {
+   "v": "borrower",
+   "from": "call_report"
+  },
+  "call_report_referees!C84": {
+   "v": "balance renewal",
+   "from": "call_report"
+  },
+  "call_report_referees!D84": {
+   "v": "HARBOR FREIGHT TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_referees!E84": {
+   "v": "6,347,588.97",
+   "from": "call_report"
+  },
+  "call_report_referees!F84": {
+   "v": "account credit invoice",
+   "from": "call_report"
+  },
+  "call_report_referees!G84": {
+   "v": "deposit renewal",
+   "from": "call_report"
+  },
+  "system_checklist!B12": {
+   "v": "HARBOR FREIGHT TRADING LLC",
+   "from": "screening"
+  },
+  "system_checklist!C12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!D12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!E12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!F12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!G12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!H12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!I12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!J12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!K12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!L12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!M12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!N12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!O12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!P12": {
+   "v": "statement credit limit business invoice payment deposit renewal balance goods balance cheque account repayment deposit balance customer facility customer renewal customer account account customer facility",
+   "from": "screening"
+  }
+ },
+ "download": {
+  "values": {
+   "LA": {
+    "L2": "V.03_Jun_2026",
+    "A2": "COVER SUMMARY - HARBOR FREIGHT TRADING LLC , CIF#4655062",
+    "F5": "trading statement",
+    "H8": "Conventional",
+    "B10": "kindly fill the SICR checklist",
+    "E10": "kindly fill the UTP checklist",
+    "B11": "NA",
+    "L13": 4315699,
+    "L14": 4315699,
+    "L15": 0,
+    "L16": "6 (1)",
+    "A25": 1211138,
+    "B25": 722739,
+    "C25": 488399,
+    "D25": "payment credit repayment review",
+    "E25": 4315699,
+    "F25": 4315699,
+    "G25": 0,
+    "K25": "goods review repayment facility renewal supply credit monthly",
+    "B26": 0.596744,
+    "F26": 1,
+    "A29": 0,
+    "B29": 2,
+    "C29": -2,
+    "F29": -2,
+    "G29": 615575.75,
+    "H29": 0.508262,
+    "J29": "20-Sep-26",
+    "A34": "SME",
+    "B34": 0,
+    "C34": 6930,
+    "D34": 6930,
+    "J34": 0,
+    "K34": 6930,
+    "L34": 6930,
+    "A35": "CREL",
+    "A36": "ABF",
+    "D36": 0,
+    "H36": 0,
+    "J36": 0,
+    "K36": 0,
+    "L36": 0,
+    "A37": "Term Loan/Finance",
+    "D37": 0,
+    "H37": 0,
+    "J37": 0,
+    "K37": 0,
+    "L37": 0,
+    "A38": "RBL/RIF",
+    "D38": 0,
+    "H38": 0,
+    "J38": 0,
+    "K38": 0,
+    "L38": 0,
+    "A39": "Mortgage/Home Finance",
+    "D39": 0,
+    "H39": 0,
+    "J39": 0,
+    "K39": 0,
+    "L39": 0,
+    "A40": "Auto Loan/Finance",
+    "D40": 0,
+    "F40": 0,
+    "G40": 109,
+    "H40": 109,
+    "J40": 0,
+    "K40": 109,
+    "L40": 109,
+    "A41": "Credit card",
+    "D41": 0,
+    "F41": 588,
+    "G41": 0,
+    "H41": 588,
+    "J41": 588,
+    "K41": 0,
+    "L41": 588,
+    "A42": "Leverage Loan/Finance",
+    "D42": 0,
+    "H42": 0,
+    "J42": 0,
+    "K42": 0,
+    "L42": 0,
+    "A43": "FIGP",
+    "D43": 0,
+    "H43": 0,
+    "J43": 0,
+    "K43": 0,
+    "L43": 0,
+    "C45": "HARBOR FREIGHT TRADING L.L.C - SME working capital (proposed structure): AED 6,930k (clean 0k, security 6,930k)\nHARBOR FREIGHT TRADING L.L.C - Auto Loan/Finance: AED 108,586 (2 lines) [related]\nCIF 524053884 - Credit card limit: AED 588,210 [related]\nCIF 320583407 - Credit card limit: AED 7 [related]",
+    "B48": 7627,
+    "B49": 588,
+    "A59": "HARBOR FREIGHT TRADING LLC",
+    "C59": 4655062,
+    "E59": "Ajman",
+    "F59": "HARBOR FREIGHT TRADING L.L.C",
+    "G59": "19-Oct-10",
+    "H59": "28-Oct-25",
+    "I59": "cheque balance",
+    "J59": "6 (1)",
+    "L59": "Borrower",
+    "L60": "Co-borrower",
+    "A66": "HARBOR FREIGHT TRADING LLC",
+    "C66": "SERVICES - SERVICES",
+    "E66": "RT-AUTOMOTIVE",
+    "G66": "AUTOMOTIVE",
+    "I66": "transfer supply customer statement facility repayment invoice cheque goods statement monthly credit statement transfer review monthly customer payment business statement account trading limit repayment invoice transfer deposit balance goods account payment goods transfer goods invoice repayment supply goods limit",
+    "L66": "invoice facility customer",
+    "A73": "HARBOR FREIGHT TRADING L.L.C",
+    "B73": "9,452,739.79",
+    "D73": "7,805,848.43 - ZENITH FOODSTUFF TRADING L.L.C\n1,379,685.33 - DEV LENA DASHEL\n9,721,204.33 - ZENITH FOODSTUFF TRADING L.L.C\n5,763,606.76 - DEV LENA DASHEL",
+    "A77": "HARBOR FREIGHT TRADING L.L.C",
+    "A78": "HARBOR FREIGHT TRADING L.L.C",
+    "D78": "United Arab Emirates (UAE)",
+    "E78": 0.5589999999999999,
+    "G78": 79,
+    "J78": "NA",
+    "A87": "FYE'23 (3rd Last Year)",
+    "A88": "FYE'24 (2nd Last Year)",
+    "A89": "FYE'25 (Last year)",
+    "B89": 84675,
+    "C89": 0.11539999999999999,
+    "D89": 0.105014,
+    "A90": "YTD",
+    "A91": "Projected Sales FYE'27",
+    "E109": "2-Dec-25",
+    "G109": "30-Jan-26",
+    "A108": "PY figures",
+    "B108": 2430,
+    "C108": 917,
+    "A128": "Comment - Perfios related_FCU Indicators: limit trading renewal facility account review business repayment business trading; facility invoice credit deposit balance cheque limit trading deposit account payment supply balance credit; goods facility customer transfer credit transfer cheque renewal deposit account supply deposit goods trading business limit customer statement account account supply facility statement; account invoice goods supply cheque trading renewal deposit invoice cheque cheque payment balance account account",
+    "B132": "17-Jul-26",
+    "C132": "902,766.75",
+    "D132": 24572.64,
+    "F132": "19-Jul-26",
+    "H132": 957394.84,
+    "B133": "6-Jun-26",
+    "C133": "581,504.10",
+    "D133": 8833,
+    "F133": "28-Apr-26",
+    "H133": 79023.46,
+    "B150": 3678163,
+    "B151": "supply review invoice facility",
+    "D146": "1st Quarter",
+    "E146": "balance balance",
+    "F146": 73219880.21,
+    "G146": 899054.32,
+    "H146": "goods review customer limit",
+    "D147": "02nd Quarter",
+    "D148": "03rd Quarter",
+    "D149": "04th Quarter",
+    "F150": 73219880.21,
+    "I151": -1,
+    "I152": -1,
+    "A179": "PROJECTS / ORDERS IN HAND (if any, mention the value) :",
+    "D181": "CBRB EXPOSURE AS PER CBRB REPORT DATED 01-Mar-2026",
+    "A183": "HARBOR FREIGHT TRADING LLC",
+    "C183": "Borrower",
+    "D183": 0,
+    "E183": 0,
+    "F183": 0,
+    "G183": 0,
+    "H183": 0,
+    "I183": 0,
+    "J183": "NA",
+    "K183": 0,
+    "L183": "payment review",
+    "C236": "HARBOR FREIGHT TRADING L.L.C; RB5 exposure: business review business",
+    "C237": "HARBOR FREIGHT TRADING L.L.C; Role: borrower; AECB score: 492; Total outstanding (AED): 7238851; Monthly obligations (AED): 30322; Active facilities: 1; Defaults: 3; Bounced cheques: 9; Worst delinquency: Active Payments; Adverse indicators: Bounced cheques; Bounced cheques detail: renewal goods cheque business statement balance transfer cheque; Court case detail: limit trading monthly business payment transfer payment deposit trading statement renewal review payment deposit repayment review; Report dated: 29.10.2025",
+    "C238": "HARBOR FREIGHT TRADING L.L.C; Blacklist: Y; Blacklist reason: credit goods supply transfer payment goods business facility payment credit payment renewal payment account limit cheque; Negation reason: invoice invoice monthly; Firco: No Hit; Finacle (CRM): facility invoice; Raknet reject: No record found; RFL case history: OK; RLS collection: No Records Found",
+    "C239": "HARBOR FREIGHT TRADING L.L.C; ALOC: monthly balance account",
+    "C240": "Yes",
+    "D240": "Comment on the reason for past dues transaction captured in Customer Monitoring Report",
+    "A245": "invoice review review supply",
+    "B245": 4,
+    "C245": 527839,
+    "D245": "27-Apr-27",
+    "E245": "1-Nov-25",
+    "F245": "1.00",
+    "A246": "invoice repayment goods",
+    "B246": 14,
+    "C246": 9,
+    "F246": "statement trading repayment",
+    "A255": "customer repayment monthly deposit balance supply balance invoice customer transfer",
+    "H255": "Internal",
+    "A268": "ZENITH FOODSTUFF TRADING L.L.C - China",
+    "A269": "DEV LENA DASHEL - UAE",
+    "A270": "DEV LENA DASHEL - China",
+    "A271": "ZENITH FOODSTUFF TRADING L.L.C - UAE",
+    "A272": "HARBOR FREIGHT TRADING L.L.C - UAE",
+    "B273": 0.1549,
+    "D273": 0.061,
+    "F273": 0.2094,
+    "H273": 0.0782,
+    "B274": "Qatar",
+    "F274": "India",
+    "B280": "HARBOR FREIGHT TRADING L.L.C",
+    "A284": "8.00",
+    "B284": "HARBOR FREIGHT TRADING L.L.C",
+    "C284": 8628,
+    "D284": 6930,
+    "A298": "HARBOR FREIGHT TRADING L.L.C",
+    "F298": "General Trading",
+    "A305": "Account conduct is conformity with business model :",
+    "K306": "HARBOR FREIGHT TRADING L.L.C",
+    "H307": "Yes",
+    "A316": "STL",
+    "D316": "credit transfer invoice goods statement customer renewal credit balance statement renewal statement payment renewal business repayment monthly credit transfer limit transfer transfer repayment limit payment limit business renewal",
+    "F316": 923514.73,
+    "H316": 807484,
+    "A322": "Borrowing/Financing Entity",
+    "C322": 0.0064,
+    "E322": 0.1717,
+    "G322": "deposit statement balance",
+    "A323": "Related entity",
+    "A327": "Auto Loan/Finance",
+    "A328": "Credit Card",
+    "A329": "Personal Loan/Finance",
+    "A330": "Mortgage Loan/Home Finance",
+    "C333": "HARBOR FREIGHT TRADING L.L.C - balance renewal",
+    "A337": "TWC",
+    "D337": 6930208,
+    "F337": 68512.38,
+    "G337": 0.05,
+    "H337": 3425.619,
+    "I337": 71937.999,
+    "A338": "CREL (New/Enhancement)",
+    "A339": "FIGP (New/Enhancement)",
+    "A346": "5,785,820.19",
+    "C346": "HARBOR FREIGHT TRADING L.L.C",
+    "G346": "INDIA",
+    "I346": "invoice facility balance statement",
+    "A353": "HARBOR FREIGHT TRADING L.L.C",
+    "D353": "8324495",
+    "A354": "ZENITH FOODSTUFF TRADING L.L.C",
+    "D354": "7,805,848.43"
+   },
+   "Call Report": {
+    "B3": "Renewal/Enhancement",
+    "D3": "20-Sep-26",
+    "F3": "deposit payment facility credit",
+    "B4": "goods monthly trading",
+    "D4": "HARBOR FREIGHT TRADING L.L.C",
+    "B5": "No",
+    "D5": "DEV LENA DASHEL",
+    "F5": "No",
+    "B6": 67051,
+    "D6": "payment repayment limit",
+    "F6": "Sharjah",
+    "B7": "transfer transfer customer goods statement trading deposit payment monthly trading",
+    "B8": "account account business renewal invoice business",
+    "B9": "No",
+    "A11": "goods credit trading credit repayment statement deposit goods payment balance transfer credit monthly statement account customer limit limit business transfer supply business renewal balance",
+    "A13": "transfer trading facility renewal credit cheque business statement supply facility customer statement balance credit supply repayment deposit payment deposit customer renewal trading limit cheque invoice repayment",
+    "B15": "NA",
+    "B16": 0,
+    "B17": "monthly business",
+    "B18": "No",
+    "B19": "Private",
+    "D19": "business trading credit",
+    "B20": "Yes",
+    "D20": "Yes",
+    "A21": "payment monthly cheque trading facility payment monthly balance deposit",
+    "B23": "No",
+    "B24": "Yes",
+    "B25": "Yes",
+    "B26": "monthly business business",
+    "B27": "No",
+    "B28": "No",
+    "B30": "No",
+    "B31": "payment trading trading",
+    "B32": "No",
+    "B33": "No Impact",
+    "B34": "transfer limit account review review",
+    "B36": "HARBOR FREIGHT TRADING L.L.C",
+    "B38": "facility limit trading",
+    "D38": "account cheque repayment statement",
+    "B42": "DEV LENA DASHEL",
+    "D42": "DEV LENA DASHEL",
+    "F42": "Satisfactory",
+    "B43": "HARBOR FREIGHT TRADING L.L.C",
+    "D43": "HARBOR FREIGHT TRADING L.L.C",
+    "F43": "HARBOR FREIGHT TRADING L.L.C",
+    "B45": "transfer account invoice statement balance account",
+    "B46": "renewal balance goods invoice customer monthly invoice credit business limit statement trading supply repayment repayment repayment credit limit goods review cheque limit repayment credit account payment",
+    "B47": 8,
+    "D47": 5,
+    "F47": "Yes",
+    "B48": "Yes",
+    "D48": "customer goods supply",
+    "F48": "limit renewal",
+    "B50": 1790,
+    "D50": 15,
+    "F50": "balance goods facility deposit",
+    "B51": "No",
+    "D51": "business deposit trading deposit trading invoice account balance facility payment statement repayment deposit transfer",
+    "B53": "credit facility",
+    "B55": "Yes",
+    "D55": "transfer balance",
+    "B56": "Yes",
+    "D56": "21-Feb-28",
+    "B57": "review statement deposit renewal monthly facility business invoice",
+    "A62": "DEV LENA DASHEL",
+    "B64": "DEV LENA DASHEL",
+    "B65": "No",
+    "A66": "deposit credit customer account invoice renewal renewal",
+    "B67": "HARBOR FREIGHT TRADING L.L.C",
+    "D67": "statement statement trading business",
+    "A72": "HARBOR FREIGHT TRADING L.L.C",
+    "B72": "renewal credit monthly statement",
+    "C72": "deposit renewal renewal",
+    "D72": "International",
+    "E72": 0.5767,
+    "F72": "deposit transfer customer",
+    "G72": "2004",
+    "H72": "facility trading invoice credit",
+    "J72": "invoice account account statement monthly limit customer monthly",
+    "A73": "ZENITH FOODSTUFF TRADING L.L.C",
+    "B73": "UAE",
+    "C73": "Customer",
+    "D73": "International",
+    "E73": 0.2647,
+    "F73": "customer credit deposit",
+    "G73": "2017",
+    "H73": "transfer statement account",
+    "J73": "customer supply deposit trading balance facility monthly",
+    "A74": "DEV LENA DASHEL",
+    "B74": "China",
+    "C74": "Customer",
+    "D74": "Local",
+    "E74": 0.5463,
+    "F74": "payment renewal statement",
+    "G74": "2005",
+    "H74": "customer review",
+    "J74": "statement limit facility cheque",
+    "A75": "HARBOR FREIGHT TRADING L.L.C",
+    "B75": "UAE",
+    "C75": "Customer",
+    "D75": "Local",
+    "E75": 0.19640000000000002,
+    "F75": "customer credit",
+    "G75": "2022",
+    "H75": "transfer review cheque",
+    "J75": "supply credit limit",
+    "A84": "HARBOR FREIGHT TRADING L.L.C",
+    "B84": "borrower",
+    "C84": "balance renewal",
+    "D84": "HARBOR FREIGHT TRADING L.L.C",
+    "E84": "6,347,588.97",
+    "F84": "account credit invoice",
+    "G84": "deposit renewal"
+   },
+   "System checklist_BU": {
+    "B12": "HARBOR FREIGHT TRADING LLC",
+    "C12": "YES",
+    "D12": "YES",
+    "E12": "YES",
+    "F12": "YES",
+    "G12": "YES",
+    "H12": "YES",
+    "I12": "YES",
+    "J12": "YES",
+    "K12": "YES",
+    "L12": "YES",
+    "M12": "YES",
+    "N12": "YES",
+    "O12": "YES",
+    "P12": "statement credit limit business invoice payment deposit renewal balance goods balance cheque account repayment deposit balance customer facility customer renewal customer account account customer facility"
+   }
+  },
+  "overflow": [
+   {
+    "sheet": "LA",
+    "r1": 126,
+    "below": true,
+    "plain": true,
+    "rows": {
+     "127": {
+      "A": "PY figures",
+      "B": 3475729,
+      "C": 677
+     }
+    }
+   }
+  ],
+  "confidence": {
+   "LA": {
+    "B34": "low",
+    "C34": "low",
+    "D34": "low",
+    "J34": "low",
+    "K34": "low",
+    "L34": "low",
+    "F40": "low",
+    "G40": "low",
+    "H40": "low",
+    "J40": "low",
+    "K40": "low",
+    "L40": "low",
+    "F41": "low",
+    "G41": "low",
+    "H41": "low",
+    "J41": "low",
+    "K41": "low",
+    "L41": "low",
+    "C45": "low",
+    "A77": "low"
+   }
+  },
+  "overwrite": {},
+  "formulas": {},
+  "boldLead": {
+   "LA": [
+    "C236",
+    "C237",
+    "C238",
+    "C239"
+   ]
+  }
+ }
+}

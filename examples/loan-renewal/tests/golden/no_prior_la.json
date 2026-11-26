@@ -1,0 +1,1658 @@
+{
+ "cells": {
+  "header!L2": {
+   "v": "V.03_Jun_2026",
+   "from": "formula"
+  },
+  "header!A2": {
+   "v": "COVER SUMMARY - OASIS TEXTILE TRADING LLC , CIF#7105998",
+   "from": "formula"
+  },
+  "header!E8": {
+   "v": 7,
+   "from": "cmr"
+  },
+  "header!H8": {
+   "v": "Conventional",
+   "from": "intake"
+  },
+  "header!B10": {
+   "v": "kindly fill the SICR checklist",
+   "from": "formula"
+  },
+  "header!E10": {
+   "v": "kindly fill the UTP checklist",
+   "from": "formula"
+  },
+  "header!B11": {
+   "v": "NA",
+   "from": "formula"
+  },
+  "header!L13": {
+   "v": 6503901.07,
+   "from": "formula"
+  },
+  "header!L14": {
+   "v": 1901600,
+   "from": "formula"
+  },
+  "header!L15": {
+   "v": 4602301.07,
+   "from": "formula"
+  },
+  "header!L16": {
+   "v": 1,
+   "from": "formula"
+  },
+  "facility_snapshot!D25": {
+   "v": "15-Jun-28",
+   "from": "cmr"
+  },
+  "facility_snapshot!E25": {
+   "v": 6503901.07,
+   "from": "formula"
+  },
+  "facility_snapshot!F25": {
+   "v": 1901600,
+   "from": "structure"
+  },
+  "facility_snapshot!G25": {
+   "v": 4602301.07,
+   "from": "structure"
+  },
+  "facility_snapshot!K25": {
+   "v": "renewal renewal invoice cheque business",
+   "from": "structure"
+  },
+  "facility_snapshot!F26": {
+   "v": 0.292378,
+   "from": "formula"
+  },
+  "facility_snapshot!A29": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "facility_snapshot!B29": {
+   "v": 79.5,
+   "from": "bank_statement"
+  },
+  "facility_snapshot!C29": {
+   "v": -79.5,
+   "from": "formula"
+  },
+  "facility_snapshot!F29": {
+   "v": -79.5,
+   "from": "formula"
+  },
+  "facility_snapshot!G29": {
+   "v": 1886501.85,
+   "from": "cmr"
+  },
+  "facility_snapshot!J29": {
+   "v": "13-Sep-26",
+   "from": "call_report"
+  },
+  "group_exposure!A34": {
+   "v": "SME",
+   "from": "formula"
+  },
+  "group_exposure!B34": {
+   "v": 0,
+   "from": "structure"
+  },
+  "group_exposure!C34": {
+   "v": 1653,
+   "from": "structure"
+  },
+  "group_exposure!D34": {
+   "v": 1653,
+   "from": "formula"
+  },
+  "group_exposure!J34": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K34": {
+   "v": 1653,
+   "from": "formula"
+  },
+  "group_exposure!L34": {
+   "v": 1653,
+   "from": "formula"
+  },
+  "group_exposure!A35": {
+   "v": "CREL",
+   "from": "formula"
+  },
+  "group_exposure!A36": {
+   "v": "ABF",
+   "from": "formula"
+  },
+  "group_exposure!D36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A37": {
+   "v": "Term Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A38": {
+   "v": "RBL/RIF",
+   "from": "formula"
+  },
+  "group_exposure!D38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A39": {
+   "v": "Mortgage/Home Finance",
+   "from": "formula"
+  },
+  "group_exposure!D39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A40": {
+   "v": "Auto Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!F40": {
+   "v": 0,
+   "from": "bank_exposure"
+  },
+  "group_exposure!G40": {
+   "v": 3443,
+   "from": "bank_exposure"
+  },
+  "group_exposure!H40": {
+   "v": 3443,
+   "from": "formula"
+  },
+  "group_exposure!J40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K40": {
+   "v": 3443,
+   "from": "formula"
+  },
+  "group_exposure!L40": {
+   "v": 3443,
+   "from": "formula"
+  },
+  "group_exposure!A41": {
+   "v": "Credit card",
+   "from": "formula"
+  },
+  "group_exposure!D41": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!F41": {
+   "v": 1000,
+   "from": "cmr"
+  },
+  "group_exposure!G41": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "group_exposure!H41": {
+   "v": 1000,
+   "from": "formula"
+  },
+  "group_exposure!J41": {
+   "v": 1000,
+   "from": "formula"
+  },
+  "group_exposure!K41": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L41": {
+   "v": 1000,
+   "from": "formula"
+  },
+  "group_exposure!A42": {
+   "v": "Leverage Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A43": {
+   "v": "FIGP",
+   "from": "formula"
+  },
+  "group_exposure!D43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "exposure_summary!C45": {
+   "v": "OASIS TEXTILE TRADING L.L.C - SME working capital (proposed structure): AED 1,653k (clean 0k, security 1,653k)\nOASIS TEXTILE TRADING L.L.C - Auto Loan/Finance: AED 3,442,513 [related]\nCIF 192252477 - Credit card limit: AED 6,212 [related]\nCIF 392480871 - Credit card limit: AED 74,189 [related]\nCIF 576983433 - Credit card limit: AED 21,370 [related]\nCIF 959129300 - Credit card limit: AED 5 [related]\nCIF 128395794 - Credit card limit: AED 69,617 [related]\nCIF 829570597 - Credit card limit: AED 828,769 [related]\nCIF 664263545 - Credit card limit: AED 7 [related]",
+   "from": "bank_exposure"
+  },
+  "exposure_summary!B48": {
+   "v": 6096,
+   "from": "formula"
+  },
+  "exposure_summary!B49": {
+   "v": 1000,
+   "from": "formula"
+  },
+  "profile!A59": {
+   "v": "OASIS TEXTILE TRADING LLC",
+   "from": "trade_licence"
+  },
+  "profile!C59": {
+   "v": 7105998,
+   "from": "cmr"
+  },
+  "profile!E59": {
+   "v": "UAQ",
+   "from": "trade_licence"
+  },
+  "profile!F59": {
+   "v": "OASIS TEXTILE TRADING L.L.C",
+   "from": "trade_licence"
+  },
+  "profile!G59": {
+   "v": "21-Oct-01",
+   "from": "id"
+  },
+  "profile!H59": {
+   "v": "4-Sep-26",
+   "from": "cmr"
+  },
+  "profile!J59": {
+   "v": 1,
+   "from": "rating"
+  },
+  "profile!L59": {
+   "v": "Borrower",
+   "from": "intake"
+  },
+  "industry!A66": {
+   "v": "OASIS TEXTILE TRADING LLC",
+   "from": "formula"
+  },
+  "group!A73": {
+   "v": "6546005",
+   "from": "cmr"
+  },
+  "group!B73": {
+   "v": "3903880",
+   "from": "cmr"
+  },
+  "group!D73": {
+   "v": "8,967,681.85 - FARAH TARIQ MARIS\n1,778,273.63 - FARAH TARIQ MARIS\n2,539,381.85 - FARAH TARIQ MARIS\n9,332,807.57 - FARAH TARIQ MARIS",
+   "from": "cmr"
+  },
+  "ownership!A77": {
+   "v": "OASIS TEXTILE TRADING L.L.C",
+   "from": "id"
+  },
+  "ownership!D77": {
+   "v": "India",
+   "from": "trade_licence"
+  },
+  "ownership!E77": {
+   "v": 0.0231,
+   "from": "trade_licence"
+  },
+  "ownership!G77": {
+   "v": 92,
+   "from": "id"
+  },
+  "ownership!J77": {
+   "v": "Self Sponsor",
+   "from": "id"
+  },
+  "financial_highlights!A87": {
+   "v": "FYE'23 (3rd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A88": {
+   "v": "FYE'24 (2nd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A89": {
+   "v": "FYE'25 (Last year)",
+   "from": "formula"
+  },
+  "financial_highlights!A90": {
+   "v": "YTD",
+   "from": "formula"
+  },
+  "financial_highlights!A91": {
+   "v": "Projected Sales FYE'27",
+   "from": "formula"
+  },
+  "banking_conduct_periods!E109": {
+   "v": "11-May-26",
+   "from": "bank_statement"
+  },
+  "banking_conduct_periods!G109": {
+   "v": "17-Jul-26",
+   "from": "bank_statement"
+  },
+  "banking_conduct_comments!A128": {
+   "v": "Comment - Perfios related_FCU Indicators: deposit payment account customer facility renewal credit monthly review goods account goods transfer supply goods business review transfer goods monthly payment transfer invoice",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!B132": {
+   "v": "11-Apr-26",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!C132": {
+   "v": "567,834.15",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!D132": {
+   "v": 40906,
+   "from": "bank_statement"
+  },
+  "inward_return_detail!F132": {
+   "v": "25-Nov-25",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!H132": {
+   "v": 724768.44,
+   "from": "bank_statement"
+  },
+  "corporate_tax!B150": {
+   "v": 4806295,
+   "from": "financials"
+  },
+  "corporate_tax!B151": {
+   "v": "goods renewal",
+   "from": "financials"
+  },
+  "vat!D146": {
+   "v": "1st Quarter",
+   "from": "formula"
+  },
+  "vat!E146": {
+   "v": "deposit credit",
+   "from": "vat_returns"
+  },
+  "vat!F146": {
+   "v": 70506594.21,
+   "from": "vat_returns"
+  },
+  "vat!G146": {
+   "v": 162589.28,
+   "from": "vat_returns"
+  },
+  "vat!H146": {
+   "v": "statement facility repayment renewal",
+   "from": "vat_returns"
+  },
+  "vat!D147": {
+   "v": "02nd Quarter",
+   "from": "formula"
+  },
+  "vat!D148": {
+   "v": "03rd Quarter",
+   "from": "formula"
+  },
+  "vat!D149": {
+   "v": "04th Quarter",
+   "from": "formula"
+  },
+  "vat_variance!F150": {
+   "v": 70506594.21,
+   "from": "formula"
+  },
+  "vat_variance!I151": {
+   "v": -1,
+   "from": "formula"
+  },
+  "projects_orders!A179": {
+   "v": "PROJECTS / ORDERS IN HAND (if any, mention the value) :",
+   "from": "formula"
+  },
+  "external_borrowings_heading!D181": {
+   "v": "CBRB EXPOSURE AS PER CBRB REPORT DATED 07-Dec-2025",
+   "from": "cbrb"
+  },
+  "external_borrowings!A183": {
+   "v": "OASIS TEXTILE TRADING LLC",
+   "from": "cbrb"
+  },
+  "external_borrowings!C183": {
+   "v": "Borrower",
+   "from": "cbrb"
+  },
+  "external_borrowings!D183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!E183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!F183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!G183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!H183": {
+   "v": 0,
+   "from": "formula"
+  },
+  "external_borrowings!I183": {
+   "v": 0,
+   "from": "formula"
+  },
+  "external_borrowings!J183": {
+   "v": "NA",
+   "from": "cbrb"
+  },
+  "external_borrowings!K183": {
+   "v": 15,
+   "from": "cbrb"
+  },
+  "pre_screening!C236": {
+   "v": "OASIS TEXTILE TRADING L.L.C; RB5 exposure: review monthly supply",
+   "from": "screening"
+  },
+  "pre_screening!C237": {
+   "v": "OASIS TEXTILE TRADING L.L.C; Role: borrower; AECB score: 687; Total outstanding (AED): 7; Monthly obligations (AED): 83423; Active facilities: 7; Defaults: 5; Bounced cheques: 3; Worst delinquency: Active Payments; Adverse indicators: Bounced cheques; Bounced cheques detail: trading transfer invoice; Court case detail: review repayment cheque goods invoice credit supply account trading credit deposit monthly business repayment limit deposit invoice business deposit monthly business limit trading review facility monthly business invoice customer invoice transfer trading monthly trading supply; Report dated: 17.09.2026",
+   "from": "aecb"
+  },
+  "pre_screening!C238": {
+   "v": "OASIS TEXTILE TRADING L.L.C; Blacklist: N; Blacklist reason: review business customer review deposit limit cheque deposit cheque; Negation reason: trading supply limit renewal; Firco: No Hit; Finacle (CRM): balance transfer statement; Raknet reject: No record found; RFL case history: OK; RLS collection: review trading",
+   "from": "screening"
+  },
+  "pre_screening!C239": {
+   "v": "OASIS TEXTILE TRADING L.L.C; ALOC: trading supply cheque deposit monthly goods renewal",
+   "from": "screening"
+  },
+  "pre_screening!C240": {
+   "v": "Yes",
+   "from": "cmr"
+  },
+  "pre_screening!D240": {
+   "v": "Comment on the reason for past dues transaction captured in Customer Monitoring Report",
+   "from": "formula"
+  },
+  "past_dues!A245": {
+   "v": "monthly renewal monthly",
+   "from": "cmr"
+  },
+  "past_dues!B245": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "past_dues!C245": {
+   "v": 645863.26,
+   "from": "cmr"
+  },
+  "past_dues!D245": {
+   "v": "8-Jan-27",
+   "from": "cmr"
+  },
+  "past_dues!E245": {
+   "v": "12-Apr-26",
+   "from": "cmr"
+  },
+  "past_dues!F245": {
+   "v": "5.00",
+   "from": "cmr"
+  },
+  "past_dues!A246": {
+   "v": "statement payment",
+   "from": "bank_exposure"
+  },
+  "past_dues!B246": {
+   "v": 22,
+   "from": "bank_exposure"
+  },
+  "past_dues!C246": {
+   "v": 8,
+   "from": "bank_exposure"
+  },
+  "past_dues!F246": {
+   "v": "monthly customer renewal credit",
+   "from": "bank_exposure"
+  },
+  "top_counterparties!A268": {
+   "v": "OASIS TEXTILE TRADING L.L.C - China",
+   "from": "call_report"
+  },
+  "top_counterparties!A269": {
+   "v": "OASIS TEXTILE TRADING L.L.C - UAE",
+   "from": "call_report"
+  },
+  "top_counterparties!A270": {
+   "v": "FARAH TARIQ MARIS - UAE",
+   "from": "call_report"
+  },
+  "top_counterparties!A271": {
+   "v": "OASIS TEXTILE TRADING L.L.C - UAE",
+   "from": "call_report"
+  },
+  "top_counterparties!E268": {
+   "v": "FARAH TARIQ MARIS - China",
+   "from": "call_report"
+  },
+  "top_counterparties!B273": {
+   "v": 0.2879,
+   "from": "call_report"
+  },
+  "top_counterparties!D273": {
+   "v": 0.044500000000000005,
+   "from": "call_report"
+  },
+  "top_counterparties!F273": {
+   "v": 0.0007000000000000001,
+   "from": "call_report"
+  },
+  "top_counterparties!H273": {
+   "v": 0.2914,
+   "from": "call_report"
+  },
+  "top_counterparties!B274": {
+   "v": "Oman",
+   "from": "call_report"
+  },
+  "top_counterparties!F274": {
+   "v": "Taiwan",
+   "from": "call_report"
+  },
+  "additional_info_ntb!B280": {
+   "v": "OASIS TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "structure_proposed!A284": {
+   "v": "8.00",
+   "from": "structure"
+  },
+  "structure_proposed!B284": {
+   "v": "OASIS TEXTILE TRADING L.L.C",
+   "from": "structure"
+  },
+  "structure_proposed!C284": {
+   "v": 5862,
+   "from": "structure"
+  },
+  "structure_proposed!D284": {
+   "v": 1653,
+   "from": "structure"
+  },
+  "related_party_details!A298": {
+   "v": "OASIS TEXTILE TRADING L.L.C",
+   "from": "financials"
+  },
+  "related_party_details!F298": {
+   "v": "General Trading",
+   "from": "trade_licence"
+  },
+  "account_conduct!A305": {
+   "v": "Account conduct is conformity with business model :",
+   "from": "formula"
+  },
+  "account_conduct!H307": {
+   "v": "No",
+   "from": "bank_statement"
+  },
+  "utilization_summary!A322": {
+   "v": "Borrowing/Financing Entity",
+   "from": "formula"
+  },
+  "utilization_summary!G322": {
+   "v": "facility business credit cheque account goods",
+   "from": "cmr"
+  },
+  "utilization_summary!A323": {
+   "v": "Related entity",
+   "from": "formula"
+  },
+  "local_sponsor!A327": {
+   "v": "Auto Loan/Finance",
+   "from": "formula"
+  },
+  "local_sponsor!A328": {
+   "v": "Credit Card",
+   "from": "formula"
+  },
+  "local_sponsor!A329": {
+   "v": "Personal Loan/Finance",
+   "from": "formula"
+  },
+  "local_sponsor!A330": {
+   "v": "Mortgage Loan/Home Finance",
+   "from": "formula"
+  },
+  "documents_attached!C333": {
+   "v": "OASIS TEXTILE TRADING L.L.C - account monthly",
+   "from": "call_report"
+  },
+  "crops!A337": {
+   "v": "TWC",
+   "from": "formula"
+  },
+  "crops!D337": {
+   "v": 1652996,
+   "from": "structure"
+  },
+  "crops!F337": {
+   "v": 27123.81,
+   "from": "structure"
+  },
+  "crops!G337": {
+   "v": 0.05,
+   "from": "formula"
+  },
+  "crops!H337": {
+   "v": 1356.1905,
+   "from": "formula"
+  },
+  "crops!I337": {
+   "v": 28480.0005,
+   "from": "formula"
+  },
+  "crops!A338": {
+   "v": "CREL (New/Enhancement)",
+   "from": "formula"
+  },
+  "crops!A339": {
+   "v": "FIGP (New/Enhancement)",
+   "from": "formula"
+  },
+  "guarantors!A353": {
+   "v": "OASIS TEXTILE TRADING L.L.C",
+   "from": "structure"
+  },
+  "guarantors!D353": {
+   "v": "5493005",
+   "from": "intake"
+  },
+  "call_report!B3": {
+   "v": "Renewal/Enhancement",
+   "from": "call_report"
+  },
+  "call_report!D3": {
+   "v": "13-Sep-26",
+   "from": "call_report"
+  },
+  "call_report!F3": {
+   "v": "balance renewal cheque limit",
+   "from": "call_report"
+  },
+  "call_report!B4": {
+   "v": "monthly business payment business",
+   "from": "call_report"
+  },
+  "call_report!D4": {
+   "v": "OASIS TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report!B5": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!D5": {
+   "v": "FARAH TARIQ MARIS",
+   "from": "call_report"
+  },
+  "call_report!F5": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B6": {
+   "v": 5506,
+   "from": "call_report"
+  },
+  "call_report!D6": {
+   "v": "customer repayment",
+   "from": "call_report"
+  },
+  "call_report!F6": {
+   "v": "Dubai",
+   "from": "call_report"
+  },
+  "call_report!B7": {
+   "v": "customer monthly limit goods transfer credit renewal",
+   "from": "call_report"
+  },
+  "call_report!B8": {
+   "v": "payment supply business",
+   "from": "call_report"
+  },
+  "call_report!B9": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!A11": {
+   "v": "facility facility facility facility goods renewal transfer repayment goods business statement payment renewal payment limit supply goods business balance goods transfer statement account repayment business account repayment monthly payment monthly credit repayment goods payment account credit customer review credit payment",
+   "from": "call_report"
+  },
+  "call_report!A13": {
+   "v": "supply customer deposit transfer repayment balance limit balance statement invoice account account renewal monthly renewal customer",
+   "from": "call_report"
+  },
+  "call_report!B15": {
+   "v": "Nil",
+   "from": "call_report"
+  },
+  "call_report!B16": {
+   "v": 9146,
+   "from": "call_report"
+  },
+  "call_report!B17": {
+   "v": "Nil",
+   "from": "call_report"
+  },
+  "call_report!B18": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B19": {
+   "v": "Private",
+   "from": "call_report"
+  },
+  "call_report!D19": {
+   "v": "business monthly trading renewal",
+   "from": "call_report"
+  },
+  "call_report!B20": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!D20": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!A21": {
+   "v": "balance trading customer payment business repayment cheque goods cheque payment deposit review account goods monthly credit deposit invoice cheque transfer invoice goods customer statement monthly balance customer renewal cheque repayment goods deposit business credit trading",
+   "from": "call_report"
+  },
+  "call_report!B23": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B24": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B25": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!B26": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!B27": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B28": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B30": {
+   "v": "No Impact",
+   "from": "call_report"
+  },
+  "call_report!B31": {
+   "v": "No Impact",
+   "from": "call_report"
+  },
+  "call_report!B32": {
+   "v": "No Impact",
+   "from": "call_report"
+  },
+  "call_report!B33": {
+   "v": "No Impact",
+   "from": "call_report"
+  },
+  "call_report!B34": {
+   "v": "deposit review deposit facility limit cheque payment business repayment transfer credit supply renewal transfer payment payment monthly credit limit statement facility facility statement business supply account monthly goods invoice account balance supply repayment",
+   "from": "call_report"
+  },
+  "call_report!B36": {
+   "v": "OASIS TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report!B38": {
+   "v": "repayment trading balance credit",
+   "from": "call_report"
+  },
+  "call_report!D38": {
+   "v": "credit payment",
+   "from": "call_report"
+  },
+  "call_report_visit!B42": {
+   "v": "FARAH TARIQ MARIS",
+   "from": "call_report"
+  },
+  "call_report_visit!D42": {
+   "v": "FARAH TARIQ MARIS",
+   "from": "call_report"
+  },
+  "call_report_visit!F42": {
+   "v": "Satisfactory",
+   "from": "call_report"
+  },
+  "call_report_visit!B43": {
+   "v": "OASIS TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_visit!D43": {
+   "v": "OASIS TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_visit!F43": {
+   "v": "OASIS TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_visit!B45": {
+   "v": "limit deposit deposit limit",
+   "from": "call_report"
+  },
+  "call_report_visit!B46": {
+   "v": "payment invoice trading invoice repayment invoice credit cheque cheque business repayment monthly limit repayment repayment goods account review credit transfer goods invoice review payment cheque deposit limit credit account goods repayment account balance",
+   "from": "call_report"
+  },
+  "call_report_visit!B47": {
+   "v": 4,
+   "from": "call_report"
+  },
+  "call_report_visit!D47": {
+   "v": 0,
+   "from": "call_report"
+  },
+  "call_report_visit!F47": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!B48": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D48": {
+   "v": "supply goods transfer",
+   "from": "call_report"
+  },
+  "call_report_visit!F48": {
+   "v": "renewal invoice business invoice",
+   "from": "call_report"
+  },
+  "call_report_visit!B50": {
+   "v": 2789,
+   "from": "call_report"
+  },
+  "call_report_visit!D50": {
+   "v": 1,
+   "from": "call_report"
+  },
+  "call_report_visit!F50": {
+   "v": "statement balance",
+   "from": "call_report"
+  },
+  "call_report_visit!B51": {
+   "v": "goods trading facility balance",
+   "from": "call_report"
+  },
+  "call_report_visit!D51": {
+   "v": "deposit limit business transfer limit review repayment monthly goods balance invoice repayment deposit statement repayment customer monthly",
+   "from": "call_report"
+  },
+  "call_report_visit!B53": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_visit!B55": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D55": {
+   "v": "account invoice",
+   "from": "call_report"
+  },
+  "call_report_visit!B56": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D56": {
+   "v": "15-May-28",
+   "from": "call_report"
+  },
+  "call_report_visit!B57": {
+   "v": "monthly invoice payment",
+   "from": "call_report"
+  },
+  "call_report_ownership!A62": {
+   "v": "FARAH TARIQ MARIS",
+   "from": "call_report"
+  },
+  "call_report_ownership!B64": {
+   "v": "FARAH TARIQ MARIS",
+   "from": "call_report"
+  },
+  "call_report_ownership!B65": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_ownership!A66": {
+   "v": "invoice facility customer facility limit transfer facility statement repayment credit payment credit goods renewal transfer cheque account limit monthly monthly cheque credit limit balance trading business deposit customer",
+   "from": "call_report"
+  },
+  "call_report_ownership!B67": {
+   "v": "OASIS TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_ownership!D67": {
+   "v": "supply customer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A72": {
+   "v": "OASIS TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B72": {
+   "v": "China",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C72": {
+   "v": "Customer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D72": {
+   "v": "International",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E72": {
+   "v": 0.9151,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F72": {
+   "v": "account balance",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G72": {
+   "v": "2012",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H72": {
+   "v": "payment invoice review cheque cheque statement monthly",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J72": {
+   "v": "trading cheque invoice",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A73": {
+   "v": "FARAH TARIQ MARIS",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B73": {
+   "v": "China",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C73": {
+   "v": "Supplier",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D73": {
+   "v": "credit limit goods",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E73": {
+   "v": 0.1069,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F73": {
+   "v": "invoice statement statement",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G73": {
+   "v": "2014",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H73": {
+   "v": "credit balance account",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J73": {
+   "v": "customer cheque customer monthly cheque payment facility balance account",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A74": {
+   "v": "FARAH TARIQ MARIS",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B74": {
+   "v": "renewal deposit",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C74": {
+   "v": "trading credit credit payment",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D74": {
+   "v": "Local",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E74": {
+   "v": 0.6759000000000001,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F74": {
+   "v": "repayment credit facility",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G74": {
+   "v": "2015",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H74": {
+   "v": "goods credit business transfer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J74": {
+   "v": "credit business cheque repayment balance statement review repayment deposit statement customer business credit monthly trading",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A75": {
+   "v": "FARAH TARIQ MARIS",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B75": {
+   "v": "UAE",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C75": {
+   "v": "Customer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D75": {
+   "v": "International",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E75": {
+   "v": 0.455,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F75": {
+   "v": "repayment invoice goods review",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G75": {
+   "v": "2009",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H75": {
+   "v": "facility renewal business account",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J75": {
+   "v": "repayment supply",
+   "from": "call_report"
+  },
+  "call_report_referees!A84": {
+   "v": "OASIS TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_referees!B84": {
+   "v": "borrower",
+   "from": "call_report"
+  },
+  "call_report_referees!C84": {
+   "v": "account monthly",
+   "from": "call_report"
+  },
+  "call_report_referees!D84": {
+   "v": "OASIS TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_referees!E84": {
+   "v": "7,398,834.37",
+   "from": "call_report"
+  },
+  "call_report_referees!F84": {
+   "v": "goods repayment review",
+   "from": "call_report"
+  },
+  "call_report_referees!G84": {
+   "v": "deposit payment transfer supply credit limit balance",
+   "from": "call_report"
+  },
+  "system_checklist!B12": {
+   "v": "OASIS TEXTILE TRADING LLC",
+   "from": "screening"
+  },
+  "system_checklist!C12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!D12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!E12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!F12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!G12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!H12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!I12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!J12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!K12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!L12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!M12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!N12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!O12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!P12": {
+   "v": "balance transfer repayment statement account cheque",
+   "from": "screening"
+  }
+ },
+ "download": {
+  "values": {
+   "LA": {
+    "L2": "V.03_Jun_2026",
+    "A2": "COVER SUMMARY - OASIS TEXTILE TRADING LLC , CIF#7105998",
+    "H8": "Conventional",
+    "B10": "kindly fill the SICR checklist",
+    "E10": "kindly fill the UTP checklist",
+    "B11": "NA",
+    "L13": 6503901.07,
+    "L14": 1901600,
+    "L15": 4602301.07,
+    "L16": 1,
+    "D25": "15-Jun-28",
+    "E25": 6503901.07,
+    "F25": 1901600,
+    "G25": 4602301.07,
+    "K25": "renewal renewal invoice cheque business",
+    "F26": 0.292378,
+    "A29": 0,
+    "B29": 79.5,
+    "C29": -79.5,
+    "F29": -79.5,
+    "G29": 1886501.85,
+    "J29": "13-Sep-26",
+    "A34": "SME",
+    "B34": 0,
+    "C34": 1653,
+    "D34": 1653,
+    "J34": 0,
+    "K34": 1653,
+    "L34": 1653,
+    "A35": "CREL",
+    "A36": "ABF",
+    "D36": 0,
+    "H36": 0,
+    "J36": 0,
+    "K36": 0,
+    "L36": 0,
+    "A37": "Term Loan/Finance",
+    "D37": 0,
+    "H37": 0,
+    "J37": 0,
+    "K37": 0,
+    "L37": 0,
+    "A38": "RBL/RIF",
+    "D38": 0,
+    "H38": 0,
+    "J38": 0,
+    "K38": 0,
+    "L38": 0,
+    "A39": "Mortgage/Home Finance",
+    "D39": 0,
+    "H39": 0,
+    "J39": 0,
+    "K39": 0,
+    "L39": 0,
+    "A40": "Auto Loan/Finance",
+    "D40": 0,
+    "F40": 0,
+    "G40": 3443,
+    "H40": 3443,
+    "J40": 0,
+    "K40": 3443,
+    "L40": 3443,
+    "A41": "Credit card",
+    "D41": 0,
+    "F41": 1000,
+    "G41": 0,
+    "H41": 1000,
+    "J41": 1000,
+    "K41": 0,
+    "L41": 1000,
+    "A42": "Leverage Loan/Finance",
+    "D42": 0,
+    "H42": 0,
+    "J42": 0,
+    "K42": 0,
+    "L42": 0,
+    "A43": "FIGP",
+    "D43": 0,
+    "H43": 0,
+    "J43": 0,
+    "K43": 0,
+    "L43": 0,
+    "C45": "OASIS TEXTILE TRADING L.L.C - SME working capital (proposed structure): AED 1,653k (clean 0k, security 1,653k)\nOASIS TEXTILE TRADING L.L.C - Auto Loan/Finance: AED 3,442,513 [related]\nCIF 192252477 - Credit card limit: AED 6,212 [related]\nCIF 392480871 - Credit card limit: AED 74,189 [related]\nCIF 576983433 - Credit card limit: AED 21,370 [related]\nCIF 959129300 - Credit card limit: AED 5 [related]\nCIF 128395794 - Credit card limit: AED 69,617 [related]\nCIF 829570597 - Credit card limit: AED 828,769 [related]\nCIF 664263545 - Credit card limit: AED 7 [related]",
+    "B48": 6096,
+    "B49": 1000,
+    "A59": "OASIS TEXTILE TRADING LLC",
+    "C59": 7105998,
+    "E59": "UAQ",
+    "F59": "OASIS TEXTILE TRADING L.L.C",
+    "G59": "21-Oct-01",
+    "H59": "4-Sep-26",
+    "J59": 1,
+    "L59": "Borrower",
+    "A66": "OASIS TEXTILE TRADING LLC",
+    "A73": "6546005",
+    "B73": "3903880",
+    "D73": "8,967,681.85 - FARAH TARIQ MARIS\n1,778,273.63 - FARAH TARIQ MARIS\n2,539,381.85 - FARAH TARIQ MARIS\n9,332,807.57 - FARAH TARIQ MARIS",
+    "A77": "OASIS TEXTILE TRADING L.L.C",
+    "D77": "India",
+    "E77": 0.0231,
+    "G77": 92,
+    "J77": "Self Sponsor",
+    "A87": "FYE'23 (3rd Last Year)",
+    "A88": "FYE'24 (2nd Last Year)",
+    "A89": "FYE'25 (Last year)",
+    "A90": "YTD",
+    "A91": "Projected Sales FYE'27",
+    "E109": "11-May-26",
+    "G109": "17-Jul-26",
+    "A128": "Comment - Perfios related_FCU Indicators: deposit payment account customer facility renewal credit monthly review goods account goods transfer supply goods business review transfer goods monthly payment transfer invoice",
+    "B132": "11-Apr-26",
+    "C132": "567,834.15",
+    "D132": 40906,
+    "F132": "25-Nov-25",
+    "H132": 724768.44,
+    "B150": 4806295,
+    "B151": "goods renewal",
+    "D146": "1st Quarter",
+    "E146": "deposit credit",
+    "F146": 70506594.21,
+    "G146": 162589.28,
+    "H146": "statement facility repayment renewal",
+    "D147": "02nd Quarter",
+    "D148": "03rd Quarter",
+    "D149": "04th Quarter",
+    "F150": 70506594.21,
+    "I151": -1,
+    "A179": "PROJECTS / ORDERS IN HAND (if any, mention the value) :",
+    "D181": "CBRB EXPOSURE AS PER CBRB REPORT DATED 07-Dec-2025",
+    "A183": "OASIS TEXTILE TRADING LLC",
+    "C183": "Borrower",
+    "D183": 0,
+    "E183": 0,
+    "F183": 0,
+    "G183": 0,
+    "H183": 0,
+    "I183": 0,
+    "J183": "NA",
+    "K183": 15,
+    "C236": "OASIS TEXTILE TRADING L.L.C; RB5 exposure: review monthly supply",
+    "C237": "OASIS TEXTILE TRADING L.L.C; Role: borrower; AECB score: 687; Total outstanding (AED): 7; Monthly obligations (AED): 83423; Active facilities: 7; Defaults: 5; Bounced cheques: 3; Worst delinquency: Active Payments; Adverse indicators: Bounced cheques; Bounced cheques detail: trading transfer invoice; Court case detail: review repayment cheque goods invoice credit supply account trading credit deposit monthly business repayment limit deposit invoice business deposit monthly business limit trading review facility monthly business invoice customer invoice transfer trading monthly trading supply; Report dated: 17.09.2026",
+    "C238": "OASIS TEXTILE TRADING L.L.C; Blacklist: N; Blacklist reason: review business customer review deposit limit cheque deposit cheque; Negation reason: trading supply limit renewal; Firco: No Hit; Finacle (CRM): balance transfer statement; Raknet reject: No record found; RFL case history: OK; RLS collection: review trading",
+    "C239": "OASIS TEXTILE TRADING L.L.C; ALOC: trading supply cheque deposit monthly goods renewal",
+    "C240": "Yes",
+    "D240": "Comment on the reason for past dues transaction captured in Customer Monitoring Report",
+    "A245": "monthly renewal monthly",
+    "B245": 0,
+    "C245": 645863.26,
+    "D245": "8-Jan-27",
+    "E245": "12-Apr-26",
+    "F245": "5.00",
+    "A246": "statement payment",
+    "B246": 22,
+    "C246": 8,
+    "F246": "monthly customer renewal credit",
+    "A268": "OASIS TEXTILE TRADING L.L.C - China",
+    "A269": "OASIS TEXTILE TRADING L.L.C - UAE",
+    "A270": "FARAH TARIQ MARIS - UAE",
+    "A271": "OASIS TEXTILE TRADING L.L.C - UAE",
+    "E268": "FARAH TARIQ MARIS - China",
+    "B273": 0.2879,
+    "D273": 0.044500000000000005,
+    "F273": 0.0007000000000000001,
+    "H273": 0.2914,
+    "B274": "Oman",
+    "F274": "Taiwan",
+    "B280": "OASIS TEXTILE TRADING L.L.C",
+    "A284": "8.00",
+    "B284": "OASIS TEXTILE TRADING L.L.C",
+    "C284": 5862,
+    "D284": 1653,
+    "A298": "OASIS TEXTILE TRADING L.L.C",
+    "F298": "General Trading",
+    "A305": "Account conduct is conformity with business model :",
+    "H307": "No",
+    "A322": "Borrowing/Financing Entity",
+    "G322": "facility business credit cheque account goods",
+    "A323": "Related entity",
+    "A327": "Auto Loan/Finance",
+    "A328": "Credit Card",
+    "A329": "Personal Loan/Finance",
+    "A330": "Mortgage Loan/Home Finance",
+    "C333": "OASIS TEXTILE TRADING L.L.C - account monthly",
+    "A337": "TWC",
+    "D337": 1652996,
+    "F337": 27123.81,
+    "G337": 0.05,
+    "H337": 1356.1905,
+    "I337": 28480.0005,
+    "A338": "CREL (New/Enhancement)",
+    "A339": "FIGP (New/Enhancement)",
+    "A353": "OASIS TEXTILE TRADING L.L.C",
+    "D353": "5493005"
+   },
+   "Call Report": {
+    "B3": "Renewal/Enhancement",
+    "D3": "13-Sep-26",
+    "F3": "balance renewal cheque limit",
+    "B4": "monthly business payment business",
+    "D4": "OASIS TEXTILE TRADING L.L.C",
+    "B5": "No",
+    "D5": "FARAH TARIQ MARIS",
+    "F5": "No",
+    "B6": 5506,
+    "D6": "customer repayment",
+    "F6": "Dubai",
+    "B7": "customer monthly limit goods transfer credit renewal",
+    "B8": "payment supply business",
+    "B9": "No",
+    "A11": "facility facility facility facility goods renewal transfer repayment goods business statement payment renewal payment limit supply goods business balance goods transfer statement account repayment business account repayment monthly payment monthly credit repayment goods payment account credit customer review credit payment",
+    "A13": "supply customer deposit transfer repayment balance limit balance statement invoice account account renewal monthly renewal customer",
+    "B15": "Nil",
+    "B16": 9146,
+    "B17": "Nil",
+    "B18": "No",
+    "B19": "Private",
+    "D19": "business monthly trading renewal",
+    "B20": "Yes",
+    "D20": "Yes",
+    "A21": "balance trading customer payment business repayment cheque goods cheque payment deposit review account goods monthly credit deposit invoice cheque transfer invoice goods customer statement monthly balance customer renewal cheque repayment goods deposit business credit trading",
+    "B23": "No",
+    "B24": "No",
+    "B25": "Yes",
+    "B26": "Yes",
+    "B27": "No",
+    "B28": "No",
+    "B30": "No Impact",
+    "B31": "No Impact",
+    "B32": "No Impact",
+    "B33": "No Impact",
+    "B34": "deposit review deposit facility limit cheque payment business repayment transfer credit supply renewal transfer payment payment monthly credit limit statement facility facility statement business supply account monthly goods invoice account balance supply repayment",
+    "B36": "OASIS TEXTILE TRADING L.L.C",
+    "B38": "repayment trading balance credit",
+    "D38": "credit payment",
+    "B42": "FARAH TARIQ MARIS",
+    "D42": "FARAH TARIQ MARIS",
+    "F42": "Satisfactory",
+    "B43": "OASIS TEXTILE TRADING L.L.C",
+    "D43": "OASIS TEXTILE TRADING L.L.C",
+    "F43": "OASIS TEXTILE TRADING L.L.C",
+    "B45": "limit deposit deposit limit",
+    "B46": "payment invoice trading invoice repayment invoice credit cheque cheque business repayment monthly limit repayment repayment goods account review credit transfer goods invoice review payment cheque deposit limit credit account goods repayment account balance",
+    "B47": 4,
+    "D47": 0,
+    "F47": "Yes",
+    "B48": "Yes",
+    "D48": "supply goods transfer",
+    "F48": "renewal invoice business invoice",
+    "B50": 2789,
+    "D50": 1,
+    "F50": "statement balance",
+    "B51": "goods trading facility balance",
+    "D51": "deposit limit business transfer limit review repayment monthly goods balance invoice repayment deposit statement repayment customer monthly",
+    "B53": "No",
+    "B55": "Yes",
+    "D55": "account invoice",
+    "B56": "Yes",
+    "D56": "15-May-28",
+    "B57": "monthly invoice payment",
+    "A62": "FARAH TARIQ MARIS",
+    "B64": "FARAH TARIQ MARIS",
+    "B65": "No",
+    "A66": "invoice facility customer facility limit transfer facility statement repayment credit payment credit goods renewal transfer cheque account limit monthly monthly cheque credit limit balance trading business deposit customer",
+    "B67": "OASIS TEXTILE TRADING L.L.C",
+    "D67": "supply customer",
+    "A72": "OASIS TEXTILE TRADING L.L.C",
+    "B72": "China",
+    "C72": "Customer",
+    "D72": "International",
+    "E72": 0.9151,
+    "F72": "account balance",
+    "G72": "2012",
+    "H72": "payment invoice review cheque cheque statement monthly",
+    "J72": "trading cheque invoice",
+    "A73": "FARAH TARIQ MARIS",
+    "B73": "China",
+    "C73": "Supplier",
+    "D73": "credit limit goods",
+    "E73": 0.1069,
+    "F73": "invoice statement statement",
+    "G73": "2014",
+    "H73": "credit balance account",
+    "J73": "customer cheque customer monthly cheque payment facility balance account",
+    "A74": "FARAH TARIQ MARIS",
+    "B74": "renewal deposit",
+    "C74": "trading credit credit payment",
+    "D74": "Local",
+    "E74": 0.6759000000000001,
+    "F74": "repayment credit facility",
+    "G74": "2015",
+    "H74": "goods credit business transfer",
+    "J74": "credit business cheque repayment balance statement review repayment deposit statement customer business credit monthly trading",
+    "A75": "FARAH TARIQ MARIS",
+    "B75": "UAE",
+    "C75": "Customer",
+    "D75": "International",
+    "E75": 0.455,
+    "F75": "repayment invoice goods review",
+    "G75": "2009",
+    "H75": "facility renewal business account",
+    "J75": "repayment supply",
+    "A84": "OASIS TEXTILE TRADING L.L.C",
+    "B84": "borrower",
+    "C84": "account monthly",
+    "D84": "OASIS TEXTILE TRADING L.L.C",
+    "E84": "7,398,834.37",
+    "F84": "goods repayment review",
+    "G84": "deposit payment transfer supply credit limit balance"
+   },
+   "System checklist_BU": {
+    "B12": "OASIS TEXTILE TRADING LLC",
+    "C12": "YES",
+    "D12": "YES",
+    "E12": "YES",
+    "F12": "YES",
+    "G12": "YES",
+    "H12": "YES",
+    "I12": "YES",
+    "J12": "YES",
+    "K12": "YES",
+    "L12": "YES",
+    "M12": "YES",
+    "N12": "YES",
+    "O12": "YES",
+    "P12": "balance transfer repayment statement account cheque"
+   }
+  },
+  "overflow": [],
+  "confidence": {
+   "LA": {
+    "B34": "low",
+    "C34": "low",
+    "D34": "low",
+    "J34": "low",
+    "K34": "low",
+    "L34": "low",
+    "F40": "low",
+    "G40": "low",
+    "H40": "low",
+    "J40": "low",
+    "K40": "low",
+    "L40": "low",
+    "F41": "low",
+    "G41": "low",
+    "H41": "low",
+    "J41": "low",
+    "K41": "low",
+    "L41": "low",
+    "C45": "low",
+    "A77": "low"
+   }
+  },
+  "overwrite": {},
+  "formulas": {},
+  "boldLead": {
+   "LA": [
+    "C236",
+    "C237",
+    "C238",
+    "C239"
+   ]
+  }
+ }
+}

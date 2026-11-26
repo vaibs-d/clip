@@ -1,0 +1,2193 @@
+{
+ "cells": {
+  "header!L2": {
+   "v": "V.03_Jun_2026",
+   "from": "formula"
+  },
+  "header!A2": {
+   "v": "COVER SUMMARY - ORBIT BUILDING MATERIALS TRADING LLC , CIF#3,609,661.32",
+   "from": "formula"
+  },
+  "header!F5": {
+   "v": "business statement renewal business",
+   "from": "la_prior"
+  },
+  "header!E8": {
+   "v": 8,
+   "from": "cmr"
+  },
+  "header!H8": {
+   "v": "Conventional",
+   "from": "intake"
+  },
+  "header!B10": {
+   "v": "kindly fill the SICR checklist",
+   "from": "formula"
+  },
+  "header!E10": {
+   "v": "kindly fill the UTP checklist",
+   "from": "formula"
+  },
+  "header!B11": {
+   "v": "NA",
+   "from": "formula"
+  },
+  "header!L13": {
+   "v": 6544356.31,
+   "from": "formula"
+  },
+  "header!L14": {
+   "v": 853317,
+   "from": "formula"
+  },
+  "header!L15": {
+   "v": 5691039.31,
+   "from": "formula"
+  },
+  "header!L16": {
+   "v": "6 (2)",
+   "from": "formula"
+  },
+  "facility_snapshot!A25": {
+   "v": 10045045,
+   "from": "formula"
+  },
+  "facility_snapshot!B25": {
+   "v": 644634,
+   "from": "la_prior"
+  },
+  "facility_snapshot!C25": {
+   "v": 9400411,
+   "from": "la_prior"
+  },
+  "facility_snapshot!D25": {
+   "v": "trading balance statement supply",
+   "from": "la_prior"
+  },
+  "facility_snapshot!E25": {
+   "v": 6544356.31,
+   "from": "formula"
+  },
+  "facility_snapshot!F25": {
+   "v": 853317,
+   "from": "structure"
+  },
+  "facility_snapshot!G25": {
+   "v": 5691039.31,
+   "from": "structure"
+  },
+  "facility_snapshot!I25": {
+   "v": "invoice cheque cheque transfer",
+   "from": "la_prior"
+  },
+  "facility_snapshot!K25": {
+   "v": "cheque limit cheque repayment cheque review renewal trading credit transfer customer renewal business credit account statement payment statement supply",
+   "from": "structure"
+  },
+  "facility_snapshot!B26": {
+   "v": 0.064174,
+   "from": "formula"
+  },
+  "facility_snapshot!F26": {
+   "v": 0.13039,
+   "from": "formula"
+  },
+  "facility_snapshot!A29": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "facility_snapshot!B29": {
+   "v": 5,
+   "from": "bank_statement"
+  },
+  "facility_snapshot!C29": {
+   "v": -5,
+   "from": "formula"
+  },
+  "facility_snapshot!F29": {
+   "v": -5,
+   "from": "formula"
+  },
+  "facility_snapshot!G29": {
+   "v": 4,
+   "from": "cmr"
+  },
+  "facility_snapshot!H29": {
+   "v": 0,
+   "from": "formula"
+  },
+  "facility_snapshot!J29": {
+   "v": "15-Sep-26",
+   "from": "call_report"
+  },
+  "group_exposure!A34": {
+   "v": "SME",
+   "from": "formula"
+  },
+  "group_exposure!B34": {
+   "v": 3411,
+   "from": "structure"
+  },
+  "group_exposure!C34": {
+   "v": 853,
+   "from": "structure"
+  },
+  "group_exposure!D34": {
+   "v": 4264,
+   "from": "formula"
+  },
+  "group_exposure!J34": {
+   "v": 3411,
+   "from": "formula"
+  },
+  "group_exposure!K34": {
+   "v": 853,
+   "from": "formula"
+  },
+  "group_exposure!L34": {
+   "v": 4264,
+   "from": "formula"
+  },
+  "group_exposure!A35": {
+   "v": "CREL",
+   "from": "formula"
+  },
+  "group_exposure!A36": {
+   "v": "ABF",
+   "from": "formula"
+  },
+  "group_exposure!D36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A37": {
+   "v": "Term Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A38": {
+   "v": "RBL/RIF",
+   "from": "formula"
+  },
+  "group_exposure!D38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A39": {
+   "v": "Mortgage/Home Finance",
+   "from": "formula"
+  },
+  "group_exposure!D39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A40": {
+   "v": "Auto Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!F40": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "group_exposure!G40": {
+   "v": 156,
+   "from": "cmr"
+  },
+  "group_exposure!H40": {
+   "v": 156,
+   "from": "formula"
+  },
+  "group_exposure!J40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K40": {
+   "v": 156,
+   "from": "formula"
+  },
+  "group_exposure!L40": {
+   "v": 156,
+   "from": "formula"
+  },
+  "group_exposure!A41": {
+   "v": "Credit card",
+   "from": "formula"
+  },
+  "group_exposure!D41": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!F41": {
+   "v": 147,
+   "from": "cmr"
+  },
+  "group_exposure!G41": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "group_exposure!H41": {
+   "v": 147,
+   "from": "formula"
+  },
+  "group_exposure!J41": {
+   "v": 147,
+   "from": "formula"
+  },
+  "group_exposure!K41": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L41": {
+   "v": 147,
+   "from": "formula"
+  },
+  "group_exposure!A42": {
+   "v": "Leverage Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A43": {
+   "v": "FIGP",
+   "from": "formula"
+  },
+  "group_exposure!D43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "exposure_summary!C45": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC - SME working capital (proposed structure): AED 4,264k (clean 3,411k, security 853k)\nORBIT BUILDING MATERIALS TRADING LLC - Auto Loan/Finance: AED 156,171 (2 lines) [related]\nCIF 680755462 - Credit card limit: AED 87,923 [related]\nCIF 879473036 - Credit card limit: AED 59,355 [related]\nCIF 114486403 - Credit card limit: AED 7 [related]",
+   "from": "bank_exposure"
+  },
+  "exposure_summary!B48": {
+   "v": 4567,
+   "from": "formula"
+  },
+  "exposure_summary!B49": {
+   "v": 3558,
+   "from": "formula"
+  },
+  "exposure_summary!E48": {
+   "v": 1325,
+   "from": "formula"
+  },
+  "exposure_summary!C53": {
+   "v": "Borrower: 3; Branch: 4",
+   "from": "mol"
+  },
+  "profile!A59": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "trade_licence"
+  },
+  "profile!C59": {
+   "v": "3,609,661.32",
+   "from": "cmr"
+  },
+  "profile!E59": {
+   "v": "Ajman",
+   "from": "trade_licence"
+  },
+  "profile!F59": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "trade_licence"
+  },
+  "profile!G59": {
+   "v": "20-Oct-06",
+   "from": "trade_licence"
+  },
+  "profile!H59": {
+   "v": "25-Feb-26",
+   "from": "cmr"
+  },
+  "profile!I59": {
+   "v": "repayment goods business transfer",
+   "from": "la_prior"
+  },
+  "profile!J59": {
+   "v": "6 (2)",
+   "from": "rating"
+  },
+  "profile!L59": {
+   "v": "Borrower",
+   "from": "intake"
+  },
+  "industry!A66": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "formula"
+  },
+  "industry!C66": {
+   "v": "TRADE - TRADE",
+   "from": "cmr"
+  },
+  "industry!E66": {
+   "v": "RT-AUTOMOTIVE",
+   "from": "cmr"
+  },
+  "industry!G66": {
+   "v": "AUTOMOTIVE",
+   "from": "formula"
+  },
+  "industry!I66": {
+   "v": "trading renewal renewal transfer credit trading supply limit account limit review renewal invoice trading invoice review",
+   "from": "la_prior"
+  },
+  "industry!L66": {
+   "v": "Oct-16",
+   "from": "la_prior"
+  },
+  "group!A73": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "cmr"
+  },
+  "group!B73": {
+   "v": "8,692,340.45",
+   "from": "cmr"
+  },
+  "group!D73": {
+   "v": "5,185,572.62 - SARA NOOR HADRIN\n8,592,460.81 - OMAR LENA BRANTE\n5,247,459.65 - SARA NOOR HADRIN\n1,264,724.09 - OMAR LENA BRANTE\n6,744,497.13 - SARA NOOR HADRIN",
+   "from": "cmr"
+  },
+  "ownership!A77": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "id"
+  },
+  "ownership!D77": {
+   "v": "United Arab Emirates (UAE)",
+   "from": "trade_licence"
+  },
+  "ownership!E77": {
+   "v": 0.6724,
+   "from": "trade_licence"
+  },
+  "ownership!G77": {
+   "v": 41,
+   "from": "id"
+  },
+  "ownership!J77": {
+   "v": "NA",
+   "from": "trade_licence"
+  },
+  "financial_highlights!A87": {
+   "v": "FYE'23 (3rd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A88": {
+   "v": "FYE'24 (2nd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A89": {
+   "v": "FYE'25 (Last year)",
+   "from": "formula"
+  },
+  "financial_highlights!A90": {
+   "v": "YTD",
+   "from": "formula"
+  },
+  "financial_highlights!A91": {
+   "v": "Projected Sales FYE'27",
+   "from": "formula"
+  },
+  "financial_highlights!A92": {
+   "v": "Co-borrower: ORBIT BUILDING MATERIALS TRADING LLC (TRN 329768491390)",
+   "from": "formula"
+  },
+  "financial_highlights!A93": {
+   "v": "FYE'23 (3rd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A94": {
+   "v": "FYE'24 (2nd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A95": {
+   "v": "FYE'25 (Last year)",
+   "from": "formula"
+  },
+  "financial_highlights!A96": {
+   "v": "YTD",
+   "from": "formula"
+  },
+  "financial_highlights!A97": {
+   "v": "Projected Sales FYE'27",
+   "from": "formula"
+  },
+  "financial_highlights!A98": {
+   "v": "Group total (Borrower + Co-borrower)",
+   "from": "formula"
+  },
+  "financial_highlights!A99": {
+   "v": "FYE'23 (3rd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A100": {
+   "v": "FYE'24 (2nd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A101": {
+   "v": "FYE'25 (Last year)",
+   "from": "formula"
+  },
+  "financial_highlights!A102": {
+   "v": "YTD",
+   "from": "formula"
+  },
+  "financial_highlights!A103": {
+   "v": "Projected Sales FYE'27",
+   "from": "formula"
+  },
+  "banking_conduct_periods!E95": {
+   "v": "4-Jun-26",
+   "from": "bank_statement"
+  },
+  "banking_conduct_periods!G95": {
+   "v": "21-May-26",
+   "from": "bank_statement"
+  },
+  "banking_conduct_periods!E109": {
+   "v": "22-Nov-25",
+   "from": "bank_statement"
+  },
+  "banking_conduct_periods!G109": {
+   "v": "7-Oct-26",
+   "from": "bank_statement"
+  },
+  "py_conduct!A108": {
+   "v": "PY figures",
+   "from": "la_prior"
+  },
+  "py_conduct!B108": {
+   "v": 94569273,
+   "from": "la_prior"
+  },
+  "py_conduct!C108": {
+   "v": 875,
+   "from": "la_prior"
+  },
+  "banking_conduct_comments!A128": {
+   "v": "Comment - Perfios related_FCU Indicators: review business transfer deposit review limit monthly cheque review customer business balance facility business invoice invoice deposit balance transfer goods monthly transfer renewal goods balance credit goods payment invoice facility trading limit facility cheque account transfer deposit",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!B132": {
+   "v": "3-Oct-25",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!C132": {
+   "v": "825,898.56",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!D132": {
+   "v": 4990,
+   "from": "bank_statement"
+  },
+  "inward_return_detail!F132": {
+   "v": "5-Oct-26",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!H132": {
+   "v": 21700.41,
+   "from": "bank_statement"
+  },
+  "corporate_tax!A144": {
+   "v": "limit transfer monthly monthly",
+   "from": "corporate_tax"
+  },
+  "corporate_tax!B145": {
+   "v": 42135992,
+   "from": "corporate_tax"
+  },
+  "corporate_tax!B146": {
+   "v": 2280204,
+   "from": "corporate_tax"
+  },
+  "corporate_tax!B147": {
+   "v": 0.054115,
+   "from": "formula"
+  },
+  "corporate_tax!B148": {
+   "v": 6477220,
+   "from": "corporate_tax"
+  },
+  "corporate_tax!B149": {
+   "v": 0.153722,
+   "from": "formula"
+  },
+  "corporate_tax!B150": {
+   "v": 1317365,
+   "from": "corporate_tax"
+  },
+  "corporate_tax!B151": {
+   "v": "balance repayment statement invoice",
+   "from": "corporate_tax"
+  },
+  "corporate_tax_coborrower!A154": {
+   "v": "deposit cheque",
+   "from": "corporate_tax_coborrower"
+  },
+  "corporate_tax_coborrower!B155": {
+   "v": 35969144,
+   "from": "corporate_tax_coborrower"
+  },
+  "corporate_tax_coborrower!B156": {
+   "v": 879636,
+   "from": "corporate_tax_coborrower"
+  },
+  "corporate_tax_coborrower!B157": {
+   "v": 0.024455,
+   "from": "formula"
+  },
+  "corporate_tax_coborrower!B158": {
+   "v": 9871320,
+   "from": "corporate_tax_coborrower"
+  },
+  "corporate_tax_coborrower!B159": {
+   "v": 0.274439,
+   "from": "formula"
+  },
+  "corporate_tax_coborrower!B160": {
+   "v": 46207757,
+   "from": "corporate_tax_coborrower"
+  },
+  "corporate_tax_coborrower!B161": {
+   "v": "account credit",
+   "from": "corporate_tax_coborrower"
+  },
+  "vat!D146": {
+   "v": "1st Quarter",
+   "from": "formula"
+  },
+  "vat!E146": {
+   "v": "renewal limit",
+   "from": "vat_returns"
+  },
+  "vat!F146": {
+   "v": 1,
+   "from": "vat_returns"
+  },
+  "vat!G146": {
+   "v": 18708.16,
+   "from": "vat_returns"
+  },
+  "vat!H146": {
+   "v": "repayment payment",
+   "from": "vat_returns"
+  },
+  "vat!D147": {
+   "v": "02nd Quarter",
+   "from": "formula"
+  },
+  "vat!D148": {
+   "v": "03rd Quarter",
+   "from": "formula"
+  },
+  "vat!D149": {
+   "v": "04th Quarter",
+   "from": "formula"
+  },
+  "vat_variance!F150": {
+   "v": 1,
+   "from": "formula"
+  },
+  "vat_variance!I151": {
+   "v": -1,
+   "from": "formula"
+  },
+  "receivables!A167": {
+   "v": "Current Receivables as at 16/02/2026 :",
+   "from": "receivables_ageing"
+  },
+  "receivables!C167": {
+   "v": 1118,
+   "from": "receivables_ageing"
+  },
+  "receivables!B168": {
+   "v": "61-90",
+   "from": "receivables_ageing"
+  },
+  "receivables!C168": {
+   "v": "31-60",
+   "from": "receivables_ageing"
+  },
+  "receivables!D168": {
+   "v": "61-90",
+   "from": "receivables_ageing"
+  },
+  "receivables!E168": {
+   "v": "61-90",
+   "from": "receivables_ageing"
+  },
+  "receivables!F168": {
+   "v": "TOTAL",
+   "from": "receivables_ageing"
+  },
+  "receivables!B169": {
+   "v": 2364,
+   "from": "receivables_ageing"
+  },
+  "receivables!C169": {
+   "v": 322,
+   "from": "receivables_ageing"
+  },
+  "receivables!D169": {
+   "v": 9545,
+   "from": "receivables_ageing"
+  },
+  "receivables!E169": {
+   "v": 927,
+   "from": "receivables_ageing"
+  },
+  "receivables!F169": {
+   "v": 1118,
+   "from": "receivables_ageing"
+  },
+  "receivables!B170": {
+   "v": 211.49,
+   "from": "receivables_ageing"
+  },
+  "receivables!C170": {
+   "v": 28.84,
+   "from": "receivables_ageing"
+  },
+  "receivables!D170": {
+   "v": 853.96,
+   "from": "receivables_ageing"
+  },
+  "receivables!E170": {
+   "v": 82.97,
+   "from": "receivables_ageing"
+  },
+  "receivables!F170": {
+   "v": 100,
+   "from": "receivables_ageing"
+  },
+  "projects_orders!A179": {
+   "v": "PROJECTS / ORDERS IN HAND (if any, mention the value) :",
+   "from": "formula"
+  },
+  "external_borrowings_heading!D181": {
+   "v": "CBRB EXPOSURE AS PER CBRB REPORT DATED 06-Nov-2025",
+   "from": "cbrb"
+  },
+  "external_borrowings!A183": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "cbrb"
+  },
+  "external_borrowings!C183": {
+   "v": "Borrower",
+   "from": "cbrb"
+  },
+  "external_borrowings!D183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!E183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!F183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!G183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!H183": {
+   "v": 0,
+   "from": "formula"
+  },
+  "external_borrowings!I183": {
+   "v": 0,
+   "from": "formula"
+  },
+  "external_borrowings!J183": {
+   "v": "cheque invoice review payment",
+   "from": "cbrb"
+  },
+  "external_borrowings!K183": {
+   "v": 23,
+   "from": "cbrb"
+  },
+  "external_borrowings!L183": {
+   "v": "business repayment balance facility repayment transfer",
+   "from": "la_prior"
+  },
+  "other_bank_facilities!A198": {
+   "v": "Emirates Islamic",
+   "from": "other_bank_fol"
+  },
+  "other_bank_facilities!C198": {
+   "v": "invoice business monthly",
+   "from": "other_bank_fol"
+  },
+  "other_bank_facilities!E198": {
+   "v": 7291,
+   "from": "other_bank_fol"
+  },
+  "other_bank_facilities!F198": {
+   "v": 1325,
+   "from": "formula"
+  },
+  "other_bank_facilities!G198": {
+   "v": 5966,
+   "from": "other_bank_fol"
+  },
+  "other_bank_facilities!H198": {
+   "v": 0.818269,
+   "from": "formula"
+  },
+  "other_bank_facilities!I198": {
+   "v": "goods payment review customer payment trading statement supply review",
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!A212": {
+   "v": "ADCB",
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!C212": {
+   "v": "account monthly balance balance",
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!D212": {
+   "v": 983,
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!E212": {
+   "v": 20,
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!F212": {
+   "v": 969,
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!G212": {
+   "v": "statement business",
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!I212": {
+   "v": 0,
+   "from": "formula"
+  },
+  "other_bank_term_loans!J212": {
+   "v": 350,
+   "from": "other_bank_fol"
+  },
+  "other_bank_clean!I224": {
+   "v": 1325,
+   "from": "formula"
+  },
+  "pre_screening!C236": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC; RB5 exposure: deposit goods balance review",
+   "from": "screening"
+  },
+  "pre_screening!C237": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC; Role: borrower; AECB score: 690; Total outstanding (AED): 5435037; Monthly obligations (AED): 95426; Active facilities: 3; Defaults: 8; Bounced cheques: 8; Worst delinquency: Service disconnected; Adverse indicators: Bounced cheques; Bounced cheques detail: supply balance cheque review supply transfer credit monthly invoice trading goods renewal; Court case detail: deposit deposit deposit deposit review supply trading limit limit goods business renewal credit balance repayment supply business review trading monthly monthly monthly invoice renewal customer; Report dated: 24 Sep 2026",
+   "from": "aecb"
+  },
+  "pre_screening!C238": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC; Blacklist: N; Blacklist reason: limit limit invoice goods statement customer trading; Negation reason: review deposit; Firco: No Hit; Finacle (CRM): transfer account renewal cheque; Raknet reject: No record found; RFL case history: repayment credit cheque; RLS collection: No Records Found",
+   "from": "screening"
+  },
+  "pre_screening!C239": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC; ALOC: CAT D; Remarks: credit repayment cheque\nSARA NOOR HADRIN; ALOC: Not listed in ALOC; Remarks: transfer transfer balance repayment balance renewal invoice",
+   "from": "aloc"
+  },
+  "pre_screening!C240": {
+   "v": "Yes",
+   "from": "cmr"
+  },
+  "pre_screening!D240": {
+   "v": "Comment on the reason for past dues transaction captured in Customer Monitoring Report",
+   "from": "formula"
+  },
+  "past_dues!A245": {
+   "v": "customer goods invoice payment",
+   "from": "cmr"
+  },
+  "past_dues!B245": {
+   "v": 8,
+   "from": "cmr"
+  },
+  "past_dues!C245": {
+   "v": 186443,
+   "from": "cmr"
+  },
+  "past_dues!D245": {
+   "v": "16-Aug-27",
+   "from": "cmr"
+  },
+  "past_dues!E245": {
+   "v": "16-Mar-26",
+   "from": "cmr"
+  },
+  "past_dues!F245": {
+   "v": "3.00",
+   "from": "cmr"
+  },
+  "past_dues!A246": {
+   "v": "statement limit",
+   "from": "bank_exposure"
+  },
+  "past_dues!B246": {
+   "v": 12,
+   "from": "bank_exposure"
+  },
+  "past_dues!C246": {
+   "v": 7,
+   "from": "bank_exposure"
+  },
+  "past_dues!F246": {
+   "v": "deposit supply facility",
+   "from": "bank_exposure"
+  },
+  "existing_covenants!A255": {
+   "v": "trading review limit cheque balance supply business review account limit deposit invoice repayment trading payment account cheque limit balance review credit monthly facility business credit credit payment",
+   "from": "la_prior"
+  },
+  "existing_covenants!H255": {
+   "v": "External",
+   "from": "la_prior"
+  },
+  "top_counterparties!A268": {
+   "v": "SARA NOOR HADRIN - customer trading",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!A269": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC - UAE",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!A270": {
+   "v": "SARA NOOR HADRIN - UAE",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!A271": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC - UAE",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!A272": {
+   "v": "OMAR LENA BRANTE - UAE",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!E268": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC - payment invoice deposit",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!B273": {
+   "v": 0.2706,
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!D273": {
+   "v": 0.1405,
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!F273": {
+   "v": 0.1436,
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!H273": {
+   "v": 0.1054,
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!B274": {
+   "v": "statement repayment",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!F274": {
+   "v": "facility review supply",
+   "from": "buyer_supplier"
+  },
+  "additional_info_ntb!B280": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "call_report"
+  },
+  "structure_proposed!A284": {
+   "v": "1",
+   "from": "formula"
+  },
+  "structure_proposed!B284": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "term_sheet"
+  },
+  "structure_proposed!C284": {
+   "v": 357,
+   "from": "term_sheet"
+  },
+  "structure_proposed!D284": {
+   "v": 6198,
+   "from": "term_sheet"
+  },
+  "structure_proposed!A285": {
+   "v": "2",
+   "from": "formula"
+  },
+  "structure_proposed!B285": {
+   "v": "SARA NOOR HADRIN",
+   "from": "term_sheet"
+  },
+  "structure_proposed!C285": {
+   "v": 169,
+   "from": "term_sheet"
+  },
+  "structure_proposed!D285": {
+   "v": 5533,
+   "from": "term_sheet"
+  },
+  "structure_proposed!A286": {
+   "v": "3",
+   "from": "formula"
+  },
+  "structure_proposed!B286": {
+   "v": "OMAR LENA BRANTE",
+   "from": "term_sheet"
+  },
+  "structure_proposed!C286": {
+   "v": 3032,
+   "from": "term_sheet"
+  },
+  "structure_proposed!D286": {
+   "v": 3534,
+   "from": "term_sheet"
+  },
+  "related_party_details!A298": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "financials"
+  },
+  "related_party_details!F298": {
+   "v": "General Trading",
+   "from": "trade_licence"
+  },
+  "account_conduct!A305": {
+   "v": "Account conduct is conformity with business model :",
+   "from": "formula"
+  },
+  "account_conduct!K306": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "bank_statement"
+  },
+  "account_conduct!H307": {
+   "v": "No",
+   "from": "bank_statement"
+  },
+  "utilization_summary!A322": {
+   "v": "Borrowing/Financing Entity",
+   "from": "formula"
+  },
+  "utilization_summary!C322": {
+   "v": 0.0895,
+   "from": "avg_balance_report"
+  },
+  "utilization_summary!E322": {
+   "v": 0.2559,
+   "from": "avg_balance_report"
+  },
+  "utilization_summary!G322": {
+   "v": "balance customer review balance renewal invoice review review facility supply",
+   "from": "cmr"
+  },
+  "utilization_summary!A323": {
+   "v": "Related entity",
+   "from": "formula"
+  },
+  "local_sponsor!A327": {
+   "v": "Auto Loan/Finance",
+   "from": "formula"
+  },
+  "local_sponsor!A328": {
+   "v": "Credit Card",
+   "from": "formula"
+  },
+  "local_sponsor!A329": {
+   "v": "Personal Loan/Finance",
+   "from": "formula"
+  },
+  "local_sponsor!A330": {
+   "v": "Mortgage Loan/Home Finance",
+   "from": "formula"
+  },
+  "documents_attached!C333": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC - customer balance transfer",
+   "from": "call_report"
+  },
+  "crops!A337": {
+   "v": "TWC",
+   "from": "formula"
+  },
+  "crops!D337": {
+   "v": 4264739,
+   "from": "structure"
+  },
+  "crops!F337": {
+   "v": 32465.71,
+   "from": "structure"
+  },
+  "crops!G337": {
+   "v": 0.05,
+   "from": "formula"
+  },
+  "crops!H337": {
+   "v": 1623.2855,
+   "from": "formula"
+  },
+  "crops!I337": {
+   "v": 34088.9955,
+   "from": "formula"
+  },
+  "crops!A338": {
+   "v": "CREL (New/Enhancement)",
+   "from": "formula"
+  },
+  "crops!A339": {
+   "v": "FIGP (New/Enhancement)",
+   "from": "formula"
+  },
+  "keyman!A346": {
+   "v": "7,239,110.85",
+   "from": "la_prior"
+  },
+  "keyman!C346": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "la_prior"
+  },
+  "keyman!G346": {
+   "v": "supply review supply",
+   "from": "la_prior"
+  },
+  "keyman!I346": {
+   "v": "renewal transfer",
+   "from": "la_prior"
+  },
+  "guarantors!A353": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "structure"
+  },
+  "guarantors!D353": {
+   "v": "8087740",
+   "from": "intake"
+  },
+  "guarantors!A354": {
+   "v": "Sara Noor Hadrin",
+   "from": "structure"
+  },
+  "guarantors!D354": {
+   "v": "6,744,497.13",
+   "from": "cmr"
+  },
+  "call_report!B3": {
+   "v": "Renewal",
+   "from": "call_report"
+  },
+  "call_report!D3": {
+   "v": "15-Sep-26",
+   "from": "call_report"
+  },
+  "call_report!F3": {
+   "v": "deposit goods invoice transfer",
+   "from": "call_report"
+  },
+  "call_report!B4": {
+   "v": "supply supply account",
+   "from": "call_report"
+  },
+  "call_report!D4": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report!B5": {
+   "v": "goods renewal balance",
+   "from": "call_report"
+  },
+  "call_report!D5": {
+   "v": "SARA NOOR HADRIN",
+   "from": "call_report"
+  },
+  "call_report!F5": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B6": {
+   "v": 12381,
+   "from": "call_report"
+  },
+  "call_report!D6": {
+   "v": "goods customer customer monthly",
+   "from": "call_report"
+  },
+  "call_report!F6": {
+   "v": "Dubai",
+   "from": "call_report"
+  },
+  "call_report!B7": {
+   "v": "account trading payment",
+   "from": "call_report"
+  },
+  "call_report!B8": {
+   "v": "review invoice",
+   "from": "call_report"
+  },
+  "call_report!B9": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!A11": {
+   "v": "trading deposit limit facility facility cheque credit account repayment trading balance business credit supply transfer cheque deposit goods deposit transfer credit monthly supply business trading balance account trading renewal supply repayment account goods customer",
+   "from": "call_report"
+  },
+  "call_report!A13": {
+   "v": "renewal repayment account facility repayment renewal statement customer business goods deposit invoice goods business payment transfer trading facility goods statement limit cheque facility business goods business",
+   "from": "call_report"
+  },
+  "call_report!B15": {
+   "v": "NIL",
+   "from": "call_report"
+  },
+  "call_report!B16": {
+   "v": 663,
+   "from": "call_report"
+  },
+  "call_report!B17": {
+   "v": "NA",
+   "from": "call_report"
+  },
+  "call_report!B18": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!B19": {
+   "v": "customer renewal business",
+   "from": "call_report"
+  },
+  "call_report!D19": {
+   "v": "cheque cheque invoice repayment",
+   "from": "call_report"
+  },
+  "call_report!B20": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!D20": {
+   "v": "Yes",
+   "from": "emcr"
+  },
+  "call_report!A21": {
+   "v": "customer renewal deposit payment transfer transfer renewal business business",
+   "from": "call_report"
+  },
+  "call_report!B23": {
+   "v": "invoice account",
+   "from": "call_report"
+  },
+  "call_report!B24": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!B25": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B26": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B27": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B28": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B30": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B31": {
+   "v": "No Impact",
+   "from": "call_report"
+  },
+  "call_report!B32": {
+   "v": "No Impact",
+   "from": "call_report"
+  },
+  "call_report!B33": {
+   "v": "No Impact",
+   "from": "call_report"
+  },
+  "call_report!B34": {
+   "v": "trading facility deposit cheque business facility repayment goods monthly cheque invoice account invoice balance customer review account monthly cheque statement limit cheque",
+   "from": "call_report"
+  },
+  "call_report!B36": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report!B38": {
+   "v": "cheque limit trading",
+   "from": "call_report"
+  },
+  "call_report!D38": {
+   "v": "facility business deposit supply",
+   "from": "call_report"
+  },
+  "call_report_visit!B42": {
+   "v": "SARA NOOR HADRIN",
+   "from": "call_report"
+  },
+  "call_report_visit!D42": {
+   "v": "SARA NOOR HADRIN",
+   "from": "call_report"
+  },
+  "call_report_visit!F42": {
+   "v": "Satisfactory",
+   "from": "call_report"
+  },
+  "call_report_visit!B43": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report_visit!D43": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report_visit!F43": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report_visit!B45": {
+   "v": "credit deposit",
+   "from": "call_report"
+  },
+  "call_report_visit!B46": {
+   "v": "balance customer business transfer payment account monthly invoice deposit deposit review transfer trading balance invoice cheque trading transfer goods repayment trading supply invoice customer renewal trading account balance facility",
+   "from": "call_report"
+  },
+  "call_report_visit!B47": {
+   "v": 16,
+   "from": "call_report"
+  },
+  "call_report_visit!D47": {
+   "v": 17,
+   "from": "call_report"
+  },
+  "call_report_visit!F47": {
+   "v": "supply customer facility",
+   "from": "call_report"
+  },
+  "call_report_visit!B48": {
+   "v": "cheque business supply trading",
+   "from": "call_report"
+  },
+  "call_report_visit!D48": {
+   "v": "credit renewal business monthly",
+   "from": "call_report"
+  },
+  "call_report_visit!F48": {
+   "v": "trading transfer trading",
+   "from": "call_report"
+  },
+  "call_report_visit!B50": {
+   "v": 6874,
+   "from": "call_report"
+  },
+  "call_report_visit!D50": {
+   "v": 24,
+   "from": "call_report"
+  },
+  "call_report_visit!F50": {
+   "v": "cheque deposit trading account",
+   "from": "call_report"
+  },
+  "call_report_visit!B51": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_visit!D51": {
+   "v": "invoice monthly trading business balance monthly credit monthly goods renewal goods account facility review facility deposit monthly monthly balance balance",
+   "from": "call_report"
+  },
+  "call_report_visit!B53": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_visit!B55": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D55": {
+   "v": "balance balance",
+   "from": "call_report"
+  },
+  "call_report_visit!B56": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D56": {
+   "v": "22-Jun-27",
+   "from": "call_report"
+  },
+  "call_report_visit!B57": {
+   "v": "credit invoice",
+   "from": "call_report"
+  },
+  "call_report_ownership!A62": {
+   "v": "SARA NOOR HADRIN",
+   "from": "call_report"
+  },
+  "call_report_ownership!B64": {
+   "v": "SARA NOOR HADRIN",
+   "from": "call_report"
+  },
+  "call_report_ownership!B65": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_ownership!A66": {
+   "v": "renewal supply limit payment renewal limit cheque",
+   "from": "call_report"
+  },
+  "call_report_ownership!B67": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report_ownership!D67": {
+   "v": "monthly trading renewal",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A72": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B72": {
+   "v": "UAE",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C72": {
+   "v": "Customer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D72": {
+   "v": "Local",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E72": {
+   "v": 0.7409,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F72": {
+   "v": "facility trading renewal repayment",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G72": {
+   "v": "2015",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H72": {
+   "v": "account business limit invoice trading cheque",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J72": {
+   "v": "cheque balance facility",
+   "from": "call_report"
+  },
+  "call_report_referees!A84": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report_referees!B84": {
+   "v": "borrower",
+   "from": "call_report"
+  },
+  "call_report_referees!C84": {
+   "v": "customer balance transfer",
+   "from": "call_report"
+  },
+  "call_report_referees!D84": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report_referees!E84": {
+   "v": "2,870,922.23",
+   "from": "call_report"
+  },
+  "call_report_referees!F84": {
+   "v": "monthly customer",
+   "from": "call_report"
+  },
+  "call_report_referees!G84": {
+   "v": "monthly facility",
+   "from": "call_report"
+  },
+  "system_checklist!B12": {
+   "v": "ORBIT BUILDING MATERIALS TRADING LLC",
+   "from": "screening"
+  },
+  "system_checklist!C12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!D12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!E12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!F12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!G12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!H12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!I12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!J12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!K12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!L12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!M12": {
+   "v": "YES",
+   "from": "aloc"
+  },
+  "system_checklist!N12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!O12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!P12": {
+   "v": "supply facility review facility review payment balance trading payment account",
+   "from": "screening"
+  }
+ },
+ "download": {
+  "values": {
+   "LA": {
+    "L2": "V.03_Jun_2026",
+    "A2": "COVER SUMMARY - ORBIT BUILDING MATERIALS TRADING LLC , CIF#3,609,661.32",
+    "F5": "business statement renewal business",
+    "H8": "Conventional",
+    "B10": "kindly fill the SICR checklist",
+    "E10": "kindly fill the UTP checklist",
+    "B11": "NA",
+    "L13": 6544356.31,
+    "L14": 853317,
+    "L15": 5691039.31,
+    "L16": "6 (2)",
+    "A25": 10045045,
+    "B25": 644634,
+    "C25": 9400411,
+    "D25": "trading balance statement supply",
+    "E25": 6544356.31,
+    "F25": 853317,
+    "G25": 5691039.31,
+    "I25": "invoice cheque cheque transfer",
+    "K25": "cheque limit cheque repayment cheque review renewal trading credit transfer customer renewal business credit account statement payment statement supply",
+    "B26": 0.064174,
+    "F26": 0.13039,
+    "A29": 0,
+    "B29": 5,
+    "C29": -5,
+    "F29": -5,
+    "G29": 4,
+    "H29": 0,
+    "J29": "15-Sep-26",
+    "A34": "SME",
+    "B34": 3411,
+    "C34": 853,
+    "D34": 4264,
+    "J34": 3411,
+    "K34": 853,
+    "L34": 4264,
+    "A35": "CREL",
+    "A36": "ABF",
+    "D36": 0,
+    "H36": 0,
+    "J36": 0,
+    "K36": 0,
+    "L36": 0,
+    "A37": "Term Loan/Finance",
+    "D37": 0,
+    "H37": 0,
+    "J37": 0,
+    "K37": 0,
+    "L37": 0,
+    "A38": "RBL/RIF",
+    "D38": 0,
+    "H38": 0,
+    "J38": 0,
+    "K38": 0,
+    "L38": 0,
+    "A39": "Mortgage/Home Finance",
+    "D39": 0,
+    "H39": 0,
+    "J39": 0,
+    "K39": 0,
+    "L39": 0,
+    "A40": "Auto Loan/Finance",
+    "D40": 0,
+    "F40": 0,
+    "G40": 156,
+    "H40": 156,
+    "J40": 0,
+    "K40": 156,
+    "L40": 156,
+    "A41": "Credit card",
+    "D41": 0,
+    "F41": 147,
+    "G41": 0,
+    "H41": 147,
+    "J41": 147,
+    "K41": 0,
+    "L41": 147,
+    "A42": "Leverage Loan/Finance",
+    "D42": 0,
+    "H42": 0,
+    "J42": 0,
+    "K42": 0,
+    "L42": 0,
+    "A43": "FIGP",
+    "D43": 0,
+    "H43": 0,
+    "J43": 0,
+    "K43": 0,
+    "L43": 0,
+    "C45": "ORBIT BUILDING MATERIALS TRADING LLC - SME working capital (proposed structure): AED 4,264k (clean 3,411k, security 853k)\nORBIT BUILDING MATERIALS TRADING LLC - Auto Loan/Finance: AED 156,171 (2 lines) [related]\nCIF 680755462 - Credit card limit: AED 87,923 [related]\nCIF 879473036 - Credit card limit: AED 59,355 [related]\nCIF 114486403 - Credit card limit: AED 7 [related]",
+    "B48": 4567,
+    "B49": 3558,
+    "E48": 1325,
+    "C53": "Borrower: 3; Branch: 4",
+    "A59": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "C59": "3,609,661.32",
+    "E59": "Ajman",
+    "F59": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "G59": "20-Oct-06",
+    "H59": "25-Feb-26",
+    "I59": "repayment goods business transfer",
+    "J59": "6 (2)",
+    "L59": "Borrower",
+    "A66": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "C66": "TRADE - TRADE",
+    "E66": "RT-AUTOMOTIVE",
+    "G66": "AUTOMOTIVE",
+    "I66": "trading renewal renewal transfer credit trading supply limit account limit review renewal invoice trading invoice review",
+    "L66": "Oct-16",
+    "A73": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "B73": "8,692,340.45",
+    "D73": "5,185,572.62 - SARA NOOR HADRIN\n8,592,460.81 - OMAR LENA BRANTE\n5,247,459.65 - SARA NOOR HADRIN\n1,264,724.09 - OMAR LENA BRANTE\n6,744,497.13 - SARA NOOR HADRIN",
+    "A77": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "D77": "United Arab Emirates (UAE)",
+    "E77": 0.6724,
+    "G77": 41,
+    "J77": "NA",
+    "A87": "FYE'23 (3rd Last Year)",
+    "A88": "FYE'24 (2nd Last Year)",
+    "A89": "FYE'25 (Last year)",
+    "A90": "YTD",
+    "A91": "Projected Sales FYE'27",
+    "E95": "4-Jun-26",
+    "G95": "21-May-26",
+    "E109": "22-Nov-25",
+    "G109": "7-Oct-26",
+    "A108": "PY figures",
+    "B108": 94569273,
+    "C108": 875,
+    "A128": "Comment - Perfios related_FCU Indicators: review business transfer deposit review limit monthly cheque review customer business balance facility business invoice invoice deposit balance transfer goods monthly transfer renewal goods balance credit goods payment invoice facility trading limit facility cheque account transfer deposit",
+    "B132": "3-Oct-25",
+    "C132": "825,898.56",
+    "D132": 4990,
+    "F132": "5-Oct-26",
+    "H132": 21700.41,
+    "A144": "limit transfer monthly monthly - Borrower: ORBIT BUILDING MATERIALS TRADING LLC (TRN 225326633146033)",
+    "B145": 42135992,
+    "B146": 2280204,
+    "B147": 0.054115,
+    "B148": 6477220,
+    "B149": 0.153722,
+    "B150": 1317365,
+    "B151": "balance repayment statement invoice",
+    "A154": "deposit cheque",
+    "B155": 35969144,
+    "B156": 879636,
+    "B157": 0.024455,
+    "B158": 9871320,
+    "B159": 0.274439,
+    "B160": 46207757,
+    "B161": "account credit",
+    "D146": "1st Quarter",
+    "E146": "renewal limit",
+    "F146": 1,
+    "G146": 18708.16,
+    "H146": "repayment payment",
+    "D147": "02nd Quarter",
+    "D148": "03rd Quarter",
+    "D149": "04th Quarter",
+    "F150": 1,
+    "I151": -1,
+    "A167": "Current Receivables as at 16/02/2026 :",
+    "C167": 1118,
+    "B168": "61-90",
+    "C168": "31-60",
+    "D168": "61-90",
+    "E168": "61-90",
+    "F168": "TOTAL",
+    "B169": 2364,
+    "C169": 322,
+    "D169": 9545,
+    "E169": 927,
+    "F169": 1118,
+    "B170": 211.49,
+    "C170": 28.84,
+    "D170": 853.96,
+    "E170": 82.97,
+    "F170": 100,
+    "A179": "PROJECTS / ORDERS IN HAND (if any, mention the value) :",
+    "D181": "CBRB EXPOSURE AS PER CBRB REPORT DATED 06-Nov-2025",
+    "A183": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "C183": "Borrower",
+    "D183": 0,
+    "E183": 0,
+    "F183": 0,
+    "G183": 0,
+    "H183": 0,
+    "I183": 0,
+    "J183": "cheque invoice review payment",
+    "K183": 23,
+    "L183": "business repayment balance facility repayment transfer",
+    "A198": "Emirates Islamic",
+    "C198": "invoice business monthly",
+    "E198": 7291,
+    "F198": 1325,
+    "G198": 5966,
+    "H198": 0.818269,
+    "I198": "goods payment review customer payment trading statement supply review",
+    "A212": "ADCB",
+    "C212": "account monthly balance balance",
+    "D212": 983,
+    "E212": 20,
+    "F212": 969,
+    "G212": "statement business",
+    "I212": 0,
+    "J212": 350,
+    "I224": 1325,
+    "C236": "ORBIT BUILDING MATERIALS TRADING LLC; RB5 exposure: deposit goods balance review",
+    "C237": "ORBIT BUILDING MATERIALS TRADING LLC; Role: borrower; AECB score: 690; Total outstanding (AED): 5435037; Monthly obligations (AED): 95426; Active facilities: 3; Defaults: 8; Bounced cheques: 8; Worst delinquency: Service disconnected; Adverse indicators: Bounced cheques; Bounced cheques detail: supply balance cheque review supply transfer credit monthly invoice trading goods renewal; Court case detail: deposit deposit deposit deposit review supply trading limit limit goods business renewal credit balance repayment supply business review trading monthly monthly monthly invoice renewal customer; Report dated: 24 Sep 2026",
+    "C238": "ORBIT BUILDING MATERIALS TRADING LLC; Blacklist: N; Blacklist reason: limit limit invoice goods statement customer trading; Negation reason: review deposit; Firco: No Hit; Finacle (CRM): transfer account renewal cheque; Raknet reject: No record found; RFL case history: repayment credit cheque; RLS collection: No Records Found",
+    "C239": "ORBIT BUILDING MATERIALS TRADING LLC; ALOC: CAT D; Remarks: credit repayment cheque\nSARA NOOR HADRIN; ALOC: Not listed in ALOC; Remarks: transfer transfer balance repayment balance renewal invoice",
+    "C240": "Yes",
+    "D240": "Comment on the reason for past dues transaction captured in Customer Monitoring Report",
+    "A245": "customer goods invoice payment",
+    "B245": 8,
+    "C245": 186443,
+    "D245": "16-Aug-27",
+    "E245": "16-Mar-26",
+    "F245": "3.00",
+    "A246": "statement limit",
+    "B246": 12,
+    "C246": 7,
+    "F246": "deposit supply facility",
+    "A255": "trading review limit cheque balance supply business review account limit deposit invoice repayment trading payment account cheque limit balance review credit monthly facility business credit credit payment",
+    "H255": "External",
+    "A268": "SARA NOOR HADRIN - customer trading",
+    "A269": "ORBIT BUILDING MATERIALS TRADING LLC - UAE",
+    "A270": "SARA NOOR HADRIN - UAE",
+    "A271": "ORBIT BUILDING MATERIALS TRADING LLC - UAE",
+    "A272": "OMAR LENA BRANTE - UAE",
+    "E268": "ORBIT BUILDING MATERIALS TRADING LLC - payment invoice deposit",
+    "B273": 0.2706,
+    "D273": 0.1405,
+    "F273": 0.1436,
+    "H273": 0.1054,
+    "B274": "statement repayment",
+    "F274": "facility review supply",
+    "B280": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "A284": "1",
+    "B284": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "C284": 357,
+    "D284": 6198,
+    "A285": "2",
+    "B285": "SARA NOOR HADRIN",
+    "C285": 169,
+    "D285": 5533,
+    "A286": "3",
+    "B286": "OMAR LENA BRANTE",
+    "C286": 3032,
+    "D286": 3534,
+    "A298": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "F298": "General Trading",
+    "A305": "Account conduct is conformity with business model :",
+    "K306": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "H307": "No",
+    "A322": "Borrowing/Financing Entity",
+    "C322": 0.0895,
+    "E322": 0.2559,
+    "G322": "balance customer review balance renewal invoice review review facility supply",
+    "A323": "Related entity",
+    "A327": "Auto Loan/Finance",
+    "A328": "Credit Card",
+    "A329": "Personal Loan/Finance",
+    "A330": "Mortgage Loan/Home Finance",
+    "C333": "ORBIT BUILDING MATERIALS TRADING LLC - customer balance transfer",
+    "A337": "TWC",
+    "D337": 4264739,
+    "F337": 32465.71,
+    "G337": 0.05,
+    "H337": 1623.2855,
+    "I337": 34088.9955,
+    "A338": "CREL (New/Enhancement)",
+    "A339": "FIGP (New/Enhancement)",
+    "A346": "7,239,110.85",
+    "C346": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "G346": "supply review supply",
+    "I346": "renewal transfer",
+    "A353": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "D353": "8087740",
+    "A354": "Sara Noor Hadrin",
+    "D354": "6,744,497.13",
+    "D144": "B. Value Added Tax - Borrower: ORBIT BUILDING MATERIALS TRADING LLC (TRN 225326633146033)"
+   },
+   "Call Report": {
+    "B3": "Renewal",
+    "D3": "15-Sep-26",
+    "F3": "deposit goods invoice transfer",
+    "B4": "supply supply account",
+    "D4": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "B5": "goods renewal balance",
+    "D5": "SARA NOOR HADRIN",
+    "F5": "No",
+    "B6": 12381,
+    "D6": "goods customer customer monthly",
+    "F6": "Dubai",
+    "B7": "account trading payment",
+    "B8": "review invoice",
+    "B9": "No",
+    "A11": "trading deposit limit facility facility cheque credit account repayment trading balance business credit supply transfer cheque deposit goods deposit transfer credit monthly supply business trading balance account trading renewal supply repayment account goods customer",
+    "A13": "renewal repayment account facility repayment renewal statement customer business goods deposit invoice goods business payment transfer trading facility goods statement limit cheque facility business goods business",
+    "B15": "NIL",
+    "B16": 663,
+    "B17": "NA",
+    "B18": "Yes",
+    "B19": "customer renewal business",
+    "D19": "cheque cheque invoice repayment",
+    "B20": "Yes",
+    "D20": "Yes",
+    "A21": "customer renewal deposit payment transfer transfer renewal business business",
+    "B23": "invoice account",
+    "B24": "Yes",
+    "B25": "No",
+    "B26": "No",
+    "B27": "No",
+    "B28": "No",
+    "B30": "No",
+    "B31": "No Impact",
+    "B32": "No Impact",
+    "B33": "No Impact",
+    "B34": "trading facility deposit cheque business facility repayment goods monthly cheque invoice account invoice balance customer review account monthly cheque statement limit cheque",
+    "B36": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "B38": "cheque limit trading",
+    "D38": "facility business deposit supply",
+    "B42": "SARA NOOR HADRIN",
+    "D42": "SARA NOOR HADRIN",
+    "F42": "Satisfactory",
+    "B43": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "D43": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "F43": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "B45": "credit deposit",
+    "B46": "balance customer business transfer payment account monthly invoice deposit deposit review transfer trading balance invoice cheque trading transfer goods repayment trading supply invoice customer renewal trading account balance facility",
+    "B47": 16,
+    "D47": 17,
+    "F47": "supply customer facility",
+    "B48": "cheque business supply trading",
+    "D48": "credit renewal business monthly",
+    "F48": "trading transfer trading",
+    "B50": 6874,
+    "D50": 24,
+    "F50": "cheque deposit trading account",
+    "B51": "No",
+    "D51": "invoice monthly trading business balance monthly credit monthly goods renewal goods account facility review facility deposit monthly monthly balance balance",
+    "B53": "No",
+    "B55": "Yes",
+    "D55": "balance balance",
+    "B56": "Yes",
+    "D56": "22-Jun-27",
+    "B57": "credit invoice",
+    "A62": "SARA NOOR HADRIN",
+    "B64": "SARA NOOR HADRIN",
+    "B65": "No",
+    "A66": "renewal supply limit payment renewal limit cheque",
+    "B67": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "D67": "monthly trading renewal",
+    "A72": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "B72": "UAE",
+    "C72": "Customer",
+    "D72": "Local",
+    "E72": 0.7409,
+    "F72": "facility trading renewal repayment",
+    "G72": "2015",
+    "H72": "account business limit invoice trading cheque",
+    "J72": "cheque balance facility",
+    "A84": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "B84": "borrower",
+    "C84": "customer balance transfer",
+    "D84": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "E84": "2,870,922.23",
+    "F84": "monthly customer",
+    "G84": "monthly facility"
+   },
+   "System checklist_BU": {
+    "B12": "ORBIT BUILDING MATERIALS TRADING LLC",
+    "C12": "YES",
+    "D12": "YES",
+    "E12": "YES",
+    "F12": "YES",
+    "G12": "YES",
+    "H12": "YES",
+    "I12": "YES",
+    "J12": "YES",
+    "K12": "YES",
+    "L12": "YES",
+    "M12": "YES",
+    "N12": "YES",
+    "O12": "YES",
+    "P12": "supply facility review facility review payment balance trading payment account"
+   }
+  },
+  "overflow": [
+   {
+    "sheet": "LA",
+    "r1": 91,
+    "rows": {
+     "92": {
+      "A": "Co-borrower: ORBIT BUILDING MATERIALS TRADING LLC (TRN 329768491390)"
+     },
+     "93": {
+      "A": "FYE'23 (3rd Last Year)"
+     },
+     "94": {
+      "A": "FYE'24 (2nd Last Year)"
+     },
+     "95": {
+      "A": "FYE'25 (Last year)"
+     },
+     "96": {
+      "A": "YTD"
+     },
+     "97": {
+      "A": "Projected Sales FYE'27"
+     },
+     "98": {
+      "A": "Group total (Borrower + Co-borrower)"
+     },
+     "99": {
+      "A": "FYE'23 (3rd Last Year)"
+     },
+     "100": {
+      "A": "FYE'24 (2nd Last Year)"
+     },
+     "101": {
+      "A": "FYE'25 (Last year)"
+     },
+     "102": {
+      "A": "YTD"
+     },
+     "103": {
+      "A": "Projected Sales FYE'27"
+     }
+    },
+    "below": true
+   },
+   {
+    "sheet": "LA",
+    "r1": 126,
+    "below": true,
+    "plain": true,
+    "rows": {
+     "127": {
+      "A": "PY figures",
+      "B": 53353,
+      "C": 925
+     }
+    }
+   },
+   {
+    "sheet": "LA",
+    "r1": 161,
+    "below": true,
+    "plain": true,
+    "rows": {
+     "162": {
+      "A": "deposit cheque - Co-borrower: ORBIT BUILDING MATERIALS TRADING LLC (TRN 329768491390)",
+      "D": "B. Value Added Tax - Co-borrower: ORBIT BUILDING MATERIALS TRADING LLC (TRN 329768491390)",
+      "_cob1": true
+     },
+     "163": {
+      "A": "Sales",
+      "_cob1": true,
+      "B": 35969144,
+      "E": "Period",
+      "F": "Sales",
+      "G": "Payable Tax"
+     },
+     "164": {
+      "A": "Net Profit ",
+      "_cob1": true,
+      "B": 879636,
+      "D": "1st Quarter",
+      "E": "renewal limit",
+      "F": 1,
+      "G": 18708.16
+     },
+     "165": {
+      "A": "NPM",
+      "_cob1": true,
+      "B": 0.024455
+     },
+     "166": {
+      "A": "EBITDA",
+      "_cob1": true,
+      "B": 9871320
+     },
+     "167": {
+      "A": "EBITDA Margin",
+      "_cob1": true,
+      "B": 0.274439
+     },
+     "168": {
+      "A": "EQUITY",
+      "_cob1": true,
+      "B": 46207757,
+      "D": "Last 1 Quarter Sales",
+      "F": 1
+     },
+     "169": {
+      "A": "Audit Opinion",
+      "_cob1": true,
+      "B": "account credit"
+     },
+     "170": {},
+     "171": {
+      "A": "limit transfer monthly monthly - Total - all borrowing entities (ORBIT BUILDING MATERIALS TRADING LLC (TRN 225326633146033) + ORBIT BUILDING MATERIALS TRADING LLC (TRN 329768491390))",
+      "D": "B. Value Added Tax - Total of all borrowing entities"
+     },
+     "172": {
+      "A": "Sales",
+      "B": "Not totalled: no return for ORBIT BUILDING MATERIALS TRADING LLC (TRN 225326633146033), ORBIT BUILDING MATERIALS TRADING LLC (TRN 329768491390)",
+      "D": "Last 4 Quarter Sales - all entities",
+      "F": 2
+     },
+     "173": {}
+    },
+    "like": {
+     "162": {
+      "A": "A144",
+      "D": "D144"
+     },
+     "163": {
+      "A": "A145",
+      "B": "B145",
+      "E": "E145",
+      "F": "F145",
+      "G": "G145"
+     },
+     "164": {
+      "A": "A146",
+      "B": "B146",
+      "D": "D146",
+      "E": "E146",
+      "F": "F146",
+      "G": "G146"
+     },
+     "165": {
+      "A": "A147",
+      "B": "B147"
+     },
+     "166": {
+      "A": "A148",
+      "B": "B148"
+     },
+     "167": {
+      "A": "A149",
+      "B": "B149"
+     },
+     "168": {
+      "A": "A150",
+      "B": "B150",
+      "D": "D150",
+      "F": "F150"
+     },
+     "169": {
+      "A": "A151",
+      "B": "B151"
+     },
+     "170": {},
+     "171": {
+      "A": "A144",
+      "D": "D144"
+     },
+     "172": {
+      "A": "A145",
+      "B": "B145",
+      "D": "D150",
+      "F": "F150"
+     },
+     "173": {}
+    }
+   }
+  ],
+  "confidence": {
+   "LA": {
+    "B34": "low",
+    "C34": "low",
+    "D34": "low",
+    "J34": "low",
+    "K34": "low",
+    "L34": "low",
+    "F40": "low",
+    "G40": "low",
+    "H40": "low",
+    "J40": "low",
+    "K40": "low",
+    "L40": "low",
+    "F41": "low",
+    "G41": "low",
+    "H41": "low",
+    "J41": "low",
+    "K41": "low",
+    "L41": "low",
+    "C45": "low",
+    "A77": "low"
+   }
+  },
+  "overwrite": {},
+  "formulas": {},
+  "boldLead": {
+   "LA": [
+    "C236",
+    "C237",
+    "C238",
+    "C239"
+   ]
+  }
+ }
+}

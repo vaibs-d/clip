@@ -1,0 +1,1662 @@
+{
+ "cells": {
+  "header!L2": {
+   "v": "V.03_Jun_2026",
+   "from": "formula"
+  },
+  "header!A2": {
+   "v": "COVER SUMMARY - HARBOR TEXTILE TRADING LLC , CIF#1473751",
+   "from": "formula"
+  },
+  "header!F5": {
+   "v": "payment credit payment limit",
+   "from": "la_prior"
+  },
+  "header!E8": {
+   "v": 1,
+   "from": "cmr"
+  },
+  "header!H8": {
+   "v": "Islamic",
+   "from": "intake"
+  },
+  "header!B10": {
+   "v": "kindly fill the SICR checklist",
+   "from": "formula"
+  },
+  "header!E10": {
+   "v": "kindly fill the UTP checklist",
+   "from": "formula"
+  },
+  "header!B11": {
+   "v": "NA",
+   "from": "formula"
+  },
+  "header!L13": {
+   "v": 1059257,
+   "from": "formula"
+  },
+  "header!L14": {
+   "v": 436922,
+   "from": "formula"
+  },
+  "header!L15": {
+   "v": 622335,
+   "from": "formula"
+  },
+  "header!L16": {
+   "v": "6 (2)",
+   "from": "formula"
+  },
+  "facility_snapshot!A25": {
+   "v": 3294935,
+   "from": "formula"
+  },
+  "facility_snapshot!B25": {
+   "v": 597870,
+   "from": "la_prior"
+  },
+  "facility_snapshot!C25": {
+   "v": 2697065,
+   "from": "la_prior"
+  },
+  "facility_snapshot!D25": {
+   "v": "27-Dec-27",
+   "from": "la_prior"
+  },
+  "facility_snapshot!E25": {
+   "v": 1059257,
+   "from": "formula"
+  },
+  "facility_snapshot!F25": {
+   "v": 436922,
+   "from": "structure"
+  },
+  "facility_snapshot!G25": {
+   "v": 622335,
+   "from": "structure"
+  },
+  "facility_snapshot!I25": {
+   "v": "89%",
+   "from": "la_prior"
+  },
+  "facility_snapshot!K25": {
+   "v": "deposit limit trading review limit trading monthly business account goods monthly statement credit account transfer trading account",
+   "from": "structure"
+  },
+  "facility_snapshot!B26": {
+   "v": 0.181451,
+   "from": "formula"
+  },
+  "facility_snapshot!F26": {
+   "v": 0.41248,
+   "from": "formula"
+  },
+  "facility_snapshot!A29": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "facility_snapshot!B29": {
+   "v": 0,
+   "from": "bank_statement"
+  },
+  "facility_snapshot!C29": {
+   "v": 0,
+   "from": "formula"
+  },
+  "facility_snapshot!F29": {
+   "v": 0,
+   "from": "formula"
+  },
+  "facility_snapshot!G29": {
+   "v": 3,
+   "from": "cmr"
+  },
+  "facility_snapshot!H29": {
+   "v": 0.000001,
+   "from": "formula"
+  },
+  "facility_snapshot!J29": {
+   "v": "1-Dec-25",
+   "from": "call_report"
+  },
+  "group_exposure!A34": {
+   "v": "SME",
+   "from": "formula"
+  },
+  "group_exposure!B34": {
+   "v": 0,
+   "from": "structure"
+  },
+  "group_exposure!C34": {
+   "v": 402,
+   "from": "structure"
+  },
+  "group_exposure!D34": {
+   "v": 402,
+   "from": "formula"
+  },
+  "group_exposure!J34": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K34": {
+   "v": 402,
+   "from": "formula"
+  },
+  "group_exposure!L34": {
+   "v": 402,
+   "from": "formula"
+  },
+  "group_exposure!A35": {
+   "v": "CREL",
+   "from": "formula"
+  },
+  "group_exposure!A36": {
+   "v": "ABF",
+   "from": "formula"
+  },
+  "group_exposure!D36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A37": {
+   "v": "Term Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A38": {
+   "v": "RBL/RIF",
+   "from": "formula"
+  },
+  "group_exposure!D38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A39": {
+   "v": "Mortgage/Home Finance",
+   "from": "formula"
+  },
+  "group_exposure!D39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A40": {
+   "v": "Auto Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!F40": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "group_exposure!G40": {
+   "v": 13,
+   "from": "cmr"
+  },
+  "group_exposure!H40": {
+   "v": 13,
+   "from": "formula"
+  },
+  "group_exposure!J40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K40": {
+   "v": 13,
+   "from": "formula"
+  },
+  "group_exposure!L40": {
+   "v": 13,
+   "from": "formula"
+  },
+  "group_exposure!A41": {
+   "v": "Credit card",
+   "from": "formula"
+  },
+  "group_exposure!D41": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!F41": {
+   "v": 171,
+   "from": "cmr"
+  },
+  "group_exposure!G41": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "group_exposure!H41": {
+   "v": 171,
+   "from": "formula"
+  },
+  "group_exposure!J41": {
+   "v": 171,
+   "from": "formula"
+  },
+  "group_exposure!K41": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L41": {
+   "v": 171,
+   "from": "formula"
+  },
+  "group_exposure!A42": {
+   "v": "Leverage Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A43": {
+   "v": "FIGP",
+   "from": "formula"
+  },
+  "group_exposure!D43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "exposure_summary!C45": {
+   "v": "HARBOR TEXTILE TRADING L.L.C - SME working capital (proposed structure): AED 402k (clean 0k, security 402k)\nHARBOR TEXTILE TRADING L.L.C - Auto Loan/Finance: AED 12,906 [related]\nCIF 436167512 - Credit card limit: AED 49,195 [related]\nCIF 357046322 - Credit card limit: AED 14,726 [related]\nCIF 548242446 - Credit card limit: AED 40,779 [related]\nCIF 387090168 - Credit card limit: AED 65,900 [related]\nCIF 832531450 - Credit card limit: AED 2 [related]\nCIF 792321137 - Credit card limit: AED 4 [related]\nCIF 808684185 - Credit card limit: AED 4 [related]",
+   "from": "bank_exposure"
+  },
+  "exposure_summary!B48": {
+   "v": 586,
+   "from": "formula"
+  },
+  "exposure_summary!B49": {
+   "v": 171,
+   "from": "formula"
+  },
+  "profile!A59": {
+   "v": "HARBOR TEXTILE TRADING LLC",
+   "from": "trade_licence"
+  },
+  "profile!C59": {
+   "v": 1473751,
+   "from": "cmr"
+  },
+  "profile!E59": {
+   "v": "Abu Dhabi",
+   "from": "trade_licence"
+  },
+  "profile!F59": {
+   "v": "HARBOR TEXTILE TRADING L.L.C",
+   "from": "trade_licence"
+  },
+  "profile!G59": {
+   "v": "20-Oct-04",
+   "from": "id"
+  },
+  "profile!H59": {
+   "v": "26-Oct-25",
+   "from": "cmr"
+  },
+  "profile!I59": {
+   "v": "account review",
+   "from": "la_prior"
+  },
+  "profile!J59": {
+   "v": "6 (2)",
+   "from": "rating"
+  },
+  "profile!L59": {
+   "v": "Borrower",
+   "from": "intake"
+  },
+  "industry!A66": {
+   "v": "HARBOR TEXTILE TRADING LLC",
+   "from": "formula"
+  },
+  "industry!C66": {
+   "v": "SERVICES - SERVICES",
+   "from": "cmr"
+  },
+  "industry!E66": {
+   "v": "customer limit invoice account",
+   "from": "cmr"
+  },
+  "industry!I66": {
+   "v": "cheque payment monthly supply cheque trading monthly facility statement invoice cheque review limit statement cheque limit monthly account balance transfer invoice renewal statement",
+   "from": "la_prior"
+  },
+  "industry!L66": {
+   "v": "goods supply renewal",
+   "from": "la_prior"
+  },
+  "group!A73": {
+   "v": "HARBOR TEXTILE TRADING L.L.C",
+   "from": "cmr"
+  },
+  "group!B73": {
+   "v": "3074198",
+   "from": "cmr"
+  },
+  "group!D73": {
+   "v": "7,753,444.84 - NOOR SARA ORREN\n3,414,548.07 - NOOR SARA ORREN\n8,384,903.12 - NOOR SARA ORREN",
+   "from": "cmr"
+  },
+  "ownership!A77": {
+   "v": "HARBOR TEXTILE TRADING L.L.C",
+   "from": "id"
+  },
+  "ownership!D77": {
+   "v": "India",
+   "from": "trade_licence"
+  },
+  "ownership!E77": {
+   "v": 0.3292,
+   "from": "trade_licence"
+  },
+  "ownership!G77": {
+   "v": 16,
+   "from": "id"
+  },
+  "ownership!J77": {
+   "v": "invoice monthly supply facility",
+   "from": "id"
+  },
+  "financial_highlights!A87": {
+   "v": "FYE'23 (3rd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A88": {
+   "v": "FYE'24 (2nd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A89": {
+   "v": "FYE'25 (Last year)",
+   "from": "formula"
+  },
+  "financial_highlights!A90": {
+   "v": "YTD",
+   "from": "formula"
+  },
+  "financial_highlights!A91": {
+   "v": "Projected Sales FYE'27",
+   "from": "formula"
+  },
+  "banking_conduct_periods!E109": {
+   "v": "25-Jan-26",
+   "from": "bank_statement"
+  },
+  "banking_conduct_periods!G109": {
+   "v": "6-Jun-26",
+   "from": "bank_statement"
+  },
+  "py_conduct!A108": {
+   "v": "PY figures",
+   "from": "la_prior"
+  },
+  "py_conduct!B108": {
+   "v": 9699,
+   "from": "la_prior"
+  },
+  "py_conduct!C108": {
+   "v": 536,
+   "from": "la_prior"
+  },
+  "banking_conduct_comments!A128": {
+   "v": "Comment - Perfios related_FCU Indicators: trading balance invoice",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!B132": {
+   "v": "17-Sep-25",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!C132": {
+   "v": "367,799.92",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!D132": {
+   "v": 60511.19,
+   "from": "bank_statement"
+  },
+  "inward_return_detail!F132": {
+   "v": "2-Nov-25",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!H132": {
+   "v": 944399.29,
+   "from": "bank_statement"
+  },
+  "corporate_tax!B150": {
+   "v": 57038982,
+   "from": "financials"
+  },
+  "corporate_tax!B151": {
+   "v": "business goods supply customer",
+   "from": "financials"
+  },
+  "vat!D146": {
+   "v": "1st Quarter",
+   "from": "formula"
+  },
+  "vat!E146": {
+   "v": "monthly credit",
+   "from": "vat_returns"
+  },
+  "vat!F146": {
+   "v": 60594874.27,
+   "from": "vat_returns"
+  },
+  "vat!G146": {
+   "v": 364792.66,
+   "from": "vat_returns"
+  },
+  "vat!H146": {
+   "v": "repayment trading facility",
+   "from": "vat_returns"
+  },
+  "vat!D147": {
+   "v": "02nd Quarter",
+   "from": "formula"
+  },
+  "vat!D148": {
+   "v": "03rd Quarter",
+   "from": "formula"
+  },
+  "vat!D149": {
+   "v": "04th Quarter",
+   "from": "formula"
+  },
+  "vat_variance!F150": {
+   "v": 60594874.27,
+   "from": "formula"
+  },
+  "vat_variance!I151": {
+   "v": -1,
+   "from": "formula"
+  },
+  "projects_orders!A179": {
+   "v": "PROJECTS / ORDERS IN HAND (if any, mention the value) :",
+   "from": "formula"
+  },
+  "external_borrowings_heading!D181": {
+   "v": "CBRB EXPOSURE AS PER CBRB REPORT DATED 09-May-2026",
+   "from": "cbrb"
+  },
+  "external_borrowings!A183": {
+   "v": "HARBOR TEXTILE TRADING LLC",
+   "from": "cbrb"
+  },
+  "external_borrowings!C183": {
+   "v": "Borrower",
+   "from": "cbrb"
+  },
+  "external_borrowings!D183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!E183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!F183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!G183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!H183": {
+   "v": 0,
+   "from": "formula"
+  },
+  "external_borrowings!I183": {
+   "v": 0,
+   "from": "formula"
+  },
+  "external_borrowings!J183": {
+   "v": "NA",
+   "from": "cbrb"
+  },
+  "external_borrowings!K183": {
+   "v": 9,
+   "from": "cbrb"
+  },
+  "external_borrowings!L183": {
+   "v": "goods customer renewal payment cheque customer business cheque review business transfer customer",
+   "from": "la_prior"
+  },
+  "pre_screening!C236": {
+   "v": "HARBOR TEXTILE TRADING L.L.C; RB5 exposure: renewal limit",
+   "from": "screening"
+  },
+  "pre_screening!C237": {
+   "v": "HARBOR TEXTILE TRADING L.L.C; Role: borrower; AECB score: 710; Total outstanding (AED): 0; Monthly obligations (AED): 35058; Active facilities: 9; Defaults: 2; Bounced cheques: 8; Worst delinquency: Suspended; Adverse indicators: customer statement; Bounced cheques detail: goods supply renewal review goods renewal payment facility balance facility review statement business goods customer invoice goods customer repayment limit business; Court case detail: credit account balance review customer business limit; Report dated: 11 Oct 2025",
+   "from": "aecb"
+  },
+  "pre_screening!C238": {
+   "v": "HARBOR TEXTILE TRADING L.L.C; Blacklist: N; Blacklist reason: account balance goods customer transfer balance renewal transfer transfer cheque invoice monthly customer repayment payment repayment deposit goods; Negation reason: deposit credit transfer monthly; Firco: credit statement repayment; Finacle (CRM): deposit customer renewal statement trading trading account transfer payment deposit balance; Raknet reject: No record found; RFL case history: OK; RLS collection: No Records Found",
+   "from": "screening"
+  },
+  "pre_screening!C239": {
+   "v": "HARBOR TEXTILE TRADING L.L.C; ALOC: review balance transfer",
+   "from": "screening"
+  },
+  "pre_screening!C240": {
+   "v": "Yes",
+   "from": "cmr"
+  },
+  "pre_screening!D240": {
+   "v": "Comment on the reason for past dues transaction captured in Customer Monitoring Report",
+   "from": "formula"
+  },
+  "past_dues!A245": {
+   "v": "deposit account cheque account",
+   "from": "cmr"
+  },
+  "past_dues!B245": {
+   "v": 13,
+   "from": "cmr"
+  },
+  "past_dues!C245": {
+   "v": 521983,
+   "from": "cmr"
+  },
+  "past_dues!D245": {
+   "v": "28-Nov-27",
+   "from": "cmr"
+  },
+  "past_dues!E245": {
+   "v": "21-Sep-26",
+   "from": "cmr"
+  },
+  "past_dues!F245": {
+   "v": "5.00",
+   "from": "cmr"
+  },
+  "past_dues!A246": {
+   "v": "supply trading business",
+   "from": "bank_exposure"
+  },
+  "past_dues!B246": {
+   "v": 11,
+   "from": "bank_exposure"
+  },
+  "past_dues!C246": {
+   "v": 9,
+   "from": "bank_exposure"
+  },
+  "past_dues!F246": {
+   "v": "customer supply trading renewal",
+   "from": "bank_exposure"
+  },
+  "existing_covenants!A255": {
+   "v": "deposit transfer review repayment invoice review supply supply customer supply deposit business payment invoice transfer",
+   "from": "la_prior"
+  },
+  "existing_covenants!H255": {
+   "v": "External",
+   "from": "la_prior"
+  },
+  "top_counterparties!E268": {
+   "v": "HARBOR TEXTILE TRADING L.L.C - UAE",
+   "from": "call_report"
+  },
+  "top_counterparties!B273": {
+   "v": 0.2077,
+   "from": "call_report"
+  },
+  "top_counterparties!D273": {
+   "v": 0.1646,
+   "from": "call_report"
+  },
+  "top_counterparties!F273": {
+   "v": 0.2942,
+   "from": "call_report"
+  },
+  "top_counterparties!H273": {
+   "v": 0.2095,
+   "from": "call_report"
+  },
+  "top_counterparties!B274": {
+   "v": "Qatar",
+   "from": "call_report"
+  },
+  "top_counterparties!F274": {
+   "v": "India",
+   "from": "call_report"
+  },
+  "additional_info_ntb!B280": {
+   "v": "HARBOR TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "structure_proposed!A284": {
+   "v": "1",
+   "from": "formula"
+  },
+  "structure_proposed!B284": {
+   "v": "HARBOR TEXTILE TRADING L.L.C",
+   "from": "term_sheet"
+  },
+  "structure_proposed!C284": {
+   "v": 2285,
+   "from": "term_sheet"
+  },
+  "structure_proposed!D284": {
+   "v": 831,
+   "from": "term_sheet"
+  },
+  "structure_proposed!A285": {
+   "v": "2",
+   "from": "formula"
+  },
+  "structure_proposed!B285": {
+   "v": "NOOR SARA ORREN",
+   "from": "term_sheet"
+  },
+  "structure_proposed!C285": {
+   "v": 8735,
+   "from": "term_sheet"
+  },
+  "structure_proposed!D285": {
+   "v": 7227,
+   "from": "term_sheet"
+  },
+  "related_party_details!A298": {
+   "v": "HARBOR TEXTILE TRADING L.L.C",
+   "from": "financials"
+  },
+  "related_party_details!F298": {
+   "v": "General Trading",
+   "from": "trade_licence"
+  },
+  "account_conduct!A305": {
+   "v": "Account conduct is conformity with business model :",
+   "from": "formula"
+  },
+  "account_conduct!K306": {
+   "v": "HARBOR TEXTILE TRADING L.L.C",
+   "from": "bank_statement"
+  },
+  "account_conduct!H307": {
+   "v": "Yes",
+   "from": "bank_statement"
+  },
+  "utilization_summary!A322": {
+   "v": "Borrowing/Financing Entity",
+   "from": "formula"
+  },
+  "utilization_summary!G322": {
+   "v": "credit review statement customer customer credit",
+   "from": "cmr"
+  },
+  "utilization_summary!A323": {
+   "v": "Related entity",
+   "from": "formula"
+  },
+  "local_sponsor!A327": {
+   "v": "Auto Loan/Finance",
+   "from": "formula"
+  },
+  "local_sponsor!A328": {
+   "v": "Credit Card",
+   "from": "formula"
+  },
+  "local_sponsor!A329": {
+   "v": "Personal Loan/Finance",
+   "from": "formula"
+  },
+  "local_sponsor!A330": {
+   "v": "Mortgage Loan/Home Finance",
+   "from": "formula"
+  },
+  "documents_attached!C333": {
+   "v": "HARBOR TEXTILE TRADING L.L.C - account account",
+   "from": "call_report"
+  },
+  "crops!A337": {
+   "v": "TWC",
+   "from": "formula"
+  },
+  "crops!D337": {
+   "v": 402042,
+   "from": "structure"
+  },
+  "crops!F337": {
+   "v": 25922.86,
+   "from": "structure"
+  },
+  "crops!G337": {
+   "v": 0.05,
+   "from": "formula"
+  },
+  "crops!H337": {
+   "v": 1296.143,
+   "from": "formula"
+  },
+  "crops!I337": {
+   "v": 27219.003,
+   "from": "formula"
+  },
+  "crops!A338": {
+   "v": "CREL (New/Enhancement)",
+   "from": "formula"
+  },
+  "crops!A339": {
+   "v": "FIGP (New/Enhancement)",
+   "from": "formula"
+  },
+  "keyman!A346": {
+   "v": "6,393,682.85",
+   "from": "la_prior"
+  },
+  "keyman!C346": {
+   "v": "HARBOR TEXTILE TRADING L.L.C",
+   "from": "la_prior"
+  },
+  "keyman!G346": {
+   "v": "India",
+   "from": "la_prior"
+  },
+  "keyman!I346": {
+   "v": "goods customer statement business",
+   "from": "la_prior"
+  },
+  "guarantors!A353": {
+   "v": "HARBOR TEXTILE TRADING L.L.C",
+   "from": "term_sheet"
+  },
+  "guarantors!D353": {
+   "v": "8395090",
+   "from": "intake"
+  },
+  "guarantors!A354": {
+   "v": "Noor Sara Orren",
+   "from": "term_sheet"
+  },
+  "guarantors!D354": {
+   "v": "7,753,444.84",
+   "from": "bank_exposure"
+  },
+  "call_report!B3": {
+   "v": "Renewal",
+   "from": "call_report"
+  },
+  "call_report!D3": {
+   "v": "1-Dec-25",
+   "from": "call_report"
+  },
+  "call_report!F3": {
+   "v": "supply payment monthly supply review cheque invoice limit",
+   "from": "call_report"
+  },
+  "call_report!B4": {
+   "v": "statement review payment credit",
+   "from": "call_report"
+  },
+  "call_report!D4": {
+   "v": "HARBOR TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report!B5": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!D5": {
+   "v": "NOOR SARA ORREN",
+   "from": "call_report"
+  },
+  "call_report!F5": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B6": {
+   "v": 46134,
+   "from": "call_report"
+  },
+  "call_report!D6": {
+   "v": "limit transfer deposit trading",
+   "from": "call_report"
+  },
+  "call_report!F6": {
+   "v": "Dubai",
+   "from": "call_report"
+  },
+  "call_report!B7": {
+   "v": "cheque balance",
+   "from": "call_report"
+  },
+  "call_report!B8": {
+   "v": "statement goods supply cheque balance cheque renewal",
+   "from": "call_report"
+  },
+  "call_report!B9": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!A11": {
+   "v": "goods invoice credit deposit trading transfer credit payment trading repayment credit payment renewal account business statement business business monthly business repayment credit deposit statement",
+   "from": "call_report"
+  },
+  "call_report!A13": {
+   "v": "account credit trading statement goods deposit trading facility facility supply goods payment cheque statement supply payment balance",
+   "from": "call_report"
+  },
+  "call_report!B15": {
+   "v": "cheque review monthly repayment",
+   "from": "call_report"
+  },
+  "call_report!B16": {
+   "v": 0,
+   "from": "call_report"
+  },
+  "call_report!B17": {
+   "v": "Nil",
+   "from": "call_report"
+  },
+  "call_report!B18": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B19": {
+   "v": "supply account transfer customer",
+   "from": "call_report"
+  },
+  "call_report!D19": {
+   "v": "goods customer facility",
+   "from": "call_report"
+  },
+  "call_report!B20": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!D20": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!A21": {
+   "v": "review transfer cheque supply invoice monthly balance account limit deposit facility invoice repayment review review goods limit repayment monthly trading balance payment",
+   "from": "call_report"
+  },
+  "call_report!B23": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B24": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B25": {
+   "v": "cheque limit monthly cheque",
+   "from": "call_report"
+  },
+  "call_report!B26": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B27": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B28": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B30": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B31": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B32": {
+   "v": "No Impact",
+   "from": "call_report"
+  },
+  "call_report!B33": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B34": {
+   "v": "customer renewal monthly statement",
+   "from": "call_report"
+  },
+  "call_report!B36": {
+   "v": "HARBOR TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report!B38": {
+   "v": "payment deposit supply account",
+   "from": "call_report"
+  },
+  "call_report!D38": {
+   "v": "balance repayment trading goods",
+   "from": "call_report"
+  },
+  "call_report_visit!B42": {
+   "v": "NOOR SARA ORREN",
+   "from": "call_report"
+  },
+  "call_report_visit!D42": {
+   "v": "NOOR SARA ORREN",
+   "from": "call_report"
+  },
+  "call_report_visit!F42": {
+   "v": "Satisfactory",
+   "from": "call_report"
+  },
+  "call_report_visit!B43": {
+   "v": "HARBOR TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_visit!D43": {
+   "v": "HARBOR TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_visit!F43": {
+   "v": "HARBOR TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_visit!B45": {
+   "v": "renewal facility",
+   "from": "call_report"
+  },
+  "call_report_visit!B46": {
+   "v": "trading goods account limit invoice credit limit supply repayment balance goods monthly renewal",
+   "from": "call_report"
+  },
+  "call_report_visit!B47": {
+   "v": 20,
+   "from": "call_report"
+  },
+  "call_report_visit!D47": {
+   "v": 19,
+   "from": "call_report"
+  },
+  "call_report_visit!F47": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!B48": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D48": {
+   "v": "review renewal invoice",
+   "from": "call_report"
+  },
+  "call_report_visit!F48": {
+   "v": "customer trading supply limit",
+   "from": "call_report"
+  },
+  "call_report_visit!B50": {
+   "v": 5339,
+   "from": "call_report"
+  },
+  "call_report_visit!D50": {
+   "v": 17,
+   "from": "call_report"
+  },
+  "call_report_visit!F50": {
+   "v": "business credit invoice supply",
+   "from": "call_report"
+  },
+  "call_report_visit!B51": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_visit!D51": {
+   "v": "trading monthly repayment cheque customer customer statement balance statement deposit goods account cheque business deposit balance",
+   "from": "call_report"
+  },
+  "call_report_visit!B53": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_visit!B55": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D55": {
+   "v": "transfer statement review",
+   "from": "call_report"
+  },
+  "call_report_visit!B56": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D56": {
+   "v": "25-Nov-27",
+   "from": "call_report"
+  },
+  "call_report_visit!B57": {
+   "v": "goods goods renewal",
+   "from": "call_report"
+  },
+  "call_report_ownership!A62": {
+   "v": "NOOR SARA ORREN",
+   "from": "call_report"
+  },
+  "call_report_ownership!B64": {
+   "v": "NOOR SARA ORREN",
+   "from": "call_report"
+  },
+  "call_report_ownership!B65": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_ownership!A66": {
+   "v": "payment goods trading cheque supply monthly transfer payment",
+   "from": "call_report"
+  },
+  "call_report_ownership!B67": {
+   "v": "HARBOR TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_ownership!D67": {
+   "v": "balance monthly",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A72": {
+   "v": "HARBOR TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B72": {
+   "v": "UAE",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C72": {
+   "v": "Supplier",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D72": {
+   "v": "International",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E72": {
+   "v": 0.7719,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F72": {
+   "v": "facility invoice invoice",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G72": {
+   "v": "2016",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H72": {
+   "v": "account invoice",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J72": {
+   "v": "transfer statement deposit review statement",
+   "from": "call_report"
+  },
+  "call_report_referees!A84": {
+   "v": "HARBOR TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_referees!B84": {
+   "v": "borrower",
+   "from": "call_report"
+  },
+  "call_report_referees!C84": {
+   "v": "account account",
+   "from": "call_report"
+  },
+  "call_report_referees!D84": {
+   "v": "HARBOR TEXTILE TRADING L.L.C",
+   "from": "call_report"
+  },
+  "call_report_referees!E84": {
+   "v": "2,649,823.68",
+   "from": "call_report"
+  },
+  "call_report_referees!F84": {
+   "v": "cheque supply deposit",
+   "from": "call_report"
+  },
+  "call_report_referees!G84": {
+   "v": "goods business invoice limit",
+   "from": "call_report"
+  },
+  "system_checklist!B12": {
+   "v": "HARBOR TEXTILE TRADING LLC",
+   "from": "screening"
+  },
+  "system_checklist!C12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!D12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!E12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!F12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!G12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!H12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!I12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!J12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!K12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!L12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!M12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!N12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!O12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!P12": {
+   "v": "deposit balance goods payment",
+   "from": "screening"
+  }
+ },
+ "download": {
+  "values": {
+   "LA": {
+    "L2": "V.03_Jun_2026",
+    "A2": "COVER SUMMARY - HARBOR TEXTILE TRADING LLC , CIF#1473751",
+    "F5": "payment credit payment limit",
+    "H8": "Islamic",
+    "B10": "kindly fill the SICR checklist",
+    "E10": "kindly fill the UTP checklist",
+    "B11": "NA",
+    "L13": 1059257,
+    "L14": 436922,
+    "L15": 622335,
+    "L16": "6 (2)",
+    "A25": 3294935,
+    "B25": 597870,
+    "C25": 2697065,
+    "D25": "27-Dec-27",
+    "E25": 1059257,
+    "F25": 436922,
+    "G25": 622335,
+    "I25": "89%",
+    "K25": "deposit limit trading review limit trading monthly business account goods monthly statement credit account transfer trading account",
+    "B26": 0.181451,
+    "F26": 0.41248,
+    "A29": 0,
+    "B29": 0,
+    "C29": 0,
+    "F29": 0,
+    "G29": 3,
+    "H29": 0.000001,
+    "J29": "1-Dec-25",
+    "A34": "SME",
+    "B34": 0,
+    "C34": 402,
+    "D34": 402,
+    "J34": 0,
+    "K34": 402,
+    "L34": 402,
+    "A35": "CREL",
+    "A36": "ABF",
+    "D36": 0,
+    "H36": 0,
+    "J36": 0,
+    "K36": 0,
+    "L36": 0,
+    "A37": "Term Loan/Finance",
+    "D37": 0,
+    "H37": 0,
+    "J37": 0,
+    "K37": 0,
+    "L37": 0,
+    "A38": "RBL/RIF",
+    "D38": 0,
+    "H38": 0,
+    "J38": 0,
+    "K38": 0,
+    "L38": 0,
+    "A39": "Mortgage/Home Finance",
+    "D39": 0,
+    "H39": 0,
+    "J39": 0,
+    "K39": 0,
+    "L39": 0,
+    "A40": "Auto Loan/Finance",
+    "D40": 0,
+    "F40": 0,
+    "G40": 13,
+    "H40": 13,
+    "J40": 0,
+    "K40": 13,
+    "L40": 13,
+    "A41": "Credit card",
+    "D41": 0,
+    "F41": 171,
+    "G41": 0,
+    "H41": 171,
+    "J41": 171,
+    "K41": 0,
+    "L41": 171,
+    "A42": "Leverage Loan/Finance",
+    "D42": 0,
+    "H42": 0,
+    "J42": 0,
+    "K42": 0,
+    "L42": 0,
+    "A43": "FIGP",
+    "D43": 0,
+    "H43": 0,
+    "J43": 0,
+    "K43": 0,
+    "L43": 0,
+    "C45": "HARBOR TEXTILE TRADING L.L.C - SME working capital (proposed structure): AED 402k (clean 0k, security 402k)\nHARBOR TEXTILE TRADING L.L.C - Auto Loan/Finance: AED 12,906 [related]\nCIF 436167512 - Credit card limit: AED 49,195 [related]\nCIF 357046322 - Credit card limit: AED 14,726 [related]\nCIF 548242446 - Credit card limit: AED 40,779 [related]\nCIF 387090168 - Credit card limit: AED 65,900 [related]\nCIF 832531450 - Credit card limit: AED 2 [related]\nCIF 792321137 - Credit card limit: AED 4 [related]\nCIF 808684185 - Credit card limit: AED 4 [related]",
+    "B48": 586,
+    "B49": 171,
+    "A59": "HARBOR TEXTILE TRADING LLC",
+    "C59": 1473751,
+    "E59": "Abu Dhabi",
+    "F59": "HARBOR TEXTILE TRADING L.L.C",
+    "G59": "20-Oct-04",
+    "H59": "26-Oct-25",
+    "I59": "account review",
+    "J59": "6 (2)",
+    "L59": "Borrower",
+    "A66": "HARBOR TEXTILE TRADING LLC",
+    "C66": "SERVICES - SERVICES",
+    "E66": "customer limit invoice account",
+    "I66": "cheque payment monthly supply cheque trading monthly facility statement invoice cheque review limit statement cheque limit monthly account balance transfer invoice renewal statement",
+    "L66": "goods supply renewal",
+    "A73": "HARBOR TEXTILE TRADING L.L.C",
+    "B73": "3074198",
+    "D73": "7,753,444.84 - NOOR SARA ORREN\n3,414,548.07 - NOOR SARA ORREN\n8,384,903.12 - NOOR SARA ORREN",
+    "A77": "HARBOR TEXTILE TRADING L.L.C",
+    "D77": "India",
+    "E77": 0.3292,
+    "G77": 16,
+    "J77": "invoice monthly supply facility",
+    "A87": "FYE'23 (3rd Last Year)",
+    "A88": "FYE'24 (2nd Last Year)",
+    "A89": "FYE'25 (Last year)",
+    "A90": "YTD",
+    "A91": "Projected Sales FYE'27",
+    "E109": "25-Jan-26",
+    "G109": "6-Jun-26",
+    "A108": "PY figures",
+    "B108": 9699,
+    "C108": 536,
+    "A128": "Comment - Perfios related_FCU Indicators: trading balance invoice",
+    "B132": "17-Sep-25",
+    "C132": "367,799.92",
+    "D132": 60511.19,
+    "F132": "2-Nov-25",
+    "H132": 944399.29,
+    "B150": 57038982,
+    "B151": "business goods supply customer",
+    "D146": "1st Quarter",
+    "E146": "monthly credit",
+    "F146": 60594874.27,
+    "G146": 364792.66,
+    "H146": "repayment trading facility",
+    "D147": "02nd Quarter",
+    "D148": "03rd Quarter",
+    "D149": "04th Quarter",
+    "F150": 60594874.27,
+    "I151": -1,
+    "A179": "PROJECTS / ORDERS IN HAND (if any, mention the value) :",
+    "D181": "CBRB EXPOSURE AS PER CBRB REPORT DATED 09-May-2026",
+    "A183": "HARBOR TEXTILE TRADING LLC",
+    "C183": "Borrower",
+    "D183": 0,
+    "E183": 0,
+    "F183": 0,
+    "G183": 0,
+    "H183": 0,
+    "I183": 0,
+    "J183": "NA",
+    "K183": 9,
+    "L183": "goods customer renewal payment cheque customer business cheque review business transfer customer",
+    "C236": "HARBOR TEXTILE TRADING L.L.C; RB5 exposure: renewal limit",
+    "C237": "HARBOR TEXTILE TRADING L.L.C; Role: borrower; AECB score: 710; Total outstanding (AED): 0; Monthly obligations (AED): 35058; Active facilities: 9; Defaults: 2; Bounced cheques: 8; Worst delinquency: Suspended; Adverse indicators: customer statement; Bounced cheques detail: goods supply renewal review goods renewal payment facility balance facility review statement business goods customer invoice goods customer repayment limit business; Court case detail: credit account balance review customer business limit; Report dated: 11 Oct 2025",
+    "C238": "HARBOR TEXTILE TRADING L.L.C; Blacklist: N; Blacklist reason: account balance goods customer transfer balance renewal transfer transfer cheque invoice monthly customer repayment payment repayment deposit goods; Negation reason: deposit credit transfer monthly; Firco: credit statement repayment; Finacle (CRM): deposit customer renewal statement trading trading account transfer payment deposit balance; Raknet reject: No record found; RFL case history: OK; RLS collection: No Records Found",
+    "C239": "HARBOR TEXTILE TRADING L.L.C; ALOC: review balance transfer",
+    "C240": "Yes",
+    "D240": "Comment on the reason for past dues transaction captured in Customer Monitoring Report",
+    "A245": "deposit account cheque account",
+    "B245": 13,
+    "C245": 521983,
+    "D245": "28-Nov-27",
+    "E245": "21-Sep-26",
+    "F245": "5.00",
+    "A246": "supply trading business",
+    "B246": 11,
+    "C246": 9,
+    "F246": "customer supply trading renewal",
+    "A255": "deposit transfer review repayment invoice review supply supply customer supply deposit business payment invoice transfer",
+    "H255": "External",
+    "E268": "HARBOR TEXTILE TRADING L.L.C - UAE",
+    "B273": 0.2077,
+    "D273": 0.1646,
+    "F273": 0.2942,
+    "H273": 0.2095,
+    "B274": "Qatar",
+    "F274": "India",
+    "B280": "HARBOR TEXTILE TRADING L.L.C",
+    "A284": "1",
+    "B284": "HARBOR TEXTILE TRADING L.L.C",
+    "C284": 2285,
+    "D284": 831,
+    "A285": "2",
+    "B285": "NOOR SARA ORREN",
+    "C285": 8735,
+    "D285": 7227,
+    "A298": "HARBOR TEXTILE TRADING L.L.C",
+    "F298": "General Trading",
+    "A305": "Account conduct is conformity with business model :",
+    "K306": "HARBOR TEXTILE TRADING L.L.C",
+    "H307": "Yes",
+    "A322": "Borrowing/Financing Entity",
+    "G322": "credit review statement customer customer credit",
+    "A323": "Related entity",
+    "A327": "Auto Loan/Finance",
+    "A328": "Credit Card",
+    "A329": "Personal Loan/Finance",
+    "A330": "Mortgage Loan/Home Finance",
+    "C333": "HARBOR TEXTILE TRADING L.L.C - account account",
+    "A337": "TWC",
+    "D337": 402042,
+    "F337": 25922.86,
+    "G337": 0.05,
+    "H337": 1296.143,
+    "I337": 27219.003,
+    "A338": "CREL (New/Enhancement)",
+    "A339": "FIGP (New/Enhancement)",
+    "A346": "6,393,682.85",
+    "C346": "HARBOR TEXTILE TRADING L.L.C",
+    "G346": "India",
+    "I346": "goods customer statement business",
+    "A353": "HARBOR TEXTILE TRADING L.L.C",
+    "D353": "8395090",
+    "A354": "Noor Sara Orren",
+    "D354": "7,753,444.84"
+   },
+   "Call Report": {
+    "B3": "Renewal",
+    "D3": "1-Dec-25",
+    "F3": "supply payment monthly supply review cheque invoice limit",
+    "B4": "statement review payment credit",
+    "D4": "HARBOR TEXTILE TRADING L.L.C",
+    "B5": "No",
+    "D5": "NOOR SARA ORREN",
+    "F5": "No",
+    "B6": 46134,
+    "D6": "limit transfer deposit trading",
+    "F6": "Dubai",
+    "B7": "cheque balance",
+    "B8": "statement goods supply cheque balance cheque renewal",
+    "B9": "No",
+    "A11": "goods invoice credit deposit trading transfer credit payment trading repayment credit payment renewal account business statement business business monthly business repayment credit deposit statement",
+    "A13": "account credit trading statement goods deposit trading facility facility supply goods payment cheque statement supply payment balance",
+    "B15": "cheque review monthly repayment",
+    "B16": 0,
+    "B17": "Nil",
+    "B18": "No",
+    "B19": "supply account transfer customer",
+    "D19": "goods customer facility",
+    "B20": "Yes",
+    "D20": "Yes",
+    "A21": "review transfer cheque supply invoice monthly balance account limit deposit facility invoice repayment review review goods limit repayment monthly trading balance payment",
+    "B23": "No",
+    "B24": "No",
+    "B25": "cheque limit monthly cheque",
+    "B26": "No",
+    "B27": "No",
+    "B28": "No",
+    "B30": "No",
+    "B31": "No",
+    "B32": "No Impact",
+    "B33": "No",
+    "B34": "customer renewal monthly statement",
+    "B36": "HARBOR TEXTILE TRADING L.L.C",
+    "B38": "payment deposit supply account",
+    "D38": "balance repayment trading goods",
+    "B42": "NOOR SARA ORREN",
+    "D42": "NOOR SARA ORREN",
+    "F42": "Satisfactory",
+    "B43": "HARBOR TEXTILE TRADING L.L.C",
+    "D43": "HARBOR TEXTILE TRADING L.L.C",
+    "F43": "HARBOR TEXTILE TRADING L.L.C",
+    "B45": "renewal facility",
+    "B46": "trading goods account limit invoice credit limit supply repayment balance goods monthly renewal",
+    "B47": 20,
+    "D47": 19,
+    "F47": "Yes",
+    "B48": "Yes",
+    "D48": "review renewal invoice",
+    "F48": "customer trading supply limit",
+    "B50": 5339,
+    "D50": 17,
+    "F50": "business credit invoice supply",
+    "B51": "No",
+    "D51": "trading monthly repayment cheque customer customer statement balance statement deposit goods account cheque business deposit balance",
+    "B53": "No",
+    "B55": "Yes",
+    "D55": "transfer statement review",
+    "B56": "Yes",
+    "D56": "25-Nov-27",
+    "B57": "goods goods renewal",
+    "A62": "NOOR SARA ORREN",
+    "B64": "NOOR SARA ORREN",
+    "B65": "No",
+    "A66": "payment goods trading cheque supply monthly transfer payment",
+    "B67": "HARBOR TEXTILE TRADING L.L.C",
+    "D67": "balance monthly",
+    "A72": "HARBOR TEXTILE TRADING L.L.C",
+    "B72": "UAE",
+    "C72": "Supplier",
+    "D72": "International",
+    "E72": 0.7719,
+    "F72": "facility invoice invoice",
+    "G72": "2016",
+    "H72": "account invoice",
+    "J72": "transfer statement deposit review statement",
+    "A84": "HARBOR TEXTILE TRADING L.L.C",
+    "B84": "borrower",
+    "C84": "account account",
+    "D84": "HARBOR TEXTILE TRADING L.L.C",
+    "E84": "2,649,823.68",
+    "F84": "cheque supply deposit",
+    "G84": "goods business invoice limit"
+   },
+   "System checklist_BU": {
+    "B12": "HARBOR TEXTILE TRADING LLC",
+    "C12": "YES",
+    "D12": "YES",
+    "E12": "YES",
+    "F12": "YES",
+    "G12": "YES",
+    "H12": "YES",
+    "I12": "YES",
+    "J12": "YES",
+    "K12": "YES",
+    "L12": "YES",
+    "M12": "YES",
+    "N12": "YES",
+    "O12": "YES",
+    "P12": "deposit balance goods payment"
+   }
+  },
+  "overflow": [
+   {
+    "sheet": "LA",
+    "r1": 126,
+    "below": true,
+    "plain": true,
+    "rows": {
+     "127": {
+      "A": "PY figures",
+      "B": 42409,
+      "C": 183
+     }
+    }
+   }
+  ],
+  "confidence": {
+   "LA": {
+    "B34": "low",
+    "C34": "low",
+    "D34": "low",
+    "J34": "low",
+    "K34": "low",
+    "L34": "low",
+    "F40": "low",
+    "G40": "low",
+    "H40": "low",
+    "J40": "low",
+    "K40": "low",
+    "L40": "low",
+    "F41": "low",
+    "G41": "low",
+    "H41": "low",
+    "J41": "low",
+    "K41": "low",
+    "L41": "low",
+    "C45": "low",
+    "A77": "low"
+   }
+  },
+  "overwrite": {},
+  "formulas": {},
+  "boldLead": {
+   "LA": [
+    "C236",
+    "C237",
+    "C238",
+    "C239"
+   ]
+  }
+ }
+}

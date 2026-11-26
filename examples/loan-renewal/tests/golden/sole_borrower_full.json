@@ -1,0 +1,2323 @@
+{
+ "cells": {
+  "header!L2": {
+   "v": "V.03_Jun_2026",
+   "from": "formula"
+  },
+  "header!A2": {
+   "v": "COVER SUMMARY - SILVERLINE ELECTRONICS LLC , CIF#1,219,772.72",
+   "from": "formula"
+  },
+  "header!F5": {
+   "v": "business trading payment",
+   "from": "la_prior"
+  },
+  "header!E8": {
+   "v": 2,
+   "from": "cmr"
+  },
+  "header!H8": {
+   "v": "Conventional",
+   "from": "intake"
+  },
+  "header!B10": {
+   "v": "kindly fill the SICR checklist",
+   "from": "formula"
+  },
+  "header!E10": {
+   "v": "kindly fill the UTP checklist",
+   "from": "formula"
+  },
+  "header!B11": {
+   "v": "NA",
+   "from": "formula"
+  },
+  "header!L13": {
+   "v": 7939816,
+   "from": "formula"
+  },
+  "header!L14": {
+   "v": 607899,
+   "from": "formula"
+  },
+  "header!L15": {
+   "v": 7331917,
+   "from": "formula"
+  },
+  "header!L16": {
+   "v": "5-",
+   "from": "formula"
+  },
+  "facility_snapshot!A25": {
+   "v": 3707835,
+   "from": "formula"
+  },
+  "facility_snapshot!B25": {
+   "v": 893721,
+   "from": "la_prior"
+  },
+  "facility_snapshot!C25": {
+   "v": 2814114,
+   "from": "la_prior"
+  },
+  "facility_snapshot!D25": {
+   "v": "21-Jun-28",
+   "from": "la_prior"
+  },
+  "facility_snapshot!E25": {
+   "v": 7939816,
+   "from": "formula"
+  },
+  "facility_snapshot!F25": {
+   "v": 607899,
+   "from": "structure"
+  },
+  "facility_snapshot!G25": {
+   "v": 7331917,
+   "from": "structure"
+  },
+  "facility_snapshot!K25": {
+   "v": "transfer facility invoice cheque statement repayment repayment statement review review account customer cheque monthly invoice facility deposit monthly business renewal",
+   "from": "structure"
+  },
+  "facility_snapshot!B26": {
+   "v": 0.241036,
+   "from": "formula"
+  },
+  "facility_snapshot!F26": {
+   "v": 0.076563,
+   "from": "formula"
+  },
+  "facility_snapshot!A29": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "facility_snapshot!B29": {
+   "v": 2,
+   "from": "bank_statement"
+  },
+  "facility_snapshot!C29": {
+   "v": -2,
+   "from": "formula"
+  },
+  "facility_snapshot!F29": {
+   "v": -2,
+   "from": "formula"
+  },
+  "facility_snapshot!G29": {
+   "v": 2,
+   "from": "cmr"
+  },
+  "facility_snapshot!H29": {
+   "v": 0.000001,
+   "from": "formula"
+  },
+  "facility_snapshot!J29": {
+   "v": "25-Jul-26",
+   "from": "call_report"
+  },
+  "group_exposure!A34": {
+   "v": "SME",
+   "from": "formula"
+  },
+  "group_exposure!B34": {
+   "v": 1346,
+   "from": "structure"
+  },
+  "group_exposure!C34": {
+   "v": 347,
+   "from": "structure"
+  },
+  "group_exposure!D34": {
+   "v": 1693,
+   "from": "formula"
+  },
+  "group_exposure!J34": {
+   "v": 1346,
+   "from": "formula"
+  },
+  "group_exposure!K34": {
+   "v": 347,
+   "from": "formula"
+  },
+  "group_exposure!L34": {
+   "v": 1693,
+   "from": "formula"
+  },
+  "group_exposure!A35": {
+   "v": "CREL",
+   "from": "formula"
+  },
+  "group_exposure!A36": {
+   "v": "ABF",
+   "from": "formula"
+  },
+  "group_exposure!D36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A37": {
+   "v": "Term Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A38": {
+   "v": "RBL/RIF",
+   "from": "formula"
+  },
+  "group_exposure!D38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A39": {
+   "v": "Mortgage/Home Finance",
+   "from": "formula"
+  },
+  "group_exposure!D39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A40": {
+   "v": "Auto Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!F40": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "group_exposure!G40": {
+   "v": 257,
+   "from": "cmr"
+  },
+  "group_exposure!H40": {
+   "v": 257,
+   "from": "formula"
+  },
+  "group_exposure!J40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K40": {
+   "v": 257,
+   "from": "formula"
+  },
+  "group_exposure!L40": {
+   "v": 257,
+   "from": "formula"
+  },
+  "group_exposure!A41": {
+   "v": "Credit card",
+   "from": "formula"
+  },
+  "group_exposure!D41": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!F41": {
+   "v": 1025,
+   "from": "cmr"
+  },
+  "group_exposure!G41": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "group_exposure!H41": {
+   "v": 1025,
+   "from": "formula"
+  },
+  "group_exposure!J41": {
+   "v": 1025,
+   "from": "formula"
+  },
+  "group_exposure!K41": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L41": {
+   "v": 1025,
+   "from": "formula"
+  },
+  "group_exposure!A42": {
+   "v": "Leverage Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A43": {
+   "v": "FIGP",
+   "from": "formula"
+  },
+  "group_exposure!D43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "exposure_summary!C45": {
+   "v": "SILVERLINE ELECTRONICS LLC - SME working capital (proposed structure): AED 1,693k (clean 1,346k, security 347k)\nSILVERLINE ELECTRONICS LLC - Auto Loan/Finance: AED 256,523 (2 lines) [related]\nCIF 878964710 - Credit card limit: AED 74,537 [related]\nCIF 772618874 - Credit card limit: AED 1 [related]\nCIF 520479540 - Credit card limit: AED 635,663 [related]\nCIF 331538430 - Credit card limit: AED 96,046 [related]\nCIF 857205401 - Credit card limit: AED 78,885 [related]\nCIF 959665381 - Credit card limit: AED 25,354 [related]\nCIF 617848938 - Credit card limit: AED 85,707 [related]\nCIF 981304021 - Credit card limit: AED 29,175 [related]\nCIF 123380028 - Credit card limit: AED 4 [related]",
+   "from": "bank_exposure"
+  },
+  "exposure_summary!B48": {
+   "v": 2975,
+   "from": "formula"
+  },
+  "exposure_summary!B49": {
+   "v": 2371,
+   "from": "formula"
+  },
+  "exposure_summary!E48": {
+   "v": 2265,
+   "from": "formula"
+  },
+  "exposure_summary!C53": {
+   "v": "Borrower: 23; Branch: 12",
+   "from": "mol"
+  },
+  "profile!A59": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "trade_licence"
+  },
+  "profile!C59": {
+   "v": "1,219,772.72",
+   "from": "cmr"
+  },
+  "profile!E59": {
+   "v": "business cheque transfer",
+   "from": "trade_licence"
+  },
+  "profile!F59": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "trade_licence"
+  },
+  "profile!G59": {
+   "v": "20-Oct-04",
+   "from": "id"
+  },
+  "profile!H59": {
+   "v": "14-Jun-26",
+   "from": "cmr"
+  },
+  "profile!I59": {
+   "v": "statement facility",
+   "from": "la_prior"
+  },
+  "profile!J59": {
+   "v": "5-",
+   "from": "rating"
+  },
+  "profile!L59": {
+   "v": "Borrower",
+   "from": "intake"
+  },
+  "industry!A66": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "formula"
+  },
+  "industry!C66": {
+   "v": "SERVICES - SERVICES",
+   "from": "cmr"
+  },
+  "industry!E66": {
+   "v": "RT-AUTOMOTIVE",
+   "from": "cmr"
+  },
+  "industry!G66": {
+   "v": "AUTOMOTIVE",
+   "from": "formula"
+  },
+  "industry!I66": {
+   "v": "trading review monthly",
+   "from": "la_prior"
+  },
+  "industry!L66": {
+   "v": "account renewal supply",
+   "from": "la_prior"
+  },
+  "group!A73": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "cmr"
+  },
+  "group!B73": {
+   "v": "8675785",
+   "from": "cmr"
+  },
+  "group!D73": {
+   "v": "8,420,108.55 - MAYA ELISE BRANTE",
+   "from": "cmr"
+  },
+  "ownership!A77": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "id"
+  },
+  "ownership!D77": {
+   "v": "United Arab Emirates (UAE)",
+   "from": "trade_licence"
+  },
+  "ownership!E77": {
+   "v": 0.6625,
+   "from": "trade_licence"
+  },
+  "ownership!G77": {
+   "v": 94,
+   "from": "id"
+  },
+  "ownership!J77": {
+   "v": "NA",
+   "from": "trade_licence"
+  },
+  "financial_highlights!A87": {
+   "v": "FYE'23 (3rd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A88": {
+   "v": "FYE'24 (2nd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A89": {
+   "v": "FYE'25 (Last year)",
+   "from": "formula"
+  },
+  "financial_highlights!B89": {
+   "v": 913128,
+   "from": "spread"
+  },
+  "financial_highlights!C89": {
+   "v": 0.0222,
+   "from": "spread"
+  },
+  "financial_highlights!D89": {
+   "v": 0.020202,
+   "from": "formula"
+  },
+  "financial_highlights!A90": {
+   "v": "YTD",
+   "from": "formula"
+  },
+  "financial_highlights!A91": {
+   "v": "Projected Sales FYE'27",
+   "from": "formula"
+  },
+  "financial_highlights!A92": {
+   "v": "Co-borrower: SILVERLINE ELECTRONICS LLC (TRN 942024458013475)",
+   "from": "formula"
+  },
+  "financial_highlights!A93": {
+   "v": "FYE'23 (3rd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A94": {
+   "v": "FYE'24 (2nd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A95": {
+   "v": "FYE'25 (Last year)",
+   "from": "formula"
+  },
+  "financial_highlights!A96": {
+   "v": "YTD",
+   "from": "formula"
+  },
+  "financial_highlights!A97": {
+   "v": "Projected Sales FYE'27",
+   "from": "formula"
+  },
+  "financial_highlights!A98": {
+   "v": "Group total (Borrower + Co-borrower)",
+   "from": "formula"
+  },
+  "financial_highlights!A99": {
+   "v": "FYE'23 (3rd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A100": {
+   "v": "FYE'24 (2nd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A101": {
+   "v": "FYE'25 (Last year)",
+   "from": "formula"
+  },
+  "financial_highlights!A102": {
+   "v": "YTD",
+   "from": "formula"
+  },
+  "financial_highlights!A103": {
+   "v": "Projected Sales FYE'27",
+   "from": "formula"
+  },
+  "banking_conduct_periods!E109": {
+   "v": "6-Jul-26",
+   "from": "bank_statement"
+  },
+  "banking_conduct_periods!G109": {
+   "v": "5-May-26",
+   "from": "bank_statement"
+  },
+  "py_conduct!A108": {
+   "v": "PY figures",
+   "from": "la_prior"
+  },
+  "py_conduct!B108": {
+   "v": 79211,
+   "from": "la_prior"
+  },
+  "py_conduct!C108": {
+   "v": 126,
+   "from": "la_prior"
+  },
+  "banking_conduct_comments!A128": {
+   "v": "Comment - Perfios related_FCU Indicators: deposit deposit business account payment renewal",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!B132": {
+   "v": "15-Jun-26",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!C132": {
+   "v": "569,432.56",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!D132": {
+   "v": 29216,
+   "from": "bank_statement"
+  },
+  "inward_return_detail!F132": {
+   "v": "5-Feb-26",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!H132": {
+   "v": 2181859.08,
+   "from": "bank_statement"
+  },
+  "corporate_tax!A144": {
+   "v": "monthly statement payment",
+   "from": "corporate_tax"
+  },
+  "corporate_tax!B145": {
+   "v": 87829160,
+   "from": "corporate_tax"
+  },
+  "corporate_tax!B146": {
+   "v": 498477,
+   "from": "corporate_tax"
+  },
+  "corporate_tax!B147": {
+   "v": 0.005676,
+   "from": "formula"
+  },
+  "corporate_tax!B148": {
+   "v": 485806,
+   "from": "corporate_tax"
+  },
+  "corporate_tax!B149": {
+   "v": 0.005531,
+   "from": "formula"
+  },
+  "corporate_tax!B150": {
+   "v": 5902765,
+   "from": "corporate_tax"
+  },
+  "corporate_tax!B151": {
+   "v": "repayment trading",
+   "from": "corporate_tax"
+  },
+  "corporate_tax_coborrower!A154": {
+   "v": "customer limit",
+   "from": "corporate_tax_coborrower"
+  },
+  "corporate_tax_coborrower!B155": {
+   "v": 274586438,
+   "from": "corporate_tax_coborrower"
+  },
+  "corporate_tax_coborrower!B156": {
+   "v": 6241852,
+   "from": "corporate_tax_coborrower"
+  },
+  "corporate_tax_coborrower!B157": {
+   "v": 0.022732,
+   "from": "formula"
+  },
+  "corporate_tax_coborrower!B158": {
+   "v": 3501094,
+   "from": "corporate_tax_coborrower"
+  },
+  "corporate_tax_coborrower!B159": {
+   "v": 0.01275,
+   "from": "formula"
+  },
+  "corporate_tax_coborrower!B160": {
+   "v": 8140365,
+   "from": "corporate_tax_coborrower"
+  },
+  "corporate_tax_coborrower!B161": {
+   "v": "repayment credit invoice",
+   "from": "corporate_tax_coborrower"
+  },
+  "vat!D146": {
+   "v": "1st Quarter",
+   "from": "formula"
+  },
+  "vat!E146": {
+   "v": "review renewal trading",
+   "from": "vat_returns"
+  },
+  "vat!F146": {
+   "v": 4,
+   "from": "vat_returns"
+  },
+  "vat!G146": {
+   "v": 127781.03,
+   "from": "vat_returns"
+  },
+  "vat!H146": {
+   "v": "transfer cheque facility",
+   "from": "vat_returns"
+  },
+  "vat!D147": {
+   "v": "02nd Quarter",
+   "from": "formula"
+  },
+  "vat!D148": {
+   "v": "03rd Quarter",
+   "from": "formula"
+  },
+  "vat!D149": {
+   "v": "04th Quarter",
+   "from": "formula"
+  },
+  "vat_variance!F150": {
+   "v": 4,
+   "from": "formula"
+  },
+  "vat_variance!I151": {
+   "v": -1,
+   "from": "formula"
+  },
+  "vat_variance!I152": {
+   "v": -1,
+   "from": "formula"
+  },
+  "receivables!A167": {
+   "v": "Current Receivables as at 05/03/2026 :",
+   "from": "receivables_ageing"
+  },
+  "receivables!C167": {
+   "v": 30577,
+   "from": "receivables_ageing"
+  },
+  "receivables!B168": {
+   "v": "61-90",
+   "from": "receivables_ageing"
+  },
+  "receivables!C168": {
+   "v": "Grand Total",
+   "from": "receivables_ageing"
+  },
+  "receivables!B169": {
+   "v": 2150,
+   "from": "receivables_ageing"
+  },
+  "receivables!C169": {
+   "v": 30577,
+   "from": "receivables_ageing"
+  },
+  "receivables!B170": {
+   "v": 7.03,
+   "from": "receivables_ageing"
+  },
+  "receivables!C170": {
+   "v": 100,
+   "from": "receivables_ageing"
+  },
+  "projects_orders!A179": {
+   "v": "PROJECTS / ORDERS IN HAND (if any, mention the value) :",
+   "from": "formula"
+  },
+  "external_borrowings_heading!D181": {
+   "v": "CBRB EXPOSURE AS PER CBRB REPORT DATED 22-Dec-2025",
+   "from": "cbrb"
+  },
+  "external_borrowings!A183": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "cbrb"
+  },
+  "external_borrowings!C183": {
+   "v": "Borrower",
+   "from": "cbrb"
+  },
+  "external_borrowings!D183": {
+   "v": 2758,
+   "from": "cbrb"
+  },
+  "external_borrowings!E183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!F183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!G183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!H183": {
+   "v": 2758,
+   "from": "formula"
+  },
+  "external_borrowings!I183": {
+   "v": 0,
+   "from": "formula"
+  },
+  "external_borrowings!J183": {
+   "v": "NA",
+   "from": "cbrb"
+  },
+  "external_borrowings!K183": {
+   "v": 12,
+   "from": "cbrb"
+  },
+  "external_borrowings!L183": {
+   "v": "goods account payment transfer",
+   "from": "la_prior"
+  },
+  "other_bank_facilities!A198": {
+   "v": "FAB",
+   "from": "other_bank_fol"
+  },
+  "other_bank_facilities!C198": {
+   "v": "account goods",
+   "from": "other_bank_fol"
+  },
+  "other_bank_facilities!E198": {
+   "v": 7223,
+   "from": "other_bank_fol"
+  },
+  "other_bank_facilities!F198": {
+   "v": 2265,
+   "from": "formula"
+  },
+  "other_bank_facilities!G198": {
+   "v": 4958,
+   "from": "other_bank_fol"
+  },
+  "other_bank_facilities!H198": {
+   "v": 0.686418,
+   "from": "formula"
+  },
+  "other_bank_facilities!I198": {
+   "v": "invoice limit monthly deposit customer supply goods renewal account renewal monthly",
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!A212": {
+   "v": "FAB",
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!C212": {
+   "v": "statement limit",
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!D212": {
+   "v": 5658,
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!E212": {
+   "v": 23,
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!F212": {
+   "v": 765,
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!G212": {
+   "v": "trading customer trading credit",
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!I212": {
+   "v": 0,
+   "from": "formula"
+  },
+  "other_bank_term_loans!J212": {
+   "v": 747,
+   "from": "other_bank_fol"
+  },
+  "other_bank_clean!I224": {
+   "v": 2265,
+   "from": "formula"
+  },
+  "pre_screening!C236": {
+   "v": "SILVERLINE ELECTRONICS LLC; RB5 exposure: cheque supply statement\nMAYA ELISE BRANTE; RB5 exposure: business credit facility",
+   "from": "screening"
+  },
+  "pre_screening!C237": {
+   "v": "SILVERLINE ELECTRONICS LLC; Role: borrower; AECB score: 763; Total outstanding (AED): 69220; Monthly obligations (AED): 36255; Active facilities: 1; Defaults: 3; Bounced cheques: 17; Worst delinquency: Service disconnected; Adverse indicators: Bounced cheques; Bounced cheques detail: transfer renewal cheque transfer invoice invoice supply renewal payment business renewal business repayment transfer business renewal renewal monthly; Court case detail: customer limit cheque limit cheque supply transfer review statement business goods business facility review balance customer supply business customer payment goods customer facility trading transfer cheque; Report dated: 26 Jan 2026",
+   "from": "aecb"
+  },
+  "pre_screening!C238": {
+   "v": "SILVERLINE ELECTRONICS LLC; Blacklist: N; Blacklist reason: balance renewal monthly; Negation reason: balance monthly; Firco: No Hit; Finacle (CRM): goods statement trading; Raknet reject: No record found; RFL case history: facility statement; RLS collection: No Records Found\nMAYA ELISE BRANTE; Blacklist: Y; Blacklist reason: account monthly account account review cheque; Negation reason: credit statement supply; Firco: No Hit; Finacle (CRM): repayment credit; Raknet reject: No record found; RFL case history: OK; RLS collection: No Records Found",
+   "from": "screening"
+  },
+  "pre_screening!C239": {
+   "v": "SILVERLINE ELECTRONICS LLC; ALOC: Not listed in ALOC; Remarks: payment goods renewal",
+   "from": "aloc"
+  },
+  "pre_screening!C240": {
+   "v": "Yes",
+   "from": "cmr"
+  },
+  "pre_screening!D240": {
+   "v": "Comment on the reason for past dues transaction captured in Customer Monitoring Report",
+   "from": "formula"
+  },
+  "past_dues!A245": {
+   "v": "transfer credit renewal supply",
+   "from": "cmr"
+  },
+  "past_dues!B245": {
+   "v": 11,
+   "from": "cmr"
+  },
+  "past_dues!C245": {
+   "v": 258526,
+   "from": "cmr"
+  },
+  "past_dues!D245": {
+   "v": "1-Feb-28",
+   "from": "cmr"
+  },
+  "past_dues!E245": {
+   "v": "22-Dec-25",
+   "from": "cmr"
+  },
+  "past_dues!F245": {
+   "v": "7.00",
+   "from": "cmr"
+  },
+  "past_dues!A246": {
+   "v": "payment renewal facility monthly",
+   "from": "bank_exposure"
+  },
+  "past_dues!B246": {
+   "v": 0,
+   "from": "bank_exposure"
+  },
+  "past_dues!C246": {
+   "v": 6,
+   "from": "bank_exposure"
+  },
+  "past_dues!F246": {
+   "v": "customer balance cheque review",
+   "from": "bank_exposure"
+  },
+  "existing_covenants!A255": {
+   "v": "account credit deposit payment facility balance cheque statement repayment supply supply trading repayment payment supply monthly balance goods goods trading review renewal transfer renewal trading supply trading repayment supply facility invoice monthly payment customer deposit",
+   "from": "la_prior"
+  },
+  "existing_covenants!H255": {
+   "v": "External",
+   "from": "la_prior"
+  },
+  "top_counterparties!A268": {
+   "v": "SILVERLINE ELECTRONICS LLC - UAE",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!A269": {
+   "v": "SILVERLINE ELECTRONICS LLC - UAE",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!A270": {
+   "v": "MAYA ELISE BRANTE - UAE",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!A271": {
+   "v": "SILVERLINE ELECTRONICS LLC - UAE",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!A272": {
+   "v": "MAYA ELISE BRANTE - limit account transfer facility",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!E268": {
+   "v": "SILVERLINE ELECTRONICS LLC - deposit transfer",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!B273": {
+   "v": 0.0337,
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!D273": {
+   "v": 0.2761,
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!F273": {
+   "v": 0.087,
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!H273": {
+   "v": 0.10099999999999999,
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!B274": {
+   "v": "repayment review review, balance supply cheque transfer",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!F274": {
+   "v": "monthly account balance",
+   "from": "buyer_supplier"
+  },
+  "additional_info_ntb!B280": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "call_report"
+  },
+  "structure_proposed!A284": {
+   "v": "1.00",
+   "from": "structure"
+  },
+  "structure_proposed!B284": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "structure"
+  },
+  "structure_proposed!C284": {
+   "v": 1203,
+   "from": "structure"
+  },
+  "structure_proposed!D284": {
+   "v": 1692,
+   "from": "structure"
+  },
+  "related_party_details!A298": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "financials"
+  },
+  "related_party_details!F298": {
+   "v": "General Trading",
+   "from": "trade_licence"
+  },
+  "account_conduct!A305": {
+   "v": "Account conduct is conformity with business model :",
+   "from": "formula"
+  },
+  "account_conduct!K306": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "bank_statement"
+  },
+  "account_conduct!H307": {
+   "v": "No",
+   "from": "bank_statement"
+  },
+  "utilization_summary!A322": {
+   "v": "Borrowing/Financing Entity",
+   "from": "formula"
+  },
+  "utilization_summary!C322": {
+   "v": 0.2059,
+   "from": "avg_balance_report"
+  },
+  "utilization_summary!E322": {
+   "v": 0.0624,
+   "from": "avg_balance_report"
+  },
+  "utilization_summary!G322": {
+   "v": "account statement account credit",
+   "from": "cmr"
+  },
+  "utilization_summary!A323": {
+   "v": "Related entity",
+   "from": "formula"
+  },
+  "local_sponsor!A327": {
+   "v": "Auto Loan/Finance",
+   "from": "formula"
+  },
+  "local_sponsor!A328": {
+   "v": "Credit Card",
+   "from": "formula"
+  },
+  "local_sponsor!A329": {
+   "v": "Personal Loan/Finance",
+   "from": "formula"
+  },
+  "local_sponsor!A330": {
+   "v": "Mortgage Loan/Home Finance",
+   "from": "formula"
+  },
+  "documents_attached!C333": {
+   "v": "SILVERLINE ELECTRONICS LLC - deposit facility account",
+   "from": "call_report"
+  },
+  "crops!A337": {
+   "v": "TWC",
+   "from": "formula"
+  },
+  "crops!D337": {
+   "v": 1692464,
+   "from": "structure"
+  },
+  "crops!F337": {
+   "v": 37743.81,
+   "from": "structure"
+  },
+  "crops!G337": {
+   "v": 0.05,
+   "from": "formula"
+  },
+  "crops!H337": {
+   "v": 1887.1905,
+   "from": "formula"
+  },
+  "crops!I337": {
+   "v": 39631.0005,
+   "from": "formula"
+  },
+  "crops!A338": {
+   "v": "CREL (New/Enhancement)",
+   "from": "formula"
+  },
+  "crops!A339": {
+   "v": "FIGP (New/Enhancement)",
+   "from": "formula"
+  },
+  "keyman!A346": {
+   "v": "7,873,117.91",
+   "from": "la_prior"
+  },
+  "keyman!C346": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "la_prior"
+  },
+  "keyman!G346": {
+   "v": "INDIA",
+   "from": "la_prior"
+  },
+  "keyman!I346": {
+   "v": "balance facility monthly limit",
+   "from": "la_prior"
+  },
+  "guarantors!A353": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "term_sheet"
+  },
+  "guarantors!D353": {
+   "v": "6722846",
+   "from": "intake"
+  },
+  "guarantors!A354": {
+   "v": "Maya Elise Brante",
+   "from": "term_sheet"
+  },
+  "guarantors!D354": {
+   "v": "8,420,108.55",
+   "from": "bank_exposure"
+  },
+  "call_report!B3": {
+   "v": "Renewal/Enhancement",
+   "from": "call_report"
+  },
+  "call_report!D3": {
+   "v": "25-Jul-26",
+   "from": "call_report"
+  },
+  "call_report!F3": {
+   "v": "monthly invoice invoice trading account",
+   "from": "call_report"
+  },
+  "call_report!B4": {
+   "v": "supply renewal trading",
+   "from": "call_report"
+  },
+  "call_report!D4": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "call_report"
+  },
+  "call_report!B5": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!D5": {
+   "v": "MAYA ELISE BRANTE",
+   "from": "call_report"
+  },
+  "call_report!F5": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B6": {
+   "v": 390990,
+   "from": "call_report"
+  },
+  "call_report!D6": {
+   "v": "repayment transfer renewal",
+   "from": "call_report"
+  },
+  "call_report!F6": {
+   "v": "Dubai",
+   "from": "call_report"
+  },
+  "call_report!B7": {
+   "v": "monthly limit account account balance business deposit",
+   "from": "call_report"
+  },
+  "call_report!B8": {
+   "v": "renewal transfer credit statement",
+   "from": "call_report"
+  },
+  "call_report!B9": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!A11": {
+   "v": "account repayment balance supply supply cheque cheque monthly business invoice customer transfer cheque goods credit credit supply balance payment deposit monthly repayment account cheque trading repayment payment trading monthly customer supply supply repayment payment business trading invoice",
+   "from": "call_report"
+  },
+  "call_report!A13": {
+   "v": "statement balance review goods monthly invoice goods supply goods supply cheque invoice renewal invoice limit statement transfer credit business credit review credit balance transfer cheque credit goods review deposit monthly supply monthly statement customer goods monthly",
+   "from": "call_report"
+  },
+  "call_report!B15": {
+   "v": "NA",
+   "from": "call_report"
+  },
+  "call_report!B16": {
+   "v": 1642,
+   "from": "call_report"
+  },
+  "call_report!B17": {
+   "v": "NA",
+   "from": "call_report"
+  },
+  "call_report!B18": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!B19": {
+   "v": "Private",
+   "from": "call_report"
+  },
+  "call_report!D19": {
+   "v": "account review",
+   "from": "call_report"
+  },
+  "call_report!B20": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!D20": {
+   "v": "Yes",
+   "from": "emcr"
+  },
+  "call_report!A21": {
+   "v": "deposit account deposit supply",
+   "from": "call_report"
+  },
+  "call_report!B23": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B24": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!B25": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!B26": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!B27": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B28": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B30": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B31": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B32": {
+   "v": "No Impact",
+   "from": "call_report"
+  },
+  "call_report!B33": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B34": {
+   "v": "invoice credit limit balance facility trading monthly limit statement transfer goods monthly trading supply transfer customer credit",
+   "from": "call_report"
+  },
+  "call_report!B36": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "call_report"
+  },
+  "call_report!B38": {
+   "v": "supply cheque transfer cheque",
+   "from": "call_report"
+  },
+  "call_report!D38": {
+   "v": "business credit",
+   "from": "call_report"
+  },
+  "call_report_visit!B42": {
+   "v": "MAYA ELISE BRANTE",
+   "from": "call_report"
+  },
+  "call_report_visit!D42": {
+   "v": "MAYA ELISE BRANTE",
+   "from": "call_report"
+  },
+  "call_report_visit!F42": {
+   "v": "Satisfactory",
+   "from": "call_report"
+  },
+  "call_report_visit!B43": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "call_report"
+  },
+  "call_report_visit!D43": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "call_report"
+  },
+  "call_report_visit!F43": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "call_report"
+  },
+  "call_report_visit!B45": {
+   "v": "review trading limit transfer deposit goods repayment balance facility facility repayment",
+   "from": "call_report"
+  },
+  "call_report_visit!B46": {
+   "v": "account goods renewal invoice trading customer goods",
+   "from": "call_report"
+  },
+  "call_report_visit!B47": {
+   "v": 17,
+   "from": "call_report"
+  },
+  "call_report_visit!D47": {
+   "v": 9,
+   "from": "call_report"
+  },
+  "call_report_visit!F47": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!B48": {
+   "v": "trading business account credit",
+   "from": "call_report"
+  },
+  "call_report_visit!D48": {
+   "v": "supply deposit",
+   "from": "call_report"
+  },
+  "call_report_visit!F48": {
+   "v": "invoice monthly customer",
+   "from": "call_report"
+  },
+  "call_report_visit!B50": {
+   "v": 16451,
+   "from": "call_report"
+  },
+  "call_report_visit!D50": {
+   "v": 5,
+   "from": "call_report"
+  },
+  "call_report_visit!F50": {
+   "v": "cheque transfer",
+   "from": "call_report"
+  },
+  "call_report_visit!B51": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_visit!D51": {
+   "v": "cheque goods account repayment",
+   "from": "call_report"
+  },
+  "call_report_visit!B53": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_visit!B55": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D55": {
+   "v": "goods credit business",
+   "from": "call_report"
+  },
+  "call_report_visit!B56": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D56": {
+   "v": "2-Jul-28",
+   "from": "call_report"
+  },
+  "call_report_visit!B57": {
+   "v": "payment statement transfer cheque",
+   "from": "call_report"
+  },
+  "call_report_ownership!A62": {
+   "v": "MAYA ELISE BRANTE",
+   "from": "call_report"
+  },
+  "call_report_ownership!B64": {
+   "v": "MAYA ELISE BRANTE",
+   "from": "call_report"
+  },
+  "call_report_ownership!B65": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_ownership!A66": {
+   "v": "supply deposit limit monthly goods balance",
+   "from": "call_report"
+  },
+  "call_report_ownership!B67": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "call_report"
+  },
+  "call_report_ownership!D67": {
+   "v": "goods trading",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A72": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B72": {
+   "v": "UAE",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C72": {
+   "v": "Supplier",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D72": {
+   "v": "International",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E72": {
+   "v": 0.4826,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F72": {
+   "v": "credit customer repayment review",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G72": {
+   "v": "2012",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H72": {
+   "v": "invoice renewal credit",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J72": {
+   "v": "supply deposit supply monthly",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A73": {
+   "v": "MAYA ELISE BRANTE",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B73": {
+   "v": "UAE",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C73": {
+   "v": "Customer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D73": {
+   "v": "Local",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E73": {
+   "v": 0.37229999999999996,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F73": {
+   "v": "trading customer payment",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G73": {
+   "v": "2023",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H73": {
+   "v": "credit repayment account",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J73": {
+   "v": "payment customer account trading balance account transfer goods supply repayment transfer balance statement renewal invoice review limit account",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A74": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B74": {
+   "v": "UAE",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C74": {
+   "v": "Customer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D74": {
+   "v": "Local",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E74": {
+   "v": 0.7509,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F74": {
+   "v": "payment repayment cheque",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G74": {
+   "v": "borrower",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H74": {
+   "v": "trading deposit",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J74": {
+   "v": "repayment credit statement account repayment supply cheque statement review cheque account statement customer balance review cheque renewal review account payment",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A75": {
+   "v": "MAYA ELISE BRANTE",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B75": {
+   "v": "China",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C75": {
+   "v": "Supplier",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D75": {
+   "v": "balance balance",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E75": {
+   "v": 0.6322,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F75": {
+   "v": "payment payment facility deposit",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G75": {
+   "v": "2022",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H75": {
+   "v": "limit transfer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J75": {
+   "v": "customer credit",
+   "from": "call_report"
+  },
+  "call_report_referees!A84": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "call_report"
+  },
+  "call_report_referees!B84": {
+   "v": "borrower",
+   "from": "call_report"
+  },
+  "call_report_referees!C84": {
+   "v": "deposit facility account",
+   "from": "call_report"
+  },
+  "call_report_referees!D84": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "call_report"
+  },
+  "call_report_referees!E84": {
+   "v": "9,388,441.36",
+   "from": "call_report"
+  },
+  "call_report_referees!F84": {
+   "v": "limit transfer business",
+   "from": "call_report"
+  },
+  "call_report_referees!G84": {
+   "v": "business credit review trading facility renewal monthly supply monthly customer monthly deposit cheque account statement repayment limit credit monthly credit account account business trading",
+   "from": "call_report"
+  },
+  "system_checklist!B12": {
+   "v": "SILVERLINE ELECTRONICS LLC",
+   "from": "screening"
+  },
+  "system_checklist!C12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!D12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!E12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!F12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!G12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!H12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!I12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!J12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!K12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!L12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!M12": {
+   "v": "YES",
+   "from": "aloc"
+  },
+  "system_checklist!N12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!O12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!P12": {
+   "v": "repayment facility facility renewal trading invoice credit",
+   "from": "screening"
+  },
+  "system_checklist!B13": {
+   "v": "MAYA ELISE BRANTE",
+   "from": "screening"
+  },
+  "system_checklist!C13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!D13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!E13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!F13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!G13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!H13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!I13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!J13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!K13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!L13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!M13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!N13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!O13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!P13": {
+   "v": "customer credit credit balance credit balance credit",
+   "from": "screening"
+  }
+ },
+ "download": {
+  "values": {
+   "LA": {
+    "L2": "V.03_Jun_2026",
+    "A2": "COVER SUMMARY - SILVERLINE ELECTRONICS LLC , CIF#1,219,772.72",
+    "F5": "business trading payment",
+    "H8": "Conventional",
+    "B10": "kindly fill the SICR checklist",
+    "E10": "kindly fill the UTP checklist",
+    "B11": "NA",
+    "L13": 7939816,
+    "L14": 607899,
+    "L15": 7331917,
+    "L16": "5-",
+    "A25": 3707835,
+    "B25": 893721,
+    "C25": 2814114,
+    "D25": "21-Jun-28",
+    "E25": 7939816,
+    "F25": 607899,
+    "G25": 7331917,
+    "K25": "transfer facility invoice cheque statement repayment repayment statement review review account customer cheque monthly invoice facility deposit monthly business renewal",
+    "B26": 0.241036,
+    "F26": 0.076563,
+    "A29": 0,
+    "B29": 2,
+    "C29": -2,
+    "F29": -2,
+    "G29": 2,
+    "H29": 0.000001,
+    "J29": "25-Jul-26",
+    "A34": "SME",
+    "B34": 1346,
+    "C34": 347,
+    "D34": 1693,
+    "J34": 1346,
+    "K34": 347,
+    "L34": 1693,
+    "A35": "CREL",
+    "A36": "ABF",
+    "D36": 0,
+    "H36": 0,
+    "J36": 0,
+    "K36": 0,
+    "L36": 0,
+    "A37": "Term Loan/Finance",
+    "D37": 0,
+    "H37": 0,
+    "J37": 0,
+    "K37": 0,
+    "L37": 0,
+    "A38": "RBL/RIF",
+    "D38": 0,
+    "H38": 0,
+    "J38": 0,
+    "K38": 0,
+    "L38": 0,
+    "A39": "Mortgage/Home Finance",
+    "D39": 0,
+    "H39": 0,
+    "J39": 0,
+    "K39": 0,
+    "L39": 0,
+    "A40": "Auto Loan/Finance",
+    "D40": 0,
+    "F40": 0,
+    "G40": 257,
+    "H40": 257,
+    "J40": 0,
+    "K40": 257,
+    "L40": 257,
+    "A41": "Credit card",
+    "D41": 0,
+    "F41": 1025,
+    "G41": 0,
+    "H41": 1025,
+    "J41": 1025,
+    "K41": 0,
+    "L41": 1025,
+    "A42": "Leverage Loan/Finance",
+    "D42": 0,
+    "H42": 0,
+    "J42": 0,
+    "K42": 0,
+    "L42": 0,
+    "A43": "FIGP",
+    "D43": 0,
+    "H43": 0,
+    "J43": 0,
+    "K43": 0,
+    "L43": 0,
+    "C45": "SILVERLINE ELECTRONICS LLC - SME working capital (proposed structure): AED 1,693k (clean 1,346k, security 347k)\nSILVERLINE ELECTRONICS LLC - Auto Loan/Finance: AED 256,523 (2 lines) [related]\nCIF 878964710 - Credit card limit: AED 74,537 [related]\nCIF 772618874 - Credit card limit: AED 1 [related]\nCIF 520479540 - Credit card limit: AED 635,663 [related]\nCIF 331538430 - Credit card limit: AED 96,046 [related]\nCIF 857205401 - Credit card limit: AED 78,885 [related]\nCIF 959665381 - Credit card limit: AED 25,354 [related]\nCIF 617848938 - Credit card limit: AED 85,707 [related]\nCIF 981304021 - Credit card limit: AED 29,175 [related]\nCIF 123380028 - Credit card limit: AED 4 [related]",
+    "B48": 2975,
+    "B49": 2371,
+    "E48": 2265,
+    "C53": "Borrower: 23; Branch: 12",
+    "A59": "SILVERLINE ELECTRONICS LLC",
+    "C59": "1,219,772.72",
+    "E59": "business cheque transfer",
+    "F59": "SILVERLINE ELECTRONICS LLC",
+    "G59": "20-Oct-04",
+    "H59": "14-Jun-26",
+    "I59": "statement facility",
+    "J59": "5-",
+    "L59": "Borrower",
+    "A66": "SILVERLINE ELECTRONICS LLC",
+    "C66": "SERVICES - SERVICES",
+    "E66": "RT-AUTOMOTIVE",
+    "G66": "AUTOMOTIVE",
+    "I66": "trading review monthly",
+    "L66": "account renewal supply",
+    "A73": "SILVERLINE ELECTRONICS LLC",
+    "B73": "8675785",
+    "D73": "8,420,108.55 - MAYA ELISE BRANTE",
+    "A77": "SILVERLINE ELECTRONICS LLC",
+    "D77": "United Arab Emirates (UAE)",
+    "E77": 0.6625,
+    "G77": 94,
+    "J77": "NA",
+    "A87": "FYE'23 (3rd Last Year)",
+    "A88": "FYE'24 (2nd Last Year)",
+    "A89": "FYE'25 (Last year)",
+    "B89": 913128,
+    "C89": 0.0222,
+    "D89": 0.020202,
+    "A90": "YTD",
+    "A91": "Projected Sales FYE'27",
+    "E109": "6-Jul-26",
+    "G109": "5-May-26",
+    "A108": "PY figures",
+    "B108": 79211,
+    "C108": 126,
+    "A128": "Comment - Perfios related_FCU Indicators: deposit deposit business account payment renewal",
+    "B132": "15-Jun-26",
+    "C132": "569,432.56",
+    "D132": 29216,
+    "F132": "5-Feb-26",
+    "H132": 2181859.08,
+    "A144": "monthly statement payment - Borrower: SILVERLINE ELECTRONICS LLC (TRN 494494815685321)",
+    "B145": 87829160,
+    "B146": 498477,
+    "B147": 0.005676,
+    "B148": 485806,
+    "B149": 0.005531,
+    "B150": 5902765,
+    "B151": "repayment trading",
+    "A154": "customer limit",
+    "B155": 274586438,
+    "B156": 6241852,
+    "B157": 0.022732,
+    "B158": 3501094,
+    "B159": 0.01275,
+    "B160": 8140365,
+    "B161": "repayment credit invoice",
+    "D146": "1st Quarter",
+    "E146": "review renewal trading",
+    "F146": 4,
+    "G146": 127781.03,
+    "H146": "transfer cheque facility",
+    "D147": "02nd Quarter",
+    "D148": "03rd Quarter",
+    "D149": "04th Quarter",
+    "F150": 4,
+    "I151": -1,
+    "I152": -1,
+    "A167": "Current Receivables as at 05/03/2026 :",
+    "C167": 30577,
+    "B168": "61-90",
+    "C168": "Grand Total",
+    "B169": 2150,
+    "C169": 30577,
+    "B170": 7.03,
+    "C170": 100,
+    "A179": "PROJECTS / ORDERS IN HAND (if any, mention the value) :",
+    "D181": "CBRB EXPOSURE AS PER CBRB REPORT DATED 22-Dec-2025",
+    "A183": "SILVERLINE ELECTRONICS LLC",
+    "C183": "Borrower",
+    "D183": 2758,
+    "E183": 0,
+    "F183": 0,
+    "G183": 0,
+    "H183": 2758,
+    "I183": 0,
+    "J183": "NA",
+    "K183": 12,
+    "L183": "goods account payment transfer",
+    "A198": "FAB",
+    "C198": "account goods",
+    "E198": 7223,
+    "F198": 2265,
+    "G198": 4958,
+    "H198": 0.686418,
+    "I198": "invoice limit monthly deposit customer supply goods renewal account renewal monthly",
+    "A212": "FAB",
+    "C212": "statement limit",
+    "D212": 5658,
+    "E212": 23,
+    "F212": 765,
+    "G212": "trading customer trading credit",
+    "I212": 0,
+    "J212": 747,
+    "I224": 2265,
+    "C236": "SILVERLINE ELECTRONICS LLC; RB5 exposure: cheque supply statement\nMAYA ELISE BRANTE; RB5 exposure: business credit facility",
+    "C237": "SILVERLINE ELECTRONICS LLC; Role: borrower; AECB score: 763; Total outstanding (AED): 69220; Monthly obligations (AED): 36255; Active facilities: 1; Defaults: 3; Bounced cheques: 17; Worst delinquency: Service disconnected; Adverse indicators: Bounced cheques; Bounced cheques detail: transfer renewal cheque transfer invoice invoice supply renewal payment business renewal business repayment transfer business renewal renewal monthly; Court case detail: customer limit cheque limit cheque supply transfer review statement business goods business facility review balance customer supply business customer payment goods customer facility trading transfer cheque; Report dated: 26 Jan 2026",
+    "C238": "SILVERLINE ELECTRONICS LLC; Blacklist: N; Blacklist reason: balance renewal monthly; Negation reason: balance monthly; Firco: No Hit; Finacle (CRM): goods statement trading; Raknet reject: No record found; RFL case history: facility statement; RLS collection: No Records Found\nMAYA ELISE BRANTE; Blacklist: Y; Blacklist reason: account monthly account account review cheque; Negation reason: credit statement supply; Firco: No Hit; Finacle (CRM): repayment credit; Raknet reject: No record found; RFL case history: OK; RLS collection: No Records Found",
+    "C239": "SILVERLINE ELECTRONICS LLC; ALOC: Not listed in ALOC; Remarks: payment goods renewal",
+    "C240": "Yes",
+    "D240": "Comment on the reason for past dues transaction captured in Customer Monitoring Report",
+    "A245": "transfer credit renewal supply",
+    "B245": 11,
+    "C245": 258526,
+    "D245": "1-Feb-28",
+    "E245": "22-Dec-25",
+    "F245": "7.00",
+    "A246": "payment renewal facility monthly",
+    "B246": 0,
+    "C246": 6,
+    "F246": "customer balance cheque review",
+    "A255": "account credit deposit payment facility balance cheque statement repayment supply supply trading repayment payment supply monthly balance goods goods trading review renewal transfer renewal trading supply trading repayment supply facility invoice monthly payment customer deposit",
+    "H255": "External",
+    "A268": "SILVERLINE ELECTRONICS LLC - UAE",
+    "A269": "SILVERLINE ELECTRONICS LLC - UAE",
+    "A270": "MAYA ELISE BRANTE - UAE",
+    "A271": "SILVERLINE ELECTRONICS LLC - UAE",
+    "A272": "MAYA ELISE BRANTE - limit account transfer facility",
+    "E268": "SILVERLINE ELECTRONICS LLC - deposit transfer",
+    "B273": 0.0337,
+    "D273": 0.2761,
+    "F273": 0.087,
+    "H273": 0.10099999999999999,
+    "B274": "repayment review review, balance supply cheque transfer",
+    "F274": "monthly account balance",
+    "B280": "SILVERLINE ELECTRONICS LLC",
+    "A284": "1.00",
+    "B284": "SILVERLINE ELECTRONICS LLC",
+    "C284": 1203,
+    "D284": 1692,
+    "A298": "SILVERLINE ELECTRONICS LLC",
+    "F298": "General Trading",
+    "A305": "Account conduct is conformity with business model :",
+    "K306": "SILVERLINE ELECTRONICS LLC",
+    "H307": "No",
+    "A322": "Borrowing/Financing Entity",
+    "C322": 0.2059,
+    "E322": 0.0624,
+    "G322": "account statement account credit",
+    "A323": "Related entity",
+    "A327": "Auto Loan/Finance",
+    "A328": "Credit Card",
+    "A329": "Personal Loan/Finance",
+    "A330": "Mortgage Loan/Home Finance",
+    "C333": "SILVERLINE ELECTRONICS LLC - deposit facility account",
+    "A337": "TWC",
+    "D337": 1692464,
+    "F337": 37743.81,
+    "G337": 0.05,
+    "H337": 1887.1905,
+    "I337": 39631.0005,
+    "A338": "CREL (New/Enhancement)",
+    "A339": "FIGP (New/Enhancement)",
+    "A346": "7,873,117.91",
+    "C346": "SILVERLINE ELECTRONICS LLC",
+    "G346": "INDIA",
+    "I346": "balance facility monthly limit",
+    "A353": "SILVERLINE ELECTRONICS LLC",
+    "D353": "6722846",
+    "A354": "Maya Elise Brante",
+    "D354": "8,420,108.55",
+    "D144": "B. Value Added Tax - Borrower: SILVERLINE ELECTRONICS LLC (TRN 494494815685321)"
+   },
+   "Call Report": {
+    "B3": "Renewal/Enhancement",
+    "D3": "25-Jul-26",
+    "F3": "monthly invoice invoice trading account",
+    "B4": "supply renewal trading",
+    "D4": "SILVERLINE ELECTRONICS LLC",
+    "B5": "No",
+    "D5": "MAYA ELISE BRANTE",
+    "F5": "No",
+    "B6": 390990,
+    "D6": "repayment transfer renewal",
+    "F6": "Dubai",
+    "B7": "monthly limit account account balance business deposit",
+    "B8": "renewal transfer credit statement",
+    "B9": "No",
+    "A11": "account repayment balance supply supply cheque cheque monthly business invoice customer transfer cheque goods credit credit supply balance payment deposit monthly repayment account cheque trading repayment payment trading monthly customer supply supply repayment payment business trading invoice",
+    "A13": "statement balance review goods monthly invoice goods supply goods supply cheque invoice renewal invoice limit statement transfer credit business credit review credit balance transfer cheque credit goods review deposit monthly supply monthly statement customer goods monthly",
+    "B15": "NA",
+    "B16": 1642,
+    "B17": "NA",
+    "B18": "Yes",
+    "B19": "Private",
+    "D19": "account review",
+    "B20": "Yes",
+    "D20": "Yes",
+    "A21": "deposit account deposit supply",
+    "B23": "No",
+    "B24": "Yes",
+    "B25": "Yes",
+    "B26": "Yes",
+    "B27": "No",
+    "B28": "No",
+    "B30": "No",
+    "B31": "No",
+    "B32": "No Impact",
+    "B33": "No",
+    "B34": "invoice credit limit balance facility trading monthly limit statement transfer goods monthly trading supply transfer customer credit",
+    "B36": "SILVERLINE ELECTRONICS LLC",
+    "B38": "supply cheque transfer cheque",
+    "D38": "business credit",
+    "B42": "MAYA ELISE BRANTE",
+    "D42": "MAYA ELISE BRANTE",
+    "F42": "Satisfactory",
+    "B43": "SILVERLINE ELECTRONICS LLC",
+    "D43": "SILVERLINE ELECTRONICS LLC",
+    "F43": "SILVERLINE ELECTRONICS LLC",
+    "B45": "review trading limit transfer deposit goods repayment balance facility facility repayment",
+    "B46": "account goods renewal invoice trading customer goods",
+    "B47": 17,
+    "D47": 9,
+    "F47": "Yes",
+    "B48": "trading business account credit",
+    "D48": "supply deposit",
+    "F48": "invoice monthly customer",
+    "B50": 16451,
+    "D50": 5,
+    "F50": "cheque transfer",
+    "B51": "No",
+    "D51": "cheque goods account repayment",
+    "B53": "No",
+    "B55": "Yes",
+    "D55": "goods credit business",
+    "B56": "Yes",
+    "D56": "2-Jul-28",
+    "B57": "payment statement transfer cheque",
+    "A62": "MAYA ELISE BRANTE",
+    "B64": "MAYA ELISE BRANTE",
+    "B65": "No",
+    "A66": "supply deposit limit monthly goods balance",
+    "B67": "SILVERLINE ELECTRONICS LLC",
+    "D67": "goods trading",
+    "A72": "SILVERLINE ELECTRONICS LLC",
+    "B72": "UAE",
+    "C72": "Supplier",
+    "D72": "International",
+    "E72": 0.4826,
+    "F72": "credit customer repayment review",
+    "G72": "2012",
+    "H72": "invoice renewal credit",
+    "J72": "supply deposit supply monthly",
+    "A73": "MAYA ELISE BRANTE",
+    "B73": "UAE",
+    "C73": "Customer",
+    "D73": "Local",
+    "E73": 0.37229999999999996,
+    "F73": "trading customer payment",
+    "G73": "2023",
+    "H73": "credit repayment account",
+    "J73": "payment customer account trading balance account transfer goods supply repayment transfer balance statement renewal invoice review limit account",
+    "A74": "SILVERLINE ELECTRONICS LLC",
+    "B74": "UAE",
+    "C74": "Customer",
+    "D74": "Local",
+    "E74": 0.7509,
+    "F74": "payment repayment cheque",
+    "G74": "borrower",
+    "H74": "trading deposit",
+    "J74": "repayment credit statement account repayment supply cheque statement review cheque account statement customer balance review cheque renewal review account payment",
+    "A75": "MAYA ELISE BRANTE",
+    "B75": "China",
+    "C75": "Supplier",
+    "D75": "balance balance",
+    "E75": 0.6322,
+    "F75": "payment payment facility deposit",
+    "G75": "2022",
+    "H75": "limit transfer",
+    "J75": "customer credit",
+    "A84": "SILVERLINE ELECTRONICS LLC",
+    "B84": "borrower",
+    "C84": "deposit facility account",
+    "D84": "SILVERLINE ELECTRONICS LLC",
+    "E84": "9,388,441.36",
+    "F84": "limit transfer business",
+    "G84": "business credit review trading facility renewal monthly supply monthly customer monthly deposit cheque account statement repayment limit credit monthly credit account account business trading"
+   },
+   "System checklist_BU": {
+    "B12": "SILVERLINE ELECTRONICS LLC",
+    "C12": "YES",
+    "D12": "YES",
+    "E12": "YES",
+    "F12": "YES",
+    "G12": "YES",
+    "H12": "YES",
+    "I12": "YES",
+    "J12": "YES",
+    "K12": "YES",
+    "L12": "YES",
+    "M12": "YES",
+    "N12": "YES",
+    "O12": "YES",
+    "P12": "repayment facility facility renewal trading invoice credit",
+    "B13": "MAYA ELISE BRANTE",
+    "C13": "YES",
+    "D13": "YES",
+    "E13": "YES",
+    "F13": "YES",
+    "G13": "YES",
+    "H13": "YES",
+    "I13": "YES",
+    "J13": "YES",
+    "K13": "YES",
+    "L13": "YES",
+    "M13": "YES",
+    "N13": "YES",
+    "O13": "YES",
+    "P13": "customer credit credit balance credit balance credit"
+   }
+  },
+  "overflow": [
+   {
+    "sheet": "LA",
+    "r1": 91,
+    "rows": {
+     "92": {
+      "A": "Co-borrower: SILVERLINE ELECTRONICS LLC (TRN 942024458013475)"
+     },
+     "93": {
+      "A": "FYE'23 (3rd Last Year)"
+     },
+     "94": {
+      "A": "FYE'24 (2nd Last Year)"
+     },
+     "95": {
+      "A": "FYE'25 (Last year)"
+     },
+     "96": {
+      "A": "YTD"
+     },
+     "97": {
+      "A": "Projected Sales FYE'27"
+     },
+     "98": {
+      "A": "Group total (Borrower + Co-borrower)"
+     },
+     "99": {
+      "A": "FYE'23 (3rd Last Year)"
+     },
+     "100": {
+      "A": "FYE'24 (2nd Last Year)"
+     },
+     "101": {
+      "A": "FYE'25 (Last year)"
+     },
+     "102": {
+      "A": "YTD"
+     },
+     "103": {
+      "A": "Projected Sales FYE'27"
+     }
+    },
+    "below": true
+   },
+   {
+    "sheet": "LA",
+    "r1": 126,
+    "below": true,
+    "plain": true,
+    "rows": {
+     "127": {
+      "A": "PY figures",
+      "B": 84686,
+      "C": 1071
+     }
+    }
+   },
+   {
+    "sheet": "LA",
+    "r1": 161,
+    "below": true,
+    "plain": true,
+    "rows": {
+     "162": {
+      "A": "customer limit - Co-borrower: SILVERLINE ELECTRONICS LLC (TRN 942024458013475)",
+      "D": "B. Value Added Tax - Co-borrower: SILVERLINE ELECTRONICS LLC (TRN 942024458013475)",
+      "_cob1": true
+     },
+     "163": {
+      "A": "Sales",
+      "_cob1": true,
+      "B": 274586438,
+      "E": "Period",
+      "F": "Sales",
+      "G": "Payable Tax"
+     },
+     "164": {
+      "A": "Net Profit ",
+      "_cob1": true,
+      "B": 6241852,
+      "D": "1st Quarter",
+      "E": "review renewal trading",
+      "F": 4,
+      "G": 127781.03
+     },
+     "165": {
+      "A": "NPM",
+      "_cob1": true,
+      "B": 0.022732
+     },
+     "166": {
+      "A": "EBITDA",
+      "_cob1": true,
+      "B": 3501094
+     },
+     "167": {
+      "A": "EBITDA Margin",
+      "_cob1": true,
+      "B": 0.01275
+     },
+     "168": {
+      "A": "EQUITY",
+      "_cob1": true,
+      "B": 8140365,
+      "D": "Last 1 Quarter Sales",
+      "F": 4
+     },
+     "169": {
+      "A": "Audit Opinion",
+      "_cob1": true,
+      "B": "repayment credit invoice"
+     },
+     "170": {},
+     "171": {
+      "A": "monthly statement payment - Total - all borrowing entities (SILVERLINE ELECTRONICS LLC (TRN 494494815685321) + SILVERLINE ELECTRONICS LLC (TRN 942024458013475))",
+      "D": "B. Value Added Tax - Total of all borrowing entities"
+     },
+     "172": {
+      "A": "Sales",
+      "B": "Not totalled: no return for SILVERLINE ELECTRONICS LLC (TRN 494494815685321), SILVERLINE ELECTRONICS LLC (TRN 942024458013475)",
+      "D": "Last 4 Quarter Sales - all entities",
+      "F": 8
+     },
+     "173": {}
+    },
+    "like": {
+     "162": {
+      "A": "A144",
+      "D": "D144"
+     },
+     "163": {
+      "A": "A145",
+      "B": "B145",
+      "E": "E145",
+      "F": "F145",
+      "G": "G145"
+     },
+     "164": {
+      "A": "A146",
+      "B": "B146",
+      "D": "D146",
+      "E": "E146",
+      "F": "F146",
+      "G": "G146"
+     },
+     "165": {
+      "A": "A147",
+      "B": "B147"
+     },
+     "166": {
+      "A": "A148",
+      "B": "B148"
+     },
+     "167": {
+      "A": "A149",
+      "B": "B149"
+     },
+     "168": {
+      "A": "A150",
+      "B": "B150",
+      "D": "D150",
+      "F": "F150"
+     },
+     "169": {
+      "A": "A151",
+      "B": "B151"
+     },
+     "170": {},
+     "171": {
+      "A": "A144",
+      "D": "D144"
+     },
+     "172": {
+      "A": "A145",
+      "B": "B145",
+      "D": "D150",
+      "F": "F150"
+     },
+     "173": {}
+    }
+   }
+  ],
+  "confidence": {
+   "LA": {
+    "B34": "low",
+    "C34": "low",
+    "D34": "low",
+    "J34": "low",
+    "K34": "low",
+    "L34": "low",
+    "F40": "low",
+    "G40": "low",
+    "H40": "low",
+    "J40": "low",
+    "K40": "low",
+    "L40": "low",
+    "F41": "low",
+    "G41": "low",
+    "H41": "low",
+    "J41": "low",
+    "K41": "low",
+    "L41": "low",
+    "C45": "low",
+    "A77": "low"
+   }
+  },
+  "overwrite": {},
+  "formulas": {},
+  "boldLead": {
+   "LA": [
+    "C236",
+    "C237",
+    "C238",
+    "C239"
+   ]
+  }
+ }
+}

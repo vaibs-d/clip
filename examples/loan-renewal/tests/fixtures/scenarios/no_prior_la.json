@@ -1,0 +1,2676 @@
+{
+ "cif": "5493005",
+ "caseId": "LA-5493005",
+ "intake": {
+  "borrowerName": "OASIS TEXTILE TRADING L.L.C",
+  "structure": "borrower",
+  "coBorrowerNames": "",
+  "guarantorNames": "FARAH TARIQ MARIS",
+  "relatedPartyNames": "",
+  "relatedParties": "no",
+  "limitBand": "under4m",
+  "laType": "financial",
+  "priorLa": "no",
+  "productNature": "conventional",
+  "simplifiedRoute": "no",
+  "partyCifs": {
+   "OASIS TEXTILE TRADING L.L.C": "5493005",
+   "FARAH TARIQ MARIS": "8947077"
+  }
+ },
+ "extractions": {
+  "trade_licence#part0": {
+   "_page0": 5,
+   "_scan_note": "account balance renewal payment statement transfer limit supply",
+   "_subject": "OASIS TEXTILE TRADING L.L.C",
+   "entities": [
+    {
+     "activity_detail": "General Trading",
+     "address": "review deposit facility credit cheque account balance facility customer trading supply",
+     "date_of_establishment": "19.10.2011",
+     "emirate": "Umm Al Quwain",
+     "free_zone_name": "OASIS TEXTILE TRADING L.L.C",
+     "industry": "Trading",
+     "legal_form": "invoice repayment repayment",
+     "license_expiry_date": "15/03/2027",
+     "license_issue_date": "09/01/2026",
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "po_box": "558,577.38",
+     "registered_authority": "business transfer monthly facility",
+     "sector": "payment limit cheque",
+     "trade_license_number": "243,376.11"
+    }
+   ],
+   "partners": [
+    {
+     "entity_name": "OASIS TEXTILE TRADING L.L.C",
+     "is_signatory": true,
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "name_ar": "OASIS TEXTILE TRADING L.L.C",
+     "nationality": "India",
+     "relationship_type": "borrower",
+     "shareholding_pct": 2.31
+    }
+   ],
+   "_file": "TRADE_LICENCE OASIS TEXTILE TRADING L.L.C.pdf",
+   "_fileId": "file_trade_licence_0_107",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "id#part0": {
+   "_page0": 7,
+   "_scan_note": "cheque credit trading supply transfer credit",
+   "_subject": "OASIS TEXTILE TRADING L.L.C",
+   "authorized_signatories": "FARAH TARIQ MARIS",
+   "date_of_establishment": "19/10/2011",
+   "entities": [
+    {
+     "date_of_establishment": "21/10/2001",
+     "license_expiry_date": "23/05/2027",
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "registered_authority": "statement monthly facility statement",
+     "trade_license_number": "594,945.83"
+    }
+   ],
+   "individuals": [
+    {
+     "age": 92,
+     "date_of_birth": "1993-10-23",
+     "expiry_date": "monthly goods statement",
+     "id_number": "trading renewal facility business",
+     "id_type": "passport",
+     "issue_date": "2026-07-23",
+     "issuing_authority": "trading account",
+     "mobile": "3,112,218,786.75",
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "name_ar": "OASIS TEXTILE TRADING L.L.C",
+     "nationality": "credit account goods account",
+     "place_of_issue": "deposit monthly credit customer",
+     "role": "borrower",
+     "sex": "monthly repayment",
+     "visa_sponsor": "Self Sponsor"
+    },
+    {
+     "age": 73,
+     "date_of_birth": "1994-10-23",
+     "expiry_date": "goods account monthly customer",
+     "id_number": "monthly statement balance",
+     "id_type": "passport",
+     "issue_date": "goods payment customer",
+     "issuing_authority": "statement renewal",
+     "mobile": "facility goods business",
+     "name": "FARAH TARIQ MARIS",
+     "name_ar": "FARAH TARIQ MARIS",
+     "nationality": "United Arab Emirates",
+     "place_of_issue": "deposit limit payment repayment",
+     "role": "partner",
+     "sex": "credit deposit customer",
+     "visa_sponsor": "Self Sponsor"
+    }
+   ],
+   "legal_entity_name": "OASIS TEXTILE TRADING L.L.C",
+   "license_expiry_date": "29/02/2028",
+   "trade_license_number": 249845,
+   "_file": "ID OASIS TEXTILE TRADING L.L.C.pdf",
+   "_fileId": "file_id_0_107",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "cbrb#part0": {
+   "_page0": 3,
+   "_scan_note": "invoice trading invoice invoice limit statement invoice cheque",
+   "_subject": "OASIS TEXTILE TRADING L.L.C",
+   "banks": [
+    "ADCB"
+   ],
+   "cbrb_classification": "Normal",
+   "entities": [
+    {
+     "bureau_name": "OASIS TEXTILE TRADING L.L.C",
+     "classification": "NA",
+     "funded_limit_aed": 5,
+     "funded_outstanding_aed": 6,
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "non_funded_limit_aed": 3,
+     "non_funded_outstanding_aed": 9,
+     "number_of_banks": 15,
+     "relationship": "borrower"
+    }
+   ],
+   "facilities": [
+    {
+     "amount_aed": 1390037,
+     "bank_name": "ADCB",
+     "clean_exposure_aed": null,
+     "emi_aed": null,
+     "entity_name": "OASIS TEXTILE TRADING L.L.C",
+     "facility_type": "Contingent",
+     "outstanding_aed": 904919,
+     "security_value_aed": 1,
+     "serviced_from": null,
+     "tenor": null
+    }
+   ],
+   "funded_limits_aed": 8670839,
+   "no_record_found": true,
+   "non_funded_limits_aed": 9,
+   "number_of_other_banks": 8,
+   "ofac_match_details": "limit invoice",
+   "ofac_status_description": "Pending",
+   "report_date": "07/12/2025",
+   "searches": [
+    {
+     "results": [
+      {
+       "name": "OASIS TEXTILE TRADING L.L.C",
+       "status": "Deleted Non Customer"
+      }
+     ],
+     "search_by": "name",
+     "term": "438,221,418,084,576.80"
+    }
+   ],
+   "security_details": "review customer deposit review review",
+   "subject_name": "OASIS TEXTILE TRADING L.L.C",
+   "total_limits_aed": 9,
+   "total_outstanding_aed": 8,
+   "values": {},
+   "_file": "CBRB OASIS TEXTILE TRADING L.L.C.pdf",
+   "_fileId": "file_cbrb_0_107",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "aecb#part0": {
+   "_page0": 6,
+   "_scan_note": "facility invoice repayment goods invoice facility customer customer renewal business deposit transfer statement statement limit cheque supply",
+   "_subject": "OASIS TEXTILE TRADING L.L.C",
+   "active_facilities": 6,
+   "adverse_indicators": [
+    {
+     "amount_aed": 26343,
+     "details": "goods invoice payment",
+     "party": "cheque repayment",
+     "provider": "customer deposit transfer trading",
+     "status": "Bounced",
+     "type": "transfer statement customer limit"
+    }
+   ],
+   "bounced_cheques": 8,
+   "credit_score": 717,
+   "defaults": 5,
+   "monthly_obligations_aed": 16795,
+   "parties": [
+    {
+     "active_facilities": 7,
+     "adverse_indicators": [
+      "Bounced cheques"
+     ],
+     "bounced_cheque_details": "trading transfer invoice",
+     "bounced_cheques": 3,
+     "classification": null,
+     "court_case_details": "review repayment cheque goods invoice credit supply account trading credit deposit monthly business repayment limit deposit invoice business deposit monthly business limit trading review facility monthly business invoice customer invoice transfer trading monthly trading supply",
+     "credit_score": 687,
+     "defaults": 5,
+     "funded_limit_aed": null,
+     "funded_outstanding_aed": 6,
+     "monthly_obligations_aed": 83423,
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "non_funded_limit_aed": 442189,
+     "non_funded_outstanding_aed": 6,
+     "number_of_banks": 18,
+     "report_date": "17.09.2026",
+     "role": "borrower",
+     "total_outstanding_liabilities_aed": 7,
+     "worst_delinquency_bucket": "Active Payments"
+    }
+   ],
+   "providers": [
+    {
+     "contract_type": "Loan",
+     "emi_amount_aed": 650726,
+     "party": "balance monthly account balance",
+     "provider": "credit renewal",
+     "remaining_installments": 89,
+     "status": "Service disconnected",
+     "total_approved_limit_aed": 9,
+     "total_installments": 75,
+     "total_outstanding_aed": 4
+    },
+    {
+     "contract_type": "goods transfer goods account",
+     "emi_amount_aed": 468384,
+     "party": "invoice credit",
+     "provider": "B10",
+     "remaining_installments": 6,
+     "status": "Requested",
+     "total_approved_limit_aed": 292986,
+     "total_installments": 18,
+     "total_outstanding_aed": 3
+    },
+    {
+     "contract_type": "account goods invoice",
+     "emi_amount_aed": 9038,
+     "party": "facility supply",
+     "provider": "B10",
+     "remaining_installments": 8,
+     "status": "Active Payments",
+     "total_approved_limit_aed": 512131,
+     "total_installments": 3,
+     "total_outstanding_aed": 103261
+    },
+    {
+     "contract_type": "Credit Card",
+     "emi_amount_aed": 7944,
+     "party": "invoice facility",
+     "provider": "B10",
+     "remaining_installments": 2,
+     "status": "Active Payments",
+     "total_approved_limit_aed": 290178,
+     "total_installments": 38,
+     "total_outstanding_aed": 5
+    },
+    {
+     "contract_type": "Open",
+     "emi_amount_aed": 9792,
+     "party": "payment limit deposit",
+     "provider": "B10",
+     "remaining_installments": 7,
+     "status": "Active",
+     "total_approved_limit_aed": 573474,
+     "total_installments": 9,
+     "total_outstanding_aed": 2
+    },
+    {
+     "contract_type": "Communication Services",
+     "emi_amount_aed": 66219,
+     "party": "renewal review account",
+     "provider": "B10",
+     "remaining_installments": 1,
+     "status": "Active Payments",
+     "total_approved_limit_aed": 614535,
+     "total_installments": 9,
+     "total_outstanding_aed": 623202
+    },
+    {
+     "contract_type": "Credit Card",
+     "emi_amount_aed": 7504,
+     "party": "repayment account",
+     "provider": "B10",
+     "remaining_installments": 29,
+     "status": "Service disconnected",
+     "total_approved_limit_aed": 44550,
+     "total_installments": 48,
+     "total_outstanding_aed": 9
+    },
+    {
+     "contract_type": "Loan",
+     "emi_amount_aed": 133629,
+     "party": "credit goods repayment",
+     "provider": "deposit invoice renewal",
+     "remaining_installments": 58,
+     "status": "balance trading",
+     "total_approved_limit_aed": 225239,
+     "total_installments": 8,
+     "total_outstanding_aed": 7
+    },
+    {
+     "contract_type": "Open",
+     "emi_amount_aed": 2619,
+     "party": "goods review business balance",
+     "provider": "B10",
+     "remaining_installments": 48,
+     "status": "Requested",
+     "total_approved_limit_aed": 244864,
+     "total_installments": 25,
+     "total_outstanding_aed": 595470
+    },
+    {
+     "contract_type": "Auto",
+     "emi_amount_aed": 5094,
+     "party": "statement trading credit",
+     "provider": "supply credit account repayment",
+     "remaining_installments": 3,
+     "status": "Requested",
+     "total_approved_limit_aed": 62485,
+     "total_installments": 4,
+     "total_outstanding_aed": 5
+    },
+    {
+     "contract_type": "Loan",
+     "emi_amount_aed": 1092,
+     "party": "trading limit facility",
+     "provider": "B10",
+     "remaining_installments": 5,
+     "status": "Active Payments",
+     "total_approved_limit_aed": 280421,
+     "total_installments": 95,
+     "total_outstanding_aed": 8
+    },
+    {
+     "contract_type": "Auto",
+     "emi_amount_aed": 36088,
+     "party": "account supply statement goods",
+     "provider": "B10",
+     "remaining_installments": 6,
+     "status": "Active",
+     "total_approved_limit_aed": 19756,
+     "total_installments": 9,
+     "total_outstanding_aed": 2399
+    }
+   ],
+   "total_outstanding_liabilities_aed": 3350236,
+   "worst_delinquency_bucket": "facility monthly",
+   "_file": "AECB OASIS TEXTILE TRADING L.L.C.pdf",
+   "_fileId": "file_aecb_0_107",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "bank_statement#part0": {
+   "_account_performance": {
+    "accounts": [
+     {
+      "_cell": "supply trading renewal",
+      "account_no": "payment statement",
+      "avg_balance": 377823.55,
+      "bank": "Mashreq",
+      "company": "OASIS TEXTILE TRADING L.L.C",
+      "currency": "facility statement balance goods",
+      "holder": "OASIS TEXTILE TRADING L.L.C",
+      "interaccount_sheet": false,
+      "inward_nontech_read": false,
+      "inward_returns": 1,
+      "inward_returns_count": 24,
+      "inward_returns_detail": [
+       {
+        "amount": 7021.17,
+        "date": "2026-04-08",
+        "reason": "cheque cheque customer invoice"
+       }
+      ],
+      "inward_returns_listed_amount": 2,
+      "inward_returns_represented_amount": 9,
+      "inward_returns_represented_count": 6,
+      "label": "RAK AED",
+      "months": [
+       {
+        "avg_balance": 21008.94,
+        "balance_mismatch": "balance invoice credit",
+        "days_overdrawn": 21,
+        "exclusions": 150262.3,
+        "gross": 164709.02,
+        "interaccount": 2,
+        "interaccount_also_related": 24,
+        "inward_amount": 4,
+        "inward_count": 15,
+        "inward_nontech_amount": 93853,
+        "inward_nontech_count": 11,
+        "month": "2026-09",
+        "net_business_credits": 1741471.19,
+        "outward_amount": 6,
+        "outward_count": 10,
+        "item_1": 7,
+        "item_2": 273432,
+        "item_3": 9
+       },
+       {
+        "avg_balance": 8561.6,
+        "balance_mismatch": "N",
+        "days_overdrawn": 7,
+        "exclusions": 73190,
+        "gross": 7,
+        "interaccount": 20,
+        "interaccount_also_related": 11,
+        "inward_amount": 2,
+        "inward_count": 6,
+        "inward_nontech_amount": 24446,
+        "inward_nontech_count": 9,
+        "month": "2026-08",
+        "net_business_credits": 1,
+        "outward_amount": 3,
+        "outward_count": 8,
+        "item_1": 4
+       },
+       {
+        "avg_balance": 79773.23,
+        "balance_mismatch": "N",
+        "days_overdrawn": 19,
+        "exclusions": 0,
+        "gross": 2407266.51,
+        "interaccount": 16,
+        "interaccount_also_related": 19,
+        "inward_amount": 9,
+        "inward_count": 2,
+        "inward_nontech_amount": 26645,
+        "inward_nontech_count": 8,
+        "month": "2026-07",
+        "net_business_credits": 799760.43,
+        "outward_amount": 6,
+        "outward_count": 17,
+        "item_1": 4
+       },
+       {
+        "avg_balance": 26825.04,
+        "balance_mismatch": "N",
+        "days_overdrawn": 11,
+        "exclusions": 893187.57,
+        "gross": 703727,
+        "interaccount": 20,
+        "interaccount_also_related": 9,
+        "inward_amount": 9,
+        "inward_count": 11,
+        "inward_nontech_amount": 27347,
+        "inward_nontech_count": 4,
+        "month": "2026-06",
+        "net_business_credits": 7653408.97,
+        "outward_amount": 0,
+        "outward_count": 19,
+        "item_1": 6,
+        "item_2": 278896,
+        "item_3": 1
+       },
+       {
+        "avg_balance": 701555.59,
+        "balance_mismatch": "N",
+        "days_overdrawn": 16,
+        "exclusions": 4,
+        "gross": 633842,
+        "interaccount": 8,
+        "interaccount_also_related": 7,
+        "inward_amount": 2,
+        "inward_count": 4,
+        "inward_nontech_amount": 43430,
+        "inward_nontech_count": 12,
+        "month": "2026-05",
+        "net_business_credits": 856100.04,
+        "outward_amount": 8,
+        "outward_count": 15,
+        "item_1": 11253,
+        "item_2": 32720,
+        "item_3": 13642
+       },
+       {
+        "avg_balance": 7043.25,
+        "balance_mismatch": "N",
+        "days_overdrawn": 0,
+        "exclusions": 12352.16,
+        "gross": 3639686.88,
+        "interaccount": 22,
+        "interaccount_also_related": 15,
+        "inward_amount": 2,
+        "inward_count": 11,
+        "inward_nontech_amount": 34552,
+        "inward_nontech_count": 4,
+        "month": "2026-04",
+        "net_business_credits": 2185875.29,
+        "outward_amount": 8,
+        "outward_count": 3,
+        "item_1": 0
+       },
+       {
+        "avg_balance": 403755.26,
+        "balance_mismatch": "N",
+        "days_overdrawn": 5,
+        "exclusions": 146821.85,
+        "gross": 2548687.92,
+        "interaccount": 14,
+        "interaccount_also_related": 3,
+        "inward_amount": 9,
+        "inward_count": 8,
+        "inward_nontech_amount": 47783,
+        "inward_nontech_count": 5,
+        "month": "2026-03",
+        "net_business_credits": 5,
+        "outward_amount": 1,
+        "outward_count": 22,
+        "item_1": 9
+       },
+       {
+        "avg_balance": 563581.12,
+        "balance_mismatch": "N",
+        "days_overdrawn": 1,
+        "exclusions": 165051.61,
+        "gross": 8,
+        "interaccount": 10,
+        "interaccount_also_related": 20,
+        "inward_amount": 8,
+        "inward_count": 4,
+        "inward_nontech_amount": 19042,
+        "inward_nontech_count": 20,
+        "month": "2026-02",
+        "net_business_credits": 7634244.86,
+        "outward_amount": 1,
+        "outward_count": 12,
+        "item_1": 7
+       },
+       {
+        "avg_balance": 3252.12,
+        "balance_mismatch": "N",
+        "days_overdrawn": 13,
+        "exclusions": 1,
+        "gross": 9013028.19,
+        "interaccount": 24,
+        "interaccount_also_related": 10,
+        "inward_amount": 5,
+        "inward_count": 21,
+        "inward_nontech_amount": 83368,
+        "inward_nontech_count": 16,
+        "month": "2026-01",
+        "net_business_credits": 877780.05,
+        "outward_amount": 1,
+        "outward_count": 20,
+        "item_1": 97116,
+        "item_2": 1
+       },
+       {
+        "avg_balance": 634533.06,
+        "balance_mismatch": "N",
+        "days_overdrawn": 2,
+        "exclusions": 2,
+        "gross": 6,
+        "interaccount": 9,
+        "interaccount_also_related": 9,
+        "inward_amount": 6,
+        "inward_count": 15,
+        "inward_nontech_amount": 88098,
+        "inward_nontech_count": 20,
+        "month": "2025-12",
+        "net_business_credits": 291702,
+        "outward_amount": 5,
+        "outward_count": 5,
+        "item_1": 2,
+        "item_2": 38721,
+        "item_3": 0
+       },
+       {
+        "avg_balance": 15068.93,
+        "balance_mismatch": "N",
+        "days_overdrawn": 19,
+        "exclusions": 3,
+        "gross": 4,
+        "interaccount": 5,
+        "interaccount_also_related": 13,
+        "inward_amount": 1,
+        "inward_count": 1,
+        "inward_nontech_amount": 31272,
+        "inward_nontech_count": 7,
+        "month": "2025-11",
+        "net_business_credits": 2,
+        "outward_amount": 8,
+        "outward_count": 13,
+        "item_1": 9
+       },
+       {
+        "avg_balance": 520392.3,
+        "balance_mismatch": "N",
+        "days_overdrawn": 0,
+        "exclusions": 59383.19,
+        "gross": 6297372.04,
+        "interaccount": 15,
+        "interaccount_also_related": 16,
+        "inward_amount": 9,
+        "inward_count": 3,
+        "inward_nontech_amount": 30459,
+        "inward_nontech_count": 16,
+        "month": "2025-10",
+        "net_business_credits": 5967288.25,
+        "outward_amount": 7,
+        "outward_count": 20,
+        "item_1": 5,
+        "item_2": 1,
+        "item_3": 79808
+       }
+      ],
+      "months_analysed": 21,
+      "od_limit": 9219027,
+      "od_utilization": 2,
+      "outward_returns_amount": 8966,
+      "outward_returns_count": 4,
+      "outward_returns_listed_amount": 2,
+      "outward_returns_represented_amount": 4734,
+      "outward_returns_represented_count": 19,
+      "turnover": 5
+     },
+     {
+      "_cell": "renewal invoice credit",
+      "account_no": "20.00",
+      "avg_balance": 70496.92,
+      "bank": "FAB",
+      "company": "FARAH TARIQ MARIS",
+      "currency": "AED",
+      "holder": "FARAH TARIQ MARIS",
+      "interaccount_sheet": false,
+      "inward_nontech_read": false,
+      "inward_returns": 7,
+      "inward_returns_count": 14,
+      "inward_returns_detail": [
+       {
+        "amount": 4410.62,
+        "date": "2026-02-19",
+        "reason": "payment account"
+       }
+      ],
+      "inward_returns_listed_amount": 1,
+      "inward_returns_represented_amount": 1,
+      "inward_returns_represented_count": 8,
+      "label": "balance transfer review",
+      "months": [
+       {
+        "avg_balance": 915067.31,
+        "balance_mismatch": "N",
+        "days_overdrawn": 0,
+        "exclusions": 66346,
+        "gross": 9370764.88,
+        "interaccount": 0,
+        "interaccount_also_related": 5,
+        "inward_amount": 7,
+        "inward_count": 1,
+        "inward_nontech_amount": 83630,
+        "inward_nontech_count": 10,
+        "month": "2026-09",
+        "net_business_credits": 9,
+        "outward_amount": 6,
+        "outward_count": 6,
+        "item_1": 8
+       },
+       {
+        "avg_balance": 3186.39,
+        "balance_mismatch": "invoice balance",
+        "days_overdrawn": 7,
+        "exclusions": 9,
+        "gross": 4,
+        "interaccount": 24,
+        "interaccount_also_related": 7,
+        "inward_amount": 4,
+        "inward_count": 11,
+        "inward_nontech_amount": 48248,
+        "inward_nontech_count": 14,
+        "month": "2026-08",
+        "net_business_credits": 298149.92,
+        "outward_amount": 6,
+        "outward_count": 2,
+        "item_1": 94479,
+        "item_2": 9,
+        "item_3": 3
+       },
+       {
+        "avg_balance": 222059.07,
+        "balance_mismatch": "N",
+        "days_overdrawn": 3,
+        "exclusions": 0,
+        "gross": 682880.09,
+        "interaccount": 12,
+        "interaccount_also_related": 24,
+        "inward_amount": 1,
+        "inward_count": 23,
+        "inward_nontech_amount": 20520,
+        "inward_nontech_count": 22,
+        "month": "2026-07",
+        "net_business_credits": 826960.01,
+        "outward_amount": 2,
+        "outward_count": 17,
+        "item_1": 0,
+        "item_2": 3,
+        "item_3": 6
+       },
+       {
+        "avg_balance": 551285.95,
+        "balance_mismatch": "N",
+        "days_overdrawn": 23,
+        "exclusions": 3,
+        "gross": 647384,
+        "interaccount": 20,
+        "interaccount_also_related": 15,
+        "inward_amount": 5,
+        "inward_count": 23,
+        "inward_nontech_amount": 32831,
+        "inward_nontech_count": 0,
+        "month": "2026-06",
+        "net_business_credits": 3,
+        "outward_amount": 4,
+        "outward_count": 19,
+        "item_1": 7
+       },
+       {
+        "avg_balance": 76997.95,
+        "balance_mismatch": "N",
+        "days_overdrawn": 3,
+        "exclusions": 926698.43,
+        "gross": 8,
+        "interaccount": 16,
+        "interaccount_also_related": 15,
+        "inward_amount": 2,
+        "inward_count": 15,
+        "inward_nontech_amount": 64819,
+        "inward_nontech_count": 10,
+        "month": "2026-05",
+        "net_business_credits": 946177.26,
+        "outward_amount": 5,
+        "outward_count": 6,
+        "item_1": 9,
+        "item_2": 1
+       },
+       {
+        "avg_balance": 88522.31,
+        "balance_mismatch": "N",
+        "days_overdrawn": 4,
+        "exclusions": 980272.34,
+        "gross": 7214332.55,
+        "interaccount": 17,
+        "interaccount_also_related": 1,
+        "inward_amount": 2,
+        "inward_count": 13,
+        "inward_nontech_amount": 59296,
+        "inward_nontech_count": 0,
+        "month": "2026-04",
+        "net_business_credits": 7,
+        "outward_amount": 2,
+        "outward_count": 10,
+        "item_1": 84886,
+        "item_2": 550459,
+        "item_3": 0
+       },
+       {
+        "avg_balance": 69219.59,
+        "balance_mismatch": "N",
+        "days_overdrawn": 8,
+        "exclusions": 332798.76,
+        "gross": 1,
+        "interaccount": 16,
+        "interaccount_also_related": 21,
+        "inward_amount": 0,
+        "inward_count": 20,
+        "inward_nontech_amount": 19215,
+        "inward_nontech_count": 19,
+        "month": "2026-03",
+        "net_business_credits": 7,
+        "outward_amount": 6,
+        "outward_count": 0,
+        "item_1": 8,
+        "item_2": 1
+       },
+       {
+        "avg_balance": 5818.3,
+        "balance_mismatch": "N",
+        "days_overdrawn": 22,
+        "exclusions": 3,
+        "gross": 3310371.03,
+        "interaccount": 3,
+        "interaccount_also_related": 7,
+        "inward_amount": 1,
+        "inward_count": 8,
+        "inward_nontech_amount": 55449,
+        "inward_nontech_count": 18,
+        "month": "2026-02",
+        "net_business_credits": 1139310.58,
+        "outward_amount": 0,
+        "outward_count": 8,
+        "item_1": 1
+       },
+       {
+        "avg_balance": 48877.55,
+        "balance_mismatch": "N",
+        "days_overdrawn": 5,
+        "exclusions": 6,
+        "gross": 405347.3,
+        "interaccount": 10,
+        "interaccount_also_related": 12,
+        "inward_amount": 6,
+        "inward_count": 22,
+        "inward_nontech_amount": 721647,
+        "inward_nontech_count": 20,
+        "month": "2026-01",
+        "net_business_credits": 4747138.98,
+        "outward_amount": 7,
+        "outward_count": 4,
+        "item_1": 8,
+        "item_2": 83614
+       },
+       {
+        "avg_balance": 245489.51,
+        "balance_mismatch": "N",
+        "days_overdrawn": 19,
+        "exclusions": 862714.91,
+        "gross": 8702435.9,
+        "interaccount": 2,
+        "interaccount_also_related": 17,
+        "inward_amount": 6,
+        "inward_count": 11,
+        "inward_nontech_amount": 71209,
+        "inward_nontech_count": 19,
+        "month": "2025-12",
+        "net_business_credits": 772220.13,
+        "outward_amount": 2,
+        "outward_count": 18,
+        "item_1": 859826.6,
+        "item_2": 3,
+        "item_3": 95246
+       },
+       {
+        "avg_balance": 359023.45,
+        "balance_mismatch": "N",
+        "days_overdrawn": 20,
+        "exclusions": 7,
+        "gross": 425776.49,
+        "interaccount": 19,
+        "interaccount_also_related": 22,
+        "inward_amount": 9,
+        "inward_count": 17,
+        "inward_nontech_amount": 51828,
+        "inward_nontech_count": 13,
+        "month": "2025-11",
+        "net_business_credits": 2,
+        "outward_amount": 2,
+        "outward_count": 0,
+        "item_1": 8,
+        "item_2": 6
+       },
+       {
+        "avg_balance": 53824.63,
+        "balance_mismatch": "balance goods business",
+        "days_overdrawn": 0,
+        "exclusions": 1,
+        "gross": 3280201.57,
+        "interaccount": 21,
+        "interaccount_also_related": 13,
+        "inward_amount": 0,
+        "inward_count": 22,
+        "inward_nontech_amount": 70980,
+        "inward_nontech_count": 20,
+        "month": "2025-10",
+        "net_business_credits": 7,
+        "outward_amount": 9,
+        "outward_count": 16,
+        "item_1": 5,
+        "item_2": 2
+       }
+      ],
+      "months_analysed": 1,
+      "od_limit": 857520,
+      "od_utilization": 0,
+      "outward_returns_amount": 9,
+      "outward_returns_count": 4,
+      "outward_returns_listed_amount": 1979,
+      "outward_returns_represented_amount": 63645,
+      "outward_returns_represented_count": 12,
+      "turnover": 5
+     }
+    ],
+    "company": "OASIS TEXTILE TRADING L.L.C",
+    "mom": [
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 9,
+        "turnover": 7867838.45
+       },
+       "RAK AED": {
+        "avg_balance": 61507.37,
+        "turnover": 4462195.23
+       },
+       "Mashreq AED 7979": {
+        "avg_balance": 295511.24,
+        "turnover": 8
+       }
+      },
+      "month": "2026-09",
+      "total_avg_balance": 115773.28,
+      "total_turnover": 4561779.71
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 9,
+        "turnover": 165973.76
+       },
+       "RAK AED": {
+        "avg_balance": 9,
+        "turnover": 19515.27
+       },
+       "FAB AED 3718": {
+        "avg_balance": 399966.28,
+        "turnover": 4
+       },
+       "ADCB AED 7279": {
+        "avg_balance": 109402.21,
+        "turnover": 7116310.92
+       }
+      },
+      "month": "2026-08",
+      "total_avg_balance": 5,
+      "total_turnover": 7673472.2
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 0,
+        "turnover": 5
+       },
+       "RAK AED": {
+        "avg_balance": 8,
+        "turnover": 392210.37
+       },
+       "FAB AED 2430": {
+        "avg_balance": 249018.61,
+        "turnover": 5
+       },
+       "Emirates Islamic AED 4930": {
+        "avg_balance": 139684.03,
+        "turnover": 7
+       }
+      },
+      "month": "2026-07",
+      "total_avg_balance": 583356.03,
+      "total_turnover": 1
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 80163.62,
+        "turnover": 2
+       },
+       "RAK AED": {
+        "avg_balance": 476420.28,
+        "turnover": 9
+       },
+       "Mashreq AED 2255": {
+        "avg_balance": 247753.72,
+        "turnover": 105141.83
+       },
+       "Emirates Islamic AED 7312": {
+        "avg_balance": 4897.13,
+        "turnover": 3192098.26
+       }
+      },
+      "month": "2026-06",
+      "total_avg_balance": 541950.76,
+      "total_turnover": 8224637.18
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 5,
+        "turnover": 3
+       },
+       "RAK AED": {
+        "avg_balance": 219862.74,
+        "turnover": 417838.11
+       },
+       "ADCB AED 6774": {
+        "avg_balance": 868755.65,
+        "turnover": 629982.6
+       }
+      },
+      "month": "2026-05",
+      "total_avg_balance": 321929.88,
+      "total_turnover": 8348817.32
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 6,
+        "turnover": 2385391.12
+       },
+       "RAK AED": {
+        "avg_balance": 3,
+        "turnover": 0
+       },
+       "Dubai Islamic Bank AED 7106": {
+        "avg_balance": 921881.33,
+        "turnover": 53102.29
+       },
+       "RAKBANK AED 4252": {
+        "avg_balance": 495032.77,
+        "turnover": 3
+       }
+      },
+      "month": "2026-04",
+      "total_avg_balance": 731036.59,
+      "total_turnover": 5683121.7
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 93603.91,
+        "turnover": 22973.33
+       },
+       "RAK AED": {
+        "avg_balance": 6,
+        "turnover": 2427191.74
+       },
+       "Dubai Islamic Bank AED 3236": {
+        "avg_balance": 1034.33,
+        "turnover": 0
+       },
+       "Emirates Islamic AED 4717": {
+        "avg_balance": 747149.26,
+        "turnover": 803806.38
+       }
+      },
+      "month": "2026-03",
+      "total_avg_balance": 103271.61,
+      "total_turnover": 837644.81
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 4142413.28,
+        "turnover": 8
+       },
+       "RAK AED": {
+        "avg_balance": 229309,
+        "turnover": 90846.42
+       },
+       "Dubai Islamic Bank AED 2494": {
+        "avg_balance": 478789.11,
+        "turnover": 8
+       }
+      },
+      "month": "2026-02",
+      "total_avg_balance": 9510893.34,
+      "total_turnover": 5
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 63252.19,
+        "turnover": 6
+       },
+       "RAK AED": {
+        "avg_balance": 51143.57,
+        "turnover": 0
+       },
+       "RAKBANK AED 7627": {
+        "avg_balance": 140704.49,
+        "turnover": 2
+       },
+       "FAB AED 3465": {
+        "avg_balance": 586811.01,
+        "turnover": 4
+       },
+       "Dubai Islamic Bank AED 5229": {
+        "avg_balance": 148684.29,
+        "turnover": 796841.12
+       }
+      },
+      "month": "2026-01",
+      "total_avg_balance": 133232.97,
+      "total_turnover": 2327291.1
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 9,
+        "turnover": 1
+       },
+       "RAK AED": {
+        "avg_balance": 83401.88,
+        "turnover": 4293808.92
+       },
+       "Mashreq AED 8378": {
+        "avg_balance": 25325.67,
+        "turnover": 2
+       },
+       "Emirates Islamic AED 3433": {
+        "avg_balance": 711498.16,
+        "turnover": 404972.26
+       },
+       "Emirates Islamic AED 6498": {
+        "avg_balance": 370953.2,
+        "turnover": 761112.83
+       }
+      },
+      "month": "2025-12",
+      "total_avg_balance": 613942.12,
+      "total_turnover": 6
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 1,
+        "turnover": 922238.72
+       },
+       "RAK AED": {
+        "avg_balance": 36548.66,
+        "turnover": 6
+       },
+       "Mashreq AED 6978": {
+        "avg_balance": 12374.75,
+        "turnover": 7591791.96
+       }
+      },
+      "month": "2025-11",
+      "total_avg_balance": 3,
+      "total_turnover": 5681068.68
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 3,
+        "turnover": 9
+       },
+       "RAK AED": {
+        "avg_balance": 922263.67,
+        "turnover": 9753514.64
+       },
+       "ADCB AED 8302": {
+        "avg_balance": 40682.86,
+        "turnover": 5
+       },
+       "Emirates Islamic AED 5165": {
+        "avg_balance": 474975.93,
+        "turnover": 848885.36
+       },
+       "ADCB AED 3459": {
+        "avg_balance": 50266.9,
+        "turnover": 0
+       }
+      },
+      "month": "2025-10",
+      "total_avg_balance": 734070.8,
+      "total_turnover": 6829037.14
+     }
+    ],
+    "outward_return_ratio": 24.02,
+    "policy_breach": "No",
+    "source": "perfios",
+    "total_avg_balance": 1276870.31,
+    "total_inward_returns": 5,
+    "total_outward_returns_amount": 8,
+    "total_turnover": 82512530.34,
+    "window": 15
+   },
+   "_page0": 2,
+   "_scan_note": "payment limit transfer credit payment facility trading supply renewal monthly payment payment limit account supply limit business monthly credit cheque credit limit trading customer renewal cheque renewal balance facility invoice balance repayment statement credit business account repayment goods facility business",
+   "_subject": "OASIS TEXTILE TRADING L.L.C",
+   "account_holder": "OASIS TEXTILE TRADING L.L.C",
+   "average_cash_margin_aed": 5.49,
+   "average_closing_balance_aed": 4738462,
+   "average_monthly_credits_aed": 6211530.43,
+   "average_monthly_debits_aed": 8691571.93,
+   "average_utilization_aed": 79.5,
+   "banks": [
+    "Dubai Islamic Bank"
+   ],
+   "conduct_by_bank": [
+    {
+     "_mom_basis": "limit trading payment customer goods deposit repayment",
+     "_months_note": "supply supply repayment statement deposit customer transfer cheque customer transfer repayment repayment monthly monthly",
+     "account_holders": [
+      "OASIS TEXTILE TRADING L.L.C"
+     ],
+     "average_balance_aed": 78443,
+     "bank_name": "RAKBANK",
+     "credit_turnover_aed": 8910823.88,
+     "inward_returns_amount_aed": 9,
+     "inward_returns_count": 20,
+     "inward_returns_represented_amount_aed": 3,
+     "inward_returns_represented_count": 15,
+     "joint_account": false,
+     "months_covered": 7,
+     "outward_returns_amount_aed": 2,
+     "outward_returns_count": 20,
+     "outward_returns_represented_amount_aed": 1,
+     "outward_returns_represented_count": 21,
+     "period_from": "2026-05-11",
+     "period_to": "2026-07-17"
+    }
+   ],
+   "emi_debits": [
+    {
+     "beneficiary": "invoice facility",
+     "monthly_amount_aed": 9777,
+     "serviced_from": "Jan 2026"
+    }
+   ],
+   "fcu_indicators": "deposit payment account customer facility renewal credit monthly review goods account goods transfer supply goods business review transfer goods monthly payment transfer invoice",
+   "inward_return_detail": [
+    {
+     "amount_aed": 40906,
+     "cheque_number": "567,834.15",
+     "clearance_date": "2025-11-25",
+     "eod_available_balance_aed": 724768.44,
+     "instrument_type": "CHEQUE",
+     "reason": "limit customer",
+     "return_date": "2026-04-11"
+    }
+   ],
+   "monthly_activity": [
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 787102.31,
+     "month": "Sep-26",
+     "returned_cheques": 9,
+     "total_credits_aed": 5017,
+     "total_debits_aed": 949677.23
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 71061.52,
+     "month": "Aug 2026",
+     "returned_cheques": 1,
+     "total_credits_aed": 816742.79,
+     "total_debits_aed": 666.23
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 71798.52,
+     "month": "Jul 2026",
+     "returned_cheques": 5,
+     "total_credits_aed": 1344,
+     "total_debits_aed": 489548.92
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 782337.51,
+     "month": "Jun 2026",
+     "returned_cheques": 0,
+     "total_credits_aed": 3905,
+     "total_debits_aed": 6870722.82
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 517952.1,
+     "month": "May 2026",
+     "returned_cheques": 8,
+     "total_credits_aed": 4301763.28,
+     "total_debits_aed": 1594437.22
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 695490.6,
+     "month": "Apr 2026",
+     "returned_cheques": 6,
+     "total_credits_aed": 3736,
+     "total_debits_aed": 9798748.61
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 930729.16,
+     "month": "Mar 2026",
+     "returned_cheques": 1,
+     "total_credits_aed": 9396,
+     "total_debits_aed": 5733712.97
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 1288496.66,
+     "month": "Feb 2026",
+     "returned_cheques": 9,
+     "total_credits_aed": 562184.14,
+     "total_debits_aed": 772.19
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 2066566.02,
+     "month": "Jan 2026",
+     "returned_cheques": 8,
+     "total_credits_aed": 2971064.35,
+     "total_debits_aed": 6537678.09
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 281708.57,
+     "month": "Dec 2025",
+     "returned_cheques": 2,
+     "total_credits_aed": 241399.14,
+     "total_debits_aed": 772453.98
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 934907.49,
+     "month": "Nov 2025",
+     "returned_cheques": 9,
+     "total_credits_aed": 8461,
+     "total_debits_aed": 327007.53
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 336983.71,
+     "month": "Oct 2025",
+     "returned_cheques": 4,
+     "total_credits_aed": 3506,
+     "total_debits_aed": 824.47
+    }
+   ],
+   "monthly_by_account": [
+    {
+     "account": "RAK AED",
+     "average_balance_aed": 209241.88,
+     "credit_turnover_aed": 0,
+     "inward_returns_amount_aed": 7,
+     "inward_returns_count": 13,
+     "month": "Sep 2026",
+     "outward_returns_amount_aed": 2,
+     "outward_returns_count": 17
+    }
+   ],
+   "number_of_months": 20,
+   "od_limit_aed": 6068515,
+   "period_from": "2026-09-21",
+   "period_to": "2025-10-11",
+   "recurring_debits_details": "transfer statement goods monthly statement deposit balance business limit transfer repayment renewal facility supply transfer balance invoice",
+   "recurring_debits_present": false,
+   "total_credits_aed": 4150097.63,
+   "total_returned_cheques": 4,
+   "wps_exchange_name": "OASIS TEXTILE TRADING L.L.C",
+   "wps_sighted": true,
+   "_file": "BANK_STATEMENT OASIS TEXTILE TRADING L.L.C.pdf",
+   "_fileId": "file_bank_statement_0_107",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "financials#part0": {
+   "_page0": 6,
+   "_scan_note": "monthly facility renewal balance renewal cheque account customer account account balance limit supply review monthly customer payment statement balance facility payment limit credit",
+   "_subject": "OASIS TEXTILE TRADING L.L.C",
+   "asset_conversion_cycle_days": null,
+   "audit_opinion": "goods renewal",
+   "auditor_name": "OASIS TEXTILE TRADING L.L.C",
+   "balance_sheet_date": "2026-04-03",
+   "business_history": "renewal goods monthly balance renewal limit account credit repayment customer business limit business supply facility invoice account deposit cheque credit cheque trading credit limit transfer transfer trading account supply goods renewal review renewal review facility limit invoice",
+   "business_model": "limit transfer renewal business limit monthly statement trading trading customer payment goods credit balance",
+   "cash_and_bank_aed": 953965,
+   "competitors": "invoice renewal balance transfer cheque supply renewal transfer deposit supply renewal customer renewal",
+   "cost_of_sales_aed": 71778375,
+   "current_ratio": 14.33,
+   "date_of_establishment": "2022-10-16",
+   "debt_service_coverage_ratio": null,
+   "debt_to_ebitda": 4,
+   "ebitda_aed": 2770234,
+   "ebitda_margin_pct": 21.52,
+   "existing_limits_other_banks_aed": null,
+   "financial_highlights": [
+    {
+     "audited": true,
+     "current_ratio": 2,
+     "debt_service_coverage_ratio": null,
+     "ebitda_aed": 4738123,
+     "interest_coverage_ratio": 8.76,
+     "leverage_ratio": 28.86,
+     "net_profit_aed": 3803402,
+     "net_profit_margin_pct": 26.36,
+     "period": "monthly balance renewal",
+     "revenues_aed": 958391817,
+     "tangible_net_worth_aed": 7843621,
+     "total_assets": 4481001,
+     "total_assets_aed": 24791011
+    },
+    {
+     "audited": false,
+     "current_ratio": 23.52,
+     "debt_service_coverage_ratio": null,
+     "ebitda_aed": 7868986,
+     "interest_coverage_ratio": 5.95,
+     "leverage_ratio": 21.9,
+     "net_profit_aed": 4138646,
+     "net_profit_margin_pct": 8.06,
+     "period": "trading customer renewal cheque",
+     "revenues_aed": 22626707,
+     "tangible_net_worth_aed": 6125915,
+     "total_assets": 1340722,
+     "total_assets_aed": 7414786
+    }
+   ],
+   "funded_wc_requirement_aed": null,
+   "funding_gap_aed": null,
+   "geographic_presence": "renewal statement facility credit",
+   "interest_coverage_ratio": 17.3,
+   "leverage_ratio": 2.06,
+   "long_term_debt_aed": 9,
+   "market_position": null,
+   "net_cash_from_operations_aed": 7.19,
+   "net_profit_aed": 3005543,
+   "net_profit_margin_pct": 9.32,
+   "number_of_branches": 22,
+   "number_of_employees": null,
+   "owners_contribution_aed": null,
+   "receivables_ageing": [
+    {
+     "amount_aed": 8901347,
+     "bucket": "customer renewal"
+    }
+   ],
+   "receivables_ageing_total_aed": 6834968,
+   "related_parties": [
+    {
+     "activity": "limit cheque goods trading renewal",
+     "cbrb_limit_aed": null,
+     "cbrb_status": null,
+     "name": "OASIS TEXTILE TRADING L.L.C"
+    }
+   ],
+   "revenue_growth_pct": 5.67,
+   "revenues_aed": 380020135,
+   "secured_debt_aed": 84619401,
+   "shareholders": [
+    {
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "nationality": "account supply invoice",
+     "position": "Shareholder",
+     "shareholding_pct": 93.65,
+     "since_date": "2016-10-17"
+    }
+   ],
+   "short_term_debt_aed": 2589473,
+   "tangible_net_worth_aed": 8001811,
+   "top_customers": [],
+   "top_suppliers": "payment cheque",
+   "total_assets_aed": 25885714,
+   "total_bank_borrowings_aed": 9,
+   "total_equity_aed": 4806295,
+   "ubos_promoters": "monthly invoice cheque cheque balance customer cheque supply cheque account balance cheque facility trading credit facility renewal business customer customer limit facility facility payment credit repayment cheque",
+   "unsecured_debt_aed": 7781003,
+   "_file": "FINANCIALS OASIS TEXTILE TRADING L.L.C.pdf",
+   "_fileId": "file_financials_0_107",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "spread#part0": {
+   "_page0": 3,
+   "_scan_note": "monthly trading business invoice goods repayment trading review trading cheque invoice statement",
+   "_subject": "OASIS TEXTILE TRADING L.L.C",
+   "annual_revenue_aed": 57026075,
+   "borrower_name": "OASIS TEXTILE TRADING L.L.C",
+   "cash_aed": 931513,
+   "cost_of_sales_aed": 38183100,
+   "current_ratio": 28.46,
+   "depreciation_aed": 933049,
+   "ebit_aed": 9153281,
+   "ebitda_aed": 8467332,
+   "finance_cost_aed": 1032354,
+   "financial_highlights": [
+    {
+     "current_ratio": 12.52,
+     "ebitda_aed": 12119790,
+     "leverage_ratio": 18.59,
+     "net_profit_aed": 4252061,
+     "net_profit_margin_pct": 29.11,
+     "period": "01/09/2026",
+     "revenues_aed": 7737730,
+     "total_assets_aed": 39586569
+    }
+   ],
+   "gross_profit_aed": 79261036,
+   "inventory_aed": 5109857,
+   "leverage_ratio": 6.28,
+   "mra_rating": "6 (1)",
+   "net_profit_aed": 9489988,
+   "operating_expenses_aed": 1052276,
+   "other_current_assets_aed": 31870379,
+   "other_current_liabilities_aed": 31717,
+   "pbt_aed": 4426049,
+   "tax_aed": 29182,
+   "total_assets_aed": 15721430,
+   "total_current_assets_aed": 45398627,
+   "total_current_liabilities_aed": 62805217,
+   "total_liabilities_aed": 7848709,
+   "trade_receivables_aed": 98197007,
+   "_file": "SPREAD OASIS TEXTILE TRADING L.L.C.pdf",
+   "_fileId": "file_spread_0_107",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "vat_returns#part0": {
+   "_page0": 3,
+   "_scan_note": "facility payment customer account",
+   "_subject": "OASIS TEXTILE TRADING L.L.C",
+   "quarters": [
+    {
+     "_sales_basis": "trading supply credit statement supply transfer monthly payment",
+     "exempt_supplies_aed": 5,
+     "paid_on": "statement facility repayment renewal",
+     "payable_tax_aed": 162589.28,
+     "period": "deposit credit",
+     "sales_aed": 70506594.21,
+     "standard_rated_lines": [
+      {
+       "amount_aed": 6,
+       "box": "limit account review facility",
+       "emirate": "Ras Al Khaimah"
+      }
+     ],
+     "standard_rated_sales_aed": 7.2,
+     "total_outputs_aed": 4877429.5,
+     "zero_rated_supplies_aed": 2.61
+    }
+   ],
+   "trn": 582783066469710,
+   "_file": "VAT_RETURNS OASIS TEXTILE TRADING L.L.C.pdf",
+   "_fileId": "file_vat_returns_0_107",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "structure#part0": {
+   "_page0": 2,
+   "_scan_note": "renewal payment statement trading review monthly limit goods supply business balance transfer cheque payment limit credit business renewal customer repayment goods review",
+   "_subject": "OASIS TEXTILE TRADING L.L.C",
+   "cif": "3,943,543.25",
+   "covenants": [
+    {
+     "covenant": "review payment facility statement statement transfer invoice trading customer customer cheque limit statement balance monthly balance transfer",
+     "internal_or_external": "External"
+    },
+    {
+     "covenant": "account supply deposit credit payment monthly payment credit renewal supply credit review payment customer goods balance monthly statement deposit transfer transfer",
+     "internal_or_external": "Internal"
+    }
+   ],
+   "crops_limits": [
+    {
+     "limit_aed": 5073036.85,
+     "processing_fee_aed": 39669,
+     "product_type": "cheque limit"
+    }
+   ],
+   "customer_name": "OASIS TEXTILE TRADING L.L.C",
+   "facilities": [
+    {
+     "below_standard_grid": "No",
+     "cash_margin_pct": 4.74,
+     "commission": "invoice deposit goods customer review goods review",
+     "conditions": "trading payment monthly credit repayment business customer goods account repayment goods statement business trading balance facility goods goods renewal limit trading transfer account customer limit facility",
+     "existing_limit_aed": 5861529,
+     "limit_no": "8.00",
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "pricing": "renewal renewal invoice cheque business",
+     "proposed_limit_aed": 1652996,
+     "purpose": "cheque payment",
+     "tenor": 11,
+     "tenor_unit": "facility customer business invoice",
+     "usage": "limit statement"
+    }
+   ],
+   "fee_debit_account": "3.00",
+   "general_conditions": [
+    "business statement statement payment invoice credit invoice",
+    "payment statement limit supply account business limit monthly account invoice limit invoice statement invoice review limit repayment limit statement monthly monthly invoice payment statement balance business deposit balance customer trading invoice renewal review transfer goods transfer review cheque credit cheque",
+    "facility payment transfer limit repayment business invoice account renewal limit statement customer repayment supply customer repayment business",
+    "transfer invoice business"
+   ],
+   "guarantors": [
+    {
+     "guarantee_amount_aed": "deposit deposit",
+     "guarantor_type": "FARAH TARIQ MARIS",
+     "name": "OASIS TEXTILE TRADING L.L.C"
+    }
+   ],
+   "laf_no": "review trading account",
+   "processing_fees_aed": 28480,
+   "proposed_clean_exposure_aed": 146565,
+   "proposed_security_aed": 1901600,
+   "security_items": [
+    {
+     "already_held": "Yes",
+     "conditions": "payment payment balance",
+     "fsv_aed": "NA",
+     "limits_covered": "All",
+     "security_type": "renewal business invoice goods facility repayment deposit",
+     "tangible_or_intangible": "I",
+     "value_aed": "goods statement credit account"
+    },
+    {
+     "already_held": "limit deposit facility",
+     "conditions": "review invoice",
+     "fsv_aed": "NA",
+     "limits_covered": "ALL",
+     "security_type": "renewal facility balance invoice balance",
+     "tangible_or_intangible": "T",
+     "value_aed": "pari passu"
+    },
+    {
+     "already_held": "No",
+     "conditions": "facility transfer",
+     "fsv_aed": "NA",
+     "limits_covered": "ALL",
+     "security_type": "account customer payment facility",
+     "tangible_or_intangible": "I",
+     "value_aed": 6492254
+    },
+    {
+     "already_held": "Yes",
+     "conditions": "monthly credit",
+     "fsv_aed": "statement renewal payment business",
+     "limits_covered": "All",
+     "security_type": "cheque business invoice review review review renewal deposit repayment",
+     "tangible_or_intangible": "I",
+     "value_aed": "All Monies"
+    },
+    {
+     "already_held": "Yes",
+     "conditions": "invoice transfer credit customer",
+     "fsv_aed": "balance balance",
+     "limits_covered": "goods account payment goods",
+     "security_type": "customer account transfer invoice renewal facility",
+     "tangible_or_intangible": "I",
+     "value_aed": 352145
+    },
+    {
+     "already_held": "No",
+     "conditions": "repayment cheque renewal",
+     "fsv_aed": "NA",
+     "limits_covered": "All",
+     "security_type": "invoice balance",
+     "tangible_or_intangible": "T",
+     "value_aed": "all monies"
+    },
+    {
+     "already_held": "No",
+     "conditions": "monthly goods balance customer",
+     "fsv_aed": "NA",
+     "limits_covered": "All",
+     "security_type": "supply cheque deposit facility supply account deposit monthly balance business monthly goods",
+     "tangible_or_intangible": "I",
+     "value_aed": 190045
+    },
+    {
+     "already_held": "No",
+     "conditions": "transfer statement account statement",
+     "fsv_aed": "NA",
+     "limits_covered": "1.00",
+     "security_type": "balance supply review monthly invoice business payment",
+     "tangible_or_intangible": "I",
+     "value_aed": "ALL MONIES"
+    },
+    {
+     "already_held": "No",
+     "conditions": "renewal balance",
+     "fsv_aed": "NA",
+     "limits_covered": "business transfer",
+     "security_type": "limit credit",
+     "tangible_or_intangible": "I",
+     "value_aed": "All monies"
+    }
+   ],
+   "security_total_value_aed": 408542,
+   "structure_date": "06-Dec-2025",
+   "total_existing_limit_aed": 4639962,
+   "total_proposed_limit_aed": 6503901.07,
+   "_file": "STRUCTURE OASIS TEXTILE TRADING L.L.C.pdf",
+   "_fileId": "file_structure_0_107",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "call_report#part0": {
+   "_page0": 5,
+   "_subject": "OASIS TEXTILE TRADING L.L.C",
+   "abf_required": "No",
+   "account_strategy": "supply customer deposit transfer repayment balance limit balance statement invoice account account renewal monthly renewal customer",
+   "average_stock_aed": 2788643,
+   "average_stock_days_to_sales": 1,
+   "avp_name": "OASIS TEXTILE TRADING L.L.C",
+   "bank_representatives": "monthly business payment business",
+   "business_model": "facility facility facility facility goods renewal transfer repayment goods business statement payment renewal payment limit supply goods business balance goods transfer statement account repayment business account repayment monthly payment monthly credit repayment goods payment account credit customer review credit payment",
+   "change_in_location": "No",
+   "change_in_ownership_or_signatory": "FARAH TARIQ MARIS",
+   "change_in_product_line": "No",
+   "comfort_factors": "balance trading customer payment business repayment cheque goods cheque payment deposit review account goods monthly credit deposit invoice cheque transfer invoice goods customer statement monthly balance customer renewal cheque repayment goods deposit business credit trading",
+   "company_rep_and_designation": "OASIS TEXTILE TRADING L.L.C",
+   "corporate_tax_certificate_attached": "Yes",
+   "corporate_tax_not_attached_comment": "monthly invoice payment",
+   "counterparties": [
+    {
+     "concentration_remark": "trading cheque invoice",
+     "country": "China",
+     "locality": "International",
+     "location": null,
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "products": "payment invoice review cheque cheque statement monthly",
+     "relationship_since": "2012",
+     "share_pct": 91.51,
+     "side": "Customer",
+     "terms_of_trade": "account balance"
+    },
+    {
+     "concentration_remark": "customer cheque customer monthly cheque payment facility balance account",
+     "country": "China",
+     "locality": "credit limit goods",
+     "location": null,
+     "name": "FARAH TARIQ MARIS",
+     "products": "credit balance account",
+     "relationship_since": "2014",
+     "share_pct": 10.69,
+     "side": "Supplier",
+     "terms_of_trade": "invoice statement statement"
+    },
+    {
+     "concentration_remark": "deposit business business monthly statement deposit renewal facility statement payment business transfer payment goods invoice supply renewal statement account review transfer monthly trading statement credit supply",
+     "country": "UAE",
+     "locality": "International",
+     "location": null,
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "products": "renewal business",
+     "relationship_since": "2022",
+     "share_pct": 71.65,
+     "side": "Customer",
+     "terms_of_trade": "monthly business"
+    },
+    {
+     "concentration_remark": "credit business cheque repayment balance statement review repayment deposit statement customer business credit monthly trading",
+     "country": "renewal deposit",
+     "locality": "Local",
+     "location": null,
+     "name": "FARAH TARIQ MARIS",
+     "products": "goods credit business transfer",
+     "relationship_since": "2015",
+     "share_pct": 67.59,
+     "side": "trading credit credit payment",
+     "terms_of_trade": "repayment credit facility"
+    },
+    {
+     "concentration_remark": "account repayment business account statement goods account transfer account payment transfer balance limit renewal customer account limit transfer cheque supply invoice supply repayment business",
+     "country": "UAE",
+     "locality": "customer invoice deposit",
+     "location": null,
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "products": "account goods",
+     "relationship_since": "borrower",
+     "share_pct": 45.26,
+     "side": "Customer",
+     "terms_of_trade": "balance renewal cheque review"
+    },
+    {
+     "concentration_remark": "repayment supply",
+     "country": "UAE",
+     "locality": "International",
+     "location": null,
+     "name": "FARAH TARIQ MARIS",
+     "products": "facility renewal business account",
+     "relationship_since": "2009",
+     "share_pct": 45.5,
+     "side": "Customer",
+     "terms_of_trade": "repayment invoice goods review"
+    }
+   ],
+   "crops_terms_change_comment": null,
+   "crops_terms_changed": "No",
+   "ddr_pending_over_60_days": "No",
+   "emcr_attached": "Yes",
+   "emirate": "Dubai",
+   "employees_seen_at_visit": 0,
+   "export_countries": [
+    "Oman"
+   ],
+   "exports_pct": 4.45,
+   "first_corporate_tax_due_date": "15/05/2028",
+   "forex_required": "No",
+   "grievances": [
+    {
+     "action_point": "credit payment",
+     "grievance": "repayment trading balance credit"
+    }
+   ],
+   "head_sme_name": null,
+   "illegal_activity_involvement": "No",
+   "impact_current_geopolitical": "deposit review deposit facility limit cheque payment business repayment transfer credit supply renewal transfer payment payment monthly credit limit statement facility facility statement business supply account monthly goods invoice account balance supply repayment",
+   "impact_israel_palestine": "No Impact",
+   "impact_red_sea": "No Impact",
+   "impact_russia_ukraine": "No Impact",
+   "impact_us_tariffs": "No Impact",
+   "import_countries": [
+    "Taiwan"
+   ],
+   "imports_pct": 29.14,
+   "increase_in_bank_borrowings": "No",
+   "legal_case": "No",
+   "local_purchase_pct": 0.07,
+   "local_sales_pct": 28.79,
+   "local_sponsor_reputation": null,
+   "location_pin": "payment supply business",
+   "mol_list_provided": "Yes",
+   "mol_non_private_comment": "business monthly trading renewal",
+   "mol_status": "Private",
+   "nearest_landmark": "customer repayment",
+   "negative_feedback_from_expat_partner": "FARAH TARIQ MARIS",
+   "obsolescence_risk": "statement balance",
+   "office_setup_description": "payment invoice trading invoice repayment invoice credit cheque cheque business repayment monthly limit repayment repayment goods account review credit transfer goods invoice review payment cheque deposit limit credit account goods repayment account balance",
+   "one_offs_last_6_months": "Nil",
+   "operation_seen": "Satisfactory",
+   "other_cross_sell": "Yes",
+   "other_locations": "limit deposit deposit limit",
+   "owners_background": "FARAH TARIQ MARIS",
+   "person_met": "FARAH TARIQ MARIS",
+   "person_met_designation": "FARAH TARIQ MARIS",
+   "pg_networth_statement_provided": "Yes",
+   "place_of_visit": "balance renewal cheque limit",
+   "po_box": 5506,
+   "purpose_of_visit": "Renewal/Enhancement",
+   "rak_insurance_required": "Yes",
+   "receivables_comment": "cheque deposit renewal customer transfer renewal limit customer facility limit transfer trading business business business",
+   "referees": [
+    {
+     "cif": "7,398,834.37",
+     "is_rakbank_customer": "OASIS TEXTILE TRADING L.L.C",
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "negative_reference": "goods repayment review",
+     "opinion": "account monthly",
+     "relationship": "borrower",
+     "remarks": "deposit payment transfer supply credit limit balance"
+    }
+   ],
+   "rm_name": "OASIS TEXTILE TRADING L.L.C",
+   "salaries_paid_on_time": "Yes",
+   "salary_payment_date": "supply goods transfer",
+   "salary_payment_mode": "renewal invoice business invoice",
+   "shareholding_change_anticipated": "No",
+   "stock_insurance_availed": "goods trading facility balance",
+   "stock_insurance_details": "deposit limit business transfer limit review repayment monthly goods balance invoice repayment deposit statement repayment customer monthly",
+   "stock_noted_aed": 9145822,
+   "stock_return_rejection": "Nil",
+   "succession_risk": "invoice facility customer facility limit transfer facility statement repayment credit payment credit goods renewal transfer cheque account limit monthly monthly cheque credit limit balance trading business deposit customer",
+   "successor_designation": "supply customer",
+   "successor_name": "OASIS TEXTILE TRADING L.L.C",
+   "total_employees": 4,
+   "vat_returns_attached": "Yes",
+   "vat_returns_not_attached_reason": "account invoice",
+   "visit_address": "customer monthly limit goods transfer credit renewal",
+   "visit_date": "13/09/2026",
+   "vp_name": "OASIS TEXTILE TRADING L.L.C",
+   "projected_sales_aed": null,
+   "projected_sales_period": null,
+   "_file": "CALL_REPORT OASIS TEXTILE TRADING L.L.C.pdf",
+   "_fileId": "file_call_report_0_107",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "cmr#part0": {
+   "_page0": 2,
+   "_subject": "OASIS TEXTILE TRADING L.L.C",
+   "accounts": [
+    {
+     "account_number": "10.00",
+     "account_type": "Credit Card",
+     "balance_aed": null,
+     "currency": "AED",
+     "expiry_date": null,
+     "facility_type": "Primary",
+     "holder_cif": "1,922,524.77",
+     "intangible_aed": null,
+     "limit_aed": 6212,
+     "outstanding_aed": 7,
+     "status": "business business deposit monthly",
+     "tangible_aed": null
+    },
+    {
+     "account_number": "9.00",
+     "account_type": "Credit Card",
+     "balance_aed": null,
+     "currency": "AED",
+     "expiry_date": null,
+     "facility_type": "Primary",
+     "holder_cif": "3,924,808.71",
+     "intangible_aed": null,
+     "limit_aed": 74189,
+     "outstanding_aed": 6,
+     "status": "cheque transfer",
+     "tangible_aed": null
+    }
+   ],
+   "branch": "goods renewal review payment",
+   "cif": 7105998,
+   "cif_opened_date": "04-09-2026",
+   "cmr_cash_margin_aed": 4.38,
+   "credit_grade": "statement monthly customer",
+   "current_position": "account limit cheque customer",
+   "customer_name": "OASIS TEXTILE TRADING L.L.C",
+   "direct_debit_returns": [
+    {
+     "amount_aed": 3631,
+     "clearance_date": null,
+     "instrument_type": "balance review credit",
+     "reference_no": null,
+     "return_date": null
+    }
+   ],
+   "dpd": 7,
+   "group_code": 3903880,
+   "group_name": 6546005,
+   "industry": "TRADE - TRADE",
+   "intangible_security_aed": 8351242,
+   "la_reference_no": "business facility renewal",
+   "la_sanction_limit_aed": 7,
+   "limit_expiry_date": "15-06-2028",
+   "limit_utilization_aed": 1886501.85,
+   "limit_utilization_pct": 0.66,
+   "loans": [
+    {
+     "agreement_number": "18,464,370.08",
+     "amount_aed": 96128,
+     "availed_on": null,
+     "emi_aed": 34159,
+     "emis_serviced": 3,
+     "outstanding_aed": 74804.06,
+     "product": "monthly business deposit account",
+     "remarks": "REGULAR",
+     "tenor_months": 14
+    }
+   ],
+   "parent_limit_aed": 9,
+   "past_due_instances": [
+    {
+     "ageing": "5.00",
+     "amount_aed": 645863.26,
+     "due_on": "08-01-2027",
+     "facility_type": "monthly renewal monthly",
+     "instances_count": 0,
+     "party": "credit customer facility",
+     "reference_no": "payment review",
+     "settled_on": "12-04-2026"
+    }
+   ],
+   "past_dues": "facility business credit cheque account goods",
+   "related_parties": [
+    {
+     "cif": "8,304,381.56",
+     "limit_aed": 978002,
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "outstanding_aed": 0,
+     "relationship": "borrower"
+    },
+    {
+     "cif": "9,332,807.57",
+     "limit_aed": 755007,
+     "name": "FARAH TARIQ MARIS",
+     "outstanding_aed": 1,
+     "relationship": "partner"
+    }
+   ],
+   "relationship_manager": "borrower",
+   "report_date": "02/09/2026",
+   "sector": "RT-AUTOMOTIVE",
+   "segment": "SME",
+   "shareholders": [
+    {
+     "auth_signatory": false,
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "share_pct": 7.71
+    },
+    {
+     "auth_signatory": true,
+     "name": "FARAH TARIQ MARIS",
+     "share_pct": 52.51
+    },
+    {
+     "auth_signatory": true,
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "share_pct": 55.52
+    }
+   ],
+   "tangible_security_aed": 371730,
+   "total_direct_exposure_aed": null,
+   "total_indirect_exposure_aed": null,
+   "total_limit_aed": null,
+   "total_outstanding_aed": null,
+   "utilization": [],
+   "consolidated_avg_utilization_12m_pct": null,
+   "consolidated_avg_utilization_6m_pct": null,
+   "consolidated_current_utilization_pct": null,
+   "consolidated_peak_utilization_pct": null,
+   "_file": "CMR OASIS TEXTILE TRADING L.L.C.pdf",
+   "_fileId": "file_cmr_0_107",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "facility_request#part0": {
+   "_page0": 6,
+   "_subject": "OASIS TEXTILE TRADING L.L.C",
+   "authorized_signatory_name": "FARAH TARIQ MARIS",
+   "company_name": "OASIS TEXTILE TRADING L.L.C",
+   "company_stamp": "OASIS TEXTILE TRADING L.L.C",
+   "email": "goods renewal facility customer",
+   "facilities_requested": [
+    "invoice trading",
+    "monthly cheque payment goods"
+   ],
+   "form_date": "23/08/2026",
+   "language_preference": "invoice goods",
+   "mobile": "payment renewal supply facility",
+   "product_nature": null,
+   "purpose": "transfer transfer",
+   "remarks": "trading goods transfer",
+   "request_type": "goods supply",
+   "requested_amount_aed": 3574417,
+   "requested_tenor": "balance customer account facility",
+   "signed": "cheque balance",
+   "signed_date": "11/04/2026",
+   "_file": "FACILITY_REQUEST OASIS TEXTILE TRADING L.L.C.pdf",
+   "_fileId": "file_facility_request_0_107",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "screening#part0": {
+   "_page0": 8,
+   "_scan_note": "goods cheque transfer balance trading limit account limit payment monthly invoice monthly repayment renewal monthly monthly invoice review credit limit",
+   "_subject": "OASIS TEXTILE TRADING L.L.C",
+   "adverse_media_status": "account renewal review",
+   "aecb_score": 831,
+   "aloc_status": "limit account supply transfer",
+   "blacklist_status": "N",
+   "cbrb_classification": "balance renewal goods supply",
+   "dedupe_status": "No Records Found",
+   "emcr_status": "payment limit cheque cheque",
+   "firco_status": "No Hit",
+   "google_web_check": "cheque renewal review trading statement",
+   "legal_cases_status": "review goods renewal",
+   "overall_screening_result": "facility facility repayment account",
+   "parties": [
+    {
+     "aecb": "account facility trading",
+     "aloc": "trading supply cheque deposit monthly goods renewal",
+     "bbg_monitoring": "supply account deposit limit",
+     "blacklist": "N",
+     "blacklist_reason": "review business customer review deposit limit cheque deposit cheque",
+     "finacle_crm": "balance transfer statement",
+     "firco": "No Hit",
+     "google_check": "balance transfer repayment statement account cheque",
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "negation_reason": "trading supply limit renewal",
+     "outstanding_report": "facility review repayment supply",
+     "party_type": "borrower",
+     "raknet_reject": "No record found",
+     "rb5_exp": "review monthly supply",
+     "rfl_case_history": "OK",
+     "rls_collection": "review trading",
+     "sas_aml": "cheque invoice monthly",
+     "turnover_report": "business customer",
+     "uid_clearance": "payment trading"
+    }
+   ],
+   "probe_status": "account transfer repayment statement renewal repayment deposit",
+   "rb5_checks_status": "invoice limit monthly",
+   "sanctions_status": "deposit monthly payment customer statement payment goods renewal supply repayment",
+   "screened_by": "renewal business customer renewal",
+   "screening_date": "05/03/2026",
+   "world_check_status": "statement deposit payment trading invoice cheque monthly transfer supply supply invoice deposit statement payment supply review credit statement business invoice customer limit account cheque business balance statement",
+   "_file": "SCREENING OASIS TEXTILE TRADING L.L.C.pdf",
+   "_fileId": "file_screening_0_107",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "bank_exposure#part0": {
+   "_page0": 0,
+   "_subject": "OASIS TEXTILE TRADING L.L.C",
+   "accounts": [
+    {
+     "account_number": "8.00",
+     "account_type": "Guarantee",
+     "balance_aed": 484480.18,
+     "currency": "AED",
+     "expiry_date": "23-Apr-2027",
+     "facility_type": "balance limit",
+     "holder_cif": "4,428,101.76",
+     "limit_aed": 4,
+     "outstanding_aed": 5,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "2.00",
+     "account_type": "Guarantee",
+     "balance_aed": 0,
+     "currency": "AED",
+     "expiry_date": "cheque payment deposit cheque",
+     "facility_type": "Primary",
+     "holder_cif": "8,511,551.92",
+     "limit_aed": 2,
+     "outstanding_aed": 4,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "1.00",
+     "account_type": "Credit Card",
+     "balance_aed": 10172.83,
+     "currency": "AED",
+     "expiry_date": "07-Jan-2027",
+     "facility_type": "Credit Card",
+     "holder_cif": "5,769,834.33",
+     "limit_aed": 21370,
+     "outstanding_aed": 2,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "22.00",
+     "account_type": "Credit Card",
+     "balance_aed": 6,
+     "currency": "AED",
+     "expiry_date": "13-Jan-2027",
+     "facility_type": "Primary",
+     "holder_cif": "9,591,293.00",
+     "limit_aed": 5,
+     "outstanding_aed": 3,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "22.00",
+     "account_type": "Credit Card",
+     "balance_aed": 27035.02,
+     "currency": "AED",
+     "expiry_date": "20-Jan-2027",
+     "facility_type": "Primary",
+     "holder_cif": "4,937,461.24",
+     "limit_aed": 0,
+     "outstanding_aed": 1,
+     "status": "limit transfer statement"
+    },
+    {
+     "account_number": "renewal customer",
+     "account_type": "review goods balance",
+     "balance_aed": 208759.14,
+     "currency": "goods repayment",
+     "expiry_date": "01-Jun-2027",
+     "facility_type": "Credit Card",
+     "holder_cif": "1,283,957.94",
+     "limit_aed": 69617,
+     "outstanding_aed": 6,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "2.00",
+     "account_type": "Credit Card",
+     "balance_aed": 98198.99,
+     "currency": "AED",
+     "expiry_date": "customer statement",
+     "facility_type": "PERF",
+     "holder_cif": "9,502,631.43",
+     "limit_aed": 0,
+     "outstanding_aed": 8,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "18.00",
+     "account_type": "Credit Card",
+     "balance_aed": 972803.31,
+     "currency": "AED",
+     "expiry_date": "trading renewal trading balance",
+     "facility_type": "Primary",
+     "holder_cif": "8,295,705.97",
+     "limit_aed": 828769,
+     "outstanding_aed": 5,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "16.00",
+     "account_type": "Guarantee",
+     "balance_aed": 152411.33,
+     "currency": "statement account statement transfer",
+     "expiry_date": "16-Nov-2026",
+     "facility_type": "monthly cheque",
+     "holder_cif": "6,164,490.73",
+     "limit_aed": 97050,
+     "outstanding_aed": 5,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "12.00",
+     "account_type": "Credit Card",
+     "balance_aed": 2,
+     "currency": "AED",
+     "expiry_date": "24-Apr-2028",
+     "facility_type": "Credit Card",
+     "holder_cif": "6,642,635.45",
+     "limit_aed": 7,
+     "outstanding_aed": 5,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "3.00",
+     "account_type": "Guarantee",
+     "balance_aed": 310698.7,
+     "currency": "AED",
+     "expiry_date": "12-Sep-2027",
+     "facility_type": "Primary",
+     "holder_cif": "6,680,419.64",
+     "limit_aed": 54816,
+     "outstanding_aed": 8,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "20.00",
+     "account_type": "Guarantee",
+     "balance_aed": 298078.04,
+     "currency": "AED",
+     "expiry_date": "02/02/2028",
+     "facility_type": "PERF",
+     "holder_cif": "8,034,155.31",
+     "limit_aed": 1,
+     "outstanding_aed": 1,
+     "status": "PAST DUE"
+    }
+   ],
+   "branch": "466.32",
+   "cif": 5572301,
+   "cif_opened_date": "05/09/2026",
+   "credit_grade": "credit trading",
+   "current_position": "customer statement credit",
+   "customer_name": "OASIS TEXTILE TRADING L.L.C",
+   "direct_debit_returns": [],
+   "dpd": 3,
+   "group_code": "account trading renewal account",
+   "group_name": "OASIS TEXTILE TRADING L.L.C",
+   "loans": [
+    {
+     "agreement_number": "14,993,986.26",
+     "amount_aed": 51141,
+     "availed_on": "02/03/2026",
+     "emi_aed": 7717,
+     "emis_serviced": 69,
+     "outstanding_aed": 3442513.39,
+     "product": "AUTO CREDIT APPROVED",
+     "remarks": "repayment business goods statement invoice review customer business",
+     "tenor_months": 22
+    }
+   ],
+   "past_due_instances": [
+    {
+     "ageing": "monthly customer renewal credit",
+     "amount_aed": 8,
+     "due_on": null,
+     "facility_type": "statement payment",
+     "instances_count": 22,
+     "party": "cheque credit customer deposit",
+     "reference_no": null,
+     "settled_on": null
+    }
+   ],
+   "past_dues": "customer limit goods account",
+   "related_parties": [
+    {
+     "cif": "6,281,498.93",
+     "limit_aed": 854305,
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "outstanding_aed": 122413.67,
+     "relationship": "borrower"
+    },
+    {
+     "cif": "8,967,681.85",
+     "limit_aed": 610178,
+     "name": "FARAH TARIQ MARIS",
+     "outstanding_aed": 394770.33,
+     "relationship": "partner"
+    },
+    {
+     "cif": "6,401,110.74",
+     "limit_aed": 393938,
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "outstanding_aed": 914432.69,
+     "relationship": "borrower"
+    },
+    {
+     "cif": "1,778,273.63",
+     "limit_aed": 1725290,
+     "name": "FARAH TARIQ MARIS",
+     "outstanding_aed": 449635.11,
+     "relationship": "partner"
+    },
+    {
+     "cif": "7,032,547.07",
+     "limit_aed": 807264,
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "outstanding_aed": 978754.22,
+     "relationship": "borrower"
+    },
+    {
+     "cif": "2,539,381.85",
+     "limit_aed": 3170096,
+     "name": "FARAH TARIQ MARIS",
+     "outstanding_aed": 277078.74,
+     "relationship": "partner"
+    }
+   ],
+   "relationship_manager": "borrower",
+   "report_date": "11/08/2026",
+   "segment": "SME",
+   "shareholders": [],
+   "total_direct_exposure_aed": 1,
+   "total_indirect_exposure_aed": null,
+   "total_limit_aed": null,
+   "total_outstanding_aed": 618355.34,
+   "utilization": [],
+   "consolidated_avg_utilization_12m_pct": null,
+   "consolidated_avg_utilization_6m_pct": null,
+   "consolidated_current_utilization_pct": null,
+   "consolidated_peak_utilization_pct": null,
+   "industry": null,
+   "intangible_security_aed": null,
+   "la_reference_no": null,
+   "la_sanction_limit_aed": null,
+   "limit_expiry_date": null,
+   "limit_utilization_aed": null,
+   "limit_utilization_pct": null,
+   "parent_limit_aed": null,
+   "sector": null,
+   "tangible_security_aed": null,
+   "_file": "BANK_EXPOSURE OASIS TEXTILE TRADING L.L.C.pdf",
+   "_fileId": "file_bank_exposure_0_107",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "term_sheet#part0": {
+   "_page0": 3,
+   "_scan_note": "goods balance trading monthly invoice business business credit cheque supply payment invoice deposit goods payment balance invoice invoice limit customer facility limit facility limit cheque facility business renewal",
+   "_subject": "OASIS TEXTILE TRADING L.L.C",
+   "borrowers": [
+    {
+     "cif": "5,034,291.54",
+     "name": "OASIS TEXTILE TRADING L.L.C"
+    },
+    {
+     "cif": "9,788,368.70",
+     "name": "FARAH TARIQ MARIS"
+    }
+   ],
+   "conditions_precedent": [
+    {
+     "condition": "renewal business supply transfer",
+     "status": "pending"
+    },
+    {
+     "condition": "transfer renewal goods business statement facility cheque payment customer monthly customer customer credit payment",
+     "status": "pending"
+    },
+    {
+     "condition": "limit invoice review facility goods business customer deposit repayment customer account trading facility balance limit limit credit",
+     "status": "pending"
+    },
+    {
+     "condition": "business account business invoice supply transfer statement monthly",
+     "status": "pending"
+    }
+   ],
+   "conditions_subsequent": [
+    {
+     "condition": "cheque renewal monthly invoice limit review credit supply deposit customer deposit",
+     "status": "pending"
+    }
+   ],
+   "covenants": {
+    "dispensation": [
+     "invoice account monthly transfer monthly statement supply cheque cheque invoice review review balance statement payment account transfer review deposit facility goods credit cheque"
+    ],
+    "external": [
+     "credit facility repayment customer trading supply cheque trading credit monthly monthly account statement repayment trading monthly facility balance cheque"
+    ],
+    "general": [
+     "facility customer invoice renewal",
+     "goods review invoice supply facility statement balance customer trading transfer account balance limit cheque balance monthly account business",
+     "transfer monthly renewal business balance balance cheque balance repayment account transfer",
+     "trading renewal customer statement"
+    ],
+    "general_conditions": [
+     "monthly statement trading statement transfer supply goods balance repayment trading payment business renewal customer deposit trading transfer monthly repayment",
+     "trading goods customer goods business goods trading account deposit credit statement renewal account facility business business customer transfer deposit",
+     "balance statement account repayment balance review trading limit trading statement limit review deposit transfer renewal repayment account cheque"
+    ],
+    "internal": [
+     "limit business balance trading cheque balance goods business supply transfer account balance facility limit account payment deposit review credit invoice statement facility goods balance repayment credit goods business balance monthly limit customer customer renewal credit",
+     "credit payment business invoice transfer balance cheque invoice customer statement deposit customer account statement"
+    ],
+    "notes": [
+     "payment cheque monthly transfer trading statement supply review business review facility payment balance cheque payment",
+     "statement review cheque repayment trading",
+     "facility account limit credit renewal balance business business repayment goods payment goods cheque account supply payment deposit cheque deposit customer transfer payment business",
+     "renewal monthly deposit invoice deposit invoice facility trading",
+     "review renewal monthly deposit trading statement facility business account balance repayment facility repayment cheque renewal customer credit monthly facility",
+     "deposit repayment transfer payment facility transfer balance account credit transfer goods credit limit deposit statement account customer supply customer",
+     "customer invoice deposit repayment balance customer deposit cheque facility account customer",
+     "goods supply supply monthly invoice limit",
+     "facility deposit limit transfer payment payment business balance repayment monthly facility monthly repayment business",
+     "payment statement business payment review statement credit deposit balance invoice review facility invoice supply supply"
+    ]
+   },
+   "enhancement_amount_aed": 7687172,
+   "enhancement_breakdown": "limit supply cheque account invoice limit trading goods monthly statement business business review credit balance deposit deposit facility statement goods trading monthly invoice goods balance payment customer facility review facility invoice customer limit repayment trading cheque account invoice",
+   "facilities": [
+    {
+     "commission": "payment deposit cheque trading deposit business invoice review",
+     "committed": false,
+     "existing_limit_aed": 734467,
+     "margin": "28.24",
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "outstanding_aed": 880764.24,
+     "pricing": "statement review repayment limit payment business repayment credit limit",
+     "proposed_limit_aed": 132909,
+     "purpose": "limit limit facility",
+     "revolving": false,
+     "tenor": "150 days"
+    }
+   ],
+   "guarantors": [
+    {
+     "address": "review supply trading goods",
+     "cif": "4,176,222.48",
+     "guarantee_amount_aed": 2381921,
+     "guarantor_type": "FARAH TARIQ MARIS",
+     "name": "OASIS TEXTILE TRADING L.L.C"
+    }
+   ],
+   "parent_group": "review balance",
+   "processing_fees_aed": 24786,
+   "proposed_clean_exposure_aed": 7465689.21,
+   "proposed_security_aed": 4451791.15,
+   "security": [
+    {
+     "accounts": [
+      "limit statement monthly statement limit transfer statement monthly",
+      "business goods customer"
+     ],
+     "amount": "repayment cheque business",
+     "amount_aed": 498270,
+     "basis": "facility payment transfer",
+     "borrower": "OASIS TEXTILE TRADING L.L.C",
+     "condition": "cheque credit statement",
+     "conditions": "credit invoice deposit",
+     "coverage": "limit goods cheque",
+     "description": "payment repayment goods goods cheque trading goods cheque goods goods",
+     "detail": "facility customer limit account transfer balance facility business supply business",
+     "details": "business credit credit renewal monthly credit goods cheque review payment payment business",
+     "fsv": "NA",
+     "fsv_aed": 569350,
+     "held": true,
+     "holder": "OASIS TEXTILE TRADING L.L.C",
+     "item": "cheque repayment balance credit deposit statement deposit supply transfer deposit goods",
+     "limits_covered": "All",
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "note": "limit monthly supply",
+     "party": "account credit",
+     "type": "T",
+     "value": "All Monies",
+     "value_aed": 1515935
+    },
+    "business customer invoice review customer account business",
+    {
+     "accounts": [
+      "account statement statement statement",
+      "cheque account review renewal goods payment customer goods"
+     ],
+     "amount": "statement monthly",
+     "amount_aed": 258527,
+     "basis": "trading payment",
+     "borrower": "OASIS TEXTILE TRADING L.L.C",
+     "condition": "account review invoice",
+     "conditions": "invoice monthly goods",
+     "coverage": "payment credit",
+     "description": "renewal customer customer facility limit goods",
+     "detail": "trading deposit balance customer goods account trading limit statement renewal monthly invoice renewal limit facility monthly supply goods facility repayment supply customer balance account payment customer facility business transfer trading",
+     "details": "goods credit facility limit review account deposit payment review goods monthly balance",
+     "fsv": "NA",
+     "fsv_aed": 117669,
+     "held": "Yes",
+     "holder": "OASIS TEXTILE TRADING L.L.C",
+     "item": "trading goods credit cheque invoice credit business facility balance facility renewal deposit goods limit facility account review facility balance invoice facility payment credit invoice credit supply repayment cheque balance facility balance cheque trading customer",
+     "limits_covered": "All",
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "note": "statement transfer limit",
+     "party": "invoice cheque customer limit",
+     "type": "I",
+     "value": "All Monies",
+     "value_aed": 378495
+    },
+    {
+     "accounts": [
+      "cheque transfer transfer",
+      "goods customer supply payment business trading supply balance"
+     ],
+     "amount": "invoice facility supply",
+     "amount_aed": 590255,
+     "basis": "deposit invoice review transfer",
+     "borrower": "FARAH TARIQ MARIS",
+     "condition": "supply goods cheque supply",
+     "conditions": "transfer supply",
+     "coverage": "balance trading review account",
+     "description": "deposit cheque cheque",
+     "detail": "review payment goods limit limit balance supply facility renewal repayment business cheque supply payment statement credit balance account customer",
+     "details": "customer review customer deposit trading",
+     "fsv": "NA",
+     "fsv_aed": 7180793,
+     "held": "Yes",
+     "holder": "FARAH TARIQ MARIS",
+     "item": "supply transfer cheque review review review balance credit transfer renewal limit statement",
+     "limits_covered": "All",
+     "name": "FARAH TARIQ MARIS",
+     "note": "supply customer transfer deposit",
+     "party": "business facility credit review",
+     "type": "T",
+     "value": "All Monies",
+     "value_aed": 198781
+    },
+    {
+     "accounts": [
+      "review business transfer invoice",
+      "customer customer payment renewal credit"
+     ],
+     "amount": "supply limit cheque",
+     "amount_aed": 952888,
+     "basis": "balance statement invoice",
+     "borrower": "OASIS TEXTILE TRADING L.L.C",
+     "condition": "cheque credit business",
+     "conditions": "credit renewal transfer",
+     "coverage": "cheque renewal facility",
+     "description": "invoice balance supply statement repayment deposit credit",
+     "detail": "cheque trading cheque",
+     "details": "account review credit transfer review credit deposit account invoice goods statement balance",
+     "fsv": "NA",
+     "fsv_aed": 199321,
+     "held": "No",
+     "holder": "OASIS TEXTILE TRADING L.L.C",
+     "item": "payment trading limit business statement customer invoice monthly review invoice invoice credit",
+     "limits_covered": "All",
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "note": "statement statement",
+     "party": "goods customer invoice",
+     "type": "I",
+     "value": "All Monies",
+     "value_aed": 9858110
+    },
+    "invoice account account transfer deposit goods renewal invoice repayment monthly deposit cheque customer goods repayment customer statement supply facility invoice facility invoice review renewal payment transfer statement monthly transfer trading payment customer review statement goods account cheque trading repayment review",
+    {
+     "accounts": [
+      "review account renewal facility",
+      "limit cheque"
+     ],
+     "amount": "supply trading",
+     "amount_aed": 178834,
+     "basis": "payment renewal",
+     "borrower": "OASIS TEXTILE TRADING L.L.C",
+     "condition": "payment account limit trading",
+     "conditions": "credit repayment",
+     "coverage": "customer renewal repayment supply",
+     "description": "account goods monthly business facility payment invoice business renewal transfer invoice monthly deposit renewal goods",
+     "detail": "credit review invoice deposit trading deposit cheque transfer",
+     "details": "transfer review limit customer statement account renewal",
+     "fsv": "NA",
+     "fsv_aed": 832220,
+     "held": "No",
+     "holder": "OASIS TEXTILE TRADING L.L.C",
+     "item": "account customer limit repayment payment cheque account goods goods invoice account",
+     "limits_covered": "All",
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "note": "statement trading",
+     "party": "statement business goods",
+     "type": "I",
+     "value": "Pari Passu",
+     "value_aed": 308764
+    },
+    {
+     "accounts": [
+      "monthly invoice monthly repayment review payment",
+      "review invoice repayment"
+     ],
+     "amount": "credit business facility",
+     "amount_aed": 656089,
+     "basis": "renewal deposit trading",
+     "borrower": "FARAH TARIQ MARIS",
+     "condition": "monthly limit credit repayment",
+     "conditions": "monthly supply transfer payment",
+     "coverage": "credit monthly customer",
+     "description": "limit balance",
+     "detail": "monthly review",
+     "details": "limit invoice trading statement balance statement payment limit payment deposit invoice invoice renewal invoice facility cheque",
+     "fsv": "NA",
+     "fsv_aed": 859966,
+     "held": "goods cheque",
+     "holder": "FARAH TARIQ MARIS",
+     "item": "credit statement repayment account customer business business payment account review",
+     "limits_covered": "All",
+     "name": "FARAH TARIQ MARIS",
+     "note": "repayment goods goods statement",
+     "party": "credit payment goods",
+     "type": "statement facility limit payment",
+     "value": "Pari Passu",
+     "value_aed": 9547971
+    },
+    {
+     "accounts": [
+      "supply review transfer transfer review customer",
+      "goods invoice"
+     ],
+     "amount": "repayment review payment renewal",
+     "amount_aed": 505644,
+     "basis": "deposit renewal",
+     "borrower": "OASIS TEXTILE TRADING L.L.C",
+     "condition": "monthly business trading",
+     "conditions": "renewal credit",
+     "coverage": "credit credit transfer",
+     "description": "statement limit monthly transfer renewal goods facility invoice payment business business trading",
+     "detail": "invoice supply supply supply balance goods payment transfer limit credit credit",
+     "details": "goods cheque monthly monthly credit deposit repayment credit credit credit account deposit facility repayment renewal invoice deposit monthly business deposit payment review deposit business repayment goods trading transfer credit payment deposit invoice limit deposit",
+     "fsv": 852864.31,
+     "fsv_aed": 123005,
+     "held": "No",
+     "holder": "OASIS TEXTILE TRADING L.L.C",
+     "item": "account goods deposit",
+     "limits_covered": "All",
+     "name": "OASIS TEXTILE TRADING L.L.C",
+     "note": "monthly limit",
+     "party": "trading cheque invoice",
+     "type": "T",
+     "value": "Pari Passu",
+     "value_aed": 1167996
+    }
+   ],
+   "total_existing_limit_aed": 1043547.94,
+   "total_group_exposure_aed": 79422550,
+   "total_proposed_limit_aed": 3793722,
+   "type_of_proposal": "renewal renewal facility repayment cheque account invoice supply",
+   "_file": "TERM_SHEET OASIS TEXTILE TRADING L.L.C.pdf",
+   "_fileId": "file_term_sheet_0_107",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "rating#part0": {
+   "_page0": 2,
+   "_scan_note": "deposit customer customer facility cheque account limit cheque facility",
+   "_subject": "OASIS TEXTILE TRADING L.L.C",
+   "current_rating": 1,
+   "group_credit_rating": null,
+   "ifrs9_provision_aed": null,
+   "ifrs9_stage": 5,
+   "override": "renewal account renewal repayment payment trading",
+   "proposed_rating": "6+",
+   "rating_for_approval": "6+",
+   "rating_model": "account payment limit invoice",
+   "_file": "RATING OASIS TEXTILE TRADING L.L.C.pdf",
+   "_fileId": "file_rating_0_107",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  }
+ }
+}

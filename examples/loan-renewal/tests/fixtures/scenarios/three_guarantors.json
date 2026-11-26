@@ -1,0 +1,3408 @@
+{
+ "cif": "3042953",
+ "caseId": "LA-3042953",
+ "intake": {
+  "borrowerName": "OASIS MARINE TRADING L.L.C",
+  "structure": "borrower",
+  "coBorrowerNames": "",
+  "guarantorNames": "IVAN OMAR PELLAR; RAVI OMAR MORVAN; KAREEM NOOR QUILL",
+  "relatedPartyNames": "",
+  "relatedParties": "no",
+  "limitBand": "under4m",
+  "laType": "financial",
+  "priorLa": "yes",
+  "productNature": "conventional",
+  "simplifiedRoute": "no",
+  "partyCifs": {
+   "OASIS MARINE TRADING L.L.C": "3042953",
+   "IVAN OMAR PELLAR": "5542860",
+   "RAVI OMAR MORVAN": "6616973",
+   "KAREEM NOOR QUILL": "9209811"
+  }
+ },
+ "extractions": {
+  "trade_licence#part0": {
+   "_page0": 0,
+   "_scan_note": "invoice balance repayment renewal invoice repayment",
+   "_subject": "OASIS MARINE TRADING L.L.C",
+   "entities": [
+    {
+     "activity_detail": "limit facility review renewal",
+     "address": "credit supply trading limit deposit supply",
+     "date_of_establishment": "20.10.2007",
+     "emirate": "Abu Dhabi",
+     "free_zone_name": "OASIS MARINE TRADING L.L.C",
+     "industry": "Business",
+     "legal_form": "account cheque credit",
+     "license_expiry_date": "09-03-2028",
+     "license_issue_date": "24/03/2026",
+     "name": "OASIS MARINE TRADING L.L.C",
+     "po_box": "17,527.60",
+     "registered_authority": "business monthly",
+     "sector": "Normal",
+     "trade_license_number": "386,916.52"
+    }
+   ],
+   "partners": [
+    {
+     "entity_name": "OASIS MARINE TRADING L.L.C",
+     "is_signatory": true,
+     "name": "OASIS MARINE TRADING L.L.C",
+     "name_ar": "OASIS MARINE TRADING L.L.C",
+     "nationality": "United Arab Emirates",
+     "relationship_type": "borrower",
+     "shareholding_pct": 89.69
+    },
+    {
+     "entity_name": "IVAN OMAR PELLAR",
+     "is_signatory": true,
+     "name": "IVAN OMAR PELLAR",
+     "name_ar": "IVAN OMAR PELLAR",
+     "nationality": "UAE",
+     "relationship_type": "partner",
+     "shareholding_pct": 71.09
+    },
+    {
+     "entity_name": "RAVI OMAR MORVAN",
+     "is_signatory": true,
+     "name": "RAVI OMAR MORVAN",
+     "name_ar": "RAVI OMAR MORVAN",
+     "nationality": "United Arab Emirates",
+     "relationship_type": "partner",
+     "shareholding_pct": 31.71
+    }
+   ],
+   "_file": "TRADE_LICENCE OASIS MARINE TRADING L.L.C.pdf",
+   "_fileId": "file_trade_licence_0_104",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "id#part0": {
+   "_page0": 4,
+   "_scan_note": "renewal renewal customer facility limit review credit transfer customer invoice credit statement trading",
+   "_subject": "OASIS MARINE TRADING L.L.C",
+   "authorized_signatories": [
+    "IVAN OMAR PELLAR",
+    "RAVI OMAR MORVAN"
+   ],
+   "date_of_establishment": "21/10/2002",
+   "entities": [
+    {
+     "date_of_establishment": "19-10-2009",
+     "license_expiry_date": "11/05/2027",
+     "name": "OASIS MARINE TRADING L.L.C",
+     "registered_authority": "cheque payment",
+     "trade_license_number": "review trading goods"
+    }
+   ],
+   "individuals": [
+    {
+     "age": 73,
+     "date_of_birth": "25/10/1987",
+     "expiry_date": "2028-05-29",
+     "id_number": "293,908,764,377,702.06",
+     "id_type": "passport",
+     "issue_date": "2026-03-19",
+     "issuing_authority": "renewal transfer",
+     "mobile": "customer trading transfer account",
+     "name": "OASIS MARINE TRADING L.L.C",
+     "name_ar": "OASIS MARINE TRADING L.L.C",
+     "nationality": "United Arab Emirates",
+     "place_of_issue": "trading limit",
+     "role": "borrower",
+     "sex": "limit business trading repayment",
+     "visa_sponsor": "Self Sponsor"
+    }
+   ],
+   "legal_entity_name": "OASIS MARINE TRADING L.L.C",
+   "license_expiry_date": "09/04/2027",
+   "trade_license_number": 8605009,
+   "_file": "ID OASIS MARINE TRADING L.L.C.pdf",
+   "_fileId": "file_id_0_104",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "cbrb#part0": {
+   "_page0": 5,
+   "_scan_note": "renewal repayment payment review repayment deposit limit",
+   "_subject": "OASIS MARINE TRADING L.L.C",
+   "banks": [
+    "Emirates Islamic"
+   ],
+   "cbrb_classification": "renewal facility",
+   "entities": [
+    {
+     "bureau_name": "OASIS MARINE TRADING L.L.C",
+     "classification": "Normal",
+     "funded_limit_aed": 8,
+     "funded_outstanding_aed": 936081,
+     "name": "OASIS MARINE TRADING L.L.C",
+     "non_funded_limit_aed": 5,
+     "non_funded_outstanding_aed": 4,
+     "number_of_banks": 2,
+     "relationship": "borrower"
+    }
+   ],
+   "facilities": [
+    {
+     "amount_aed": 3423568,
+     "bank_name": "ADCB",
+     "clean_exposure_aed": null,
+     "emi_aed": null,
+     "entity_name": "OASIS MARINE TRADING L.L.C",
+     "facility_type": "Contingent",
+     "outstanding_aed": 6454020,
+     "security_value_aed": 1,
+     "serviced_from": null,
+     "tenor": null
+    }
+   ],
+   "funded_limits_aed": 7,
+   "no_record_found": true,
+   "non_funded_limits_aed": 908223,
+   "number_of_other_banks": 8,
+   "ofac_match_details": "monthly business customer balance payment transfer",
+   "ofac_status_description": "No Hit",
+   "report_date": "2026-09-13",
+   "searches": [
+    {
+     "results": [
+      {
+       "name": "OASIS MARINE TRADING L.L.C",
+       "status": "Deleted Non Customer"
+      }
+     ],
+     "search_by": "licence",
+     "term": "6,221,739.88"
+    }
+   ],
+   "security_details": "statement cheque cheque business limit facility balance goods monthly trading",
+   "subject_name": "OASIS MARINE TRADING L.L.C",
+   "total_limits_aed": 1837876,
+   "total_outstanding_aed": 0,
+   "values": {},
+   "_file": "CBRB OASIS MARINE TRADING L.L.C.pdf",
+   "_fileId": "file_cbrb_0_104",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "aecb#part0": {
+   "_page0": 6,
+   "_scan_note": "customer payment limit customer renewal business facility customer facility review deposit statement cheque goods monthly deposit",
+   "_subject": "OASIS MARINE TRADING L.L.C",
+   "active_facilities": 8,
+   "adverse_indicators": [
+    {
+     "amount_aed": 528,
+     "details": "statement facility customer cheque renewal trading",
+     "party": "cheque credit goods",
+     "provider": "customer cheque",
+     "status": "Cleared",
+     "type": "renewal limit"
+    }
+   ],
+   "bounced_cheques": 0,
+   "credit_score": 312,
+   "defaults": 4,
+   "monthly_obligations_aed": 5,
+   "parties": [
+    {
+     "active_facilities": 5,
+     "adverse_indicators": [
+      "Bounced cheques"
+     ],
+     "bounced_cheque_details": "repayment deposit deposit repayment invoice facility goods business statement goods account trading review statement credit",
+     "bounced_cheques": 6,
+     "classification": null,
+     "court_case_details": "supply customer",
+     "credit_score": 785,
+     "defaults": 3,
+     "funded_limit_aed": null,
+     "funded_outstanding_aed": 323474,
+     "monthly_obligations_aed": 58830,
+     "name": "OASIS MARINE TRADING L.L.C",
+     "non_funded_limit_aed": 249720,
+     "non_funded_outstanding_aed": 0,
+     "number_of_banks": 11,
+     "report_date": "28 Sep 2026",
+     "role": "borrower",
+     "total_outstanding_liabilities_aed": 2,
+     "worst_delinquency_bucket": "Active Payments"
+    }
+   ],
+   "providers": [
+    {
+     "contract_type": "Overdraft",
+     "emi_amount_aed": 6334,
+     "party": "supply account deposit goods",
+     "provider": "B10",
+     "remaining_installments": 27,
+     "status": "monthly goods supply",
+     "total_approved_limit_aed": 46535,
+     "total_installments": 30,
+     "total_outstanding_aed": 6
+    },
+    {
+     "contract_type": "Overdraft",
+     "emi_amount_aed": 48754,
+     "party": "transfer monthly account repayment",
+     "provider": "B10",
+     "remaining_installments": 7,
+     "status": "Active",
+     "total_approved_limit_aed": 2,
+     "total_installments": 46,
+     "total_outstanding_aed": 364883
+    },
+    {
+     "contract_type": "Communication Services",
+     "emi_amount_aed": 85559,
+     "party": "account review",
+     "provider": "B10",
+     "remaining_installments": 5,
+     "status": "Requested",
+     "total_approved_limit_aed": 449930,
+     "total_installments": 2,
+     "total_outstanding_aed": 3
+    }
+   ],
+   "total_outstanding_liabilities_aed": 8,
+   "worst_delinquency_bucket": "statement business facility",
+   "_file": "AECB OASIS MARINE TRADING L.L.C.pdf",
+   "_fileId": "file_aecb_0_104",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "bank_statement#part0": {
+   "_account_performance": {
+    "accounts": [
+     {
+      "_cell": "invoice renewal review monthly",
+      "account_no": "review repayment limit",
+      "avg_balance": 145995.67,
+      "bank": "ADCB",
+      "company": "OASIS MARINE TRADING L.L.C",
+      "currency": "AED",
+      "holder": "OASIS MARINE TRADING L.L.C",
+      "interaccount_sheet": true,
+      "inward_nontech_read": false,
+      "inward_returns": 5,
+      "inward_returns_count": 11,
+      "inward_returns_detail": [
+       {
+        "amount": 8160.38,
+        "date": "2026-09-16",
+        "reason": "account renewal business"
+       }
+      ],
+      "inward_returns_listed_amount": 7,
+      "inward_returns_represented_amount": 0,
+      "inward_returns_represented_count": 12,
+      "label": "RAK AED",
+      "months": [
+       {
+        "avg_balance": 59954.71,
+        "balance_mismatch": "N",
+        "days_overdrawn": 9,
+        "exclusions": 48308,
+        "gross": 3,
+        "interaccount": 22,
+        "interaccount_also_related": 2,
+        "inward_amount": 1,
+        "inward_count": 2,
+        "inward_nontech_amount": 92105,
+        "inward_nontech_count": 21,
+        "month": "2026-09",
+        "net_business_credits": 244556.37,
+        "outward_amount": 7,
+        "outward_count": 7,
+        "item_1": 890425,
+        "item_2": 0
+       },
+       {
+        "avg_balance": 61267.2,
+        "balance_mismatch": "N",
+        "days_overdrawn": 4,
+        "exclusions": 2,
+        "gross": 5182113.71,
+        "interaccount": 10,
+        "interaccount_also_related": 16,
+        "inward_amount": 5,
+        "inward_count": 13,
+        "inward_nontech_amount": 31770,
+        "inward_nontech_count": 4,
+        "month": "2026-08",
+        "net_business_credits": 853543.9,
+        "outward_amount": 6,
+        "outward_count": 2,
+        "item_1": 7
+       },
+       {
+        "avg_balance": 9815.4,
+        "balance_mismatch": "N",
+        "days_overdrawn": 9,
+        "exclusions": 73366.34,
+        "gross": 280184.24,
+        "interaccount": 13,
+        "interaccount_also_related": 17,
+        "inward_amount": 3,
+        "inward_count": 2,
+        "inward_nontech_amount": 32047,
+        "inward_nontech_count": 22,
+        "month": "2026-07",
+        "net_business_credits": 109222,
+        "outward_amount": 4,
+        "outward_count": 18,
+        "item_1": 3,
+        "item_2": 9,
+        "item_3": 7
+       },
+       {
+        "avg_balance": 531471.88,
+        "balance_mismatch": "N",
+        "days_overdrawn": 17,
+        "exclusions": 40155.59,
+        "gross": 1698723.47,
+        "interaccount": 23,
+        "interaccount_also_related": 2,
+        "inward_amount": 8,
+        "inward_count": 21,
+        "inward_nontech_amount": 19715,
+        "inward_nontech_count": 2,
+        "month": "2026-06",
+        "net_business_credits": 932233.68,
+        "outward_amount": 3,
+        "outward_count": 7,
+        "item_1": 8
+       },
+       {
+        "avg_balance": 1329.02,
+        "balance_mismatch": "N",
+        "days_overdrawn": 17,
+        "exclusions": 611952.96,
+        "gross": 661290.35,
+        "interaccount": 24,
+        "interaccount_also_related": 9,
+        "inward_amount": 1,
+        "inward_count": 9,
+        "inward_nontech_amount": 45620,
+        "inward_nontech_count": 5,
+        "month": "2026-05",
+        "net_business_credits": 2198982.4,
+        "outward_amount": 3,
+        "outward_count": 17,
+        "item_1": 251032.05,
+        "item_2": 5
+       },
+       {
+        "avg_balance": 8115.75,
+        "balance_mismatch": "N",
+        "days_overdrawn": 13,
+        "exclusions": 95454.65,
+        "gross": 8313442.65,
+        "interaccount": 7,
+        "interaccount_also_related": 6,
+        "inward_amount": 0,
+        "inward_count": 0,
+        "inward_nontech_amount": 643217,
+        "inward_nontech_count": 11,
+        "month": "2026-04",
+        "net_business_credits": 5086251.77,
+        "outward_amount": 2,
+        "outward_count": 24,
+        "item_1": 5,
+        "item_2": 0
+       },
+       {
+        "avg_balance": 7275.01,
+        "balance_mismatch": "N",
+        "days_overdrawn": 14,
+        "exclusions": 1,
+        "gross": 770054,
+        "interaccount": 6,
+        "interaccount_also_related": 19,
+        "inward_amount": 7,
+        "inward_count": 18,
+        "inward_nontech_amount": 19057,
+        "inward_nontech_count": 18,
+        "month": "2026-03",
+        "net_business_credits": 4690786.58,
+        "outward_amount": 2,
+        "outward_count": 13,
+        "item_1": 5,
+        "item_2": 1
+       },
+       {
+        "avg_balance": 954766.61,
+        "balance_mismatch": "N",
+        "days_overdrawn": 15,
+        "exclusions": 3,
+        "gross": 6,
+        "interaccount": 24,
+        "interaccount_also_related": 23,
+        "inward_amount": 1,
+        "inward_count": 3,
+        "inward_nontech_amount": 846775,
+        "inward_nontech_count": 5,
+        "month": "2026-02",
+        "net_business_credits": 132673,
+        "outward_amount": 3,
+        "outward_count": 22,
+        "item_1": 290864.86
+       },
+       {
+        "avg_balance": 7609.61,
+        "balance_mismatch": "N",
+        "days_overdrawn": 9,
+        "exclusions": 15977.59,
+        "gross": 2,
+        "interaccount": 16,
+        "interaccount_also_related": 8,
+        "inward_amount": 4,
+        "inward_count": 22,
+        "inward_nontech_amount": 572693,
+        "inward_nontech_count": 24,
+        "month": "2026-01",
+        "net_business_credits": 5525922.82,
+        "outward_amount": 4932,
+        "outward_count": 0,
+        "item_1": 5,
+        "item_2": 6,
+        "item_3": 5
+       },
+       {
+        "avg_balance": 870842.61,
+        "balance_mismatch": "N",
+        "days_overdrawn": 4,
+        "exclusions": 376361.62,
+        "gross": 7,
+        "interaccount": 2,
+        "interaccount_also_related": 4,
+        "inward_amount": 2,
+        "inward_count": 9,
+        "inward_nontech_amount": 380415,
+        "inward_nontech_count": 23,
+        "month": "2025-12",
+        "net_business_credits": 7130295.93,
+        "outward_amount": 2,
+        "outward_count": 0,
+        "item_1": 7
+       },
+       {
+        "avg_balance": 839039.91,
+        "balance_mismatch": "N",
+        "days_overdrawn": 22,
+        "exclusions": 5,
+        "gross": 333899.35,
+        "interaccount": 9,
+        "interaccount_also_related": 19,
+        "inward_amount": 7,
+        "inward_count": 8,
+        "inward_nontech_amount": 42849,
+        "inward_nontech_count": 6,
+        "month": "2025-11",
+        "net_business_credits": 8,
+        "outward_amount": 5,
+        "outward_count": 14,
+        "item_1": 79973,
+        "item_2": 2
+       },
+       {
+        "avg_balance": 2929.66,
+        "balance_mismatch": "N",
+        "days_overdrawn": 10,
+        "exclusions": 37902,
+        "gross": 199319.75,
+        "interaccount": 1,
+        "interaccount_also_related": 20,
+        "inward_amount": 9,
+        "inward_count": 14,
+        "inward_nontech_amount": 40284,
+        "inward_nontech_count": 10,
+        "month": "2025-10",
+        "net_business_credits": 4034434.74,
+        "outward_amount": 7,
+        "outward_count": 0,
+        "item_1": 15337,
+        "item_2": 7
+       }
+      ],
+      "months_analysed": 20,
+      "od_limit": 4947284,
+      "od_utilization": 2,
+      "outward_returns_amount": 2,
+      "outward_returns_count": 17,
+      "outward_returns_listed_amount": 2,
+      "outward_returns_represented_amount": 3,
+      "outward_returns_represented_count": 24,
+      "turnover": 5768809.46
+     },
+     {
+      "_cell": "limit statement deposit",
+      "account_no": "18.00",
+      "avg_balance": 397312.49,
+      "bank": "Mashreq",
+      "company": "IVAN OMAR PELLAR",
+      "currency": "AED",
+      "holder": "IVAN OMAR PELLAR",
+      "interaccount_sheet": false,
+      "inward_nontech_read": true,
+      "inward_returns": 9,
+      "inward_returns_count": 15,
+      "inward_returns_detail": [
+       {
+        "amount": 968175.58,
+        "date": "2026-06-13",
+        "reason": "goods balance facility monthly"
+       }
+      ],
+      "inward_returns_listed_amount": 8,
+      "inward_returns_represented_amount": 6,
+      "inward_returns_represented_count": 6,
+      "label": "RAK AED",
+      "months": [
+       {
+        "avg_balance": 599351.53,
+        "balance_mismatch": "N",
+        "days_overdrawn": 3,
+        "exclusions": 2,
+        "gross": 5877019.15,
+        "interaccount": 20,
+        "interaccount_also_related": 11,
+        "inward_amount": 1,
+        "inward_count": 3,
+        "inward_nontech_amount": 64489,
+        "inward_nontech_count": 4,
+        "month": "2026-09",
+        "net_business_credits": 845716,
+        "outward_amount": 6,
+        "outward_count": 20,
+        "item_1": 2,
+        "item_2": 7
+       },
+       {
+        "avg_balance": 22073.55,
+        "balance_mismatch": "N",
+        "days_overdrawn": 12,
+        "exclusions": 21542,
+        "gross": 5,
+        "interaccount": 14,
+        "interaccount_also_related": 6,
+        "inward_amount": 8,
+        "inward_count": 20,
+        "inward_nontech_amount": 16400,
+        "inward_nontech_count": 9,
+        "month": "2026-08",
+        "net_business_credits": 3820543.82,
+        "outward_amount": 3,
+        "outward_count": 19,
+        "item_1": 218048,
+        "item_2": 8,
+        "item_3": 7
+       },
+       {
+        "avg_balance": 10705.79,
+        "balance_mismatch": "N",
+        "days_overdrawn": 14,
+        "exclusions": 1,
+        "gross": 1765345.66,
+        "interaccount": 8,
+        "interaccount_also_related": 5,
+        "inward_amount": 5,
+        "inward_count": 3,
+        "inward_nontech_amount": 12033,
+        "inward_nontech_count": 6,
+        "month": "2026-07",
+        "net_business_credits": 5114617.06,
+        "outward_amount": 8,
+        "outward_count": 9,
+        "item_1": 642973.47
+       },
+       {
+        "avg_balance": 474475.52,
+        "balance_mismatch": "N",
+        "days_overdrawn": 13,
+        "exclusions": 40739.73,
+        "gross": 1,
+        "interaccount": 8,
+        "interaccount_also_related": 11,
+        "inward_amount": 6,
+        "inward_count": 15,
+        "inward_nontech_amount": 80016,
+        "inward_nontech_count": 2,
+        "month": "2026-06",
+        "net_business_credits": 981100,
+        "outward_amount": 6,
+        "outward_count": 14,
+        "item_1": 397413.5,
+        "item_2": 5
+       },
+       {
+        "avg_balance": 9768.53,
+        "balance_mismatch": "N",
+        "days_overdrawn": 0,
+        "exclusions": 1,
+        "gross": 1,
+        "interaccount": 11,
+        "interaccount_also_related": 10,
+        "inward_amount": 7,
+        "inward_count": 6,
+        "inward_nontech_amount": 13283,
+        "inward_nontech_count": 0,
+        "month": "2026-05",
+        "net_business_credits": 509079.25,
+        "outward_amount": 3,
+        "outward_count": 19,
+        "item_1": 6,
+        "item_2": 4,
+        "item_3": 69511
+       },
+       {
+        "avg_balance": 499224.1,
+        "balance_mismatch": "N",
+        "days_overdrawn": 16,
+        "exclusions": 1,
+        "gross": 5618485.48,
+        "interaccount": 14,
+        "interaccount_also_related": 12,
+        "inward_amount": 4,
+        "inward_count": 24,
+        "inward_nontech_amount": 77534,
+        "inward_nontech_count": 13,
+        "month": "2026-04",
+        "net_business_credits": 9510255.2,
+        "outward_amount": 2,
+        "outward_count": 8,
+        "item_1": 805224
+       },
+       {
+        "avg_balance": 515829.17,
+        "balance_mismatch": "N",
+        "days_overdrawn": 22,
+        "exclusions": 9,
+        "gross": 948466,
+        "interaccount": 12,
+        "interaccount_also_related": 17,
+        "inward_amount": 8,
+        "inward_count": 10,
+        "inward_nontech_amount": 82681,
+        "inward_nontech_count": 21,
+        "month": "2026-03",
+        "net_business_credits": 441032.19,
+        "outward_amount": 1,
+        "outward_count": 23,
+        "item_1": 0,
+        "item_2": 4,
+        "item_3": 6
+       },
+       {
+        "avg_balance": 70923.62,
+        "balance_mismatch": "N",
+        "days_overdrawn": 11,
+        "exclusions": 3,
+        "gross": 9,
+        "interaccount": 3,
+        "interaccount_also_related": 20,
+        "inward_amount": 0,
+        "inward_count": 11,
+        "inward_nontech_amount": 659452,
+        "inward_nontech_count": 19,
+        "month": "2026-02",
+        "net_business_credits": 2304742.22,
+        "outward_amount": 2,
+        "outward_count": 1,
+        "item_1": 5
+       },
+       {
+        "avg_balance": 46455.31,
+        "balance_mismatch": "limit cheque limit business",
+        "days_overdrawn": 1,
+        "exclusions": 1,
+        "gross": 8,
+        "interaccount": 10,
+        "interaccount_also_related": 16,
+        "inward_amount": 0,
+        "inward_count": 0,
+        "inward_nontech_amount": 94634,
+        "inward_nontech_count": 23,
+        "month": "2026-01",
+        "net_business_credits": 909136.15,
+        "outward_amount": 2,
+        "outward_count": 7,
+        "item_1": 3,
+        "item_2": 5
+       },
+       {
+        "avg_balance": 2012.4,
+        "balance_mismatch": "facility cheque limit",
+        "days_overdrawn": 12,
+        "exclusions": 6,
+        "gross": 8,
+        "interaccount": 11,
+        "interaccount_also_related": 6,
+        "inward_amount": 3,
+        "inward_count": 3,
+        "inward_nontech_amount": 63855,
+        "inward_nontech_count": 18,
+        "month": "2025-12",
+        "net_business_credits": 9217048.34,
+        "outward_amount": 8,
+        "outward_count": 16,
+        "item_1": 8,
+        "item_2": 8,
+        "item_3": 0
+       },
+       {
+        "avg_balance": 787396.3,
+        "balance_mismatch": "N",
+        "days_overdrawn": 20,
+        "exclusions": 2,
+        "gross": 9,
+        "interaccount": 6,
+        "interaccount_also_related": 19,
+        "inward_amount": 0,
+        "inward_count": 15,
+        "inward_nontech_amount": 74428,
+        "inward_nontech_count": 17,
+        "month": "2025-11",
+        "net_business_credits": 5393343.78,
+        "outward_amount": 1,
+        "outward_count": 6,
+        "item_1": 4,
+        "item_2": 5,
+        "item_3": 3
+       },
+       {
+        "avg_balance": 508524.35,
+        "balance_mismatch": "N",
+        "days_overdrawn": 18,
+        "exclusions": 5,
+        "gross": 2748402.82,
+        "interaccount": 24,
+        "interaccount_also_related": 8,
+        "inward_amount": 9,
+        "inward_count": 5,
+        "inward_nontech_amount": 81536,
+        "inward_nontech_count": 12,
+        "month": "2025-10",
+        "net_business_credits": 3217954.52,
+        "outward_amount": 2,
+        "outward_count": 10,
+        "item_1": 6,
+        "item_2": 2,
+        "item_3": 6
+       }
+      ],
+      "months_analysed": 1,
+      "od_limit": 7758638,
+      "od_utilization": 9,
+      "outward_returns_amount": 8,
+      "outward_returns_count": 18,
+      "outward_returns_listed_amount": 3,
+      "outward_returns_represented_amount": 7,
+      "outward_returns_represented_count": 14,
+      "turnover": 2369861.92
+     },
+     {
+      "_cell": "payment repayment business",
+      "account_no": "payment monthly business",
+      "avg_balance": 2384.67,
+      "bank": "Emirates Islamic",
+      "company": "RAVI OMAR MORVAN",
+      "currency": "AED",
+      "holder": "RAVI OMAR MORVAN",
+      "interaccount_sheet": true,
+      "inward_nontech_read": true,
+      "inward_returns": 7,
+      "inward_returns_count": 8,
+      "inward_returns_detail": [
+       {
+        "amount": 4896.36,
+        "date": "2026-09-18",
+        "reason": "balance payment facility review"
+       }
+      ],
+      "inward_returns_listed_amount": 5,
+      "inward_returns_represented_amount": 8,
+      "inward_returns_represented_count": 14,
+      "label": "ADCB AED",
+      "months": [
+       {
+        "avg_balance": 5910.6,
+        "balance_mismatch": "N",
+        "days_overdrawn": 10,
+        "exclusions": 87897,
+        "gross": 4,
+        "interaccount": 12,
+        "interaccount_also_related": 24,
+        "inward_amount": 0,
+        "inward_count": 24,
+        "inward_nontech_amount": 111881,
+        "inward_nontech_count": 14,
+        "month": "2026-09",
+        "net_business_credits": 169340,
+        "outward_amount": 4,
+        "outward_count": 14,
+        "item_1": 9,
+        "item_2": 2
+       },
+       {
+        "avg_balance": 1931.02,
+        "balance_mismatch": "N",
+        "days_overdrawn": 5,
+        "exclusions": 803930.9,
+        "gross": 6002348.08,
+        "interaccount": 8,
+        "interaccount_also_related": 23,
+        "inward_amount": 6430,
+        "inward_count": 23,
+        "inward_nontech_amount": 95109,
+        "inward_nontech_count": 14,
+        "month": "2026-08",
+        "net_business_credits": 7274698.61,
+        "outward_amount": 7,
+        "outward_count": 19,
+        "item_1": 6
+       },
+       {
+        "avg_balance": 274919.29,
+        "balance_mismatch": "N",
+        "days_overdrawn": 12,
+        "exclusions": 6,
+        "gross": 2,
+        "interaccount": 6,
+        "interaccount_also_related": 24,
+        "inward_amount": 3,
+        "inward_count": 4,
+        "inward_nontech_amount": 21016,
+        "inward_nontech_count": 20,
+        "month": "2026-07",
+        "net_business_credits": 9111819.97,
+        "outward_amount": 6,
+        "outward_count": 7,
+        "item_1": 8,
+        "item_2": 4
+       },
+       {
+        "avg_balance": 167301.26,
+        "balance_mismatch": "monthly supply deposit",
+        "days_overdrawn": 9,
+        "exclusions": 89562,
+        "gross": 353640,
+        "interaccount": 4,
+        "interaccount_also_related": 22,
+        "inward_amount": 3,
+        "inward_count": 14,
+        "inward_nontech_amount": 98110,
+        "inward_nontech_count": 2,
+        "month": "2026-06",
+        "net_business_credits": 0,
+        "outward_amount": 5,
+        "outward_count": 19,
+        "item_1": 277806,
+        "item_2": 5
+       },
+       {
+        "avg_balance": 686359.37,
+        "balance_mismatch": "N",
+        "days_overdrawn": 23,
+        "exclusions": 863220.12,
+        "gross": 426471.82,
+        "interaccount": 12,
+        "interaccount_also_related": 4,
+        "inward_amount": 9,
+        "inward_count": 9,
+        "inward_nontech_amount": 92715,
+        "inward_nontech_count": 5,
+        "month": "2026-05",
+        "net_business_credits": 647518.93,
+        "outward_amount": 9,
+        "outward_count": 23,
+        "item_1": 3
+       },
+       {
+        "avg_balance": 423583.22,
+        "balance_mismatch": "account credit balance supply",
+        "days_overdrawn": 18,
+        "exclusions": 7,
+        "gross": 2,
+        "interaccount": 14,
+        "interaccount_also_related": 4,
+        "inward_amount": 1,
+        "inward_count": 24,
+        "inward_nontech_amount": 25507,
+        "inward_nontech_count": 22,
+        "month": "2026-04",
+        "net_business_credits": 8743681.41,
+        "outward_amount": 0,
+        "outward_count": 7,
+        "item_1": 3
+       },
+       {
+        "avg_balance": 185699.05,
+        "balance_mismatch": "N",
+        "days_overdrawn": 20,
+        "exclusions": 7,
+        "gross": 5,
+        "interaccount": 18,
+        "interaccount_also_related": 22,
+        "inward_amount": 4,
+        "inward_count": 1,
+        "inward_nontech_amount": 89853,
+        "inward_nontech_count": 20,
+        "month": "2026-03",
+        "net_business_credits": 427187,
+        "outward_amount": 1,
+        "outward_count": 17,
+        "item_1": 0,
+        "item_2": 8
+       },
+       {
+        "avg_balance": 921536.99,
+        "balance_mismatch": "N",
+        "days_overdrawn": 1,
+        "exclusions": 45568.72,
+        "gross": 4946624.69,
+        "interaccount": 8,
+        "interaccount_also_related": 14,
+        "inward_amount": 1,
+        "inward_count": 19,
+        "inward_nontech_amount": 66222,
+        "inward_nontech_count": 21,
+        "month": "2026-02",
+        "net_business_credits": 2904550.58,
+        "outward_amount": 8,
+        "outward_count": 23,
+        "item_1": 8,
+        "item_2": 0,
+        "item_3": 6
+       },
+       {
+        "avg_balance": 26272.15,
+        "balance_mismatch": "N",
+        "days_overdrawn": 11,
+        "exclusions": 8,
+        "gross": 510344.84,
+        "interaccount": 17,
+        "interaccount_also_related": 7,
+        "inward_amount": 5,
+        "inward_count": 5,
+        "inward_nontech_amount": 73435,
+        "inward_nontech_count": 5,
+        "month": "2026-01",
+        "net_business_credits": 841168,
+        "outward_amount": 8,
+        "outward_count": 17,
+        "item_1": 5
+       },
+       {
+        "avg_balance": 896084.6,
+        "balance_mismatch": "N",
+        "days_overdrawn": 3,
+        "exclusions": 8,
+        "gross": 554426,
+        "interaccount": 20,
+        "interaccount_also_related": 14,
+        "inward_amount": 4,
+        "inward_count": 12,
+        "inward_nontech_amount": 94487,
+        "inward_nontech_count": 14,
+        "month": "2025-12",
+        "net_business_credits": 3579373.76,
+        "outward_amount": 2,
+        "outward_count": 12,
+        "item_1": 1,
+        "item_2": 6
+       },
+       {
+        "avg_balance": 198535.08,
+        "balance_mismatch": "N",
+        "days_overdrawn": 11,
+        "exclusions": 504578.41,
+        "gross": 5231571.07,
+        "interaccount": 22,
+        "interaccount_also_related": 0,
+        "inward_amount": 0,
+        "inward_count": 6,
+        "inward_nontech_amount": 486224,
+        "inward_nontech_count": 6,
+        "month": "2025-11",
+        "net_business_credits": 5,
+        "outward_amount": 6,
+        "outward_count": 18,
+        "item_1": 8,
+        "item_2": 9
+       },
+       {
+        "avg_balance": 1405.16,
+        "balance_mismatch": "N",
+        "days_overdrawn": 14,
+        "exclusions": 2,
+        "gross": 9,
+        "interaccount": 21,
+        "interaccount_also_related": 7,
+        "inward_amount": 7,
+        "inward_count": 7,
+        "inward_nontech_amount": 43187,
+        "inward_nontech_count": 16,
+        "month": "2025-10",
+        "net_business_credits": 5,
+        "outward_amount": 2,
+        "outward_count": 12,
+        "item_1": 8
+       }
+      ],
+      "months_analysed": 7,
+      "od_limit": 155557,
+      "od_utilization": 2,
+      "outward_returns_amount": 3,
+      "outward_returns_count": 12,
+      "outward_returns_listed_amount": 1,
+      "outward_returns_represented_amount": 7,
+      "outward_returns_represented_count": 1,
+      "turnover": 11372654.99
+     }
+    ],
+    "company": "OASIS MARINE TRADING L.L.C",
+    "mom": [
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 4647096.38,
+        "turnover": 796251.82
+       },
+       "RAK AED": {
+        "avg_balance": 9,
+        "turnover": 5257257.55
+       },
+       "RAKBANK AED 5538": {
+        "avg_balance": 31676.08,
+        "turnover": 45869.95
+       }
+      },
+      "month": "2026-09",
+      "total_avg_balance": 183028.74,
+      "total_turnover": 1738242.65
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 42362.02,
+        "turnover": 7
+       },
+       "RAK AED": {
+        "avg_balance": 4117184.6,
+        "turnover": 5
+       },
+       "Mashreq AED 9177": {
+        "avg_balance": 3859.86,
+        "turnover": 65815.93
+       },
+       "ADCB AED 1672": {
+        "avg_balance": 395168.27,
+        "turnover": 5548020.89
+       },
+       "Dubai Islamic Bank AED 3309": {
+        "avg_balance": 4045.72,
+        "turnover": 5
+       }
+      },
+      "month": "2026-08",
+      "total_avg_balance": 716467.92,
+      "total_turnover": 6676794.92
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 94416.71,
+        "turnover": 5
+       },
+       "RAK AED": {
+        "avg_balance": 473641.98,
+        "turnover": 6608317.93
+       },
+       "Emirates Islamic AED 1714": {
+        "avg_balance": 25089.75,
+        "turnover": 0
+       }
+      },
+      "month": "2026-07",
+      "total_avg_balance": 502800.72,
+      "total_turnover": 5
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 81739.48,
+        "turnover": 3
+       },
+       "RAK AED": {
+        "avg_balance": 1,
+        "turnover": 1
+       },
+       "RAKBANK AED 4502": {
+        "avg_balance": 647662.59,
+        "turnover": 1
+       },
+       "Mashreq AED 6447": {
+        "avg_balance": 7552.39,
+        "turnover": 9
+       }
+      },
+      "month": "2026-06",
+      "total_avg_balance": 6,
+      "total_turnover": 2
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 2,
+        "turnover": 54920.73
+       },
+       "RAK AED": {
+        "avg_balance": 840819.42,
+        "turnover": 4835196.05
+       },
+       "Dubai Islamic Bank AED 5782": {
+        "avg_balance": 915766.34,
+        "turnover": 0
+       },
+       "ADCB AED 5489": {
+        "avg_balance": 968509.61,
+        "turnover": 5062770.58
+       },
+       "ADCB AED 2729": {
+        "avg_balance": 53119.62,
+        "turnover": 3
+       }
+      },
+      "month": "2026-05",
+      "total_avg_balance": 104387.77,
+      "total_turnover": 5172895.85
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 3,
+        "turnover": 7
+       },
+       "RAK AED": {
+        "avg_balance": 9063002.25,
+        "turnover": 3412549.91
+       },
+       "FAB AED 2026": {
+        "avg_balance": 687922.67,
+        "turnover": 5
+       }
+      },
+      "month": "2026-04",
+      "total_avg_balance": 640350.5,
+      "total_turnover": 372974.2
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 5230520.18,
+        "turnover": 2
+       },
+       "RAK AED": {
+        "avg_balance": 2,
+        "turnover": 1406431.73
+       },
+       "Dubai Islamic Bank AED 1833": {
+        "avg_balance": 42208.55,
+        "turnover": 4
+       },
+       "RAKBANK AED 7649": {
+        "avg_balance": 225862.12,
+        "turnover": 475577.69
+       }
+      },
+      "month": "2026-03",
+      "total_avg_balance": 9239052.07,
+      "total_turnover": 9425008.18
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 2,
+        "turnover": 40981.58
+       },
+       "RAK AED": {
+        "avg_balance": 100513.74,
+        "turnover": 4
+       },
+       "Emirates Islamic AED 6607": {
+        "avg_balance": 507490.42,
+        "turnover": 6
+       },
+       "Mashreq AED 3213": {
+        "avg_balance": 483714.61,
+        "turnover": 0
+       },
+       "RAKBANK AED 2267": {
+        "avg_balance": 342215.16,
+        "turnover": 92919.91
+       }
+      },
+      "month": "2026-02",
+      "total_avg_balance": 671782.01,
+      "total_turnover": 556959.52
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 6,
+        "turnover": 5
+       },
+       "RAK AED": {
+        "avg_balance": 4,
+        "turnover": 46485.82
+       },
+       "RAKBANK AED 8380": {
+        "avg_balance": 760290.39,
+        "turnover": 708373.57
+       },
+       "Dubai Islamic Bank AED 1146": {
+        "avg_balance": 409375.54,
+        "turnover": 8039606.56
+       }
+      },
+      "month": "2026-01",
+      "total_avg_balance": 751240.38,
+      "total_turnover": 0
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 44281.29,
+        "turnover": 4
+       },
+       "RAK AED": {
+        "avg_balance": 8225304.47,
+        "turnover": 7291134.32
+       },
+       "FAB AED 6639": {
+        "avg_balance": 6478.91,
+        "turnover": 132876.99
+       },
+       "Dubai Islamic Bank AED 5518": {
+        "avg_balance": 638958.82,
+        "turnover": 13531.64
+       },
+       "ADCB AED 5340": {
+        "avg_balance": 686017.26,
+        "turnover": 9586326.35
+       }
+      },
+      "month": "2025-12",
+      "total_avg_balance": 201900.68,
+      "total_turnover": 2
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 6729780.55,
+        "turnover": 5
+       },
+       "RAK AED": {
+        "avg_balance": 6507172.23,
+        "turnover": 2576789.77
+       },
+       "RAKBANK AED 4343": {
+        "avg_balance": 502365.79,
+        "turnover": 0
+       }
+      },
+      "month": "2025-11",
+      "total_avg_balance": 749740.82,
+      "total_turnover": 9
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 5060014.94,
+        "turnover": 3146109.16
+       },
+       "RAK AED": {
+        "avg_balance": 55789.81,
+        "turnover": 1
+       },
+       "Mashreq AED 8098": {
+        "avg_balance": 11239.25,
+        "turnover": 0
+       },
+       "RAKBANK AED 1891": {
+        "avg_balance": 438283.53,
+        "turnover": 9834833.38
+       }
+      },
+      "month": "2025-10",
+      "total_avg_balance": 1408244.33,
+      "total_turnover": 5881061.46
+     }
+    ],
+    "outward_return_ratio": 17.74,
+    "policy_breach": "No",
+    "source": "sas",
+    "total_avg_balance": 544238.16,
+    "total_inward_returns": 8,
+    "total_outward_returns_amount": 39359.19,
+    "total_turnover": 21914871.94,
+    "window": 52
+   },
+   "_page0": 8,
+   "_scan_note": "limit trading renewal limit credit credit customer deposit transfer payment facility goods business customer customer cheque supply trading statement payment balance transfer account limit",
+   "_subject": "OASIS MARINE TRADING L.L.C",
+   "account_holder": "OASIS MARINE TRADING L.L.C",
+   "average_cash_margin_aed": 5.9,
+   "average_closing_balance_aed": 732075,
+   "average_monthly_credits_aed": 5238376.63,
+   "average_monthly_debits_aed": 237523.78,
+   "average_utilization_aed": 7,
+   "banks": [
+    "ADCB"
+   ],
+   "conduct_by_bank": [
+    {
+     "_mom_basis": "balance statement supply monthly statement business transfer customer renewal goods statement deposit supply credit deposit review payment business limit trading monthly repayment trading goods cheque account account trading cheque monthly goods limit business credit customer cheque",
+     "_months_note": "credit deposit cheque renewal review invoice facility review renewal credit goods",
+     "account_holders": [
+      "OASIS MARINE TRADING L.L.C"
+     ],
+     "average_balance_aed": 208720,
+     "bank_name": "Dubai Islamic Bank",
+     "credit_turnover_aed": 1317284.92,
+     "inward_returns_amount_aed": 6,
+     "inward_returns_count": 6,
+     "inward_returns_represented_amount_aed": 3,
+     "inward_returns_represented_count": 23,
+     "joint_account": true,
+     "months_covered": 1,
+     "outward_returns_amount_aed": 6,
+     "outward_returns_count": 16,
+     "outward_returns_represented_amount_aed": 0,
+     "outward_returns_represented_count": 12,
+     "period_from": "2026-01-12",
+     "period_to": "2025-11-11"
+    }
+   ],
+   "emi_debits": [
+    {
+     "beneficiary": "account renewal trading",
+     "monthly_amount_aed": 4904,
+     "serviced_from": "Oct 2026"
+    }
+   ],
+   "fcu_indicators": "balance statement statement business facility trading facility goods monthly trading review repayment goods invoice statement customer repayment customer invoice facility transfer account business",
+   "inward_return_detail": [
+    {
+     "amount_aed": 7402,
+     "cheque_number": "726,360.50",
+     "clearance_date": "2025-10-30",
+     "eod_available_balance_aed": 896442.74,
+     "instrument_type": "Cheque",
+     "reason": "monthly goods supply",
+     "return_date": "2026-02-09"
+    }
+   ],
+   "monthly_activity": [
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 360425.76,
+     "month": "Sep 2026",
+     "returned_cheques": 1,
+     "total_credits_aed": 461720.68,
+     "total_debits_aed": 568.31
+    }
+   ],
+   "monthly_by_account": [
+    {
+     "account": "ADCB AED",
+     "average_balance_aed": 602906,
+     "credit_turnover_aed": 9,
+     "inward_returns_amount_aed": 0,
+     "inward_returns_count": 3,
+     "month": "Sep 2026",
+     "outward_returns_amount_aed": 4,
+     "outward_returns_count": 2
+    },
+    {
+     "account": "RAK AED",
+     "average_balance_aed": 98502.22,
+     "credit_turnover_aed": 2144195,
+     "inward_returns_amount_aed": 0,
+     "inward_returns_count": 5,
+     "month": "Aug 2026",
+     "outward_returns_amount_aed": 3,
+     "outward_returns_count": 12
+    },
+    {
+     "account": "RAK AED",
+     "average_balance_aed": 987282.88,
+     "credit_turnover_aed": 201591,
+     "inward_returns_amount_aed": 1,
+     "inward_returns_count": 14,
+     "month": "Jul 2026",
+     "outward_returns_amount_aed": 1,
+     "outward_returns_count": 14
+    },
+    {
+     "account": "RAK AED",
+     "average_balance_aed": 228428,
+     "credit_turnover_aed": 7781376.37,
+     "inward_returns_amount_aed": 5,
+     "inward_returns_count": 9,
+     "month": "Jun 2026",
+     "outward_returns_amount_aed": 2,
+     "outward_returns_count": 23
+    },
+    {
+     "account": "6.00",
+     "average_balance_aed": 20691.95,
+     "credit_turnover_aed": 3690973.4,
+     "inward_returns_amount_aed": 5,
+     "inward_returns_count": 15,
+     "month": "May 2026",
+     "outward_returns_amount_aed": 1,
+     "outward_returns_count": 8
+    },
+    {
+     "account": "RAK AED",
+     "average_balance_aed": 265714,
+     "credit_turnover_aed": 0,
+     "inward_returns_amount_aed": 7,
+     "inward_returns_count": 19,
+     "month": "Apr 2026",
+     "outward_returns_amount_aed": 3,
+     "outward_returns_count": 8
+    },
+    {
+     "account": "ADCB AED",
+     "average_balance_aed": 36019,
+     "credit_turnover_aed": 677318,
+     "inward_returns_amount_aed": 4,
+     "inward_returns_count": 4,
+     "month": "Mar 2026",
+     "outward_returns_amount_aed": 7,
+     "outward_returns_count": 4
+    },
+    {
+     "account": "ADCB AED",
+     "average_balance_aed": 866770,
+     "credit_turnover_aed": 6750712.64,
+     "inward_returns_amount_aed": 5,
+     "inward_returns_count": 4,
+     "month": "Feb-26",
+     "outward_returns_amount_aed": 7,
+     "outward_returns_count": 18
+    },
+    {
+     "account": "RAK AED",
+     "average_balance_aed": 786880,
+     "credit_turnover_aed": 6407262,
+     "inward_returns_amount_aed": 9,
+     "inward_returns_count": 12,
+     "month": "Jan 2026",
+     "outward_returns_amount_aed": 4,
+     "outward_returns_count": 22
+    },
+    {
+     "account": "ADCB AED",
+     "average_balance_aed": 857671.68,
+     "credit_turnover_aed": 3034860,
+     "inward_returns_amount_aed": 8,
+     "inward_returns_count": 11,
+     "month": "Dec 2025",
+     "outward_returns_amount_aed": 7,
+     "outward_returns_count": 13
+    },
+    {
+     "account": "RAK AED",
+     "average_balance_aed": 127978.81,
+     "credit_turnover_aed": 9736631,
+     "inward_returns_amount_aed": 39268,
+     "inward_returns_count": 10,
+     "month": "Nov 2025",
+     "outward_returns_amount_aed": 9,
+     "outward_returns_count": 1
+    },
+    {
+     "account": "ADCB AED",
+     "average_balance_aed": 161366,
+     "credit_turnover_aed": 5,
+     "inward_returns_amount_aed": 6,
+     "inward_returns_count": 18,
+     "month": "Oct 2025",
+     "outward_returns_amount_aed": 8,
+     "outward_returns_count": 21
+    }
+   ],
+   "number_of_months": 20,
+   "od_limit_aed": 7,
+   "period_from": "2025-10-02",
+   "period_to": "2026-08-09",
+   "recurring_debits_details": "statement account balance transfer renewal customer transfer facility facility review trading deposit account account customer invoice trading transfer deposit business goods customer trading deposit goods transfer invoice limit cheque limit invoice supply invoice cheque credit balance credit review renewal",
+   "recurring_debits_present": false,
+   "total_credits_aed": 7223367.64,
+   "total_returned_cheques": 6,
+   "wps_exchange_name": "OASIS MARINE TRADING L.L.C",
+   "wps_sighted": true,
+   "_file": "BANK_STATEMENT OASIS MARINE TRADING L.L.C.pdf",
+   "_fileId": "file_bank_statement_0_104",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "financials#part0": {
+   "_page0": 36,
+   "_scan_note": "deposit renewal business cheque deposit credit transfer facility",
+   "_subject": "OASIS MARINE TRADING L.L.C",
+   "asset_conversion_cycle_days": null,
+   "audit_opinion": "deposit account",
+   "auditor_name": "OASIS MARINE TRADING L.L.C",
+   "balance_sheet_date": "2026-08-16",
+   "business_history": "invoice deposit trading customer transfer cheque balance limit customer transfer statement statement deposit credit deposit monthly cheque facility facility monthly facility account cheque account transfer supply customer transfer",
+   "business_model": "renewal trading account transfer",
+   "cash_and_bank_aed": 5140138,
+   "competitors": "payment credit cheque trading cheque business deposit review balance customer goods review",
+   "cost_of_sales_aed": 75346568,
+   "current_ratio": 6.56,
+   "date_of_establishment": "2013-10-18",
+   "debt_service_coverage_ratio": null,
+   "debt_to_ebitda": 9,
+   "ebitda_aed": 7020094,
+   "ebitda_margin_pct": 12.97,
+   "existing_limits_other_banks_aed": null,
+   "financial_highlights": [
+    {
+     "audited": true,
+     "current_ratio": 1.8,
+     "debt_service_coverage_ratio": null,
+     "ebitda_aed": 5912921,
+     "interest_coverage_ratio": 28.11,
+     "leverage_ratio": 26.55,
+     "net_profit_aed": 606758,
+     "net_profit_margin_pct": 5.49,
+     "period": "invoice customer",
+     "revenues_aed": 92527219,
+     "tangible_net_worth_aed": 43305152,
+     "total_assets": 9291824,
+     "total_assets_aed": 89909826
+    },
+    {
+     "audited": true,
+     "current_ratio": 27.38,
+     "debt_service_coverage_ratio": null,
+     "ebitda_aed": 7958192,
+     "interest_coverage_ratio": 5.35,
+     "leverage_ratio": 28.66,
+     "net_profit_aed": 9048876,
+     "net_profit_margin_pct": 3.57,
+     "period": "invoice limit balance",
+     "revenues_aed": 62821746,
+     "tangible_net_worth_aed": 3453171,
+     "total_assets": 5772742,
+     "total_assets_aed": 74007776
+    }
+   ],
+   "funded_wc_requirement_aed": null,
+   "funding_gap_aed": null,
+   "geographic_presence": "statement deposit trading",
+   "interest_coverage_ratio": 11.24,
+   "leverage_ratio": 29.51,
+   "long_term_debt_aed": 176526,
+   "market_position": null,
+   "net_cash_from_operations_aed": 12.67,
+   "net_profit_aed": 1956102,
+   "net_profit_margin_pct": 27.01,
+   "number_of_branches": 5,
+   "number_of_employees": null,
+   "owners_contribution_aed": null,
+   "receivables_ageing": [
+    {
+     "amount_aed": 6727217,
+     "bucket": "balance limit deposit"
+    }
+   ],
+   "receivables_ageing_total_aed": 51881002,
+   "related_parties": [
+    {
+     "activity": "deposit facility",
+     "cbrb_limit_aed": null,
+     "cbrb_status": null,
+     "name": "OASIS MARINE TRADING L.L.C"
+    }
+   ],
+   "revenue_growth_pct": 19.1,
+   "revenues_aed": 50077917,
+   "secured_debt_aed": 1065398,
+   "shareholders": [
+    {
+     "name": "OASIS MARINE TRADING L.L.C",
+     "nationality": "repayment payment",
+     "position": "balance statement balance credit",
+     "shareholding_pct": 88.85,
+     "since_date": "2017-10-17"
+    }
+   ],
+   "short_term_debt_aed": 6856604,
+   "tangible_net_worth_aed": 2181479,
+   "top_customers": [],
+   "top_suppliers": [],
+   "total_assets_aed": 71640353,
+   "total_bank_borrowings_aed": 34875962,
+   "total_equity_aed": 31224044,
+   "ubos_promoters": "deposit limit limit trading balance invoice goods deposit",
+   "unsecured_debt_aed": 602208,
+   "_file": "FINANCIALS OASIS MARINE TRADING L.L.C.pdf",
+   "_fileId": "file_financials_0_104",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "spread#part0": {
+   "_page0": 9,
+   "_scan_note": "supply supply review account",
+   "_subject": "OASIS MARINE TRADING L.L.C",
+   "annual_revenue_aed": 91200881,
+   "borrower_name": "OASIS MARINE TRADING L.L.C",
+   "cash_aed": 736438,
+   "cost_of_sales_aed": 31041056,
+   "current_ratio": 13.66,
+   "depreciation_aed": 298734,
+   "ebit_aed": 1511925,
+   "ebitda_aed": 7179269,
+   "finance_cost_aed": 532372,
+   "financial_highlights": [
+    {
+     "current_ratio": 13.85,
+     "ebitda_aed": 272132,
+     "leverage_ratio": 26.6,
+     "net_profit_aed": 8496216,
+     "net_profit_margin_pct": 10.89,
+     "period": "FYE'25",
+     "revenues_aed": 86964456,
+     "total_assets_aed": 25661587
+    }
+   ],
+   "gross_profit_aed": 8999520,
+   "inventory_aed": 57018438,
+   "leverage_ratio": 4.54,
+   "mra_rating": "6 (1)",
+   "net_profit_aed": 7552027,
+   "operating_expenses_aed": 6598311,
+   "other_current_assets_aed": 8921610,
+   "other_current_liabilities_aed": 69129048,
+   "pbt_aed": 1003893,
+   "tax_aed": 724487,
+   "total_assets_aed": 13563726,
+   "total_current_assets_aed": 32944168,
+   "total_current_liabilities_aed": 34563409,
+   "total_liabilities_aed": 1484918,
+   "trade_receivables_aed": 57359856,
+   "_file": "SPREAD OASIS MARINE TRADING L.L.C.pdf",
+   "_fileId": "file_spread_0_104",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "vat_returns#part0": {
+   "_page0": 4,
+   "_scan_note": "review invoice business payment payment credit",
+   "_subject": "OASIS MARINE TRADING L.L.C",
+   "quarters": [
+    {
+     "_sales_basis": "credit trading trading statement repayment renewal account",
+     "exempt_supplies_aed": 283893.35,
+     "paid_on": "payment facility facility",
+     "payable_tax_aed": 865099.22,
+     "period": "payment trading",
+     "sales_aed": 6368034.47,
+     "standard_rated_lines": [
+      {
+       "amount_aed": 3584138.84,
+       "box": "1b",
+       "emirate": "Abu Dhabi"
+      },
+      {
+       "amount_aed": 3,
+       "box": "1g",
+       "emirate": "Fujairah"
+      },
+      {
+       "amount_aed": 8775880.27,
+       "box": "1a",
+       "emirate": "Ras Al Khaimah"
+      },
+      {
+       "amount_aed": 7,
+       "box": "monthly cheque",
+       "emirate": "Ajman"
+      },
+      {
+       "amount_aed": 6,
+       "box": "1b",
+       "emirate": "Sharjah"
+      },
+      {
+       "amount_aed": 8,
+       "box": "1g",
+       "emirate": "Dubai"
+      },
+      {
+       "amount_aed": 3,
+       "box": "1g",
+       "emirate": "balance statement"
+      }
+     ],
+     "standard_rated_sales_aed": 17.53,
+     "total_outputs_aed": 72502258.29,
+     "zero_rated_supplies_aed": 27.72
+    }
+   ],
+   "trn": 672130448527169,
+   "_file": "VAT_RETURNS OASIS MARINE TRADING L.L.C.pdf",
+   "_fileId": "file_vat_returns_0_104",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "structure#part0": {
+   "_page0": 6,
+   "_scan_note": "payment limit repayment cheque balance business monthly",
+   "_subject": "OASIS MARINE TRADING L.L.C",
+   "cif": 3224065,
+   "covenants": [
+    {
+     "covenant": "cheque payment deposit credit deposit invoice monthly supply credit transfer trading renewal statement cheque supply balance",
+     "internal_or_external": "business balance business statement"
+    }
+   ],
+   "crops_limits": [
+    {
+     "limit_aed": 2238254,
+     "processing_fee_aed": 1587,
+     "product_type": "trading account supply"
+    }
+   ],
+   "customer_name": "OASIS MARINE TRADING L.L.C",
+   "facilities": [
+    {
+     "below_standard_grid": "limit trading transfer",
+     "cash_margin_pct": 28.06,
+     "commission": "deposit payment review transfer review limit",
+     "conditions": "monthly transfer account limit repayment invoice credit repayment balance customer balance invoice business credit review payment statement invoice monthly balance credit limit payment transfer statement deposit account",
+     "existing_limit_aed": 5767900,
+     "limit_no": "9.00",
+     "name": "OASIS MARINE TRADING L.L.C",
+     "pricing": "cheque payment trading balance goods customer statement balance invoice facility renewal monthly deposit business payment transfer business account account",
+     "proposed_limit_aed": 2537663,
+     "purpose": "business payment supply deposit transfer supply statement supply",
+     "tenor": 23,
+     "tenor_unit": "cheque repayment goods",
+     "usage": "review customer"
+    }
+   ],
+   "fee_debit_account": "22.00",
+   "general_conditions": [
+    "deposit facility",
+    "supply payment review statement cheque credit invoice renewal credit transfer goods repayment deposit credit invoice",
+    "monthly goods supply balance statement invoice review",
+    "customer business repayment balance monthly repayment cheque business cheque facility limit monthly review repayment supply",
+    "monthly balance transfer business renewal trading transfer review business trading customer deposit payment statement"
+   ],
+   "guarantors": [
+    {
+     "guarantee_amount_aed": "business renewal account payment",
+     "guarantor_type": "IVAN OMAR PELLAR",
+     "name": "OASIS MARINE TRADING L.L.C"
+    }
+   ],
+   "laf_no": "repayment goods transfer goods",
+   "processing_fees_aed": 86340,
+   "proposed_clean_exposure_aed": 8739685.8,
+   "proposed_security_aed": 3175387,
+   "security_items": [
+    {
+     "already_held": "No",
+     "conditions": "goods monthly account repayment statement transfer deposit",
+     "fsv_aed": "na",
+     "limits_covered": "8.00",
+     "security_type": "repayment statement customer account facility monthly credit",
+     "tangible_or_intangible": "T",
+     "value_aed": "ALL MONIES"
+    },
+    {
+     "already_held": "Yes",
+     "conditions": "supply goods cheque invoice",
+     "fsv_aed": "NA",
+     "limits_covered": "7.00",
+     "security_type": "limit cheque trading repayment account",
+     "tangible_or_intangible": "T",
+     "value_aed": "pari passu"
+    },
+    {
+     "already_held": "goods customer invoice",
+     "conditions": "payment facility",
+     "fsv_aed": "na",
+     "limits_covered": "4.00",
+     "security_type": "business renewal deposit trading goods deposit invoice business invoice limit deposit repayment",
+     "tangible_or_intangible": "T",
+     "value_aed": "ALL MONIES"
+    },
+    {
+     "already_held": "No",
+     "conditions": "supply account invoice invoice",
+     "fsv_aed": "NA",
+     "limits_covered": "All",
+     "security_type": "invoice monthly statement cheque account credit credit goods supply transfer payment transfer cheque balance customer goods transfer",
+     "tangible_or_intangible": "T",
+     "value_aed": "all monies"
+    },
+    {
+     "already_held": "No",
+     "conditions": "cheque account credit invoice",
+     "fsv_aed": "na",
+     "limits_covered": "ALL",
+     "security_type": "facility cheque",
+     "tangible_or_intangible": "T",
+     "value_aed": "All monies"
+    },
+    {
+     "already_held": "Yes",
+     "conditions": "credit renewal review",
+     "fsv_aed": "business business renewal review",
+     "limits_covered": "ALL",
+     "security_type": "trading repayment transfer transfer customer review review facility deposit invoice statement business review review limit",
+     "tangible_or_intangible": "I",
+     "value_aed": "repayment payment cheque balance"
+    },
+    {
+     "already_held": "invoice review balance",
+     "conditions": "statement transfer",
+     "fsv_aed": "na",
+     "limits_covered": "ALL",
+     "security_type": "payment balance account trading customer account credit cheque cheque trading trading review account cheque limit",
+     "tangible_or_intangible": "T",
+     "value_aed": "ALL MONIES"
+    },
+    {
+     "already_held": "Yes",
+     "conditions": "transfer cheque",
+     "fsv_aed": "NA",
+     "limits_covered": "ALL",
+     "security_type": "limit transfer cheque goods transfer",
+     "tangible_or_intangible": "T",
+     "value_aed": "All monies"
+    },
+    {
+     "already_held": "No",
+     "conditions": "supply facility",
+     "fsv_aed": "na",
+     "limits_covered": "supply repayment statement",
+     "security_type": "trading trading trading facility account monthly",
+     "tangible_or_intangible": "I",
+     "value_aed": 2215941
+    },
+    {
+     "already_held": "trading renewal deposit customer",
+     "conditions": "cheque business renewal statement",
+     "fsv_aed": "renewal balance transfer business",
+     "limits_covered": "All",
+     "security_type": "payment account statement monthly statement account business customer",
+     "tangible_or_intangible": "T",
+     "value_aed": "All Monies"
+    },
+    {
+     "already_held": "No",
+     "conditions": "business monthly cheque",
+     "fsv_aed": "na",
+     "limits_covered": "ALL",
+     "security_type": "renewal statement deposit invoice transfer supply",
+     "tangible_or_intangible": "I",
+     "value_aed": "all monies"
+    },
+    {
+     "already_held": "invoice invoice",
+     "conditions": "review supply limit deposit",
+     "fsv_aed": "NA",
+     "limits_covered": "All",
+     "security_type": "limit transfer cheque review supply cheque trading",
+     "tangible_or_intangible": "T",
+     "value_aed": "pari passu"
+    }
+   ],
+   "security_total_value_aed": 318690,
+   "structure_date": "repayment goods supply review",
+   "total_existing_limit_aed": 1420168,
+   "total_proposed_limit_aed": 5754681,
+   "_file": "STRUCTURE OASIS MARINE TRADING L.L.C.pdf",
+   "_fileId": "file_structure_0_104",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "call_report#part0": {
+   "_page0": 3,
+   "_subject": "OASIS MARINE TRADING L.L.C",
+   "abf_required": "No",
+   "account_strategy": "goods repayment credit statement transfer customer cheque payment business invoice",
+   "average_stock_aed": 5991503,
+   "average_stock_days_to_sales": 0,
+   "avp_name": "OASIS MARINE TRADING L.L.C",
+   "bank_representatives": "review review cheque balance",
+   "business_model": "invoice balance invoice deposit monthly review repayment",
+   "change_in_location": "No",
+   "change_in_ownership_or_signatory": "IVAN OMAR PELLAR",
+   "change_in_product_line": "No",
+   "comfort_factors": "business statement review transfer review renewal deposit customer monthly statement account",
+   "company_rep_and_designation": "OASIS MARINE TRADING L.L.C",
+   "corporate_tax_certificate_attached": "monthly deposit",
+   "corporate_tax_not_attached_comment": "transfer business goods invoice",
+   "counterparties": [
+    {
+     "concentration_remark": "renewal review renewal payment facility transfer review limit cheque monthly cheque goods renewal supply statement",
+     "country": "India",
+     "locality": "Local",
+     "location": null,
+     "name": "OASIS MARINE TRADING L.L.C",
+     "products": "account account credit limit",
+     "relationship_since": "2020",
+     "share_pct": 80.26,
+     "side": "Supplier",
+     "terms_of_trade": "supply supply deposit goods"
+    },
+    {
+     "concentration_remark": "facility supply review",
+     "country": "China",
+     "locality": "supply business review",
+     "location": null,
+     "name": "IVAN OMAR PELLAR",
+     "products": "transfer limit limit",
+     "relationship_since": "2002",
+     "share_pct": 68.68,
+     "side": "Customer",
+     "terms_of_trade": "customer supply"
+    },
+    {
+     "concentration_remark": "facility review customer deposit monthly supply",
+     "country": "UAE",
+     "locality": "International",
+     "location": null,
+     "name": "RAVI OMAR MORVAN",
+     "products": "statement statement goods",
+     "relationship_since": "partner",
+     "share_pct": 19.55,
+     "side": "Customer",
+     "terms_of_trade": "balance supply cheque"
+    },
+    {
+     "concentration_remark": "facility balance statement business invoice supply cheque limit facility review goods",
+     "country": "goods repayment",
+     "locality": "Local",
+     "location": null,
+     "name": "KAREEM NOOR QUILL",
+     "products": "review customer limit deposit",
+     "relationship_since": "partner",
+     "share_pct": 97.24,
+     "side": "Supplier",
+     "terms_of_trade": "cheque credit account statement"
+    },
+    {
+     "concentration_remark": "deposit trading renewal account",
+     "country": "UAE",
+     "locality": "Local",
+     "location": null,
+     "name": "OASIS MARINE TRADING L.L.C",
+     "products": "customer credit",
+     "relationship_since": "2004",
+     "share_pct": 40.78,
+     "side": "monthly renewal customer facility",
+     "terms_of_trade": "limit goods balance"
+    },
+    {
+     "concentration_remark": "renewal limit payment business",
+     "country": "monthly statement",
+     "locality": "Local",
+     "location": null,
+     "name": "IVAN OMAR PELLAR",
+     "products": "cheque goods payment",
+     "relationship_since": "2007",
+     "share_pct": 61.45,
+     "side": "supply transfer renewal",
+     "terms_of_trade": "monthly review"
+    }
+   ],
+   "crops_terms_change_comment": null,
+   "crops_terms_changed": "No",
+   "ddr_pending_over_60_days": "No",
+   "emcr_attached": "Yes",
+   "emirate": "Sharjah",
+   "employees_seen_at_visit": 14,
+   "export_countries": [
+    "Oman",
+    "Qatar"
+   ],
+   "exports_pct": 29.01,
+   "first_corporate_tax_due_date": "23/06/2027",
+   "forex_required": "Yes",
+   "grievances": [
+    {
+     "action_point": "trading invoice account",
+     "grievance": "statement facility account"
+    }
+   ],
+   "head_sme_name": null,
+   "illegal_activity_involvement": "No",
+   "impact_current_geopolitical": "monthly customer trading invoice account transfer trading goods invoice statement supply review payment trading cheque cheque business account credit invoice renewal trading business payment monthly monthly deposit credit account payment statement payment transfer renewal trading renewal business facility repayment credit",
+   "impact_israel_palestine": "No",
+   "impact_red_sea": "No Impact",
+   "impact_russia_ukraine": "business supply supply account",
+   "impact_us_tariffs": "No Impact",
+   "import_countries": [
+    "monthly review customer cheque",
+    "India",
+    "India"
+   ],
+   "imports_pct": 0.58,
+   "increase_in_bank_borrowings": "Yes",
+   "legal_case": "No",
+   "local_purchase_pct": 14.19,
+   "local_sales_pct": 12.71,
+   "local_sponsor_reputation": null,
+   "location_pin": "repayment invoice facility",
+   "mol_list_provided": "Yes",
+   "mol_non_private_comment": "goods review customer monthly renewal limit",
+   "mol_status": "Private",
+   "nearest_landmark": "goods repayment facility",
+   "negative_feedback_from_expat_partner": "IVAN OMAR PELLAR",
+   "obsolescence_risk": "review balance credit",
+   "office_setup_description": "supply repayment repayment supply trading payment cheque statement deposit facility business review balance renewal statement monthly account invoice deposit trading credit balance renewal payment credit balance supply repayment balance review transfer trading limit",
+   "one_offs_last_6_months": "NA",
+   "operation_seen": "Satisfactory",
+   "other_cross_sell": "Yes",
+   "other_locations": "account review payment goods transfer customer facility customer credit cheque monthly deposit cheque review trading",
+   "owners_background": "IVAN OMAR PELLAR",
+   "person_met": "IVAN OMAR PELLAR",
+   "person_met_designation": "IVAN OMAR PELLAR",
+   "pg_networth_statement_provided": "Yes",
+   "place_of_visit": "renewal deposit customer transfer repayment deposit",
+   "po_box": 21042,
+   "purpose_of_visit": "Renewal",
+   "rak_insurance_required": "trading repayment review invoice",
+   "receivables_comment": "limit invoice supply deposit repayment customer renewal balance facility limit renewal trading invoice",
+   "referees": [
+    {
+     "cif": "1,462,337.93",
+     "is_rakbank_customer": "OASIS MARINE TRADING L.L.C",
+     "name": "OASIS MARINE TRADING L.L.C",
+     "negative_reference": "renewal limit credit trading",
+     "opinion": "supply invoice customer account",
+     "relationship": "borrower",
+     "remarks": "payment goods credit account"
+    }
+   ],
+   "rm_name": "OASIS MARINE TRADING L.L.C",
+   "salaries_paid_on_time": "Yes",
+   "salary_payment_date": "account renewal",
+   "salary_payment_mode": "goods goods repayment",
+   "shareholding_change_anticipated": "No",
+   "stock_insurance_availed": "customer customer",
+   "stock_insurance_details": "deposit facility review monthly limit",
+   "stock_noted_aed": 8,
+   "stock_return_rejection": "NA",
+   "succession_risk": "facility business facility review cheque credit payment trading trading customer balance trading transfer deposit balance balance facility facility goods limit facility renewal renewal business facility review goods review renewal",
+   "successor_designation": "goods payment",
+   "successor_name": "OASIS MARINE TRADING L.L.C",
+   "total_employees": 3,
+   "vat_returns_attached": "Yes",
+   "vat_returns_not_attached_reason": "balance customer supply transfer",
+   "visit_address": "repayment balance business review",
+   "visit_date": "02/11/2025",
+   "vp_name": "OASIS MARINE TRADING L.L.C",
+   "projected_sales_aed": null,
+   "projected_sales_period": null,
+   "_file": "CALL_REPORT OASIS MARINE TRADING L.L.C.pdf",
+   "_fileId": "file_call_report_0_104",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "cmr#part0": {
+   "_page0": 9,
+   "_subject": "OASIS MARINE TRADING L.L.C",
+   "accounts": [
+    {
+     "account_number": "21.00",
+     "account_type": "Credit Card",
+     "balance_aed": null,
+     "currency": "AED",
+     "expiry_date": null,
+     "facility_type": "Primary",
+     "holder_cif": "5,706,824.15",
+     "intangible_aed": null,
+     "limit_aed": 876047,
+     "outstanding_aed": 0,
+     "status": "limit statement deposit business",
+     "tangible_aed": null
+    }
+   ],
+   "branch": "statement supply goods",
+   "cif": 1234375,
+   "cif_opened_date": "14-08-2026",
+   "cmr_cash_margin_aed": 10.1,
+   "credit_grade": "statement trading",
+   "current_position": "limit payment account trading",
+   "customer_name": "OASIS MARINE TRADING L.L.C",
+   "direct_debit_returns": [
+    {
+     "amount_aed": 5211,
+     "clearance_date": null,
+     "instrument_type": "statement transfer deposit",
+     "reference_no": null,
+     "return_date": null
+    }
+   ],
+   "dpd": 7,
+   "group_code": 6962845,
+   "group_name": "OASIS MARINE TRADING L.L.C",
+   "industry": "SER - SERVICES",
+   "intangible_security_aed": 0,
+   "la_reference_no": "account transfer",
+   "la_sanction_limit_aed": 8,
+   "limit_expiry_date": "23-02-2028",
+   "limit_utilization_aed": 4,
+   "limit_utilization_pct": 14.45,
+   "loans": [
+    {
+     "agreement_number": "4,287,701,310,939.16",
+     "amount_aed": 834321,
+     "availed_on": null,
+     "emi_aed": 4107,
+     "emis_serviced": 83,
+     "outstanding_aed": 47215.6,
+     "product": "AUTO CREDIT APPROVED",
+     "remarks": "REGULAR",
+     "tenor_months": 12
+    }
+   ],
+   "parent_limit_aed": 9,
+   "past_due_instances": [
+    {
+     "ageing": "0.00",
+     "amount_aed": 768108,
+     "due_on": "05-08-2028",
+     "facility_type": "customer transfer trading review",
+     "instances_count": 19,
+     "party": "review review cheque",
+     "reference_no": "cheque trading",
+     "settled_on": "02-12-2025"
+    }
+   ],
+   "past_dues": "customer business",
+   "related_parties": [
+    {
+     "cif": "6,366,756.17",
+     "limit_aed": 389126,
+     "name": "OASIS MARINE TRADING L.L.C",
+     "outstanding_aed": 7,
+     "relationship": "borrower"
+    },
+    {
+     "cif": "7,867,877.03",
+     "limit_aed": 185970,
+     "name": "IVAN OMAR PELLAR",
+     "outstanding_aed": 7,
+     "relationship": "partner"
+    }
+   ],
+   "relationship_manager": "borrower",
+   "report_date": "16/02/2026",
+   "sector": "RT-AUTOMOTIVE",
+   "segment": "SME",
+   "shareholders": [
+    {
+     "auth_signatory": true,
+     "name": "OASIS MARINE TRADING L.L.C",
+     "share_pct": 90.98
+    },
+    {
+     "auth_signatory": true,
+     "name": "IVAN OMAR PELLAR",
+     "share_pct": 24.51
+    }
+   ],
+   "tangible_security_aed": 2,
+   "total_direct_exposure_aed": null,
+   "total_indirect_exposure_aed": null,
+   "total_limit_aed": null,
+   "total_outstanding_aed": null,
+   "utilization": [],
+   "consolidated_avg_utilization_12m_pct": null,
+   "consolidated_avg_utilization_6m_pct": null,
+   "consolidated_current_utilization_pct": null,
+   "consolidated_peak_utilization_pct": null,
+   "_file": "CMR OASIS MARINE TRADING L.L.C.pdf",
+   "_fileId": "file_cmr_0_104",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "la_prior#part0": {
+   "_page0": 2,
+   "_scan_note": "account review invoice supply credit credit transfer supply customer facility business credit account customer business credit supply renewal monthly facility payment repayment business cheque goods account renewal cheque trading statement",
+   "_subject": "OASIS MARINE TRADING L.L.C",
+   "activity_in_detail": "transfer review trading supply limit cheque transfer customer balance renewal facility",
+   "approved_clean_exposure_aed": 125437,
+   "approved_security_aed": 592938,
+   "approved_total_aed": 7910619,
+   "banking_relation_since": "facility limit balance payment",
+   "borrowing_relation_since": "monthly payment trading transfer",
+   "cbrb_prior": [
+    {
+     "_summary_basis": "limit monthly deposit statement account statement limit monthly",
+     "classification": "NA",
+     "entity_name": "OASIS MARINE TRADING L.L.C",
+     "funded_limit": "payment monthly customer",
+     "funded_outstanding": "288.59",
+     "non_funded_limit": "793.14",
+     "non_funded_outstanding": "trading statement trading payment",
+     "number_of_banks": "7.00",
+     "summary": "business renewal business cheque trading business invoice statement review review"
+    }
+   ],
+   "conduct_12m_avg_balance_aed": 115512,
+   "conduct_12m_cto_aed": 93260857,
+   "conduct_6m_avg_balance_aed": 9615416,
+   "conduct_6m_cto_aed": 61356601,
+   "covenants": [
+    {
+     "covenant": "goods trading goods account goods limit goods payment monthly customer facility goods facility monthly cheque account facility renewal cheque repayment payment payment transfer repayment invoice payment payment repayment transfer renewal supply supply goods",
+     "internal_or_external": "External",
+     "section": "payment transfer transfer business"
+    }
+   ],
+   "current_expiry_date": "customer limit cheque",
+   "effective_lob_since": "business limit supply business",
+   "expat_risk": "Yes",
+   "financial_highlights": [
+    {
+     "net_profit_margin_pct": "45%",
+     "period": "Sep 2026",
+     "revenues_aed": 15136432
+    }
+   ],
+   "group_code": "credit review monthly",
+   "group_name": "OASIS MARINE TRADING L.L.C",
+   "islamic_or_conventional": "Conventional",
+   "keyman": [
+    {
+     "cif": "6,612,376.93",
+     "dob": "business supply invoice balance",
+     "name": "OASIS MARINE TRADING L.L.C",
+     "nationality": "repayment business trading statement"
+    }
+   ],
+   "la_reference_no": "renewal supply",
+   "name_lending": "OASIS MARINE TRADING L.L.C",
+   "other_bank_facilities": [
+    {
+     "bank_name": "RAKBANK",
+     "clean_aed": 9382294,
+     "total_aed": 7091923
+    }
+   ],
+   "other_bank_term_loans": [
+    {
+     "amount_aed": 797096,
+     "bank_name": "FAB",
+     "clean_aed": 8584608
+    }
+   ],
+   "overseas_risk": "No",
+   "party_profiles": [
+    {
+     "activity_in_detail": "statement cheque goods",
+     "banking_relation_since": "payment monthly",
+     "borrowing_relation_since": "deposit account cheque",
+     "cif": "1,553,911.68",
+     "constitution": "LLC",
+     "effective_lob_since": "deposit deposit trading statement",
+     "industry": "SER - SERVICES",
+     "name": "OASIS MARINE TRADING L.L.C",
+     "role": "borrower",
+     "sector": "goods balance"
+    }
+   ],
+   "po_box": 804447,
+   "previous_la_reference_no": "statement review cheque repayment",
+   "pricing_current": "58%",
+   "related_party_details": [
+    {
+     "name": "OASIS MARINE TRADING L.L.C",
+     "shareholders": "IVAN OMAR PELLAR",
+     "shareholding_pct": "93%"
+    }
+   ],
+   "snapshot_approved_clean_exposure_aed": 3636974,
+   "snapshot_approved_security_aed": 343295,
+   "snapshot_current_expiry_date": "renewal renewal invoice",
+   "snapshot_pricing_current": "balance business review",
+   "_file": "LA_PRIOR OASIS MARINE TRADING L.L.C.pdf",
+   "_fileId": "file_la_prior_0_104",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "facility_request#part0": {
+   "_page0": 6,
+   "_subject": "OASIS MARINE TRADING L.L.C",
+   "authorized_signatory_name": "IVAN OMAR PELLAR",
+   "company_name": "OASIS MARINE TRADING L.L.C",
+   "company_stamp": "OASIS MARINE TRADING L.L.C",
+   "email": "trading monthly invoice",
+   "facilities_requested": [
+    "cheque account payment review",
+    "facility balance account renewal"
+   ],
+   "form_date": "22/07/2026",
+   "language_preference": "transfer repayment review",
+   "mobile": "deposit deposit business business",
+   "product_nature": null,
+   "purpose": "deposit review invoice customer",
+   "remarks": "supply invoice facility goods facility deposit credit trading customer review monthly goods balance customer deposit cheque repayment transfer renewal facility cheque",
+   "request_type": "transfer deposit",
+   "requested_amount_aed": 2190820,
+   "requested_tenor": "payment business account facility",
+   "signed": "repayment account review",
+   "signed_date": "30/05/2026",
+   "_file": "FACILITY_REQUEST OASIS MARINE TRADING L.L.C.pdf",
+   "_fileId": "file_facility_request_0_104",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "screening#part0": {
+   "_page0": 2,
+   "_scan_note": "limit renewal account statement customer credit renewal review payment renewal account monthly customer deposit payment goods repayment limit cheque credit goods review account renewal business payment credit deposit",
+   "_subject": "OASIS MARINE TRADING L.L.C",
+   "adverse_media_status": "monthly deposit balance",
+   "aecb_score": 985,
+   "aloc_status": "renewal business",
+   "blacklist_status": "N",
+   "cbrb_classification": "trading facility account repayment",
+   "dedupe_status": "No record found",
+   "emcr_status": "business limit account credit cheque limit",
+   "firco_status": "No Hit",
+   "google_web_check": "goods payment",
+   "legal_cases_status": "invoice transfer trading",
+   "overall_screening_result": "business account",
+   "parties": [
+    {
+     "aecb": "credit trading",
+     "aloc": "cheque facility",
+     "bbg_monitoring": "supply facility",
+     "blacklist": "N",
+     "blacklist_reason": "trading goods account business monthly cheque balance",
+     "finacle_crm": "cheque supply statement renewal",
+     "firco": "No Hit",
+     "google_check": "deposit transfer account limit facility statement account deposit account statement renewal cheque trading balance",
+     "name": "OASIS MARINE TRADING L.L.C",
+     "negation_reason": "trading supply",
+     "outstanding_report": "business customer credit review",
+     "party_type": "borrower",
+     "raknet_reject": "No record found",
+     "rb5_exp": "payment statement payment transfer",
+     "rfl_case_history": "OK",
+     "rls_collection": "No Records Found",
+     "sas_aml": "account balance cheque",
+     "turnover_report": "account monthly payment cheque",
+     "uid_clearance": "monthly statement"
+    },
+    {
+     "aecb": "cheque facility",
+     "aloc": "cheque goods",
+     "bbg_monitoring": "limit payment cheque",
+     "blacklist": "Y",
+     "blacklist_reason": "customer credit statement account transfer supply cheque limit cheque limit trading customer statement review credit customer statement trading business deposit business trading limit",
+     "finacle_crm": "account goods repayment",
+     "firco": "No Hit",
+     "google_check": "monthly deposit invoice cheque limit review customer balance facility trading account cheque business repayment",
+     "name": "IVAN OMAR PELLAR",
+     "negation_reason": "statement account",
+     "outstanding_report": "statement supply",
+     "party_type": "partner",
+     "raknet_reject": "No record found",
+     "rb5_exp": "repayment limit goods customer",
+     "rfl_case_history": "review credit",
+     "rls_collection": "No Records Found",
+     "sas_aml": "payment review",
+     "turnover_report": "goods business payment",
+     "uid_clearance": "supply business monthly"
+    },
+    {
+     "aecb": "transfer limit",
+     "aloc": "limit deposit business invoice review repayment credit business",
+     "bbg_monitoring": "transfer customer",
+     "blacklist": "monthly trading goods",
+     "blacklist_reason": "transfer account limit balance customer supply monthly goods statement business statement business account limit balance monthly trading review facility transfer limit facility business invoice business supply account account deposit",
+     "finacle_crm": "statement business business",
+     "firco": "No Hit",
+     "google_check": "repayment balance monthly trading payment credit statement facility",
+     "name": "RAVI OMAR MORVAN",
+     "negation_reason": "trading business",
+     "outstanding_report": "business goods cheque payment",
+     "party_type": "partner",
+     "raknet_reject": "invoice payment account supply",
+     "rb5_exp": "invoice limit monthly cheque",
+     "rfl_case_history": "OK",
+     "rls_collection": "review balance trading",
+     "sas_aml": "trading supply account",
+     "turnover_report": "invoice limit trading repayment",
+     "uid_clearance": "business facility deposit business"
+    },
+    {
+     "aecb": "cheque deposit",
+     "aloc": "deposit transfer trading customer credit deposit account",
+     "bbg_monitoring": "statement payment",
+     "blacklist": "payment monthly",
+     "blacklist_reason": "account customer deposit cheque monthly",
+     "finacle_crm": "repayment renewal trading trading",
+     "firco": "statement credit",
+     "google_check": "balance statement transfer review balance deposit",
+     "name": "KAREEM NOOR QUILL",
+     "negation_reason": "customer customer supply renewal repayment customer statement renewal deposit renewal invoice transfer goods limit customer transfer review customer goods account statement cheque business invoice monthly invoice business goods monthly customer goods",
+     "outstanding_report": "transfer invoice limit",
+     "party_type": "partner",
+     "raknet_reject": "No record found",
+     "rb5_exp": "repayment invoice business statement",
+     "rfl_case_history": "OK",
+     "rls_collection": "No Records Found",
+     "sas_aml": "monthly trading credit supply",
+     "turnover_report": "balance limit",
+     "uid_clearance": "repayment repayment review payment"
+    }
+   ],
+   "probe_status": "customer business deposit",
+   "rb5_checks_status": "cheque deposit invoice review",
+   "sanctions_status": "business monthly repayment repayment review business statement business supply facility balance repayment invoice monthly business trading statement credit business renewal business renewal statement payment facility limit payment invoice cheque account renewal invoice deposit limit repayment customer goods",
+   "screened_by": "invoice business cheque",
+   "screening_date": "2026-10-02",
+   "world_check_status": "supply credit credit business payment business credit goods transfer statement business goods",
+   "_file": "SCREENING OASIS MARINE TRADING L.L.C.pdf",
+   "_fileId": "file_screening_0_104",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "bank_exposure#part0": {
+   "_page0": 1,
+   "_subject": "OASIS MARINE TRADING L.L.C",
+   "accounts": [
+    {
+     "account_number": "4.00",
+     "account_type": "Credit Card",
+     "balance_aed": 507355.8,
+     "currency": "AED",
+     "expiry_date": "08-Sep-2028",
+     "facility_type": "PERF",
+     "holder_cif": "8,668,240.32",
+     "limit_aed": 6,
+     "outstanding_aed": 1,
+     "status": "statement business"
+    },
+    {
+     "account_number": "5.00",
+     "account_type": "Guarantee",
+     "balance_aed": 4,
+     "currency": "AED",
+     "expiry_date": "03-Jul-2027",
+     "facility_type": "Primary",
+     "holder_cif": "4,810,384.77",
+     "limit_aed": 41206,
+     "outstanding_aed": 3,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "23.00",
+     "account_type": "Credit Card",
+     "balance_aed": 61765.04,
+     "currency": "invoice goods trading",
+     "expiry_date": "07-Aug-2028",
+     "facility_type": "Primary",
+     "holder_cif": "5,000,788.31",
+     "limit_aed": 0,
+     "outstanding_aed": 5,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "15.00",
+     "account_type": "Guarantee",
+     "balance_aed": 2,
+     "currency": "AED",
+     "expiry_date": "13-May-2028",
+     "facility_type": "PERF",
+     "holder_cif": "2,052,739.88",
+     "limit_aed": 7,
+     "outstanding_aed": 61846.03,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "1.00",
+     "account_type": "Guarantee",
+     "balance_aed": 6,
+     "currency": "AED",
+     "expiry_date": "11-Nov-2027",
+     "facility_type": "Credit Card",
+     "holder_cif": "7,832,136.22",
+     "limit_aed": 7,
+     "outstanding_aed": 5,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "13.00",
+     "account_type": "Credit Card",
+     "balance_aed": 11328.55,
+     "currency": "AED",
+     "expiry_date": "05/02/2027",
+     "facility_type": "review review trading",
+     "holder_cif": "2,991,179.73",
+     "limit_aed": 90848,
+     "outstanding_aed": 1,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "17.00",
+     "account_type": "Credit Card",
+     "balance_aed": 238903.51,
+     "currency": "AED",
+     "expiry_date": "28-Feb-2027",
+     "facility_type": "PERF",
+     "holder_cif": "9,452,002.91",
+     "limit_aed": 7,
+     "outstanding_aed": 9,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "7.00",
+     "account_type": "Guarantee",
+     "balance_aed": 3,
+     "currency": "AED",
+     "expiry_date": "08-Jul-2027",
+     "facility_type": "Credit Card",
+     "holder_cif": "7,053,050.90",
+     "limit_aed": 0,
+     "outstanding_aed": 3,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "0.00",
+     "account_type": "Guarantee",
+     "balance_aed": 680943.98,
+     "currency": "AED",
+     "expiry_date": "05-Jul-2028",
+     "facility_type": "Credit Card",
+     "holder_cif": "3,871,405.99",
+     "limit_aed": 3,
+     "outstanding_aed": 1,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "18.00",
+     "account_type": "Guarantee",
+     "balance_aed": 960953.5,
+     "currency": "AED",
+     "expiry_date": "04-Oct-2027",
+     "facility_type": "PERF",
+     "holder_cif": "5,347,592.20",
+     "limit_aed": 51626,
+     "outstanding_aed": 45278.89,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "0.00",
+     "account_type": "Guarantee",
+     "balance_aed": 527906.24,
+     "currency": "AED",
+     "expiry_date": "07-Oct-2027",
+     "facility_type": "Primary",
+     "holder_cif": "5,974,333.27",
+     "limit_aed": 8,
+     "outstanding_aed": 7,
+     "status": "supply deposit"
+    },
+    {
+     "account_number": "11.00",
+     "account_type": "Guarantee",
+     "balance_aed": 710759.63,
+     "currency": "AED",
+     "expiry_date": "03-Jun-2027",
+     "facility_type": "Primary",
+     "holder_cif": "6,789,550.00",
+     "limit_aed": 2,
+     "outstanding_aed": 9,
+     "status": "PAST DUE"
+    }
+   ],
+   "branch": "432.60",
+   "cif": 7596071,
+   "cif_opened_date": "02/10/2025",
+   "credit_grade": "customer trading account renewal",
+   "current_position": "deposit limit",
+   "customer_name": "OASIS MARINE TRADING L.L.C",
+   "direct_debit_returns": [],
+   "dpd": 9,
+   "group_code": "deposit trading supply",
+   "group_name": "OASIS MARINE TRADING L.L.C",
+   "loans": [
+    {
+     "agreement_number": "15,061,752.22",
+     "amount_aed": 82183,
+     "availed_on": "02/02/2026",
+     "emi_aed": 3604,
+     "emis_serviced": 34,
+     "outstanding_aed": 6,
+     "product": "AUTO CREDIT APPROVED",
+     "remarks": "transfer supply trading review repayment deposit monthly",
+     "tenor_months": 6
+    }
+   ],
+   "past_due_instances": [
+    {
+     "ageing": "credit deposit",
+     "amount_aed": 5,
+     "due_on": null,
+     "facility_type": "transfer invoice repayment credit supply",
+     "instances_count": 6,
+     "party": "deposit supply account invoice",
+     "reference_no": null,
+     "settled_on": null
+    }
+   ],
+   "past_dues": "supply cheque renewal",
+   "related_parties": [
+    {
+     "cif": "9,377,684.79",
+     "limit_aed": 7004000,
+     "name": "OASIS MARINE TRADING L.L.C",
+     "outstanding_aed": 826763.65,
+     "relationship": "borrower"
+    },
+    {
+     "cif": "5,844,087.17",
+     "limit_aed": 7139440,
+     "name": "IVAN OMAR PELLAR",
+     "outstanding_aed": 8097038.97,
+     "relationship": "partner"
+    },
+    {
+     "cif": "2,588,269.62",
+     "limit_aed": 9037923,
+     "name": "RAVI OMAR MORVAN",
+     "outstanding_aed": 551823.1,
+     "relationship": "partner"
+    },
+    {
+     "cif": "2,370,262.33",
+     "limit_aed": 153123,
+     "name": "KAREEM NOOR QUILL",
+     "outstanding_aed": 324306.45,
+     "relationship": "partner"
+    },
+    {
+     "cif": "6,094,811.54",
+     "limit_aed": 572663,
+     "name": "OASIS MARINE TRADING L.L.C",
+     "outstanding_aed": 936892.85,
+     "relationship": "borrower"
+    },
+    {
+     "cif": "6,100,572.78",
+     "limit_aed": 7500840,
+     "name": "IVAN OMAR PELLAR",
+     "outstanding_aed": 902383.67,
+     "relationship": "partner"
+    }
+   ],
+   "relationship_manager": "borrower",
+   "report_date": "07-Jun-2026",
+   "segment": "SME",
+   "shareholders": [],
+   "total_direct_exposure_aed": 3,
+   "total_indirect_exposure_aed": null,
+   "total_limit_aed": null,
+   "total_outstanding_aed": 0,
+   "utilization": [],
+   "consolidated_avg_utilization_12m_pct": null,
+   "consolidated_avg_utilization_6m_pct": null,
+   "consolidated_current_utilization_pct": null,
+   "consolidated_peak_utilization_pct": null,
+   "industry": null,
+   "intangible_security_aed": null,
+   "la_reference_no": null,
+   "la_sanction_limit_aed": null,
+   "limit_expiry_date": null,
+   "limit_utilization_aed": null,
+   "limit_utilization_pct": null,
+   "parent_limit_aed": null,
+   "sector": null,
+   "tangible_security_aed": null,
+   "_file": "BANK_EXPOSURE OASIS MARINE TRADING L.L.C.pdf",
+   "_fileId": "file_bank_exposure_0_104",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "term_sheet#part0": {
+   "_page0": 4,
+   "_scan_note": "cheque renewal repayment credit invoice transfer business cheque balance deposit",
+   "_subject": "OASIS MARINE TRADING L.L.C",
+   "borrowers": [
+    {
+     "cif": "6,122,559.98",
+     "name": "OASIS MARINE TRADING L.L.C"
+    },
+    {
+     "cif": "2,791,134.90",
+     "name": "IVAN OMAR PELLAR"
+    }
+   ],
+   "conditions_precedent": [
+    {
+     "condition": "transfer review customer transfer renewal business deposit invoice payment credit monthly cheque",
+     "status": "pending"
+    },
+    {
+     "condition": "account customer customer limit payment repayment limit customer statement credit facility payment",
+     "status": "pending"
+    },
+    {
+     "condition": "renewal payment customer facility customer invoice balance payment repayment review credit monthly transfer monthly monthly repayment goods trading renewal",
+     "status": "pending"
+    },
+    {
+     "condition": "statement business credit goods statement account",
+     "status": "monthly trading monthly goods"
+    }
+   ],
+   "conditions_subsequent": [
+    {
+     "condition": "trading account balance account statement balance supply trading statement business facility monthly goods",
+     "status": "pending"
+    }
+   ],
+   "covenants": [
+    "customer trading goods account account",
+    "balance limit deposit customer deposit supply renewal goods",
+    "goods credit repayment payment transfer balance facility renewal",
+    "facility repayment limit supply monthly review supply payment statement invoice business review",
+    "monthly limit transfer invoice monthly payment balance",
+    "facility deposit account business credit account invoice business credit renewal facility customer deposit transfer balance statement deposit business customer repayment",
+    "supply invoice payment",
+    "goods goods statement repayment",
+    "supply review cheque cheque transfer supply customer invoice repayment invoice transfer goods repayment payment cheque",
+    "invoice review cheque trading credit payment repayment invoice credit business goods monthly account business goods repayment goods renewal",
+    "business supply credit",
+    "statement business account cheque balance credit customer credit credit monthly customer cheque invoice facility"
+   ],
+   "enhancement_amount_aed": 6617647,
+   "enhancement_breakdown": "facility goods business payment facility facility payment credit review statement monthly renewal cheque cheque",
+   "facilities": [
+    {
+     "commission": "goods statement trading monthly",
+     "committed": false,
+     "existing_limit_aed": 2229483,
+     "margin": "18.58",
+     "name": "OASIS MARINE TRADING L.L.C",
+     "outstanding_aed": 433057,
+     "pricing": "renewal cheque customer customer payment balance customer",
+     "proposed_limit_aed": 5042982,
+     "purpose": "customer invoice customer customer customer cheque facility supply payment repayment business",
+     "revolving": false,
+     "tenor": "150 Days"
+    }
+   ],
+   "guarantors": [
+    {
+     "address": "cheque statement",
+     "cif": "8,588,151.07",
+     "guarantee_amount_aed": 2366834,
+     "guarantor_type": "IVAN OMAR PELLAR",
+     "name": "OASIS MARINE TRADING L.L.C"
+    },
+    {
+     "address": "customer supply cheque",
+     "cif": "invoice review",
+     "guarantee_amount_aed": 6682727,
+     "guarantor_type": "RAVI OMAR MORVAN",
+     "name": "IVAN OMAR PELLAR"
+    }
+   ],
+   "parent_group": "limit deposit",
+   "processing_fees_aed": 18281,
+   "proposed_clean_exposure_aed": 1045401.9,
+   "proposed_security_aed": 606382,
+   "security": [
+    "limit renewal account account supply goods",
+    {
+     "accounts": [
+      "facility deposit supply account",
+      "customer cheque"
+     ],
+     "amount": "trading payment business repayment",
+     "amount_aed": 353547,
+     "basis": "transfer account business renewal",
+     "borrower": "IVAN OMAR PELLAR",
+     "condition": "transfer statement invoice",
+     "conditions": "cheque renewal review cheque",
+     "coverage": "supply monthly facility credit",
+     "description": "account review customer",
+     "detail": "repayment repayment deposit business limit balance supply review balance transfer business transfer goods cheque account renewal renewal limit goods monthly invoice facility cheque",
+     "details": "review review monthly goods statement business goods goods repayment repayment supply facility transfer trading invoice payment supply business facility account payment monthly invoice business",
+     "fsv": "NA",
+     "fsv_aed": 689955,
+     "held": "No",
+     "holder": "IVAN OMAR PELLAR",
+     "item": "repayment monthly monthly monthly renewal supply repayment facility facility facility cheque customer business",
+     "limits_covered": "All",
+     "name": "IVAN OMAR PELLAR",
+     "note": "cheque goods renewal trading",
+     "party": "goods cheque limit",
+     "type": "goods goods customer account",
+     "value": 21828.94,
+     "value_aed": 5770267
+    },
+    {
+     "accounts": [
+      "deposit monthly facility",
+      "statement payment"
+     ],
+     "amount": "repayment invoice review invoice",
+     "amount_aed": 722616,
+     "basis": "statement transfer trading",
+     "borrower": "RAVI OMAR MORVAN",
+     "condition": "trading limit",
+     "conditions": "transfer limit statement",
+     "coverage": "credit account limit credit",
+     "description": "business monthly limit goods facility trading repayment",
+     "detail": "cheque repayment account review",
+     "details": "renewal renewal limit renewal statement limit transfer invoice invoice",
+     "fsv": "NA",
+     "fsv_aed": 2633546,
+     "held": "Yes",
+     "holder": "RAVI OMAR MORVAN",
+     "item": "supply credit balance account credit renewal business statement renewal account renewal review payment goods invoice supply facility review account supply cheque",
+     "limits_covered": "All",
+     "name": "RAVI OMAR MORVAN",
+     "note": "invoice customer",
+     "party": "customer facility credit renewal cheque cheque",
+     "type": "I",
+     "value": 9604887,
+     "value_aed": 9017304
+    },
+    {
+     "accounts": [
+      "credit renewal transfer renewal monthly limit cheque",
+      "transfer business"
+     ],
+     "amount": "limit customer deposit payment",
+     "amount_aed": 407501,
+     "basis": "transfer repayment cheque",
+     "borrower": "KAREEM NOOR QUILL",
+     "condition": "renewal invoice customer credit",
+     "conditions": "account business customer",
+     "coverage": "deposit review",
+     "description": "limit credit goods facility facility",
+     "detail": "trading monthly goods goods account repayment credit credit deposit repayment statement repayment renewal business monthly repayment limit monthly business business limit",
+     "details": "credit account facility",
+     "fsv": "NA",
+     "fsv_aed": 883615,
+     "held": "invoice balance goods review",
+     "holder": "KAREEM NOOR QUILL",
+     "item": "customer review credit balance transfer deposit review transfer repayment business monthly statement invoice cheque cheque account review account",
+     "limits_covered": "0.00",
+     "name": "KAREEM NOOR QUILL",
+     "note": "credit cheque facility business",
+     "party": "renewal deposit facility customer customer payment renewal goods",
+     "type": "T",
+     "value": 1937881,
+     "value_aed": 2655943
+    },
+    {
+     "accounts": [
+      "business balance customer cheque review invoice facility",
+      "credit transfer account account cheque payment limit"
+     ],
+     "amount": "goods monthly",
+     "amount_aed": 190833,
+     "basis": "review customer",
+     "borrower": "OASIS MARINE TRADING L.L.C",
+     "condition": "limit goods transfer",
+     "conditions": "invoice monthly repayment",
+     "coverage": "renewal deposit invoice",
+     "description": "renewal trading balance deposit goods limit cheque transfer goods renewal limit",
+     "detail": "invoice credit account transfer trading facility balance business renewal credit customer limit deposit monthly transfer balance limit credit credit transfer transfer",
+     "details": "goods account renewal trading goods monthly deposit transfer invoice goods customer renewal business",
+     "fsv": "trading limit deposit supply",
+     "fsv_aed": 453844,
+     "held": "No",
+     "holder": "OASIS MARINE TRADING L.L.C",
+     "item": "repayment customer invoice transfer deposit monthly supply invoice statement statement",
+     "limits_covered": "All",
+     "name": "OASIS MARINE TRADING L.L.C",
+     "note": "goods supply",
+     "party": "monthly repayment trading goods",
+     "type": "I",
+     "value": "Pari Passu",
+     "value_aed": 8469946
+    },
+    {
+     "accounts": [
+      "invoice facility transfer statement deposit",
+      "cheque transfer renewal statement facility"
+     ],
+     "amount": "business renewal transfer",
+     "amount_aed": 360342,
+     "basis": "review renewal",
+     "borrower": "IVAN OMAR PELLAR",
+     "condition": "repayment facility",
+     "conditions": "invoice cheque goods",
+     "coverage": "supply credit repayment",
+     "description": "invoice account balance statement deposit renewal invoice customer statement business statement trading goods",
+     "detail": "credit business repayment supply credit invoice statement customer customer credit supply invoice monthly renewal monthly goods monthly",
+     "details": "statement monthly credit limit repayment review repayment goods account facility cheque limit transfer account",
+     "fsv": "goods cheque",
+     "fsv_aed": 813668,
+     "held": "goods customer",
+     "holder": "IVAN OMAR PELLAR",
+     "item": "transfer account invoice deposit customer deposit",
+     "limits_covered": "All",
+     "name": "IVAN OMAR PELLAR",
+     "note": "repayment review",
+     "party": "supply trading facility customer cheque customer statement",
+     "type": "I",
+     "value": 95938.99,
+     "value_aed": 2423754
+    },
+    {
+     "accounts": [
+      "customer deposit payment",
+      "statement account customer facility trading"
+     ],
+     "amount": "payment deposit review credit",
+     "amount_aed": 101681,
+     "basis": "monthly invoice monthly",
+     "borrower": "RAVI OMAR MORVAN",
+     "condition": "supply trading transfer",
+     "conditions": "limit renewal payment limit",
+     "coverage": "monthly balance",
+     "description": "balance goods invoice supply account goods review",
+     "detail": "invoice trading facility invoice account facility review deposit review account business trading account monthly cheque review repayment deposit credit facility statement goods credit",
+     "details": "monthly credit supply renewal deposit business payment monthly balance customer deposit supply",
+     "fsv": "NA",
+     "fsv_aed": 528954,
+     "held": "Yes",
+     "holder": "RAVI OMAR MORVAN",
+     "item": "renewal customer limit statement statement limit facility repayment deposit repayment transfer statement review payment deposit payment renewal transfer cheque cheque",
+     "limits_covered": "All",
+     "name": "RAVI OMAR MORVAN",
+     "note": "facility balance repayment",
+     "party": "facility business payment",
+     "type": "I",
+     "value": 5651903,
+     "value_aed": 5758760
+    },
+    {
+     "accounts": [
+      "facility payment trading trading transfer",
+      "review review cheque review transfer transfer repayment"
+     ],
+     "amount": "deposit monthly review",
+     "amount_aed": 286180,
+     "basis": "payment limit payment cheque",
+     "borrower": "KAREEM NOOR QUILL",
+     "condition": "invoice facility review",
+     "conditions": "review review trading",
+     "coverage": "430,854.41",
+     "description": "monthly deposit customer credit credit goods customer trading renewal repayment goods",
+     "detail": "goods credit facility customer customer transfer payment monthly renewal supply credit supply limit trading goods cheque transfer trading statement customer",
+     "details": "payment invoice customer monthly payment renewal supply repayment customer monthly renewal customer trading cheque deposit facility credit trading deposit",
+     "fsv": "NA",
+     "fsv_aed": 256518,
+     "held": "invoice monthly customer",
+     "holder": "KAREEM NOOR QUILL",
+     "item": "transfer balance statement deposit deposit transfer goods goods supply goods",
+     "limits_covered": "All",
+     "name": "KAREEM NOOR QUILL",
+     "note": "customer statement statement monthly",
+     "party": "deposit renewal",
+     "type": "I",
+     "value": "All Monies",
+     "value_aed": 2919713
+    },
+    {
+     "accounts": [
+      "balance deposit balance invoice trading payment customer credit",
+      "invoice goods deposit limit"
+     ],
+     "amount": "supply statement",
+     "amount_aed": 860043,
+     "basis": "monthly limit credit",
+     "borrower": "OASIS MARINE TRADING L.L.C",
+     "condition": "supply review",
+     "conditions": "renewal account credit statement",
+     "coverage": "renewal payment limit repayment",
+     "description": "account monthly review",
+     "detail": "statement repayment repayment",
+     "details": "balance invoice supply invoice",
+     "fsv": "NA",
+     "fsv_aed": 790232,
+     "held": "Yes",
+     "holder": "OASIS MARINE TRADING L.L.C",
+     "item": "limit deposit statement business transfer monthly facility renewal repayment transfer customer statement customer monthly transfer goods credit balance statement facility",
+     "limits_covered": "All",
+     "name": "OASIS MARINE TRADING L.L.C",
+     "note": "cheque customer supply",
+     "party": "credit statement supply",
+     "type": "I",
+     "value": "invoice business",
+     "value_aed": 95391695
+    },
+    {
+     "accounts": [
+      "limit supply",
+      "review business balance supply"
+     ],
+     "amount": "goods statement",
+     "amount_aed": 951599,
+     "basis": "repayment monthly goods balance",
+     "borrower": "IVAN OMAR PELLAR",
+     "condition": "trading invoice",
+     "conditions": "monthly monthly",
+     "coverage": "112,827.86",
+     "description": "invoice supply repayment statement balance cheque",
+     "detail": "customer renewal goods monthly payment renewal supply account payment customer goods review balance review business repayment statement",
+     "details": "credit balance cheque business deposit goods supply trading monthly cheque invoice payment supply renewal account cheque",
+     "fsv": "NA",
+     "fsv_aed": 788662,
+     "held": "Yes",
+     "holder": "IVAN OMAR PELLAR",
+     "item": "account trading review monthly customer review monthly invoice supply invoice invoice transfer limit account statement account invoice review limit business business cheque payment",
+     "limits_covered": "All",
+     "name": "IVAN OMAR PELLAR",
+     "note": "credit monthly",
+     "party": "limit credit repayment cheque invoice invoice goods",
+     "type": "I",
+     "value": "supply goods supply goods",
+     "value_aed": 6210785
+    },
+    {
+     "accounts": [
+      "cheque business repayment payment renewal",
+      "cheque business transfer business review"
+     ],
+     "amount": "deposit transfer goods repayment",
+     "amount_aed": 236435,
+     "basis": "renewal goods",
+     "borrower": "RAVI OMAR MORVAN",
+     "condition": "statement facility cheque",
+     "conditions": "review customer goods transfer repayment customer payment monthly transfer monthly renewal balance renewal credit renewal deposit review facility credit deposit balance",
+     "coverage": "customer renewal goods trading",
+     "description": "deposit payment limit deposit",
+     "detail": "statement goods account statement credit credit business transfer monthly facility monthly limit goods facility supply trading repayment review renewal payment transfer supply renewal facility limit renewal business facility",
+     "details": "renewal account statement renewal balance deposit credit account limit goods transfer transfer transfer invoice business deposit payment facility cheque repayment monthly",
+     "fsv": "NA",
+     "fsv_aed": 232777,
+     "held": true,
+     "holder": "RAVI OMAR MORVAN",
+     "item": "monthly cheque monthly invoice cheque review customer supply statement credit goods review renewal",
+     "limits_covered": "repayment monthly repayment",
+     "name": "RAVI OMAR MORVAN",
+     "note": "monthly invoice facility",
+     "party": "review credit facility customer",
+     "type": "T",
+     "value": "payment monthly trading",
+     "value_aed": 7758049
+    },
+    {
+     "accounts": [
+      "business limit repayment invoice renewal account supply balance",
+      "credit cheque"
+     ],
+     "amount": "monthly customer statement",
+     "amount_aed": 511224,
+     "basis": "goods supply limit",
+     "borrower": "KAREEM NOOR QUILL",
+     "condition": "monthly monthly limit",
+     "conditions": "transfer payment goods",
+     "coverage": "deposit repayment limit supply",
+     "description": "repayment trading cheque monthly deposit",
+     "detail": "account trading balance cheque balance customer business balance review monthly transfer repayment cheque transfer facility statement monthly customer cheque payment goods supply statement supply goods balance cheque facility transfer business",
+     "details": "statement cheque monthly credit invoice business account monthly monthly transfer goods cheque customer balance review repayment supply repayment",
+     "fsv": 976357.6,
+     "fsv_aed": 1297085,
+     "held": "Yes",
+     "holder": "KAREEM NOOR QUILL",
+     "item": "monthly account review limit facility cheque renewal customer statement monthly statement",
+     "limits_covered": "All",
+     "name": "KAREEM NOOR QUILL",
+     "note": "monthly transfer trading payment",
+     "party": "repayment balance",
+     "type": "T",
+     "value": "Pari Passu",
+     "value_aed": 5598301
+    }
+   ],
+   "total_existing_limit_aed": 2782907,
+   "total_group_exposure_aed": 14111507,
+   "total_proposed_limit_aed": 4289093.77,
+   "type_of_proposal": "transfer review",
+   "_file": "TERM_SHEET OASIS MARINE TRADING L.L.C.pdf",
+   "_fileId": "file_term_sheet_0_104",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "rating#part0": {
+   "_page0": 2,
+   "_scan_note": "business customer statement monthly invoice customer goods trading monthly customer account balance invoice limit credit renewal business trading deposit cheque cheque limit customer monthly payment statement business",
+   "_subject": "OASIS MARINE TRADING L.L.C",
+   "current_rating": "limit payment",
+   "group_credit_rating": null,
+   "ifrs9_provision_aed": null,
+   "ifrs9_stage": 8,
+   "override": "facility monthly trading",
+   "proposed_rating": "6+",
+   "rating_for_approval": "6+",
+   "rating_model": "balance payment cheque transfer customer trading customer renewal",
+   "_file": "RATING OASIS MARINE TRADING L.L.C.pdf",
+   "_fileId": "file_rating_0_104",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "id#part1": {
+   "_page0": 7,
+   "_scan_note": "facility trading goods invoice business repayment review repayment credit monthly payment business facility transfer statement",
+   "_subject": "IVAN OMAR PELLAR",
+   "authorized_signatories": [
+    "IVAN OMAR PELLAR",
+    "RAVI OMAR MORVAN",
+    "KAREEM NOOR QUILL"
+   ],
+   "date_of_establishment": "18/10/2013",
+   "entities": [
+    {
+     "date_of_establishment": "2017-10-17",
+     "license_expiry_date": "16/08/2028",
+     "name": "OASIS MARINE TRADING L.L.C",
+     "registered_authority": "limit goods",
+     "trade_license_number": "158,363.57"
+    }
+   ],
+   "individuals": [
+    {
+     "age": 18,
+     "date_of_birth": "29/10/1970",
+     "expiry_date": "2028-03-23",
+     "id_number": "supply credit",
+     "id_type": "passport",
+     "issue_date": "2026-03-25",
+     "issuing_authority": "statement transfer invoice",
+     "mobile": "5,380,725,523.69",
+     "name": "OASIS MARINE TRADING L.L.C",
+     "name_ar": "OASIS MARINE TRADING L.L.C",
+     "nationality": "India",
+     "place_of_issue": "invoice deposit customer cheque",
+     "role": "borrower",
+     "sex": "account goods",
+     "visa_sponsor": "Self Sponsor"
+    }
+   ],
+   "legal_entity_name": "IVAN OMAR PELLAR",
+   "license_expiry_date": "13/11/2026",
+   "trade_license_number": 812108,
+   "_file": "ID IVAN OMAR PELLAR.pdf",
+   "_fileId": "file_id_1_104",
+   "_pages": "p1-2",
+   "_party": "guarantor"
+  },
+  "id#part2": {
+   "_page0": 4,
+   "_scan_note": "payment credit monthly cheque account monthly goods balance review customer cheque credit transfer credit",
+   "_subject": "IVAN OMAR PELLAR",
+   "authorized_signatories": [
+    "IVAN OMAR PELLAR"
+   ],
+   "date_of_establishment": "16/10/2022",
+   "entities": [
+    {
+     "date_of_establishment": "20/10/2007",
+     "license_expiry_date": "10/05/2027",
+     "name": "OASIS MARINE TRADING L.L.C",
+     "registered_authority": "customer cheque credit trading trading deposit supply",
+     "trade_license_number": "179,865.56"
+    }
+   ],
+   "individuals": [
+    {
+     "age": 95,
+     "date_of_birth": "28/10/1972",
+     "expiry_date": "facility trading limit",
+     "id_number": "statement repayment supply limit",
+     "id_type": "passport",
+     "issue_date": "facility renewal statement balance",
+     "issuing_authority": "payment monthly deposit",
+     "mobile": "deposit statement credit",
+     "name": "OASIS MARINE TRADING L.L.C",
+     "name_ar": "OASIS MARINE TRADING L.L.C",
+     "nationality": "UAE",
+     "place_of_issue": "invoice transfer",
+     "role": "borrower",
+     "sex": "renewal facility supply review",
+     "visa_sponsor": "Self Sponsor"
+    }
+   ],
+   "legal_entity_name": "IVAN OMAR PELLAR",
+   "license_expiry_date": "2027-07-30",
+   "trade_license_number": 152053,
+   "_file": "ID IVAN OMAR PELLAR.pdf",
+   "_fileId": "file_id_2_104",
+   "_pages": "p1-2",
+   "_party": "guarantor"
+  },
+  "id#part3": {
+   "_page0": 7,
+   "_scan_note": "facility renewal",
+   "_subject": "IVAN OMAR PELLAR",
+   "authorized_signatories": [
+    "IVAN OMAR PELLAR",
+    "RAVI OMAR MORVAN",
+    "KAREEM NOOR QUILL"
+   ],
+   "date_of_establishment": "19/10/2008",
+   "entities": [
+    {
+     "date_of_establishment": "2008-10-19",
+     "license_expiry_date": "24/09/2027",
+     "name": "OASIS MARINE TRADING L.L.C",
+     "registered_authority": "invoice cheque repayment",
+     "trade_license_number": "743,079.79"
+    }
+   ],
+   "individuals": [
+    {
+     "age": 35,
+     "date_of_birth": "26/10/1982",
+     "expiry_date": "goods limit payment",
+     "id_number": "payment cheque trading",
+     "id_type": "passport",
+     "issue_date": "review repayment",
+     "issuing_authority": "repayment account monthly",
+     "mobile": "936,492,337,312.08",
+     "name": "OASIS MARINE TRADING L.L.C",
+     "name_ar": "OASIS MARINE TRADING L.L.C",
+     "nationality": "India",
+     "place_of_issue": "transfer credit",
+     "role": "borrower",
+     "sex": "transfer balance goods",
+     "visa_sponsor": "Self Sponsor"
+    },
+    {
+     "age": 44,
+     "date_of_birth": "26.10.1983",
+     "expiry_date": "invoice limit cheque",
+     "id_number": "customer renewal account",
+     "id_type": "passport",
+     "issue_date": "facility repayment",
+     "issuing_authority": "statement business goods",
+     "mobile": "renewal business business",
+     "name": "IVAN OMAR PELLAR",
+     "name_ar": "IVAN OMAR PELLAR",
+     "nationality": "supply trading goods",
+     "place_of_issue": "transfer invoice business",
+     "role": "partner",
+     "sex": "review business goods",
+     "visa_sponsor": "Self Sponsor"
+    },
+    {
+     "age": 95,
+     "date_of_birth": "29/10/1970",
+     "expiry_date": "repayment renewal facility deposit",
+     "id_number": "trading supply limit goods",
+     "id_type": "passport",
+     "issue_date": "supply goods",
+     "issuing_authority": "review invoice balance cheque",
+     "mobile": "limit payment transfer",
+     "name": "RAVI OMAR MORVAN",
+     "name_ar": "RAVI OMAR MORVAN",
+     "nationality": "UNITED ARAB EMIRATES",
+     "place_of_issue": "supply customer review",
+     "role": "partner",
+     "sex": "monthly limit repayment",
+     "visa_sponsor": "Self Sponsor"
+    }
+   ],
+   "legal_entity_name": "IVAN OMAR PELLAR",
+   "license_expiry_date": "2027-09-07",
+   "trade_license_number": 581772,
+   "_file": "ID IVAN OMAR PELLAR.pdf",
+   "_fileId": "file_id_3_104",
+   "_pages": "p1-2",
+   "_party": "guarantor"
+  },
+  "networth#part0": {
+   "_page0": 7,
+   "_subject": "IVAN OMAR PELLAR",
+   "estimated_net_worth_aed": 49087954,
+   "guarantor_name": "IVAN OMAR PELLAR",
+   "guarantors": [
+    {
+     "estimated_net_worth_aed": 2189441,
+     "name": "OASIS MARINE TRADING L.L.C",
+     "statement_date": "09-06-2026",
+     "total_assets_aed": 6112870,
+     "total_liabilities_aed": 2
+    }
+   ],
+   "statement_date": "16/11/2025",
+   "total_assets_aed": 7677399929,
+   "total_liabilities_aed": 1,
+   "_file": "NETWORTH IVAN OMAR PELLAR.pdf",
+   "_fileId": "file_networth_0_104",
+   "_pages": "p1-2",
+   "_party": "guarantor"
+  },
+  "networth#part1": {
+   "_page0": 0,
+   "_subject": "IVAN OMAR PELLAR",
+   "estimated_net_worth_aed": 33051276,
+   "guarantor_name": "IVAN OMAR PELLAR",
+   "guarantors": [
+    {
+     "estimated_net_worth_aed": 6942326,
+     "name": "OASIS MARINE TRADING L.L.C",
+     "statement_date": "27/04/2026",
+     "total_assets_aed": 5227083,
+     "total_liabilities_aed": 6
+    }
+   ],
+   "statement_date": "17/07/2026",
+   "total_assets_aed": 7265698,
+   "total_liabilities_aed": 1,
+   "_file": "NETWORTH IVAN OMAR PELLAR.pdf",
+   "_fileId": "file_networth_1_104",
+   "_pages": "p1-2",
+   "_party": "guarantor"
+  },
+  "networth#part2": {
+   "_page0": 8,
+   "_subject": "IVAN OMAR PELLAR",
+   "estimated_net_worth_aed": 317288244,
+   "guarantor_name": "IVAN OMAR PELLAR",
+   "guarantors": [
+    {
+     "estimated_net_worth_aed": 41780322,
+     "name": "OASIS MARINE TRADING L.L.C",
+     "statement_date": "17/05/2026",
+     "total_assets_aed": 7712237834,
+     "total_liabilities_aed": 1
+    }
+   ],
+   "statement_date": "2025-12-09",
+   "total_assets_aed": 26529581,
+   "total_liabilities_aed": 3,
+   "_file": "NETWORTH IVAN OMAR PELLAR.pdf",
+   "_fileId": "file_networth_2_104",
+   "_pages": "p1-2",
+   "_party": "guarantor"
+  }
+ }
+}
