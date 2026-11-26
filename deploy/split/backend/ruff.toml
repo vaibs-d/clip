@@ -7,6 +7,5 @@ extend-exclude = ["app/web", "app/tests/frontend"]
 select = ["E9", "F"]
 
 [lint.per-file-ignores]
-# One unused variable (last_safe) in the JSON-repair helper. A change to this file is in
-# progress elsewhere; it is fixed with that change, not around it.
+# last_safe in the JSON-repair helper is fixed with the change to this file now in review.
 "src/rya/providers/llm.py" = ["F841"]

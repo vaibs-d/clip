@@ -156,14 +156,7 @@ jobs:
           if [ ! -f web/index.html ]; then echo "skipped: no frontend page"; exit 0; fi
           for t in tests/*.test.js; do node "$t" || exit 1; done
       - name: Runtime tests
-        # Four runtime tests already fail before the split (cloud login, page-cap split,
-        # remote MCP x2); they are listed in TESTING.md and deselected until fixed.
-        run: >
-          python -m pytest -q tests
-          --deselect tests/test_cloud.py::test_login_and_drive_hosted_agent_end_to_end
-          --deselect tests/test_documents.py::test_split_respects_page_cap_with_overlap
-          --deselect tests/test_remote_mcp.py::test_mcp_mounted_and_discovery
-          --deselect tests/test_remote_mcp.py::test_remote_mcp_end_to_end
+        run: python -m pytest -q tests
 """,
     "TESTING.md": """# Testing the CLIP backend
 
@@ -194,12 +187,6 @@ named in the log; everything else still runs.
 
 Tests that read `app/data/la-template.xlsx` skip where it is absent (public CI) and are
 named at the end of the pytest run. Place the file, or set `LA_TEMPLATE_PATH`, to run them.
-
-## Known failures (before the split)
-
-- `tests/test_cloud.py::test_login_and_drive_hosted_agent_end_to_end`
-- `tests/test_documents.py::test_split_respects_page_cap_with_overlap`
-- `tests/test_remote_mcp.py::test_mcp_mounted_and_discovery`, `::test_remote_mcp_end_to_end`
 """,
     "README.md": """# CLIP backend
 
@@ -214,7 +201,7 @@ One Docker image runs both ECS services: the web/API service and the worker.
 - `Dockerfile` - the single image. `docker build -t clip-backend .`
 - `FRONTEND_REF` - the frontend commit this backend is tested with.
 
-## Frontend dependency (phase 1)
+## Frontend dependency
 
 The rules that work out each LA cell still live in the frontend page. Two backend features
 run that page in Node: the Testing page's retest (`app/tools/uat_replay.js`) and the five
