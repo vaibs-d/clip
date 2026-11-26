@@ -2412,6 +2412,32 @@ h1,h2,h3,.xt,.sect b{letter-spacing:-.011em}
 <script src="config.js"></script>
 <script src="calibration.local.js"></script>
 <script>
+// Called from markup (onclick / oninput / onchange in this page's HTML strings), so used
+// although no script line calls them. Listed for ESLint (no-unused-vars); add a new handler here.
+/* exported _xlConfJump, _xlGoCheck, amRerun, amTouch, aprAct, askSubmit, bulkSet, cfAddMonth, cfInput,
+            cfRemoveMonth, commitLnEdit, copOpenRef, cross, cvAcceptComment, cvCheckCovenants, cvCopyQuestions,
+            cvDiscard, cvDraftComment, cvDraftQuestions, cvToggleQuestion, cvUseCovenant, deleteCase,
+            docGridDownload, downloadDocSummary, downloadLaWorkbook, ex, fill, finRerun, finTouch, flagCancel,
+            flagExport, flagOpen, flagSave, flagSet, flowApproveDocs, flowClassify, flowCommitPartyEdit,
+            flowConfirmParty, flowDropFile, flowDropParty, flowEditParty, flowFinish, flowJumpCheck, flowNext,
+            flowNotRequired, flowPadCif, flowPasteParty, flowPick, flowPickFolder, flowPreferVersion, flowQuiz,
+            flowQuizEdit, flowRetryUpload, flowSaveAllEdits, flowSetNoCif, flowSetParty, flowSetPartyCif,
+            flowSetType, flowShowMissing, flowSkipUndecided, flowSync, flowUndo, guided, i, k, key, laAddRow,
+            laFillToggle, laSheetCellsToggle, laSheetKeyInInput, laSheetKeyInSelect, laSheetNav, lnJump,
+            loadPriorReport, openCaseFile, openLocate, pickFile, pickZip, printOffer, refresh, roProductChange,
+            roRerun, roTouch, runBulkClassify, runBulkUpload, saveCalcNeed, saveCashflowAnalysis, saveFeedback,
+            saveFinancialAnalysis, saveGridCell, scoreRerun, scoreTouch, setCalcFilter, setCaseFilter,
+            setCaseQuery, setCaseSort, setCellsFilter, setCellsView, setClsFilter, setClsParty, setClsType,
+            setFbKind, setSecFilter, signOut, startLnEdit, tick, toggleDocFiles, toggleMoreTabs, toggleNav,
+            toggleReportMax, uatBaseline, uatDownload, uatImport, uatLock, uatRetest, uatUnlock, val,
+            xlFullToggle */
+
+// Control characters, built from their codes: SOH marks the citation / fill-in slots in
+// rendered report HTML; _stripCtl drops the C0 controls a pasted value may carry (not tab,
+// line feed or carriage return).
+const SOH = String.fromCharCode(1);
+const _stripCtl = s => Array.from(s).filter(ch => { const c = ch.charCodeAt(0); return c > 31 || c === 9 || c === 10 || c === 13; }).join('');
+
 const API = (() => {
   const qs = new URLSearchParams(location.search);
   const override = qs.get('api') || localStorage.getItem('rya.api');
@@ -2952,6 +2978,10 @@ async function reportView(caseId){
   state = {cif, caseId, fileIds:{}, filesByName:{}, submitted:true, humanFills:{}, report:''};
   $('view').innerHTML = `<div class="reportpage"><div class="rp-load">Loading report...</div></div>`;
   let md = '';
+  // The snapshot is read in the first block and its file list used in the second: declared
+  // here, where both can see it (inside the first block the second threw a ReferenceError,
+  // so staged-upload links and the approvals fallback never ran).
+  let out = {};
   try{
     const r = await apiFetch('/agents/loan-renewal/events', {method: 'POST',
       headers: {'content-type': 'application/json'},
@@ -2959,7 +2989,6 @@ async function reportView(caseId){
     const runId = (await r.json()).runId;
     // The snapshot run may not have finished by the first read - one blind read
     // here showed "No report found" for cases whose report sat ready in the DB.
-    let out = {};
     for(let i = 0; i < 10; i++){
       const run = await apiJson('/runs/' + runId);
       out = run.output || {};
@@ -3342,7 +3371,7 @@ function currentProduct(){
 function requiredKeysFor(p){
   // Combined products come as TWC+CREL from the wizard or TWC/CREI from the
   // template's own D5 list; CREI is the template's name for CREL.
-  const parts = String(p || 'LA').toUpperCase().split(/[+\/]/).map(x => x.trim() === 'CREI' ? 'CREL' : x.trim());
+  const parts = String(p || 'LA').toUpperCase().split(/[+/]/).map(x => x.trim() === 'CREI' ? 'CREL' : x.trim());
   const twc = parts.includes('TWC');
   let keys = (twc ? TWC_REQUIRED_KEYS : REQUIRED_KEYS).slice();
   // CREL - commercial real estate - adds the property pack to whatever route the
@@ -3439,7 +3468,6 @@ const SAMPLE_SETS = {
 };
 const STEPS = ['collecting','extracting','review','submitted'];
 let state = null;           // active case workspace state
-let listTimer = null;       // approvals badge poll
 const $ = id => document.getElementById(id);
 const fmtKb = n => n > 1048576 ? (n/1048576).toFixed(1) + ' MB' : (n/1024).toFixed(1) + ' KB';
 const hhmm = ts => (ts ? new Date(ts) : new Date()).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
@@ -3761,33 +3789,6 @@ function caseRowsHtml(cases, {canDelete = false} = {}){
         <span class="chev"><svg class="ic" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
       </div>`;
   }).join('');
-}
-function dashInnerHtml(cases){
-  const total = cases.length;
-  const byStatus = k => cases.filter(c => c.status === k).length;
-  const tile = (n, l, dot, f) => `<div class="dashtile clickable"
-        ${f !== undefined ? `onclick="location.hash='#/cases/${f}'" title="Open the queue filtered to ${l}"` : `onclick="location.hash='#/cases/'" title="Open the full queue"`}>
-        <div class="n mono tnum">${n}</div>
-        <div class="l">${dot ? `<span class="dot" style="background:var(--${dot})"></span>` : ''}${l}</div></div>`;
-  // The dashboard answers "what moved lately?", so its list is pure recency - newest
-  // activity first regardless of work rank - and each row carries the same progress and
-  // last-activity meta as the Applications list instead of the bare id/name it used to show.
-  // Capped at eight rows so the overview stays an overview; View all goes to the full queue.
-  const recent = [...cases].sort((a, b) =>
-    String(b.updated || b.opened || '').localeCompare(String(a.updated || a.opened || '')));
-  const shown = recent.slice(0, 8);
-  return `<div class="dashtiles">
-        ${tile(total, 'Applications', null, '')}${tile(byStatus('extracting'), 'In analysis', 'blue', 'extracting')}
-        ${tile(byStatus('review'), 'Under approval', 'warn', 'review')}${tile(byStatus('submitted'), 'Approved', 'pos', 'submitted')}</div>
-      <div style="display:flex;align-items:center;margin:0 2px 8px">
-        <span class="subhd" style="margin:0">Recent activity</span>
-        <span style="flex:1"></span>
-        ${recent.length > shown.length
-          ? `<button class="quiet" onclick="location.hash='#/cases'">View all ${total}</button>` : ''}
-      </div>
-      <div class="listcard">${shown.length
-        ? caseRowsHtml(shown)
-        : `<div class="listempty">No applications yet.</div>`}</div>` + reportsHtml(cases);
 }
 
 /* ================= router ================= */
@@ -4574,131 +4575,8 @@ async function aprAct(id, act){
   approvalsView();
 }
 
-/* ================= how it works (workflow) ================= */
-function workflowView(){
-  nav('nav-workflow');
-  const steps = [
-    {n:'1', t:'Declare the case', d:'The relationship manager names the borrower, answers the TWC BBG decision tree and lists the co-borrowers, guarantors and related entities. Those answers pick the route, the required documents and whose paper fills which cells; the case opens durably under the declared CIF.', tags:['declare','decision tree','party roster','la.create_renewal']},
-    {n:'2', t:'Upload and classify the pack', d:'The whole pack is dropped in at once - folders, ZIPs, Outlook emails included. The AI reads every file and says what it is and whose it is; untyped files are retried automatically and the RM confirms the list before anything is extracted.', tags:['file.uploaded','classify_file','party tagging','RM confirms']},
-    {n:'3', t:'Plan and chunk large PDFs', d:'plan_extraction splits any PDF over 3 MB or 25 pages into page-range chunks with a one-page overlap, so a table spanning a break is seen whole. Small docs stay a single unit; malformed-but-readable PDFs fall back to one whole-document chunk.', tags:['plan_extraction','split_pdf','up to 25 pages / 3 MB per chunk']},
-    {n:'4', t:'Extract in parallel', d:'One extract_unit job per chunk fans out on the Postgres queue and runs in parallel. Chunks pass a cheap relevance gate first, then a deep extract pulls fixed-schema fields plus evidence locators from each page.', tags:['schedule_group','extract_unit','route: extract','runs in parallel']},
-    {n:'5', t:'Merge with provenance', d:'merge_extractions stitches the units back together with per-page provenance. Values that disagree across pages beyond a 0.5% tolerance are flagged, never silently averaged, as a DATA CONFLICTS - REVIEW REQUIRED block.', tags:['merge_extractions','per-page provenance','conflicts flagged, not averaged']},
-    {n:'6', t:'Compose the cited report', d:'compose_report fires once every unit succeeds and writes the full renewal report. Every figure carries a source citation back to the document, field and page; the model is forbidden from computing derived numbers.', tags:['compose_report','route: compose','source cite on every figure']},
-    {n:'7', t:'Grounding gate', d:'Before a human ever sees it, every money figure must trace to a source. If any number is unsourced - the model derived it - the report is hard-stopped and sent back, not shown for approval.', tags:['grounding gate','hard stop if unsourced'], cls:'gate'},
-    {n:'8', t:'Human approval', d:'A grounded report becomes a durable pause point. It waits for a credit officer to approve or reject, and survives restarts, closed tabs and redeploys until someone acts.', tags:['durable pause','nothing writes yet'], cls:'appr'},
-    {n:'9', t:'Gated write-back', d:'Only on approval does la.update_record run - the single side-effectful write, guarded by the CIF. Everything before this point is read-only and replayable.', tags:['la.update_record','the one gated write','CIF-guarded'], cls:'write'},
-  ];
-  const rows = steps.map(s => `
-    <div class="wf-step ${s.cls || ''}">
-      <div class="wf-rail"><div class="wf-num">${s.n}</div></div>
-      <div class="wf-card">
-        <h3>${escapeHtml(s.t)}</h3>
-        <p>${escapeHtml(s.d)}</p>
-        <div class="wf-tags">${s.tags.map(t => `<span class="wf-tag mono">${escapeHtml(t)}</span>`).join('')}</div>
-      </div>
-    </div>`).join('');
-  $('view').innerHTML = `<div class="page"><div class="pagehead">
-      <div><h1>How it works</h1><div class="sub">From declaring the case to a gated write - every step journaled, every figure sourced.</div></div>
-    </div>
-    <div class="wf-intro"><b>Durable by construction.</b> Every step below runs on RWAP and is journaled and replayable - close the tab or restart the task and the case keeps going. The job queue is Postgres with leases, retries and a dead-letter queue; approvals are real pause points, not in-memory promises.</div>
-    <div class="wf-flow">${rows}</div></div>`;
-}
 
-async function dashboardView(){
-  nav('nav-dashboard');
-  const cached = loadCasesCache();
-  const initial = cached ? dashInnerHtml(cached) : `<div class="listcard"><div class="listempty">Loading...</div></div>`;
-  $('view').innerHTML = `<div class="page"><div class="pagehead">
-      <div><h1>Dashboard</h1><div class="sub">Portfolio overview - most recent activity first.</div></div>
-    </div><div id="dashCard">${initial}</div></div>`;
-  try{
-    const cases = await refreshCases();
-    if(!$('dashCard')) return;
-    $('dashCard').innerHTML = dashInnerHtml(cases);
-  }catch(e){
-    if($('dashCard') && !cached) $('dashCard').innerHTML = `<div class="listcard"><div class="listempty">Could not reach the agent.</div></div>`;
-  }
-}
-/* The roles the renewal workflow hands a case between. These are role definitions, not
-   people: the runtime exposes the signed-in user and the workspace (/v1/me) and has no
-   members endpoint, so there is nobody else to list. This table used to name nine invented
-   individuals and badge each of them "Active" under the heading "Authorized personnel",
-   which asserts nine facts the platform does not hold. The one real row is the account
-   actually signed in, and it is marked as the only one. */
-const ROLES = [
-  ['Relationship Manager', 'Business Banking Group',
-   'Opens the renewal, uploads the pack, answers the credit queries.'],
-  ['Credit Analyst', 'Credit Risk',
-   'Reviews the extracted figures against their sources and fills what extraction could not.'],
-  ['Credit Approver', 'Credit Committee',
-   'Signs the approval gate. Nothing is written to the LA database before this.'],
-  ['Compliance KYC', 'Compliance',
-   'Owns the screening and bureau checks surfaced on the KYC tab.'],
-  ['Credit Policy', 'Credit Policy',
-   'Maintains the rules and thresholds on the Decision Engine and Policy screens.'],
-  ['Operations Documentation', 'Operations',
-   'Issues the offer letter and tracks conditions precedent to drawdown.'],
-];
-function directoryView(){
-  nav('nav-directory');
-  const me = auth
-    ? `<tr><td><span class="who"><span class="av">${initials(auth.email)}</span>
-         <span class="nm">${escapeHtml(emailName(auth.email))}</span></span></td>
-       <td>${escapeHtml(auth.wsName || 'Relationship Manager')}</td>
-       <td>${escapeHtml(auth.email)}</td>
-       <td><span class="badge b-done">Signed in</span></td></tr>`
-    : '';
-  const rows = ROLES.map(([role, dept, what]) => `<tr>
-      <td><span class="who"><span class="av">${escapeHtml(role.slice(0,1))}</span>
-        <span class="nm">${escapeHtml(role)}</span></span>
-        <div class="rsub">${escapeHtml(what)}</div></td>
-      <td>${escapeHtml(dept)}</td><td class="mono">-</td>
-      <td><span class="badge">Role definition</span></td></tr>`).join('');
-  $('view').innerHTML = `<div class="page"><div class="pagehead">
-      <div><h1>Users and Roles</h1><div class="sub">The signed-in account, and the roles a renewal is handed between.</div></div>
-    </div><div class="listcard"><table class="dirtable">
-      <thead><tr><th>Name</th><th>Team</th><th>Account</th><th>Status</th></tr></thead>
-      <tbody>${me}${rows}</tbody></table></div></div>`;
-}
 
-// Decision Engine page - the active rule set, rendered from RULES (the same
-// weights scoreCompute uses). Matches CLIP's Initial Decision Engine screen.
-function engineView(){
-  nav('nav-engine');
-  const count = c => RULES.filter(r => r.cls === c).length;
-  const tiles = [['Hard Stops','hardstop'],['Deviations','deviation'],['Risk Factors','risk'],['Positive Factors','positive'],['Info Required','info']]
-    .map(([l,c]) => `<div class="engtile"><div class="n mono tnum">${count(c)}</div><div class="l">${l}</div></div>`).join('');
-  const rows = RULES.map(r => `<tr>
-      <td class="mono">${r.code}</td>
-      <td><span class="nm">${escapeHtml(r.name)}</span><div class="rsub">${escapeHtml(r.desc)}</div></td>
-      <td class="mono rcond">${escapeHtml(r.cond)}</td>
-      <td><span class="clschip ${r.cls}">${CLS_LABEL[r.cls]}</span></td>
-      <td class="num">${r.w>0?'+':''}${r.w}</td></tr>`).join('');
-  $('view').innerHTML = `<div class="page"><div class="pagehead">
-      <div><h1>Initial Decision Engine</h1><div class="sub">Configurable prototype rules evaluated at the Initial Score stage - every triggered rule contributes its reason code to the scoring result. Run the engine from an application's Initial Score tab.</div></div>
-    </div>
-    <div class="engtiles">${tiles}</div>
-    <div class="listcard"><div class="subhd" style="margin:2px 0 10px">Active Rules</div>
-      <table class="dirtable"><thead><tr><th>Reason Code</th><th>Rule</th><th>Condition</th><th>Classification</th><th class="num">Score Weight</th></tr></thead>
-      <tbody>${rows}</tbody></table></div></div>`;
-}
-// Policy & Rules page - system-enforced underwriting guidelines (CLIP's table).
-function policyView(){
-  nav('nav-policy');
-  const typeCls = t => t.indexOf('hard') >= 0 ? 'stop' : 'dev';
-  const rows = POLICY_PARAMS.map(p => `<tr>
-      <td><span class="nm">${escapeHtml(p.name)}</span></td>
-      <td>${escapeHtml(p.route)}</td>
-      <td>${escapeHtml(p.desc)}</td>
-      <td class="mono">${escapeHtml(p.thr)}</td>
-      <td><span class="clschip ${typeCls(p.type)}">${escapeHtml(p.type)}</span></td></tr>`).join('');
-  $('view').innerHTML = `<div class="page"><div class="pagehead">
-      <div><h1>Credit Policy &amp; Rules</h1><div class="sub">System-enforced underwriting guidelines and recorded deviations.</div></div>
-    </div>
-    <div class="listcard"><div class="subhd" style="margin:2px 0 10px">Active Policy Parameters</div>
-      <table class="dirtable"><thead><tr><th>Rule Name</th><th>Route</th><th>Description</th><th>Threshold</th><th>Type</th></tr></thead>
-      <tbody>${rows}</tbody></table></div></div>`;
-}
 
 /* ================= case workspace ================= */
 function workspaceHtml(){
@@ -5137,7 +5015,7 @@ const CASE_ECHO_EVENTS = ['review.state', 'feedback.rollup', 'reports.list',
 async function rebuildThread(){
   try{
     const data = await fetchAll();
-    const {runs, approvals, files} = data;
+    const {runs, files} = data;
     const mine = runs.filter(r => {
       const out = r.output || {}, ev = r.event || {};
       if(out.caseId === state.caseId) return true;
@@ -5449,8 +5327,8 @@ function renderMd(md){
       return '\u0001C' + idx + '\u0001';
     });
     let html = decorate(escapeHtml(s)).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
-    html = html.replace(/\u0001C(\d+)\u0001/g, (m, i) => citePillHtml(CITES[+i]));
-    return html.replace(/\u0001F(\d+)\u0001/g, (m, i) => fillWidget(+i));
+    html = html.replace(new RegExp(SOH + 'C(\\d+)' + SOH, 'g'), (m, i) => citePillHtml(CITES[+i]));
+    return html.replace(new RegExp(SOH + 'F(\\d+)' + SOH, 'g'), (m, i) => fillWidget(+i));
   };
   const lines = md.split('\n'); let out = [], table = [];
   // Counts rows per label across the WHOLE report, not per table: a label repeats
@@ -5752,7 +5630,7 @@ function renderProfile(){
 // ---- helpers for the data-driven detail tabs ----
 function _aed(v){
   if(v == null || v === '') return '';
-  const n = Number(String(v).replace(/[^0-9.\-]/g, ''));
+  const n = Number(String(v).replace(/[^0-9.-]/g, ''));
   return isNaN(n) ? String(v) : 'AED ' + n.toLocaleString('en-US');
 }
 function _spill(v){
@@ -5853,41 +5731,9 @@ const ELIG_LABEL = {eligible:'Eligible',conditionally_eligible:'Conditionally El
 const ROUTE_LABEL = {balance_sheet:'Balance Sheet',cashflow_based:'Cashflow Based'};
 const CAUTION_INDUSTRIES = ['real estate','construction','crypto','money exchange','precious metals','jewell','gold trad','used car','tobacco','gambling','defen'];
 
-// Single source of truth for the Decision Engine page - mirrors scoreCompute()
-// exactly (verified) and matches CLIP's Active Rules table.
-const RULES = [
-  {code:'HS-VINTAGE', name:'Minimum business vintage', desc:'Business vintage below 1 year - not eligible for commercial lending', cond:'businessVintageYears lt 1', cls:'hardstop', w:100},
-  {code:'DV-VINTAGE-2Y', name:'Vintage below preferred threshold', desc:'Business vintage below 2 years - deviation approval required', cond:'businessVintageYears lt 2', cls:'deviation', w:20},
-  {code:'HS-AECB-DEFAULT', name:'AECB default position', desc:'Active AECB default on record - policy hard stop', cond:'aecbPosition in default', cls:'hardstop', w:100},
-  {code:'RF-AECB-DELINQUENT', name:'AECB delinquency', desc:'Delinquent AECB position - heightened credit risk', cond:'aecbPosition in delinquent', cls:'risk', w:30},
-  {code:'RF-AECB-LOW', name:'Low AECB score', desc:'AECB score below 500', cond:'aecbScore lt 500', cls:'risk', w:25},
-  {code:'PF-AECB-STRONG', name:'Strong AECB score', desc:'Strong AECB score (700+)', cond:'aecbScore gte 700', cls:'positive', w:-15},
-  {code:'HS-CHEQUES', name:'Excessive returned cheques', desc:'More than 6 returned cheques in 12 months - policy hard stop', cond:'returnedCheques12m gt 6', cls:'hardstop', w:100},
-  {code:'DV-CHEQUES', name:'Returned cheques present', desc:'Returned cheques in the last 12 months - deviation approval required', cond:'returnedCheques12m gt 0', cls:'deviation', w:15},
-  {code:'HS-TURNOVER-MIN', name:'Minimum turnover', desc:'Annual turnover below AED 1,000,000 - policy hard stop', cond:'estimatedAnnualTurnover lt 1000000', cls:'hardstop', w:100},
-  {code:'PF-TURNOVER-STRONG', name:'Strong turnover', desc:'Strong annual turnover (AED 20M+)', cond:'estimatedAnnualTurnover gte 20000000', cls:'positive', w:-10},
-  {code:'RF-DEBT-BURDEN', name:'Elevated debt burden', desc:'Debt burden ratio above 40%', cond:'debtBurdenRatio gt 0.4', cls:'risk', w:25},
-  {code:'DV-DEBT-BURDEN-HIGH', name:'High debt burden', desc:'Debt burden ratio above 60% - deviation approval required', cond:'debtBurdenRatio gt 0.6', cls:'deviation', w:20},
-  {code:'RF-EXPOSURE-TURNOVER', name:'High exposure to turnover', desc:'Requested exposure above 50% of annual turnover', cond:'exposureToTurnover gt 0.5', cls:'risk', w:20},
-  {code:'RF-INDUSTRY', name:'Caution-list industry', desc:'Industry on the caution list - heightened sector risk', cond:'industry in cautionList', cls:'risk', w:25},
-  {code:'PF-EXISTING', name:'Existing relationship', desc:'Existing customer with internal conduct history', cond:'customerStatus in existing', cls:'positive', w:-10},
-  {code:'RF-NTB', name:'New to bank', desc:'New-to-bank customer - no internal conduct history', cond:'customerStatus in new_to_bank', cls:'risk', w:10},
-  {code:'PF-SECURITY', name:'Tangible security', desc:'Tangible security proposed', cond:'hasProposedSecurity eq 1', cls:'positive', w:-10},
-];
-const CLS_LABEL = {hardstop:'hard stop', deviation:'deviation', risk:'risk factor', positive:'positive factor', info:'info required'};
-const POLICY_PARAMS = [
-  {name:'Minimum Business Vintage', route:'Cashflow Based', desc:'Business must have been operating for at least 2 years', thr:'Min 2', type:'hard stop'},
-  {name:'Minimum Monthly Turnover', route:'Cashflow Based', desc:'Average monthly turnover must be at least AED 100,000', thr:'Min 100000', type:'hard stop'},
-  {name:'Maximum Returned Cheques', route:'Cashflow Based', desc:'No more than 3 returned cheques in last 12 months', thr:'Max 3', type:'hard stop'},
-  {name:'Maximum Debt Burden Ratio', route:'Cashflow Based', desc:'Total monthly obligations should not exceed 50% of turnover', thr:'Max 50', type:'deviation allowed'},
-  {name:'Minimum DSCR', route:'Balance Sheet', desc:'Debt Service Coverage Ratio must be at least 1.2x', thr:'Min 1.2', type:'deviation allowed'},
-  {name:'Maximum Debt to Equity', route:'Balance Sheet', desc:'Total debt to equity should not exceed 3x', thr:'Max 3', type:'deviation allowed'},
-  {name:'Minimum Current Ratio', route:'Balance Sheet', desc:'Current ratio must be at least 1.0x', thr:'Min 1', type:'deviation allowed'},
-  {name:'Instalment to Turnover Ratio', route:'Cashflow Based', desc:'Proposed instalment should not exceed 30% of eligible turnover', thr:'Max 30', type:'deviation allowed'},
-];
 
-function scoreNum(v){ const n = Number(String(v==null?'':v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?0:n; }
-function scoreNumOrBlank(v){ if(v==null||v==='') return ''; const n = Number(String(v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?'':n; }
+function scoreNum(v){ const n = Number(String(v==null?'':v).replace(/[^0-9.-]/g,'')); return isNaN(n)?0:n; }
+function scoreNumOrBlank(v){ if(v==null||v==='') return ''; const n = Number(String(v).replace(/[^0-9.-]/g,'')); return isNaN(n)?'':n; }
 function scoreYears(s){ if(!s) return null; s = String(s); const d = Date.parse(s);
   if(!isNaN(d)) return Math.max(0, Math.floor((Date.now()-d)/(365.25*864e5)));
   const m = s.match(/(19|20)\d{2}/); return m ? Math.max(0,(new Date().getFullYear())-Number(m[0])) : null; }
@@ -6140,7 +5986,7 @@ const FIN_FIELDS = ['revenue','costOfSales','opex','depreciation','financeCost',
   'cash','receivables','inventory','otherCA','fixedAssets','intangibles','otherNCA',
   'payables','stBorrowings','otherCL','longTermDebt','otherNCL','shareCapital','retainedEarnings',
   'propInstalment'];
-function finN(v){ const n = Number(String(v==null?'':v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?0:n; }
+function finN(v){ const n = Number(String(v==null?'':v).replace(/[^0-9.-]/g,'')); return isNaN(n)?0:n; }
 function finCompute(i){
   const blank=v=>v==null||String(v).trim()==='';
   const rev=finN(i.revenue), cos=finN(i.costOfSales), opex=finN(i.opex), dep=finN(i.depreciation),
@@ -6349,7 +6195,7 @@ function finShellHtml(){
 function finBankStmtCardHtml(){
   const bs=((state&&state.extractions)||{}).bank_statement||{};
   const rows=Array.isArray(bs.monthly_activity)?bs.monthly_activity:[];
-  const num=v=>{ if(v==null||v==='') return null; const n=Number(String(v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?null:n; };
+  const num=v=>{ if(v==null||v==='') return null; const n=Number(String(v).replace(/[^0-9.-]/g,'')); return isNaN(n)?null:n; };
   const credits=rows.map(r=>num(r.total_credits_aed)).filter(v=>v!=null);
   if(!rows.length && !num(bs.average_monthly_credits_aed) && !num(bs.total_credits_aed)) return '';
   const m=v=>v==null?'-':'AED '+Math.round(v).toLocaleString('en-US');
@@ -6726,7 +6572,7 @@ function cfDeriveRows(){
   const bs=((state&&state.extractions)||{}).bank_statement||{};
   const months=bs.monthly_activity;
   if(!Array.isArray(months) || !months.length) return null;
-  const num=v=>{ if(v==null||v==='') return ''; const n=Number(String(v).replace(/[^0-9.\-]/g,'')); return isNaN(n)?'':n; };
+  const num=v=>{ if(v==null||v==='') return ''; const n=Number(String(v).replace(/[^0-9.-]/g,'')); return isNaN(n)?'':n; };
   return months.slice(0,12).map(m=>({
     credits: num(m.total_credits_aed),
     debits: num(m.total_debits_aed),
@@ -7033,17 +6879,6 @@ function renderSLA(){
   host.innerHTML=`<div class="eng-card"><div class="eng-head"><div><div class="eh-t">${_scoreIcon('gauge')} Workflow &amp; SLA</div><div class="eh-s">Business-day aging against a 20-BD end-to-end target. The highlighted stage is the current position.</div></div></div>${tiles}${tl}</div>`;
 }
 
-/* ===== CLIP-aligned portfolio reports (section 13) - dashboard ============ */
-function reportsHtml(cases){
-  if(!cases||!cases.length) return '';
-  const total=cases.length;
-  const byKey=fn=>{ const m={}; cases.forEach(c=>{ const k=fn(c)||'Other'; m[k]=(m[k]||0)+1; }); return m; };
-  const statusMix=byKey(c=>STATUS_LABEL[c.status]||c.status);
-  const prodMix=byKey(c=>c.product||'LA');
-  const bars=obj=>Object.keys(obj).sort((a,b)=>obj[b]-obj[a]).map(k=>{ const pct=Math.round(obj[k]/total*100); return `<div class="rep-bar"><span class="lbl">${escapeHtml(k)}</span><span class="track"><span class="fill" style="width:${pct}%"></span></span><span class="val">${obj[k]} (${pct}%)</span></div>`; }).join('');
-  return `<div class="rep-grid"><div class="rep-card"><h3>Applications by Status</h3>${bars(statusMix)}</div>`
-    +`<div class="rep-card"><h3>Applications by Product</h3>${bars(prodMix)}</div></div>`;
-}
 // Populate Initial Score, Facility (rich), KYC, Financials/Cashflow, CPs and Audit
 // tabs directly from the merged extractions. Everything is real extracted data or
 // an honest empty-state; nothing is fabricated.
@@ -7459,7 +7294,7 @@ function _packHasCmr(){ return !!(state && state.uploaded && state.uploaded.cmr)
 // The summary is the BBG CMR's alone (UAT 10 Nov, Pradeep 31): the CMR shares the
 // bank_exposure slot with the RAKBANK Exposure Reports, so the merged reading mixed
 // both. The borrower's own CMR parts are read back from the raw reads.
-function _cmrOnly(ex){
+function _cmrOnly(_ex){
   const raw = (state && state.rawExtractions) || {};
   const parts = Object.keys(raw).filter(k => /^cmr(#|$)/.test(k) && raw[k] && typeof raw[k] === 'object');
   if(!parts.length) return null;
@@ -7485,7 +7320,6 @@ function _cmrOnly(ex){
 }
 function _dsCmrHtml(ex){
   const b = _cmrOnly(ex); if(!b || !_packHasCmr()) return null;
-  const lab = (l, v) => `<tr><td style="background:#F4F4F4;font-weight:700;width:22%">${l}</td><td>${_dsVal(v)}</td></tr>`;
   const head = `<table><tbody>`
     + `<tr><td style="background:#F4F4F4;font-weight:700;width:18%">Customer Name</td><td style="width:32%">${_dsVal(b.customer_name)}</td>`
     + `<td style="background:#F4F4F4;font-weight:700;width:18%">CIF No.</td><td>${_dsVal(b.cif)}</td></tr>`
@@ -7822,7 +7656,7 @@ function _dsVatCtHtml(ex){
   if(ctFirst) ct = ctFirst;
   const blocks = v ? _dsVatBlocks(ex) : [];
   const qs = blocks.length ? blocks[0].qs : [];
-  const num = x => Number(String(x == null ? '' : x).replace(/[^0-9.\-]/g, ''));
+  const num = x => Number(String(x == null ? '' : x).replace(/[^0-9.-]/g, ''));
   const haveSales = qs.filter(q => !isNaN(num(q.sales_aed)) && q.sales_aed != null && q.sales_aed !== '');
   const haveTax = qs.filter(q => !isNaN(num(q.payable_tax_aed)) && q.payable_tax_aed != null && q.payable_tax_aed !== '');
   const vatTable = b => {
@@ -7901,7 +7735,7 @@ function _dsStructHtml(ex){
   // repeat is the same number, name and amount, not the name alone - by name, facility 3
   // dropped out and the outer total read 5,177,593.22 against the sheet's 5,193,115.32.
   const facs = _dedupeRows(Array.isArray(src.facilities) ? src.facilities : [], {path: ['limit_no', 'name', 'proposed_limit_aed']});
-  const num = x => Number(String(x == null ? '' : x).replace(/[^0-9.\-]/g, ''));
+  const num = x => Number(String(x == null ? '' : x).replace(/[^0-9.-]/g, ''));
   const isInner = f => st ? /inner/i.test(String(f.usage || '')) : false;
   const facRows = facs.length ? facs.map((f, i) => {
     const inner = isInner(f);
@@ -8521,7 +8355,6 @@ function jobLabel(h){ return JOB_LABELS[h] || String(h || '-').replace(/_/g, ' '
 function renderAudit(jobs){
   const box = $('auditBox'); if(!box) return;
   if(!jobs || !jobs.length){ _emptyTab(box, 'The journaled pipeline timeline appears here once the case runs.'); return; }
-  const order = ['create_renewal','plan_extraction','extract_unit','merge_extractions','compose_report'];
   const sorted = [...jobs].sort((a,b) => (a.createdAt||'').localeCompare(b.createdAt||''));
   const newAudit = `<table class="dtable"><thead><tr><th>Step</th><th>Document</th><th>Status</th><th class="num">Duration</th></tr></thead><tbody>`
     + sorted.map(j => {
@@ -8683,7 +8516,7 @@ function _addDocFile(key, name, size, fileId){
   if(hit){ if(size && !hit.size) hit.size = size; if(fileId && !hit.fileId) hit.fileId = fileId; return; }
   l.push({name, size: size || null, fileId: fileId || null});
 }
-function toggleDocFiles(btn, key){
+function toggleDocFiles(btn, _key){
   const box = btn.closest('.grow').querySelector('.docfiles');
   if(!box) return;
   const open = box.style.display !== 'none';
@@ -8717,7 +8550,7 @@ function _innerDocName(name){
   return m ? m[1] : String(name || '');
 }
 // The category itself, as a FALLBACK only - for files whose own name says nothing
-// ('CBRB Checks(...)(ENC1778175115807).pdf', 'Perfios Statement Output(...)
+// ('CBRB Checks(...)(ENC1778175115808).pdf', 'Perfios Statement Output(...)
 // (Q8EL1770110891701.xlsx)'). DEDUPE is a mixed folder and never answers.
 function _docCategory(name){
   const m = String(name || '').match(/^([^()]*)\(\d{4}_\d\d_\d\d_\d\d_\d\d_\d\d\)\(/);
@@ -11126,8 +10959,6 @@ function flowExtracting(){
   // stored figures and show exactly what exists.
   return _extractsLive();
 }
-let _extrMemo = {t: 0, v: null};
-function _extrMemoReset(){ _extrMemo = {t: 0, v: null}; }
 function flowGo(step){
   if(step === 'review') step = 'report';
   if(!flow || !flowReachable(step)) return;
@@ -12211,7 +12042,7 @@ function flowAddParty(key, text){
   }
   for(let piece of pieces){
     let lic = '';
-    const lm = piece.match(/(?:^|\s)(?:tl|t\/l|lic(?:en[cs]e)?)(?:\s*(?:no\.?|number|#))?\s*[:#-]?\s*([A-Z]{0,4}-?\d[\w\/-]{2,15})/i);
+    const lm = piece.match(/(?:^|\s)(?:tl|t\/l|lic(?:en[cs]e)?)(?:\s*(?:no\.?|number|#))?\s*[:#-]?\s*([A-Z]{0,4}-?\d[\w/-]{2,15})/i);
     if(lm){ lic = lm[1]; piece = (piece.slice(0, lm.index) + ' ' + piece.slice(lm.index + lm[0].length)).replace(/\s+/g, ' ').trim(); }
     const m = piece.match(/^(.*?)(?:\s*[-|#:]\s*|\s+)?(?:cif\s*(?:no\.?|#|:)?\s*)?(\d{6,9})\s*$/i);
     let name = m ? m[1].replace(/[\s,|#:-]+$/, '').trim() : piece, cif = m ? m[2] : '';
@@ -12423,9 +12254,7 @@ function renderCoverage(){
   // sheet and the term sheet both read "Proposed Structure and Security").
   const shown = new Set();
   const once = k => { const l = gateLabel(k); if(shown.has(l)) return false; shown.add(l); return true; };
-  const reqU = req.filter(once);
-  const presentN = reqU.filter(k => have.has(k)).length + [...have].filter(k => req.indexOf(k) < 0).length;
-  const showAll = !!flow._covAll;
+  req.forEach(k => once(k));   // the required labels take their chips first
   // The type chips said what the counter row and the parties table already show
   // (UAT 13 Nov: one or two labels on this step, no more).
   cov.innerHTML = '';
@@ -12504,7 +12333,6 @@ function renderCoverage(){
   // behaviour (last file wins) trained analysts to de-select duplicates.
   const slots = {};
   for(const f of files) if(f.key) (slots[pipeDocType(f.key)] = slots[pipeDocType(f.key)] || []).push(f.name);
-  const multi = Object.keys(slots).filter(k => slots[k].length > 1);
   // Party split, so a pack with no co-borrower or guarantor documents is
   // visible as such before extraction, not after the sheet comes back thin.
   const pc = {};
@@ -12512,7 +12340,6 @@ function renderCoverage(){
     const p = f.party || guessParty(f.name, f.key);
     pc[p] = (pc[p] || 0) + 1;
   }
-  const psplit = FLOW_PARTIES.filter(p => pc[p.k]).map(p => `${pc[p.k]} ${p.t.toLowerCase()}`).join(', ');
   const note = $('classNote');
   if(note) note.textContent = (flow.aiBusy
     ? `AI classification in progress - ${flow.aiDone || 0} of ${flow.aiTotal || 0} files read. `
@@ -12582,7 +12409,7 @@ function _partyReqKeys(party){
   // borrowing company's - it is asked of each guarantor row above.
   return requiredKeysFor(currentProduct()).filter(k => k !== 'networth');
 }
-function renderPartyCoverage(tick, cross){
+function renderPartyCoverage(_tick, _cross){
   // One per-entity view: the declared-parties table (business feedback, 20 Oct)
   // names each declared party, what is tagged to it and what it still owes. The
   // older Borrower / Co-borrower / Guarantor summary rows said the same thing
@@ -13015,7 +12842,7 @@ function _docHistoryHtml(){
   for(const r of rows){ const d = _docDay(r.at); let g = days.find(x => x.d === d); if(!g) days.push(g = {d, rows: []}); g.rows.push(r); }
   const who = f => { const fp = FLOW_PARTIES.find(p => p.k === f.party); return (fp ? fp.t : (f.party || '')) + (f.subject ? ' - ' + f.subject : ''); };
   return `<details class="fdghist"><summary>Upload history - ${rows.length} document${rows.length === 1 ? '' : 's'} over ${days.length} day${days.length === 1 ? '' : 's'}</summary>`
-    + days.map((g, i) => { const dated = days.filter(x => x.rows[0].at), j = dated.indexOf(g);
+    + days.map(g => { const dated = days.filter(x => x.rows[0].at), j = dated.indexOf(g);
         const tag = dated.length > 1 && j === 0 ? ' (latest)' : dated.length > 1 && j === dated.length - 1 ? ' (first upload)' : '';
         return `<div class="fdghd">${escapeHtml(g.d)}${tag} <span>${g.rows.length}</span></div>`
       + `<table class="fdghist-t">${g.rows.map(r => `<tr><td>${escapeHtml(r.f.name)}</td><td>${escapeHtml(r.types.map(_docTypeLabel).join(', '))}</td><td>${escapeHtml(who(r.f))}</td></tr>`).join('')}</table>`; }).join('')
@@ -13071,7 +12898,7 @@ function docGridDownload(){
 // A minimal .xlsx: inline strings, one style sheet matching the grid's colours, column
 // widths and frozen panes. sheets: [{name, rows: [[{v, s}]], widths, freeze, heights}].
 function _xlsxBytes(sheets){
-  const x = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
+  const x = s => _stripCtl(String(s))
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const col = n => { let s = ''; n++; while(n){ const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; };
   const sheetXml = sh => {
@@ -14295,13 +14122,11 @@ async function downloadLaWorkbook(){
       bits.push((rep.no_such_sheet || []).join(', ') + ' has no sheet in the workbook - '
                 + 'file the signed Word form alongside it');
     said(bits.join('. ') + '.');
-    laWorkbookReport = rep;
   }catch(e){ said('The workbook could not be filled: ' + e.message); }
   finally{ if(btn){ btn.disabled = false; btn.textContent = 'Download filled LA'; } }
 }
 // Kept for the reviewer's next question ("which cells did it skip, and why") and
 // for the browser suites, which read the last report rather than the wording.
-let laWorkbookReport = null;
 
 // People watching the Classify and Extract steps had no sense of time: the
 // counters moved but nothing said how long it had been running or how long it
@@ -14577,7 +14402,6 @@ async function retryExtract(docType, file, btn){
       }
       state.extractionsLoaded = false;   // re-pull the snapshot once the fresh parts land
     }
-    _extrMemoReset();
     renderBuild();
   }catch(e){
     if(btn){ btn.disabled = false; btn.textContent = 'Read again'; }
@@ -14668,9 +14492,9 @@ function _xParseDate(v){
   if(typeof v === 'number')
     return (v > 20000 && v < 80000) ? new Date(Date.UTC(1899, 11, 30) + v * 86400000) : null;
   const s = String(v).trim();
-  let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+  let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
   if(m) return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
-  m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$/);
+  m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/);
   if(m){
     let y = +m[3]; if(y < 100) y += 2000;
     let day = +m[1], mon = +m[2];
@@ -14831,7 +14655,6 @@ function renderExtracted(){
   // A decode failure or oversize file is a page NOBODY read. Only the second is
   // "pages the reader could not use"; the first is stated calmly as skips.
   const isFail = n => /could not decode|over the model|image limit of one request|OLE compound|cannot be read|extraction failed/i.test(n);
-  const failed = list.filter(d => d.notes.some(isFail));
   const skipped = list.filter(d => !d.notes.some(isFail) && d.notes.some(n => /skipped unread/i.test(n)));
   // Attached but not read yet: the honest answer to "why does this screen show
   // fewer files than I uploaded". Extraction runs per attached docType; a slot
@@ -15025,7 +14848,7 @@ function renderCalcs(){
   if(!rows.length){ box.innerHTML = `<div class="emptytab">No calculations match.</div>`; return; }
   const bySec = new Map();
   for(const r of rows){ const a = bySec.get(r.sec.k) || []; a.push(r); bySec.set(r.sec.k, a); }
-  box.innerHTML = [...bySec.entries()].map(([k, list]) => {
+  box.innerHTML = [...bySec.entries()].map(([, list]) => {
     const sec = list[0].sec;
     // Excel-only rows carry no figure and nothing to act on, so they are folded
     // into one line per section instead of a row each.
@@ -15248,7 +15071,7 @@ function _kfRow(label, secKey, addr, opts){
   // One unit on the report card: the sheet's AED '000 blocks are shown in AED so
   // "8,000,000 AED" and "86,335 AED '000" never sit side by side.
   if(unit === "AED '000"){
-    const n = parseFloat(String(v.raw).replace(/[^0-9.\-]/g, ''));
+    const n = parseFloat(String(v.raw).replace(/[^0-9.-]/g, ''));
     if(isFinite(n)){ disp = Math.round(n * 1000).toLocaleString('en-US'); unit = 'AED'; }
   }
   if(opts && opts.trunc && disp.length > opts.trunc) disp = disp.slice(0, opts.trunc - 1) + '\u2026';
@@ -15262,7 +15085,7 @@ function _kfRow(label, secKey, addr, opts){
 // cell; this year's side is the LA cell itself. A line is flagged when the move is
 // material by the thresholds below - they are starting values for the bank to tune.
 const PY_FLAGS = {salesDropPct: 15, projMissPct: 10, marginDropPts: 2, limitMovePct: 0};
-function _pyNum(v){ const n = typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : null; }
+function _pyNum(v){ const n = typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(/[^0-9.-]/g, '')); return isFinite(n) ? n : null; }
 function _pyPct(v){ const n = _pyNum(v); return n == null ? null : (Math.abs(n) <= 1.5 ? n * 100 : n); }
 function _pyGrade(s){ const m = String(s || '').match(/R\s*(\d+)/i); return m ? Number(m[1]) : null; }
 /* ---- turnover check: audited sales against VAT sales, corporate tax and bank
@@ -15473,7 +15296,7 @@ function _cvRepaint(){
 }
 // The LA cell keeps plain text: the references are for review on screen, not for the sheet.
 function _cvPlain(s){
-  return String(s || '').replace(/\s*\[(?:[A-Z]{1,2}\d{1,4}|F:\d{1,3})(?:\s*[,\/;]\s*(?:[A-Z]{1,2}\d{1,4}|F:\d{1,3}))*\]/g, '')
+  return String(s || '').replace(/\s*\[(?:[A-Z]{1,2}\d{1,4}|F:\d{1,3})(?:\s*[,/;]\s*(?:[A-Z]{1,2}\d{1,4}|F:\d{1,3}))*\]/g, '')
     .replace(/\s*\(calculation\)/gi, '').replace(/\s+([.,;:])/g, '$1').replace(/[ \t]{2,}/g, ' ').trim();
 }
 async function cvDraftComment(addr){
@@ -15720,7 +15543,7 @@ function _priorBrief(){
         gPy != null && gNow != null && gNow > gPy, ev.credit_grade, gPy != null && gNow != null && gNow > gPy ? 'Grade worsened' : gPy != null && gNow != null && gNow < gPy ? 'Grade improved' : '');
   }
   // Industry / sector
-  const indNow = cur('industry', 'C66'), secNowI = cur('industry', 'E66');
+  const secNowI = cur('industry', 'E66');
   if(py.sector && secNowI && _nameKey(py.sector) !== _nameKey(secNowI))
     add('Sector', String(py.sector), String(secNowI), '', true, ev.sector, 'Sector code changed');
   // Ownership: holders added, removed or with a changed share.
@@ -16099,7 +15922,7 @@ function _xlCellHtml0(sec, cell){
   if(!has){
     // Say WHY the cell is empty, in Excel's own visual language: a quiet marker and
     // a tooltip, so a half-filled sheet reads as classified work, not neglect.
-    const kd = cell.it.kd, rit = _rowIt(cell);
+    const kd = cell.it.kd;
     // Empty is just empty: no dash and no "not found" - click to enter.
     let cls = 'xman', mark = '', why = 'click to enter';
     if(kd === 'derive'){
@@ -16460,7 +16283,7 @@ function _xlTotalRow(sec){
   if(!sec.tr) return '';
   const sh = sec.s || 'LA';
   let any = false;
-  const cells = sec.it.map((it, i) => {
+  const cells = sec.it.map(it => {
     const hit = _fxHit(it.a + sec.tr, sh);
     if(hit){ any = true; return _xlCellHtml(hit.sec, hit.cell); }
     const t = _fxTrTotal(it.a + sec.tr, sh);
@@ -17238,7 +17061,7 @@ function _cellValueRaw(sec, cell){
   // started (UAT 10 Nov, Pradeep 26: H212 read "Jul 2026"). The statement the debits
   // were read off names the bank; the month stays in the note and still counts G.
   // Any month or date form, not only "Jul 2026": "Oct-25", "2026-01", "2026-05-22".
-  if(sec.k === 'other_bank_term_loans' && cell.it.a === 'H' && base && /^(?:[A-Za-z]{3,9}[\s\-\/']+(?:\d{4}|\d{2})|\d{4}-\d{1,2}(?:-\d{1,2})?|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{1,2}[\/\-]\d{4})$/.test(String(base.v || '').trim())){
+  if(sec.k === 'other_bank_term_loans' && cell.it.a === 'H' && base && /^(?:[A-Za-z]{3,9}[\s\-/']+(?:\d{4}|\d{2})|\d{4}-\d{1,2}(?:-\d{1,2})?|\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{1,2}[/-]\d{4})$/.test(String(base.v || '').trim())){
     const bank = _debitBank(base.cite, state.extractions);
     base = Object.assign({}, base, {v: bank, raw: base.v, note: bank
       ? 'Debited from the ' + bank + ' statement; first instalment seen ' + base.v + '.'
@@ -17297,7 +17120,7 @@ function _cellValueRaw(sec, cell){
   // 10-11-2026) read as free text beside formatted dates (UAT call 10 Nov, Pradeep).
   // Month-only and worded dates ('Nov-23', 'RBL - Oct 2022') are left as written.
   if(cell.it.ty === 'date' && base && typeof base.v === 'string'
-     && /^(\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}|\d{1,2}[-\/.]\d{1,2}[-\/.]\d{2,4})$/.test(base.v.trim())){
+     && /^(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})$/.test(base.v.trim())){
     const f = _xf(base.v.trim(), 'excel_date', null, state && state.extractions);
     if(f && f !== base.v) base = Object.assign({}, base, {v: f});
   }
@@ -17461,14 +17284,6 @@ function _laPriorIsCurrent(ex){
     ? state.rawExtractions : {structure: ex.structure, term_sheet: ex.term_sheet};
   return !_laExpiresThisCycle(d.current_expiry_date, _cycleDay(raw));
 }
-// The date this renewal is being prepared at: the structure sheet's own date
-// (the latest one, given several chunks), else today.
-function _laCycleDate(structureDate){
-  const list = Array.isArray(structureDate) ? structureDate : [structureDate];
-  let best = null;
-  for(const v of list){ const d = _laParseDate(v); if(d && (!best || d > best)) best = d; }
-  return best || new Date();
-}
 // A date as the LA packs print it, including "16-Jul-2026" and the two-digit-year
 // "30-Sep-26" the prior LA's expiry cell carries. Null when it is not a date
 // ("150 days").
@@ -17477,35 +17292,6 @@ function _laParseDate(v){
   const mo = m ? _X_MON[m[2].slice(0, 3).toLowerCase()] : null;
   if(mo != null) return new Date(Date.UTC(m[3].length === 2 ? 2000 + +m[3] : +m[3], mo, +m[1]));
   return _xParseDate(v);
-}
-// Is a prior-LA file in fact the LA prepared in THIS cycle (the RM's working
-// file)? Its reference year alone cannot say: an LA approved in July 2026 is the
-// prior LA of an October 2026 review (UAT 27 Oct, Mustufa 1: "PM/JULY/2026/0928"
-// was dropped and B25:C25 came out blank), and a pack's PY LAF numbered
-// "ER/SME/2026/735" for a renewal due 30-Sep-26 is last cycle's (UAT 27 Oct,
-// Nuwan 3e). So, in order: a file whose own limit expiry falls within three
-// months of this cycle's date is the approval now being renewed - prior; a
-// reference naming a month earlier than this cycle's month is prior; otherwise
-// a reference year at or after this cycle's is this cycle's own LA.
-function _laIsThisCycle(refs, expiry, cycle){
-  const cy = cycle instanceof Date ? cycle : _laCycleDate(cycle);
-  const ex = _laParseDate(expiry);
-  if(ex && ex <= new Date(cy.getTime() + 92 * 86400000)) return false;
-  const MON = {jan:1,january:1,feb:2,february:2,mar:3,march:3,apr:4,april:4,may:5,jun:6,june:6,
-               jul:7,july:7,aug:8,august:8,sep:9,sept:9,september:9,oct:10,october:10,nov:11,november:11,dec:12,december:12};
-  let current = false;
-  for(const r of (refs || [])){
-    const ref = String(r == null ? '' : r);
-    const ym = ref.match(/(20\d{2})/);
-    if(!ym) continue;
-    const y = +ym[1], cyY = cy.getUTCFullYear();
-    if(y < cyY) continue;
-    if(y > cyY) return true;
-    const mon = ref.split(/[\/\s_.-]+/).map(t => MON[t.toLowerCase()]).find(Boolean);
-    if(mon && mon < cy.getUTCMonth() + 1) continue;
-    current = true;
-  }
-  return current;
 }
 function _exDoc(ex, key){
   if(!ex || !key) return {};
@@ -17543,9 +17329,9 @@ function _monthIdx(name){
 function _monthEnd(y, m){ return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
 function _periodKey(v){
   const s = String(v == null ? '' : v).trim();
-  const dmy = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);
+  const dmy = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/);
   if(dmy) return dmy[3] + dmy[2].padStart(2, '0') + dmy[1].padStart(2, '0');
-  const ymd = s.match(/^(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})/);
+  const ymd = s.match(/^(\d{4})[/.-](\d{1,2})[/.-](\d{1,2})/);
   if(ymd) return ymd[1] + ymd[2].padStart(2, '0') + ymd[3].padStart(2, '0');
   // A period written with month names - the FTA payment receipt's "Stagger 2
   // Period 3 - Sep 2024 to Nov 2024", or "Dec-2023" - keys by its START month,
@@ -17554,7 +17340,7 @@ function _periodKey(v){
   // the band's "latest four" window landed on the oldest receipts in the pack.
   const my = s.match(MONTH_YEAR_RE);
   if(my) return my[2] + String(_monthIdx(my[1])).padStart(2, '0') + '01';
-  const ym = s.match(/\b(20\d\d)[\-\/.](\d{1,2})\b/);
+  const ym = s.match(/\b(20\d\d)[-/.](\d{1,2})\b/);
   if(ym) return ym[1] + ym[2].padStart(2, '0') + '01';
   return s.toLowerCase();
 }
@@ -17959,7 +17745,7 @@ function _cbrbMatchByParty(raw){
     const fd = _fileDateKey(v._file);
     for(const e of v.entities) if(e && e.name) rows.push({e, fd, key: _nameKey(e.name)});
   }
-  const num = x => { const n = parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : null; };
+  const num = x => { const n = parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(n) ? n : null; };
   return name => {
     const k = _nameKey(name);
     if(!k) return '';
@@ -18303,7 +18089,7 @@ function _tabRowsRaw(tab, ex){
     // is the company the CBRB prints without it (UAT 20 Nov, United: two declared related
     // companies had no CBRB row).
     for(const n of names.slice()){
-      const bare = String(n || '').replace(/[\s,(\-]*\b(closed|deleted|cancell?ed|inactive|dormant|liquidated|struck\s*off)\b[\s.)]*$/i, '').trim();
+      const bare = String(n || '').replace(/[\s,(-]*\b(closed|deleted|cancell?ed|inactive|dormant|liquidated|struck\s*off)\b[\s.)]*$/i, '').trim();
       if(bare && bare !== String(n || '').trim()) names.push(bare);
     }
     const keys = names.map(_nameKey).filter(Boolean);
@@ -19147,10 +18933,10 @@ function _entityOrder(ex){
 // of the limit expressed in '000 can never exceed limit/1000.
 const _K000_AUTO = {tangible_aed:1, intangible_aed:1};
 function _autoK(v, el){
-  const n = typeof v === 'number' ? v : parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+  const n = typeof v === 'number' ? v : parseFloat(String(v).replace(/[^0-9.-]/g, ''));
   if(!isFinite(n)) return v;
   const lr = el ? el.limit_aed : null;
-  const lim = typeof lr === 'number' ? lr : parseFloat(String(lr == null ? '' : lr).replace(/[^0-9.\-]/g, ''));
+  const lim = typeof lr === 'number' ? lr : parseFloat(String(lr == null ? '' : lr).replace(/[^0-9.-]/g, ''));
   if(isFinite(lim) && lim > 0) return n > (lim / 1000) * 1.05 ? Math.round(n / 1000) : v;
   // No limit printed on the row: a 100Mn+ figure in a thousands block is not an
   // SME exposure - treat as raw dirhams. Below that, pass through as printed.
@@ -19248,7 +19034,7 @@ function _pastDueEach(p){
 }
 function _sharePoints(p){
   if(!p || !Array.isArray(p.partners)) return p;
-  const n = x => { const f = parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(f) ? f : null; };
+  const n = x => { const f = parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(f) ? f : null; };
   if(!p.partners.some(x => x && n(x.shareholding_pct) > 1)) return p;
   return Object.assign({}, p, {partners: p.partners.map(x => {
     const v = x && n(x.shareholding_pct);
@@ -19354,7 +19140,7 @@ function _perfiosNonTech(rows){
 // An SAS row's account label as the analyst wrote it, less the party word some
 // workbooks put in front ('Borrower RAKBANK, AED'): the party heads its own block.
 function _sasLabel(r){
-  return String((r && r.bank_name) || '').replace(/^\s*(co[\s-]*borrower|borrower)\b[\s:,\-]*/i, '')
+  return String((r && r.bank_name) || '').replace(/^\s*(co[\s-]*borrower|borrower)\b[\s:,-]*/i, '')
     .replace(/\s+/g, ' ').trim();
 }
 // What the 12-month SAS lists inside a 6-month row's window, where it counts returns on
@@ -19962,7 +19748,7 @@ const BORROWER_ONLY_DOCS = {bank_exposure:1, trade_licence:1, financials:1, bank
 // own Approved columns are the year before last).
 function _pyApprovedFromThisLa(){
   const raw = (state && state.rawExtractions) || {};
-  const num = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(f) ? f : null; };
+  const num = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(f) ? f : null; };
   const cite = (k, v) => ({chunk: k, file: v._file, fileId: v._fileId || null, pages: v._pages || null});
   const cyDay = _cycleDay(raw);
   for(const [k, v] of Object.entries(raw)){
@@ -20027,7 +19813,7 @@ function _xf(v, xf, row, ex){
       return m ? ('R' + m[1]) : v;
     }
     case 'percent_0_1': {
-      const n = typeof v === 'number' ? v : parseFloat(s.replace(/[^0-9.\-]/g, ''));
+      const n = typeof v === 'number' ? v : parseFloat(s.replace(/[^0-9.-]/g, ''));
       if(!isFinite(n)) return v;
       // A value written with its % sign is percent points whatever its size (a 1% local
       // sponsor beside 66% and 33% partners, _sharePoints).
@@ -20043,7 +19829,7 @@ function _xf(v, xf, row, ex){
       // showed 79% (UAT 29 Oct, Brightway 87-88). Nothing is written; the reviewer
       // keys the margin.
       if(typeof v !== 'number' && (s.match(/\d+(?:\.\d+)?\s*%/g) || []).length > 1) return '';
-      const n = typeof v === 'number' ? v : parseFloat(s.replace(/[^0-9.\-]/g, ''));
+      const n = typeof v === 'number' ? v : parseFloat(s.replace(/[^0-9.-]/g, ''));
       if(!isFinite(n)) return v;
       return n / 100;
     }
@@ -20228,9 +20014,9 @@ function _xf(v, xf, row, ex){
       const mmm = MONTH_NUM;
       const t = s.replace(/\s+/g, ' ').trim();
       let y, m, d, mm;
-      mm = t.match(/^(\d{4})[\-\/\.](\d{1,2})[\-\/\.](\d{1,2})$/);
+      mm = t.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
       if(mm){ y = +mm[1]; m = +mm[2]; d = +mm[3]; }
-      if(!y){ mm = t.match(/^(\d{1,2})[\-\/\.](\d{1,2})[\-\/\.](\d{4})$/);
+      if(!y){ mm = t.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
         if(mm){ d = +mm[1]; m = +mm[2]; y = +mm[3]; } }
       if(!y){ mm = t.match(/^(\d{1,2})[- ]([A-Za-z]{3,})[- ](\d{2,4})$/);
         if(mm){ d = +mm[1]; m = mmm[mm[2].slice(0,3).toLowerCase()] || null; y = +mm[3]; if(y < 100) y += 1900 + (y < 30 ? 100 : 0); } }
@@ -20256,13 +20042,13 @@ function _xf(v, xf, row, ex){
         y = dt.getUTCFullYear(); m = dt.getUTCMonth() + 1; d = dt.getUTCDate();
       }
       const t = s.replace(/\s+/g, ' ').trim();
-      let mm = y ? null : t.match(/^(\d{4})[\-\/\.](\d{1,2})[\-\/\.](\d{1,2})$/);
+      let mm = y ? null : t.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
       if(mm){ y = +mm[1]; m = +mm[2]; d = +mm[3]; }
-      mm = mm || (y ? null : t.match(/^(\d{1,2})[\-\/\.](\d{1,2})[\-\/\.](\d{4})$/));
+      mm = mm || (y ? null : t.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/));
       if(!y && mm){ d = +mm[1]; m = +mm[2]; y = +mm[3]; }
       // Day-first with a two-digit year (08/08/26), as the Call Report form dates
       // are typed: left alone it printed as text next to date-formatted cells.
-      mm = mm || (y ? null : t.match(/^(\d{1,2})[\-\/\.](\d{1,2})[\-\/\.](\d{2})$/));
+      mm = mm || (y ? null : t.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2})$/));
       if(!y && mm){ d = +mm[1]; m = +mm[2]; y = 2000 + (+mm[3]); }
       // Month-first only where day-first is impossible: a prior LA stores 30 Sep
       // 2026 as 9/30/26, and no month 30 exists. 3/4/26 stays day-first.
@@ -20274,7 +20060,7 @@ function _xf(v, xf, row, ex){
       // "Oct-25" / "Oct 2025" - a statement analysis names the month its window
       // starts or ends in. The 1st for a start; the period-END cells use
       // excel_date_end below for the last day.
-      mm = mm || (y ? null : t.match(/^([A-Za-z]{3,})[\s'\-\/.]+(\d{2,4})$/));
+      mm = mm || (y ? null : t.match(/^([A-Za-z]{3,})[\s'\-/.]+(\d{2,4})$/));
       if(!y && mm){ m = mmm[mm[1].slice(0,3).toLowerCase()] || null; d = 1; y = +mm[2]; if(y < 100) y += 2000; }
       // "Sep 29, 2025" - the FTA payment receipt's own date form.
       mm = mm || (y ? null : t.match(/^([A-Za-z]{3,})\s+(\d{1,2}),?\s+(\d{4})$/));
@@ -20296,7 +20082,7 @@ function _xf(v, xf, row, ex){
       if(_CORP_RE.test(s)) return s;
       let t = s;
       if(/[\u0600-\u06FF]/.test(t)){
-        const latin = t.split(/\s*[\/|]\s*/).map(x => x.trim()).find(x => x && !/[\u0600-\u06FF]/.test(x));
+        const latin = t.split(/\s*[/|]\s*/).map(x => x.trim()).find(x => x && !/[\u0600-\u06FF]/.test(x));
         t = latin || t.replace(/[\u0600-\u06FF]+/g, ' ');
       }
       t = t.replace(/\s+/g, ' ').trim();
@@ -20459,7 +20245,7 @@ function _xf(v, xf, row, ex){
     case 'excel_date_end': {
       // A period END named only as a month ("Mar-26") is the last day of it.
       const t0 = s.replace(/\s+/g, ' ').trim();
-      const mo = t0.match(/^([A-Za-z]{3,})[\s'\-\/.]+(\d{2,4})$/);
+      const mo = t0.match(/^([A-Za-z]{3,})[\s'\-/.]+(\d{2,4})$/);
       if(!mo) return _xf(v, 'excel_date', row, ex);
       const mi = _monthIdx(mo[1]);
       let yy = +mo[2]; if(yy < 100) yy += 2000;
@@ -20531,7 +20317,7 @@ function _xf(v, xf, row, ex){
       // keyed as a negative in the analyst's LA so the band's Total row sums to the
       // outer limit rather than to the outer plus every sub-limit under it. The
       // magnitude is untouched; only outer rows print positive.
-      const n = typeof v === 'number' ? v : parseFloat(s.replace(/[^0-9.\-]/g, ''));
+      const n = typeof v === 'number' ? v : parseFloat(s.replace(/[^0-9.-]/g, ''));
       if(!isFinite(n) || !row) return v;
       return _isInnerLimit(row, ex) ? -Math.abs(n) : n;
     }
@@ -20564,7 +20350,7 @@ function _xf(v, xf, row, ex){
     // A full date the LA's date form (21-10-2018 -> 21-Oct-18); a print that gives only the
     // month ("May'11") stays as printed - a day is never made up.
     case 'date_if_day': {
-      return /^\s*\d{1,2}[\s\-\/.]+(\d{1,2}|[A-Za-z]{3,9})[\s\-\/.,']+\d{2,4}\s*$/.test(s) || /^\s*\d{4}-\d{2}-\d{2}/.test(s) ? _xf(v, 'excel_date', row, ex) : v;
+      return /^\s*\d{1,2}[\s\-/.]+(\d{1,2}|[A-Za-z]{3,9})[\s\-/.,']+\d{2,4}\s*$/.test(s) || /^\s*\d{4}-\d{2}-\d{2}/.test(s) ? _xf(v, 'excel_date', row, ex) : v;
     }
     case 'dedupe_text': {
       const t = s.toLowerCase();
@@ -20619,21 +20405,21 @@ function _seatEl(tab, arr, sec, row){
   // Only a date that stops SHORT of the year end reads as year-to-date.
   const isFyEnd = el => {
     const s = String(_dig(el, path) == null ? '' : _dig(el, path)).toLowerCase().trim();
-    return /^31[\/.\-]12[\/.\-]\d{2,4}$/.test(s)      // 31/12/2023
-        || /^12[\/.\-]31[\/.\-]\d{2,4}$/.test(s)      // 12/31/24
-        || /^\d{4}[\/.\-]12[\/.\-]31$/.test(s)        // 2023-12-31
-        || /^dec(ember)?[\s'\-\/.]*\d{2,4}$/.test(s)  // Dec-2023
-        || /^fye?[\s'\-]*\d{2,4}$/.test(s)            // FYE'23
+    return /^31[/.-]12[/.-]\d{2,4}$/.test(s)      // 31/12/2023
+        || /^12[/.-]31[/.-]\d{2,4}$/.test(s)      // 12/31/24
+        || /^\d{4}[/.-]12[/.-]31$/.test(s)        // 2023-12-31
+        || /^dec(ember)?[\s'\-/.]*\d{2,4}$/.test(s)  // Dec-2023
+        || /^fye?[\s'-]*\d{2,4}$/.test(s)            // FYE'23
         // "FY2025 (year ended 31.12.2025)" - a full year that happens to carry
         // a date: the date is a year END, so this is an FY row, not a YTD one.
         || /\byear\s+end(ed|ing)?\b/.test(s)
-        || /\b31[\/.\-]12[\/.\-]\d{2,4}\b/.test(s)
+        || /\b31[/.-]12[/.-]\d{2,4}\b/.test(s)
         || /^fye?\s*'?\d{2,4}\b/.test(s);
   };
   const isYtd = el => {
     const s = String(_dig(el, path) == null ? '' : _dig(el, path)).toLowerCase();
     return !isFyEnd(el)
-      && /ytd|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|\d{4}-\d{2}|\d{1,2}[\/.]\d{1,2}/.test(s)
+      && /ytd|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|\d{4}-\d{2}|\d{1,2}[/.]\d{1,2}/.test(s)
       && !/^20\d\d$/.test(s.trim());
   };
   const isProj = el => /project|forecast|budget/i.test(String(_dig(el, path) || ''));
@@ -20929,7 +20715,7 @@ function _nilRow(el){
   if(!_noRecordRow(el)) return false;
   return ['funded_limit_aed', 'funded_outstanding_aed', 'non_funded_limit_aed', 'non_funded_outstanding_aed']
     .every(f => { const v = el[f]; if(v == null || v === '') return true;
-                  const n = Number(String(v).replace(/[^0-9.\-]/g, '')); return !isFinite(n) || n === 0; });
+                  const n = Number(String(v).replace(/[^0-9.-]/g, '')); return !isFinite(n) || n === 0; });
 }
 function _colValue(col, el, tab, ex){
   // An entity heading row in a joint case's ownership table ("M/s. <co-borrower>")
@@ -21037,7 +20823,7 @@ function _colValue(col, el, tab, ex){
     return null;
   }
   // A no-record party whose checklist prints zeros reads 'Nil' the same way.
-  if(col.z0nr && _nilRow(el) && Number(String(v).replace(/[^0-9.\-]/g, '')) === 0)
+  if(col.z0nr && _nilRow(el) && Number(String(v).replace(/[^0-9.-]/g, '')) === 0)
     return {v: 'Nil', from: tab.doc, cite: _rowCite(el, tab), field: tab.arr + '[].' + col.path,
             raw: v, note: "No exposure on the CBRB - reported as 'Nil' (bank, 23 Oct)."};
   // A legal form that maps to no dropdown entry leaves the next candidate (the
@@ -21256,7 +21042,7 @@ function _latestStructure(){
 function _structureSecurity(){
   const st = _latestStructure();
   if(!st) return null;
-  const num = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(f) ? f : null; };
+  const num = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(f) ? f : null; };
   // The TOTAL row closes the security block, so of the sheet's chunks the LAST one that
   // states a total holds it: the first chunk's figure is a running subtotal (UAT 23 Nov,
   // row 312, Arrow: 193,115 read, the sheet's total 1,193,115 with the AED 1m cash margin).
@@ -21295,7 +21081,7 @@ function _pricingText(v){
 // line prints no rate, its first inner sub-limit's. Without one, the first row
 // that prints a rate. Returns {i, main} (index into fac) or null.
 function _twcMainPricing(fac){
-  const num = x => { const n = parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : null; };
+  const num = x => { const n = parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(n) ? n : null; };
   let best = -1, bestN = -1;
   fac.forEach((f, i) => {
     if(!f || _isInnerLimit(f)) return;
@@ -21374,7 +21160,7 @@ function _twcLimits(ex){
     const k = _nameKey(nm) + '|' + String(f.limit_no || '');
     if(seen[k]) continue;
     seen[k] = 1;
-    const n = parseFloat(String(f.proposed_limit_aed == null ? '' : f.proposed_limit_aed).replace(/[^0-9.\-]/g, ''));
+    const n = parseFloat(String(f.proposed_limit_aed == null ? '' : f.proposed_limit_aed).replace(/[^0-9.-]/g, ''));
     if(!isFinite(n)) continue;
     // A term loan proposed in the structure pays the fee too (UAT 2 Nov, Ruwani 2).
     const termLoan = _ladderRow(nm, f.purpose) === 37;
@@ -21384,7 +21170,7 @@ function _twcLimits(ex){
     // below its existing limit) is not new business and pays no fee (UAT 23 Nov, row 301,
     // LA-9332785: the existing Term Loan's AED 447,558 was added to the TWC base).
     if(termLoan){
-      const ex0 = parseFloat(String(f.existing_limit_aed == null ? '' : f.existing_limit_aed).replace(/[^0-9.\-]/g, ''));
+      const ex0 = parseFloat(String(f.existing_limit_aed == null ? '' : f.existing_limit_aed).replace(/[^0-9.-]/g, ''));
       if(isFinite(ex0) && ex0 > 0 && n <= ex0){ left.push(nm + ' ' + _aed(n) + ' (existing term loan)'); continue; }
     }
     sum += n; any = true; names.push(nm + ' ' + _aed(n));
@@ -21398,7 +21184,7 @@ function _twcLimits(ex){
 // on one, a 400,000 cash margin on another). Null for anything else with no FSV.
 const _CASH_SEC_RE = /cash\s*margin|cash\s*collateral|fixed\s*deposit|\bdeposit\b|\bfd\b|\blien\b/i;
 function _secItemFsv(it){
-  const num = x => { const n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : null; };
+  const num = x => { const n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(n) ? n : null; };
   if(!it) return null;
   const f = num(it.fsv_aed);
   if(f != null && f > 0) return f;
@@ -21418,7 +21204,7 @@ function _outerLimitNo(s){
 // the row, C = the securities listed against those limit numbers, B = D - C.
 const _LADDER_BY_LIMIT = {34: true, 36: true, 37: true, 38: true};
 function _structureLadder(ex){
-  const num = x => { const n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : null; };
+  const num = x => { const n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(n) ? n : null; };
   let src = 'structure', d = _exDoc(ex, 'structure');
   if(!(d && Array.isArray(d.facilities) && d.facilities.length)){ src = 'term_sheet'; d = _exDoc(ex, 'term_sheet'); }
   // The merged document concatenates every chunk's facilities: one sheet read in
@@ -21612,7 +21398,7 @@ function _maskCardNo(no){
 // proposed (approved) figures and Proposed Limit Expiry. Only a pair adding up to the latest
 // structure sheet's existing limits is taken. Null when none does.
 function _currentApprovedLa(ex){
-  const n = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(f) ? f : null; };
+  const n = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(f) ? f : null; };
   const raw = (state && state.rawExtractions) || {};
   const fac = _latestRows(_dig(_exDoc(ex, 'structure'), 'facilities'));
   let existing = (Array.isArray(fac) ? fac : []).reduce((s, f) => s + (f && !_isInnerLimit(f) && n(f.existing_limit_aed) != null ? n(f.existing_limit_aed) : 0), 0);
@@ -21668,7 +21454,7 @@ function _pyReconcilingRead(ex){
 // The structure sheet's Total Sought (latest sheet first), with the chunk it is read from.
 function _structureTotalSought(ex){
   const st = _latestStructure();
-  const num = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(f) ? f : null; };
+  const num = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(f) ? f : null; };
   for(const ch of (st ? st.chunks : [])){ const t = num(ch.v.total_proposed_limit_aed); if(t != null) return {v: t, chunk: ch}; }
   const t = num(_dig(_exDoc(ex, 'structure'), 'total_proposed_limit_aed'));
   if(t != null) return {v: t, chunk: null};
@@ -21678,7 +21464,7 @@ function _structureTotalSought(ex){
 const _SME_LINE_RE = /trade\s*finance|tradefinance|\bamal\s*trade|letter\s*of\s*credit|\b[ie]?lcs?\b|guarantee|\bgtee\b|\bstl\b|short\s*term|trust\s*receipt|invoice|overdraft|\bod\b/i;
 function _exposureLadder(ex){
   const raw = (state && state.rawExtractions) || {};
-  const num = x => { const n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : null; };
+  const num = x => { const n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(n) ? n : null; };
   const digits = c => String(c == null ? '' : c).replace(/\D/g, '').replace(/^0+/, '');
   const caseCif = digits(state && state.cif);
   const coNames = String((typeof flow !== 'undefined' && flow && flow.intake && flow.intake.coBorrowerNames) || '');
@@ -21983,7 +21769,7 @@ function _geChecks(ex){
       for(const r of (Array.isArray(p.related_parties) ? p.related_parties : [])){
         const c = dg(r && r.cif);
         if(!c || c.length < 5 || borrowCifs.has(c) || have.has(c)) continue;
-        const shown = [r.limit_aed, r.outstanding_aed].map(x => parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, ''))).filter(x => isFinite(x) && x !== 0);
+        const shown = [r.limit_aed, r.outstanding_aed].map(x => parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, ''))).filter(x => isFinite(x) && x !== 0);
         if(!shown.length && !_CORP_RE.test(String(r.name || ''))) continue;
         const m = missing.get(c) || {name: String(r.name || '').trim(), amt: 0};
         if(shown.length) m.amt = Math.max(m.amt, Math.abs(shown[0]));
@@ -22002,7 +21788,7 @@ function _geChecks(ex){
     let left = 0;
     for(const row of [42, 43]){
       const v = it ? cellValue(sec, {it, addr: 'J' + row, row}).v : null;
-      const n = typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, ''));
+      const n = typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(/[^0-9.-]/g, ''));
       if(isFinite(n)) left += n;
     }
     if(left) add('group_exposure!J44', `J44 is the template's SUM(J34:J41): the ${Math.round(left).toLocaleString('en-US')} ('000) clean in Leverage / FIGP is not in it.`);
@@ -22139,7 +21925,7 @@ function _readConf(v){
   const cf = p._conf, f = String(v.field || '');
   const norm = c => { const s = String(c == null ? '' : c).toLowerCase(); return s in _CONF_RANK ? s : null; };
   if(norm(cf[f])) return norm(cf[f]);
-  const top = f.split(/[.\[]/)[0];
+  const top = f.split(/[.[]/)[0];
   const leaf = f.indexOf('.') >= 0 ? f.split('.').pop() : null;
   // A table row: the read keys it 'accounts[3].outstanding_aed'. The row whose value is
   // this cell's value answers; failing that, the table's own word.
@@ -22250,7 +22036,6 @@ function _cmrPastDueNil(){
 // row 267, LA-0951051).
 const _DEED_FILE_RE = /\bm\.?\s?o\.?\s?a\b|memorandum|amendment|amendmnet|updaet|addendum|\bdeed\b|\bded\b|share\s*(transfer|sale)|\bspa\b/i;
 function _licenceEstablished(name, ex, party){
-  const raw = (state && state.rawExtractions) || {};
   const want = _nameKey(name);
   if(!want) return null;
   // The entity's own name (or a near spelling) first; a name that only extends it
@@ -22291,7 +22076,7 @@ function _licenceEstablishedBy(same, ex, party){
           note: 'Establishment date as the licence prints it (' + String(p._file || '').split(/[\\/]/).pop() + (best.f === 'license_issue_date' ? ', first issue date' : '') + '); the earliest date the licence pages print, so a later register or chamber date does not stand in. An MOA or amendment is dated by the deed.'};
 }
 function _ageInvoices(d){
-  const num = x => { const n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : null; };
+  const num = x => { const n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(n) ? n : null; };
   const asat = _laParseDate(d.as_at_date), inv = Array.isArray(d.invoices) ? d.invoices : [];
   if(!asat || isNaN(asat) || !inv.length) return null;
   const BANDS = [[30, '0-30 days'], [60, '31-60 days'], [90, '61-90 days'], [120, '91-120 days'], [Infinity, 'Over 120 days']];
@@ -22314,7 +22099,7 @@ function _ageInvoices(d){
 function _receivablesBands(ex){
   const d = _exDoc(ex, 'receivables_ageing');
   if(!d || typeof d !== 'object') return null;
-  const num = x => { const n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : null; };
+  const num = x => { const n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(n) ? n : null; };
   let rows = (Array.isArray(d.buckets) ? d.buckets : [])
     .filter(b => b && String(b.label || '').trim() && num(b.amount_aed) != null)
     .map((b, i) => ({label: String(b.label).replace(/\s+/g, ' ').trim(), amt: num(b.amount_aed), field: 'buckets[' + i + ']'}));
@@ -22525,7 +22310,7 @@ function _knownFact(sec, cell){
     const exR = (state && state.extractions) || {};
     const rb = _receivablesBands(exR);
     const dR = _exDoc(exR, 'receivables_ageing') || {};
-    const tot = rb ? rb.tot : (dR.total_aed != null && dR.total_aed !== '' ? Number(String(dR.total_aed).replace(/[^0-9.\-]/g, '')) : null);
+    const tot = rb ? rb.tot : (dR.total_aed != null && dR.total_aed !== '' ? Number(String(dR.total_aed).replace(/[^0-9.-]/g, '')) : null);
     if(tot == null || !isFinite(tot)) return null;
     const summed = rb ? rb.rows[rb.rows.length - 1].summed : false;
     return {v: _unit(tot, true), from: 'receivables_ageing', field: summed ? 'buckets' : 'total_aed',
@@ -22978,7 +22763,7 @@ function _knownFact(sec, cell){
          || (scr.rb5_checks_status != null && String(scr.rb5_checks_status).trim()
              && !/^(no\s*records?(\s*found)?|yes|no|na|n\/a|done)$/i.test(String(scr.rb5_checks_status).trim()))) return null;
       const raw = (state && state.rawExtractions) || {};
-      const rows = [], seen = new Set();
+      const rows = [];
       let dk = '', date = '', cite = null;
       // A PERSON named in full on one print and shortened on another is one party: 'SAMIR
       // GUPTA' and 'Samir Gupta Jagdish Chandra Gupta' (UAT 23 Nov, row 321, Arrow - two
@@ -23185,7 +22970,7 @@ function _knownFact(sec, cell){
     // portion, so it is composed here from those two printed figures and the note
     // says so; Excel's E25 then shows the Total Sought, all outer limits included.
     case 'facility_snapshot!G25': {
-      const num = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(f) ? f : null; };
+      const num = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(f) ? f : null; };
       const ts = _structureTotalSought(ex);
       const tot = ts ? ts.v : null, tChunk = ts ? ts.chunk : null;
       const fs = LA_SECTIONS.find(x => x.k === 'facility_snapshot');
@@ -23284,7 +23069,7 @@ function _knownFact(sec, cell){
         }
       }
       const d = _exDoc(ex, 'bank_exposure');
-      const n = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(f) ? f : null; };
+      const n = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(f) ? f : null; };
       const P = n(d.parent_limit_aed), T = n(d.tangible_security_aed), I = n(d.intangible_security_aed);
       if(P == null || T == null || I == null || P <= 0 || Math.abs(T + I - P) >= 1) return null;
       const f = cell.addr === 'B25' ? 'tangible_security_aed' : 'intangible_security_aed';
@@ -23334,7 +23119,7 @@ function _knownFact(sec, cell){
       if(!k) return null;
       const p = raw[k], q = String(((p._quotes || {})[f]) || '');
       const qm = q.match(/(-?\s*\d{1,3}(?:\.\d+)?)\s*%\s*$/);
-      const read = parseFloat(String(p[f]).replace(/[^0-9.\-]/g, ''));
+      const read = parseFloat(String(p[f]).replace(/[^0-9.-]/g, ''));
       const printed = qm ? parseFloat(qm[1].replace(/\s+/g, '')) : null;
       const pct = printed != null && (!isFinite(read) || Math.abs(printed - read) >= 0.5) ? printed : read;
       if(!isFinite(pct)) return null;
@@ -23526,7 +23311,7 @@ function _knownFact(sec, cell){
       const fs = LA_SECTIONS.find(x => x.k === 'facility_snapshot');
       const g = fs && fs.it.find(i => i.a === 'G25');
       const gv = g ? _machineValue(fs, {it: g, addr: 'G25'}) : null;
-      const n = gv && gv.v != null && gv.v !== '' ? parseFloat(String(gv.v).replace(/[^0-9.\-]/g, '')) : NaN;
+      const n = gv && gv.v != null && gv.v !== '' ? parseFloat(String(gv.v).replace(/[^0-9.-]/g, '')) : NaN;
       if(!isFinite(n)) return null;
       return {v: Math.round(n / 1000), from: 'formula', field: 'facility_snapshot.G25',
               note: 'Proposed Clean Exp (G25 = E25 - F25) in AED 000.'};
@@ -23633,7 +23418,7 @@ function _knownFact(sec, cell){
       for(let r = sec6.r0; r <= sec6.r1; r++){
         const v = _machineValue(sec6, {it: it6, addr: 'C' + r, row: r});
         if(!v || v.v == null || v.v === '') continue;
-        const aed = v.k1000 && v.raw != null ? Number(String(v.raw).replace(/[^0-9.\-]/g, '')) : Number(v.v) * 1000;
+        const aed = v.k1000 && v.raw != null ? Number(String(v.raw).replace(/[^0-9.-]/g, '')) : Number(v.v) * 1000;
         if(!isFinite(aed)) continue;
         sum += aed; n++; first = first || v;
       }
@@ -23840,7 +23625,7 @@ function _knownFact(sec, cell){
         // ...and one printing both sales and margin: a spread row with sales alone (an
         // email's '24.11 Million') kept the filed return out and left C89 empty (UAT 20
         // Nov, Unity 0978989); the return then gives both, so B and C never mix.
-        const fig = x => isFinite(parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')));
+        const fig = x => isFinite(parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')));
         return Array.isArray(a) && a.some(r => r && /25/.test(String(r.period || ''))
                                              && !/ytd|proj/i.test(String(r.period || ''))
                                              && fig(r.revenues_aed) && fig(r.net_profit_margin_pct));
@@ -23893,9 +23678,9 @@ function _knownFact(sec, cell){
       const items = _latestRows(_dig(_exDoc(ex, 'structure'), 'security_items'));
       if(!Array.isArray(items)) return null;
       const udcs = items.filter(it => it && /undated\s+cheque|\budc\b/i.test(String(it.security_type || '') + ' ' + String(it.description || ''))
-                                  && isFinite(parseFloat(String(it.value_aed).replace(/[^0-9.\-]/g, ''))));
+                                  && isFinite(parseFloat(String(it.value_aed).replace(/[^0-9.-]/g, ''))));
       if(!udcs.length) return null;
-      const amt = it => parseFloat(String(it.value_aed).replace(/[^0-9.\-]/g, ''));
+      const amt = it => parseFloat(String(it.value_aed).replace(/[^0-9.-]/g, ''));
       if(udcs.length === 1)
         return {v: amt(udcs[0]), from: 'structure', field: 'security_items[].value_aed', raw: udcs[0].value_aed,
                 cite: _cite('structure', 'security_items'),
@@ -23927,7 +23712,7 @@ function _knownFact(sec, cell){
       let sum = 0, names = [];
       for(const f of (Array.isArray(fac) ? fac : [])){
         if(!f || _isInnerLimit(f)) continue;
-        const n = parseFloat(String(f.proposed_limit_aed == null ? '' : f.proposed_limit_aed).replace(/[^0-9.\-]/g, ''));
+        const n = parseFloat(String(f.proposed_limit_aed == null ? '' : f.proposed_limit_aed).replace(/[^0-9.-]/g, ''));
         if(isFinite(n) && n > 0 && _ladderRow(String(f.name || ''), f.purpose) === 35){ sum += n; names.push(f.name); }
       }
       if(!sum) return null;
@@ -23951,7 +23736,7 @@ function _knownFact(sec, cell){
       const t = _twcLimits(ex);
       if(!t || !(t.sum > 0)) return null;
       const st = _latestStructure();
-      const num = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(f) ? f : null; };
+      const num = x => { const f = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(f) ? f : null; };
       let fee = null, fch = null;
       for(const ch of (st ? st.chunks : [])){ const f = num(ch.v.processing_fees_aed); if(f != null){ fee = f; fch = ch; break; } }
       if(fee == null) fee = num(_dig(_exDoc(ex, 'structure'), 'processing_fees_aed'));
@@ -24132,8 +23917,8 @@ function _vatBorrowerRows1(arr){
   return own.some(r => !_rowEmpty(_dig(r, 'sales_aed'))) ? own : null;
 }
 function _vatEnd(period){
-  const ds = String(period || '').match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d{2})/g) || [];
-  const m = ds.length ? ds[ds.length - 1].match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d{2})/) : null;
+  const ds = String(period || '').match(/(\d{1,2})[/.-](\d{1,2})[/.-](20\d{2})/g) || [];
+  const m = ds.length ? ds[ds.length - 1].match(/(\d{1,2})[/.-](\d{1,2})[/.-](20\d{2})/) : null;
   return m ? +m[3] * 10000 + +m[2] * 100 + +m[1] : 0;
 }
 // Each co-borrower's last four VAT quarters ({entity key: [quarter]}, oldest first): by TRN
@@ -24331,7 +24116,7 @@ function _fhVatYtd(){
   // ladder's last year would double-count FYE'25.
   const ly = (String(KNOWN_STATIC['financial_highlights!A89'] || '').match(/'(\d{2})/) || [])[1];
   const cy = ly ? 2001 + +ly : _cycleYear();
-  const num = x => { const n = parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : null; };
+  const num = x => { const n = parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(n) ? n : null; };
   let all = [];
   for(const k of Object.keys(raw)){
     if(k.split('#part')[0] !== 'vat_returns' || !raw[k]) continue;
@@ -24339,7 +24124,7 @@ function _fhVatYtd(){
   }
   const own = _vatBorrowerRows(all);
   all = own || all.filter(q => !q._party || q._party === 'borrower');
-  const dmy = s => { const m = String(s).match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](20\d{2})/g) || []; return m.map(x => { const p = x.split(/[\/.\-]/); return {d: +p[0], m: +p[1], y: +p[2]}; }); };
+  const dmy = s => { const m = String(s).match(/(\d{1,2})[/.-](\d{1,2})[/.-](20\d{2})/g) || []; return m.map(x => { const p = x.split(/[/.-]/); return {d: +p[0], m: +p[1], y: +p[2]}; }); };
   const byP = {};
   for(const q of all){
     const ds = dmy(q.period), s = num(q.sales_aed);
@@ -24417,7 +24202,7 @@ function _fhAfter(sec, cell, v){
   // statement gives one.
   if(cell.addr === 'B91' && empty(v)){
     const raw = (state && state.rawExtractions) || {};
-    const n0 = x => parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, ''));
+    const n0 = x => parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, ''));
     const k = Object.keys(raw).find(x => x.split('#part')[0] === 'call_report' && raw[x] && n0(raw[x].projected_sales_aed) > 0);
     if(k){
       const p = raw[k], n = n0(p.projected_sales_aed);
@@ -24602,7 +24387,7 @@ function _machineValue0(sec, cell){
       // Two reads of the same figure a thousand times apart: one scaled an AED '000
       // print twice (the PY approval email's 18,000,000,000 against the LA's
       // 18,000,000 - UAT 9 Nov, Nithyalakshmi A9). The smaller read stands.
-      const nOf = e => parseFloat(String(_dig(e, one.path)).replace(/[^0-9.\-]/g, ''));
+      const nOf = e => parseFloat(String(_dig(e, one.path)).replace(/[^0-9.-]/g, ''));
       const cands = Array.isArray(rows) ? rows.filter(e => _whereOk(e, one.where) && _dig(e, one.path) != null && _dig(e, one.path) !== '') : [];
       const scaled = e => one.k1000 && cands.some(o => { const a = nOf(e), b = nOf(o); return b > 0 && a / b > 999 && a / b < 1001; });
       const el = cands.find(e => !scaled(e)) || cands[0] || null;
@@ -24742,7 +24527,7 @@ function _hasExtractor(sec, cell){
 // figure - the same rule the extraction prompts already apply in reverse.
 function _unit(v, k1000){
   if(!k1000) return v;
-  const n = typeof v === 'number' ? v : parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+  const n = typeof v === 'number' ? v : parseFloat(String(v).replace(/[^0-9.-]/g, ''));
   return isFinite(n) ? Math.round(n / 1000) : v;
 }
 
@@ -24996,7 +24781,7 @@ function _fxNum(v){
   if(typeof v === 'number') return v;
   if(typeof v === 'boolean') return v ? 1 : 0;
   if(v == null || v === '') throw _XL_MISSING;
-  const n = parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+  const n = parseFloat(String(v).replace(/[^0-9.-]/g, ''));
   if(!isFinite(n)) throw _XL_CALC;
   return n;
 }
@@ -25312,7 +25097,7 @@ function fxHuman(fx, row){
     let p = parts[i];
     // operator spacing FIRST, while the text still holds refs and not labels -
     // a label like "Total O/s" must never have its own slash spaced apart
-    p = p.replace(/\s*([+\-*\/&])\s*/g, ' $1 ');
+    p = p.replace(/\s*([+\-*/&])\s*/g, ' $1 ');
     // 'SICR checklist'!D11:D13 -> [SICR checklist D11:D13]
     p = p.replace(/'([^']+)'!(\$?[A-Z]{1,2}\$?\d{1,4}(?::\$?[A-Z]{1,2}\$?\d{1,4})?)/g, '[$1 $2]');
     p = p.replace(/\b([A-Za-z_][A-Za-z0-9_]*)!(\$?[A-Z]{1,2}\$?\d{1,4}(?::\$?[A-Z]{1,2}\$?\d{1,4})?)/g, '[$1 $2]');
@@ -25502,7 +25287,7 @@ function _shareTotalBadge(sec){
   for(const c of secCells(sec)){
     if(c.it.a !== 'E' || c.row == null) continue;
     const v = cellValue(sec, c).v;
-    const x = typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, ''));
+    const x = typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(/[^0-9.-]/g, ''));
     if(!isFinite(x)) continue;
     sum += x <= 1 ? x * 100 : x; n++;
   }
@@ -26164,7 +25949,7 @@ async function openLocate(id){
   if(token !== locToken) return;            // a second click overtook this one
   locRender(res, doc, val);
 }
-function locRender(res, doc, val){
+function locRender(res, doc, _val){
   if(!res || res.found === false || res.ok === false){
     locBanner('none', locCap((res && res.reason)
       || 'this figure could not be located in the document'));
@@ -26284,7 +26069,6 @@ function _evPayload(val){
   return {caseId: state.caseId, chunk: c.chunk, field: val.field, value: val.raw, k1000: !!val.k1000,
           fileId: c.fileId || null};
 }
-const EV_TONE = {found: 'ok'};
 function _evNeutral(res){
   const f = res && res.file ? String(res.file).split(')(').pop().replace(/\)\.[a-z0-9]+$/i, '').replace(/\)$/, '') : 'the document';
   if(res && res.partOf) return 'This cell joins several fields; it was read from ' + f + '.';
@@ -26355,22 +26139,7 @@ function _evOpenBtn(res, doc){
     + ` title="${pg ? 'Open the document at page ' + pg : 'Open the document'}">Open</button>`;
 }
 
-/* Display buckets for the source check: what a reviewer should do with each. */
-const VB = {
-  found:    {l: 'Confirmed', c: 'var(--pos)', pill: 'ok', d: 'Found on the page or cell it was read from.'},
-  notfound: {l: 'Not found', c: 'var(--clay)', pill: 'bad', d: 'Not printed on its cited source in any form we recognise. Check these first.'},
-  cited:    {l: 'Label only', c: 'var(--warn)', pill: 'warn', d: 'The cited line is on the page, but the figure on it differs.'},
-  stale:    {l: 'Changed since check', c: 'var(--ink-4)', pill: '', d: 'The value changed after the last check. Verify again.'},
-  scan:     {l: 'Scanned source', c: 'var(--blue)', pill: 'scan', d: 'The source is an image with no text layer, so it cannot be checked automatically yet.'},
-  na:       {l: 'Not checkable', c: 'var(--ink-4)', pill: '', d: 'Composed from several fields, or the file has no text to search.'},
-  zero:     {l: 'Zero values', c: 'var(--line-2)', pill: '', d: 'A zero is printed as 0, a dash or not at all, so it is not pinned to one place.'},
-};
-const VB_ORDER = ['found', 'notfound', 'cited', 'stale', 'scan', 'na', 'zero'];
-// Only a confirmed match earns a label; anything else is shown as its source page
-// without a verdict.
-const EV_PILL = {found: 'ok'};
 const EV_LABEL = {found: 'Found on the source page'};
-let _vFilter = null, _vOpen = false;
 function _vBucket(id, r){
   if(!r) return 'na';
   if(r.s === 'found') return 'found';
@@ -26385,22 +26154,6 @@ function _vBucket(id, r){
   }
   return 'na';
 }
-function _vTally(){
-  const t = {};
-  for(const [id, r] of Object.entries((state && state.verify && state.verify.cells) || {})){
-    const b = _vBucket(id, r); (t[b] = t[b] || []).push(id);
-  }
-  return t;
-}
-function _vRow(id){
-  const at = cellById(id); if(!at) return '';
-  const val = cellValue(at.sec, at.cell);
-  return `<div class="vrow"><span class="addr">${escapeHtml(at.cell.addr)}</span>`
-    + `<div class="vl"><b>${escapeHtml(at.cell.it.l)}</b><span>${escapeHtml((at.sec.t || '') + _askRowTag(at.sec, at.cell))}</span></div>`
-    + `<span class="vv">${escapeHtml(_xlDisp(at.sec, at.cell, val.v))}</span>`
-    + `<button class="vask" type="button" onclick="openAsk('${escJsAttr(id)}')">Ask</button></div>`;
-}
-function setVerifyFilter(k){ _vFilter = _vFilter === k ? null : k; _paintVerifyBar(); }
 // "/" opens the ask panel from anywhere on a case, as a search field would.
 document.addEventListener('keydown', e => {
   if(e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -26718,7 +26471,7 @@ function _copMd(text, key){
   let html = '', inList = false;
   for(let ln of lines){
     ln = ln.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-      .replace(/\[((?:[A-Z]{1,2}\d{1,4}|[FP]:\d{1,3})(?:\s*[,\/;\u2013-]\s*(?:[A-Z]{1,2}\d{1,4}|[FP]:\d{1,3}))*)\]/g, (m, g) => g.split(/\s*[,\/;\u2013-]\s*/).map(ref).join(''));
+      .replace(/\[((?:[A-Z]{1,2}\d{1,4}|[FP]:\d{1,3})(?:\s*[,/;\u2013-]\s*(?:[A-Z]{1,2}\d{1,4}|[FP]:\d{1,3}))*)\]/g, (m, g) => g.split(/\s*[,/;\u2013-]\s*/).map(ref).join(''));
     // brackets are for references; anything else the model put in them reads as a parenthesis
     ln = ln.replace(/\[([^\]\n<>]{1,40})\]/g, '($1)');
     const li = /^\s*[-*]\s+/.test(ln);
@@ -26899,7 +26652,7 @@ async function flagSave2(id, status, res){
   _flagCount = (out.flags || []).filter(f => f.status === 'Open').length;
   _askChips(); askFlags(true);
 }
-async function askFlags(refresh){
+async function askFlags(_refresh){
   const msg = _askPush('a', `<div class="ans-l">Review flags on this case</div><div class="evskel" style="height:40px;margin-top:8px"></div>`);
   let flags = [];
   try{ flags = (await _evCall('case.flags', {caseId: state.caseId}, 30000)).flags || []; }catch(e){}
@@ -27611,7 +27364,6 @@ async function postDoc(key, filename, buf, ctype){
       body: buf, onProgress: onUp});
     body = await (await apiFetch(`/files/${pre.fileId}/confirm`, {method:'POST'})).json();
     body.file = {size: buf.byteLength};
-    body.runId = body.runId;
   }else{
     const q = `name=${encodeURIComponent(filename)}&tag.cif=${state.cif}&tag.docType=${key}`;
     const res = await xhrUpload(`${API}/files?${q}`, {method:'POST',
@@ -27842,7 +27594,6 @@ async function poll(){
       if(flow && flow.step === 'report') renderReportStage();
     }
     if(flow && flow.step === 'build') _deb('buildJobs', renderBuild);
-    if(typeof _extrMemoReset === 'function') _extrMemoReset();   // fresh job data invalidates the section-scan memo
     renderAudit(jobs);
     if(jobs.length){
       $('pipeCard').style.display = 'block';
@@ -29233,7 +28984,7 @@ wireCitePop();
   if(r && r.ok){ renderUserFoot(); if(!location.hash || location.hash === '#/login') location.hash = '#/cases'; }
   else if(r && r.error){ sessionStorage.setItem('rya.ssoError', r.error); location.hash = '#/login'; }
   refreshBadge();
-  listTimer = setInterval(refreshBadge, 6000);
+  setInterval(refreshBadge, 6000);
   route();
 })();
 </script>

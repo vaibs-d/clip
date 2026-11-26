@@ -32,15 +32,6 @@ vm.createContext(ctx);
 vm.runInContext(script + '\n;globalThis.__get = n => eval(n);', ctx);
 const g = ctx.__get;
 
-// ---- which prior-LA file is this cycle's own ---------------------------------
-const isCur = g('_laIsThisCycle'), cyc = g('_laCycleDate');
-const oct = cyc('22-Oct-2026');
-assert.strictEqual(isCur(['PM/JULY/2026/0100'], '31-Jul-27', oct), false, 'a July LA is the prior LA of an October review');
-assert.strictEqual(isCur(['ER/SME/2026/0700'], '30-Oct-26', oct), false, 'limits expiring now are the ones being renewed');
-assert.strictEqual(isCur(['ER/SME/2025/0500'], null, oct), false);
-assert.strictEqual(isCur(['PM/OCT/2026/0900'], '31-Oct-27', oct), true, "this month's LA is this cycle's");
-assert.strictEqual(isCur(['ER/SME/2026/0900'], null, oct), true, 'no month, no expiry: the year rule stands');
-
 // ---- a made-up pack ------------------------------------------------------------
 const NEW = 'Structure_Sheet(2026_10_22_17_50_10)(Structure_Sheet).xlsx';
 const OLD = 'Structure_Sheet(2026_10_22_10_30_47)(Structure_Sheet).xlsx';
