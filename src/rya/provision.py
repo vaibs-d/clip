@@ -19,7 +19,6 @@ from __future__ import annotations
 import os
 import secrets as _secrets
 from pathlib import Path
-from typing import Optional
 
 from .readiness import check_readiness
 from .sdk.context import load_env
@@ -154,7 +153,7 @@ def provision(manifest, store, agent, project_root, target: str = "auto",
          encryptionAtRest=enc_ok, keySource=ks, plaintextSecrets=plaintext, fix=conn_fix)
 
     # 6. Guardrails (Action Guard) -----------------------------------------
-    from .guard import GUARD_FILE, load_policy, run_tests, save_policy
+    from .guard import GUARD_FILE, load_policy, run_tests
     gpath = root / GUARD_FILE
     provisioned_guard = False
     if not gpath.exists() and apply:

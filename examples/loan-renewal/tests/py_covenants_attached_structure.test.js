@@ -30,12 +30,6 @@ vm.createContext(ctx);
 vm.runInContext(script, ctx, {filename: 'index.js'});
 const run = code => vm.runInContext(code, ctx);
 
-function load(intake, exts){
-  ctx.__intake = intake; ctx.__exts = exts;
-  run(`state = {caseId: 'T', cif: '1000001', extractions: {}, rawExtractions: {}, citations: {}, files: []};
-       flow = {step: 'review', files: [], edits: {}, quiz: {}, intake: JSON.parse(JSON.stringify(__intake)), declaredName: __intake.borrowerName || ''};
-       cvInvalidate(); applyExtractions(JSON.parse(JSON.stringify(__exts))); cvInvalidate();`);
-}
 
 const cov = (t, file, pages) => ({covenant: t, internal_or_external: 'External', _file: file, _pages: pages,
   section: 'Special Covenants / Conditions [External] - PROPOSED LIMIT'});

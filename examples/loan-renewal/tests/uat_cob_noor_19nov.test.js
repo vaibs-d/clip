@@ -81,9 +81,9 @@ console.log('ok 1 co-borrower ownership');
 
 // 2 Cards under the signatory's indirect section on both companies' reports.
 const cards = own => [{account_number: '0369094029001', account_type: 'CURRENT ACCOUNT', balance_aed: 311303.21, holder_cif: own},
-  {account_number: '5306446190406004', account_type: 'Credit Card', facility_type: 'Primary', limit_aed: 25000, outstanding_aed: 0, status: 'CLSB', holder_cif: '8881085'},
-  {account_number: '5362726215916751', account_type: 'Credit Card', facility_type: 'Primary', limit_aed: 50000, outstanding_aed: -2363.36, status: 'NORM', holder_cif: '8881085'},
-  {account_number: '5362727183932903', account_type: 'Credit Card', facility_type: 'Primary', limit_aed: 50000, outstanding_aed: -3274.45, status: 'NORM', holder_cif: '8881085'}];
+  {account_number: '5306446190406005', account_type: 'Credit Card', facility_type: 'Primary', limit_aed: 25000, outstanding_aed: 0, status: 'CLSB', holder_cif: '8881085'},
+  {account_number: '5362726215916752', account_type: 'Credit Card', facility_type: 'Primary', limit_aed: 50000, outstanding_aed: -2363.36, status: 'NORM', holder_cif: '8881085'},
+  {account_number: '5362727183932904', account_type: 'Credit Card', facility_type: 'Primary', limit_aed: 50000, outstanding_aed: -3274.45, status: 'NORM', holder_cif: '8881085'}];
 const rel = [{name: 'SAYED MUHAMMED JOWUHCOLI NBUSONB', cif: '8881085', relationship: 'Auth signatory'}];
 load(intake, Object.assign({}, base, {
   'bank_exposure#part0': {_file: 'co borrower exposure report.pdf', _party: 'coborrower', customer_name: 'AL TAMANI SWITCHGEAR ASSEMBLY LLC SOLE PROPRIETORSHIP', cif: '9094029', accounts: cards('9094029'), related_parties: rel},

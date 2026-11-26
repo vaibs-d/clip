@@ -14,7 +14,6 @@ ops layer can import it without cycles.
 from __future__ import annotations
 
 import os
-from typing import Optional
 
 from .models.registry import default_registry as _models
 from .providers import resolve_provider

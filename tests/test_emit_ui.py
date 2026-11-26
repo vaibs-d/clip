@@ -2,7 +2,6 @@
 so the client never scrapes tool-call traces to build custom UI. Journaled, so
 a replay after an approval pause does NOT re-emit."""
 
-import asyncio
 
 from fastapi.testclient import TestClient
 

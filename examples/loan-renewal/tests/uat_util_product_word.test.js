@@ -32,7 +32,7 @@ const run = code => vm.runInContext(code, ctx);
 run(`state = {caseId: 'LA-1', extractions: {}, rawExtractions: {}, citations: {}, files: []};
      flow = {step: 'review', files: [], edits: {}, quiz: {}, intake: {borrowerName: 'Test Trading LLC'}};`);
 ctx.__ex = {avg_balance_report: {accounts: [
-  {product: 'STL', account_number: '0331112223002', average_balance_12m_aed: 1000, average_balance_6m_aed: 900}]}};
+  {product: 'STL', account_number: '0331112223003', average_balance_12m_aed: 1000, average_balance_6m_aed: 900}]}};
 const join = product => { ctx.__p = product; return run(`(() => {
   const sec = LA_TABLE_MAP.facility_utilization.srcs[0], col = sec.cols.F;
   const r = _joinEl(col, {product: __p}, __ex); const el = Array.isArray(r) ? r[0] : r;

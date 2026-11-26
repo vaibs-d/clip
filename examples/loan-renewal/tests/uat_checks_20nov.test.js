@@ -104,7 +104,7 @@ assert(/Nothing is held up/.test(sheet), 'never blocking');
 load({borrowerName: 'Falcon Widgets Trading LLC'}, {
   'bank_exposure#part0': cmr('1234567', {_file: 'CRM_1.pdf',
     accounts: [{account_number: '20733291', account_type: 'AUTO LOAN', outstanding_aed: 120000},
-               {account_number: '4012888888881881', account_type: 'CREDIT CARD', limit_aed: 25000, outstanding_aed: 100, status: 'ACTIVE'}],
+               {account_number: '4012888888881882', account_type: 'CREDIT CARD', limit_aed: 25000, outstanding_aed: 100, status: 'ACTIVE'}],
     _conf: {'accounts[0].outstanding_aed': 'low', 'accounts[1].limit_aed': 'high'}}),
 }, '1234567');
 const conf = id => JSON.parse(run(`cvInvalidate(); (() => { const [s, a] = '${id}'.split('!'); const sec = LA_SECTIONS.find(x => x.k === s);

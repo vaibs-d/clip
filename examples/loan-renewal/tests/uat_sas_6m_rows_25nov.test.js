@@ -30,14 +30,12 @@ vm.createContext(ctx);
 vm.runInContext(script, ctx, {filename: 'index.js'});
 const run = code => vm.runInContext(code, ctx);
 ctx.__j = null;
-function load(intake, exts, opts){
+function load(intake, exts, _opts){
   ctx.__i = intake; ctx.__e = exts;
   run(`state = {caseId: 'LA-1', cif: '9007889', extractions: {}, rawExtractions: {}, citations: {}, files: []};
        flow = {step: 'review', files: [], edits: {}, quiz: {}, intake: JSON.parse(JSON.stringify(__i)), declaredName: __i.borrowerName || '', declaredCif: '9007889'};
        cvInvalidate(); applyExtractions(JSON.parse(JSON.stringify(__e))); cvInvalidate();`);
 }
-const cell = ref => { ctx.__r = ref; return run(`(() => { const [s, a] = __r.split('!'); const sec = LA_SECTIONS.find(x => x.k === s);
-  let c = secCells(sec).find(x => x.addr === a); const v = cellValue(sec, c); return v ? v.v : null; })()`); };
 const L = () => run('laWorkbookValues().values.LA');
 // 12-month workbook: the Summary's 12-month figures, and a 6-month stand-in from its M-O-M sheet.
 load({borrowerName: 'Nova Trading LLC'}, {'bank_statement#part0': {_file: 'Standard Account Statement - 12M.xls', _party: 'borrower',

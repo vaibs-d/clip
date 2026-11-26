@@ -73,7 +73,7 @@ def test_parallel_group_completion_fires_once_postgres():
     group = s.create_job_group({"handler": "done", "payload": {}}, 16)
     fires = []
     def worker():
-        out = s2 = None
+        out = None
         st = PostgresStore(os.environ["RYA_TEST_DATABASE_URL"])
         out = st.group_job_done(group["id"], success=True)
         if out and out.get("fire"):

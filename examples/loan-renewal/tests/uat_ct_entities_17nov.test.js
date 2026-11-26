@@ -28,7 +28,7 @@ vm.createContext(ctx);
 vm.runInContext(script, ctx, {filename: 'index.js'});
 const run = code => vm.runInContext(code, ctx);
 ctx.__j = null;
-function load(intake, exts, opts){
+function load(intake, exts, _opts){
   ctx.__i = intake; ctx.__e = exts;
   run(`state = {caseId: 'LA-1', cif: '9007889', extractions: {}, rawExtractions: {}, citations: {}, files: []};
        flow = {step: 'review', files: [], edits: {}, quiz: {}, intake: JSON.parse(JSON.stringify(__i)), declaredName: __i.borrowerName || '', declaredCif: '9007889'};
@@ -36,8 +36,6 @@ function load(intake, exts, opts){
 }
 const cell = ref => { ctx.__r = ref; return run(`(() => { const [s, a] = __r.split('!'); const sec = LA_SECTIONS.find(x => x.k === s);
   let c = secCells(sec).find(x => x.addr === a); const v = cellValue(sec, c); return v ? v.v : null; })()`); };
-const cellHtml = ref => { ctx.__r = ref; return run(`(() => { const [s, a] = __r.split('!'); const sec = LA_SECTIONS.find(x => x.k === s);
-  return _xlCellHtml(sec, secCells(sec).find(x => x.addr === a)); })()`); };
 
 
 const ct = (file, party, subject, trn, yr, sales, np, more) => Object.assign({_file: file, _fileId: file, _party: party, _subject: subject,
@@ -104,7 +102,7 @@ const vq = (file, party, subject, trn, qs) => ({_file: file, _fileId: file, _par
 load(intake, Object.assign({}, base, {
   'corporate_tax#part0': ct('Nova Dubai - CT 2024.pdf', 'borrower', 'Nova Lighting Trading L.L.C', '100022424400001', 2024, 500000, 20000),
   'corporate_tax#part1': ct('Nova Sharjah - CT 2024.pdf', 'borrower', 'Nova Lighting Trading L.L.C', '100029150800001', 2024, 900000, 90000),
-  'vat_returns#part0': vq('DXB Q.pdf', 'borrower', 'Nova Lighting Trading L.L.C', '100022424400003',
+  'vat_returns#part0': vq('DXB Q.pdf', 'borrower', 'Nova Lighting Trading L.L.C', '100022424400004',
     [['01/01/2026 - 31/03/2026', 300], ['01/04/2026 - 30/06/2026', 400]]),
   'vat_returns#part1': vq('SHJ Q.pdf', 'borrower', 'Nova Lighting Trading L.L.C', '100029150800003',
     [['01/01/2026 - 31/03/2026', 1000], ['01/04/2026 - 30/06/2026', 2000]])}));

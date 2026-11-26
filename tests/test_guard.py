@@ -1,11 +1,9 @@
 """Action Guard — egress policy engine, SSRF, real enforcement, and API."""
 
-import json
 import threading
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-import pytest
 
 
 @contextmanager
@@ -30,7 +28,6 @@ from fastapi.testclient import TestClient
 
 from rya.api.app import build_app
 from rya.cli import scaffold
-from rya.errors import RyaError
 from rya.guard import check_egress, evaluate, is_ssrf, run_tests
 from rya.manifest import load_manifest
 from rya.runtime import Engine, load_agent

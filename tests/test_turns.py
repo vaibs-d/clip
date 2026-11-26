@@ -8,7 +8,6 @@ RYA_TEST_DATABASE_URL is set."""
 import os
 
 import pytest
-import yaml
 from fastapi.testclient import TestClient
 
 from rya import queue as q

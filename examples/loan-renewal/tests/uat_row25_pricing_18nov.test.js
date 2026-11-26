@@ -37,9 +37,6 @@ function load(intake, exts, cif){
 }
 const cell = ref => { ctx.__r = ref; return run(`(() => { const [s, a] = __r.split('!'); const sec = LA_SECTIONS.find(x => x.k === s);
   const c = secCells(sec).find(x => x.addr === a); const v = c && cellValue(sec, c); return v ? v.v : null; })()`); };
-const lic = (file, party, subject, name, emirate, issued, partners) => ({_file: file, _fileId: file, _party: party, _subject: subject, _pages: 'p1-1',
-  entities: [{name, emirate, license_issue_date: issued, trade_license_number: String(issued).replace(/\D/g, ''), legal_form: 'Limited Liability Company'}],
-  partners: (partners || []).map(([n, pct]) => ({name: n, entity_name: name, shareholding_pct: pct, nationality: 'Jordan'}))});
 
 const intake = {borrowerName: 'ALPHA TOOLS TRADING LLC', priorLa: 'yes', laType: 'financial', structure: 'borrower'};
 const OD = '2% per annum over the highest interest rate payable on fixed deposits under lien';

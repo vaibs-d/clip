@@ -33,7 +33,7 @@ function grabConst(name){
   const at = m.index + m[1].length, rest = script.slice(at);
   // A one-line constant (a regex, a string) ends at its line.
   const first = rest.split('\n')[0];
-  if(!/[\[{]\s*\r?$/.test(first) && /;\s*\r?$/.test(first)) return first;
+  if(!/[[{]\s*\r?$/.test(first) && /;\s*\r?$/.test(first)) return first;
   const open = Math.min(...['{', '['].map(c => { const j = rest.indexOf(c); return j < 0 ? 1e9 : j; }));
   let i = at + open, d = 0;
   for(; i < script.length; i++){

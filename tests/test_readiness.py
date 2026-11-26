@@ -5,7 +5,6 @@ import os
 
 from typer.testing import CliRunner
 
-from rya.cli import scaffold
 from rya.cli.main import app
 from rya.manifest import load_manifest
 from rya.readiness import check_readiness

@@ -1,5 +1,5 @@
 """Rows added to the LA: every reference follows, and nothing else moves."""
-import io, os, re, sys, warnings
+import io, os, sys, warnings
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "src"))

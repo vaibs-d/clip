@@ -13,8 +13,8 @@ function grabLine(re){ const m = script.match(re); if(!m) throw new Error('no ' 
 const names = ['_conductGrouped', '_isSasRow', '_sasLabel', '_bankTag', '_rowRole', '_jointLabel',
                '_nickEntity', '_nameKey', '_eqVal', '_filledScore', '_dig', '_fileDateKey'];
 const api = new Function('flow', 'caseName', '_entityOrder', '_rosterNames', '_coNameNear',
-  grabLine(/const BANK_ALIASES = \[[\s\S]*?\n\];/) + names.map(grab).join('\n') + '\nreturn {' + names.join(',') + '};')
-  ({declaredName: '', intake: {}}, () => '', () => ['Borrower Co', 'Co-borrower Co'], () => [], () => false);
+  grabLine(/const BANK_ALIASES = \[[\s\S]*?\n\];/) + names.map(grab).join('\n') + '\nreturn {' + names.join(',') + '};')(
+  {declaredName: '', intake: {}}, () => '', () => ['Borrower Co', 'Co-borrower Co'], () => [], () => false);
 const row = (file, o, extra) => Object.assign({_file: file, _summ: false, _chunk: 'bank_statement#part1'}, o, extra || {});
 const S12 = 'SAS 12M.xls', S6 = 'BANK STATEMENT ANALYSIS Format - 06M.xlsx', S6b = 'BANK STATEMENT ANALYSIS Format - 06M 2.xlsx';
 const pack = [

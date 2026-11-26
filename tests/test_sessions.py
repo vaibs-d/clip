@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from rya.api.app import build_app
 from rya.cli import scaffold
 from rya.manifest import load_manifest
-from rya.runtime import Engine, load_agent
+from rya.runtime import load_agent
 from rya.sdk.context import RuntimeContext
 from rya.snapshot import build_console
 from rya.store import Store

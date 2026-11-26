@@ -107,7 +107,7 @@ def test_abbreviated_name_is_the_same_company():
 def test_cbrb_checks_folder_is_not_dedupe():
     ss = "CBRB Checks(2026_10_12_10_11_12)(TWC-0123456 SS.docx)"
     bo = "CBRB Checks(2026_10_12_10_11_12)(BO-ALMADAR GENERAL TRADING FZE.pdf)"
-    enc = "CBRB Checks(2026_10_12_10_11_12)(ENC1778175115807).pdf"
+    enc = "CBRB Checks(2026_10_12_10_11_12)(ENC1778175115808).pdf"
     assert folder("screening", ss) == "cbrb"
     assert folder("screening", bo) == "cbrb"
     assert folder("screening", enc) == "rb5"
@@ -117,7 +117,7 @@ def test_cbrb_checks_folder_is_not_dedupe():
     assert folder("bank_exposure", bo) == "bank_exposure"
     assert folder("screening", "CBRB Checks(2026_10_12_10_11_12)(123456_SystemCheck.docx)") == "screening"
     assert folder("screening", "CBRB Checks(2026_10_12_10_11_12)(ALOC clearance.pdf)") == "screening"
-    assert folder("screening", "DEDUPE(2026_10_12_10_11_12)(ENC1778175115807).pdf") == "screening"
+    assert folder("screening", "DEDUPE(2026_10_12_10_11_12)(ENC1778175115808).pdf") == "screening"
     # The commit rule agrees: every CBRB Checks file feeds the CBRB extractor.
     for n in (ss, bo, enc):
         assert "cbrb" in commit("screening", n)

@@ -30,7 +30,7 @@ vm.createContext(ctx);
 vm.runInContext(script, ctx, {filename: 'index.js'});
 const run = code => vm.runInContext(code, ctx);
 ctx.__j = null;
-function load(intake, exts, opts){
+function load(intake, exts, _opts){
   ctx.__i = intake; ctx.__e = exts;
   run(`state = {caseId: 'LA-1', cif: '9007889', extractions: {}, rawExtractions: {}, citations: {}, files: []};
        flow = {step: 'review', files: [], edits: {}, quiz: {}, intake: JSON.parse(JSON.stringify(__i)), declaredName: __i.borrowerName || '', declaredCif: '9007889'};
@@ -38,15 +38,8 @@ function load(intake, exts, opts){
 }
 const cell = ref => { ctx.__r = ref; return run(`(() => { const [s, a] = __r.split('!'); const sec = LA_SECTIONS.find(x => x.k === s);
   let c = secCells(sec).find(x => x.addr === a); const v = cellValue(sec, c); return v ? v.v : null; })()`); };
-const cellHtml = ref => { ctx.__r = ref; return run(`(() => { const [s, a] = __r.split('!'); const sec = LA_SECTIONS.find(x => x.k === s);
-  return _xlCellHtml(sec, secCells(sec).find(x => x.addr === a)); })()`); };
 
 
-const ct = (file, party, subject, trn, yr, sales, np, more) => Object.assign({_file: file, _fileId: file, _party: party, _subject: subject,
-  trn, tax_period: 'Tax Year End Dec-' + yr, sales_aed: String(sales), net_profit_aed: String(np), ebitda_aed: String(np + 100), equity_aed: String(sales / 2),
-  audit_opinion: 'Unqualified'}, more || {});
-const base = {'structure#part0': {customer_name: 'NOVA LIGHTING TRADING L.L.C', _file: 's.xlsx', _party: 'borrower'},
-  'trade_licence#part0': {_file: 'tl.pdf', _party: 'borrower', emirate: 'Sharjah'}};
 
 load({borrowerName: 'Nova Trading LLC'}, {'structure#part0': {customer_name: 'NOVA TRADING LLC', _file: 's.xlsx', _party: 'borrower'}});
 run(`flow.edits['sheet:CAM!B84'] = {value: '12,500', was: '28,949'};

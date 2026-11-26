@@ -25,7 +25,6 @@ import hashlib
 import json
 import os
 import re
-import time
 import types
 from datetime import datetime, timezone
 from pathlib import Path
@@ -433,7 +432,6 @@ def _fields(*names):
                            # the numeric value, so it cannot trip the grounding
                            # gate. Maps filled field name -> short label.
                            "_evidence": {"type": "object"}, "_quotes": {"type": "object"}, "_conf": {"type": "object"},
-            "_scale_note": {"type": "string"},   # see _AED_UNITS
                            # The scale the extractor read off the page, and where.
                            # See _AED_UNITS: whether to multiply a figure by 1000 is
                            # a fact the document states, and a scale that was assumed
@@ -6703,10 +6701,8 @@ def _ev_render_png(pdf_bytes, local_page, needles, max_w=1150, color=(220, 38, 3
     """Page image (JPEG data URL) with every occurrence of the first needle printed
     on the page boxed, plus the box rectangles. None when the renderer is missing."""
     try:
-        import base64
-        import io
         import pypdfium2 as pdfium
-        from PIL import ImageDraw
+        import importlib; importlib.import_module("PIL.ImageDraw")   # the renderer needs PIL
     except Exception:
         return None
     try:
@@ -9504,8 +9500,8 @@ async def handle_cases_delete(ctx, event):
         rows = 0
         for table in _CASE_TABLES:
             try:
-                r = _exec(f"DELETE FROM {table} WHERE case_id = %s",
-                          (case_id,), fetch=False)
+                _exec(f"DELETE FROM {table} WHERE case_id = %s",
+                      (case_id,), fetch=False)
                 if table == "la_plan_guard":
                     # Per-docType claims live under "<case_id>#<doc_type>" - clear
                     # them too so a re-driven case fans out again.
@@ -10135,7 +10131,6 @@ async def plan_extraction(ctx, job):
     p = job.payload
     if _case_deleted(p.get("caseId")):
         return {"caseId": p.get("caseId"), "skipped": "case deleted"}
-    from rya.documents import split_pdf
 
     units = []
     for doc_type in p["received"]:
@@ -14305,7 +14300,7 @@ async def compose_report(ctx, job):
         
         # Log the stage transition
         _log_stage_transition(p["caseId"], p["cif"], "draft", "credit_analysis", 
-                             f"composed_report")
+                             "composed_report")
     except Exception as e:
         ctx.logs.error("failed to persist analysis records", error=str(e))
         # Don't fail the whole job - continue to approval request

@@ -29,7 +29,7 @@ vm.createContext(ctx);
 vm.runInContext(script, ctx, {filename: 'index.js'});
 const run = code => vm.runInContext(code, ctx);
 ctx.__j = null;
-function load(intake, exts, opts){
+function load(intake, exts, _opts){
   ctx.__i = intake; ctx.__e = exts;
   run(`state = {caseId: 'LA-1', cif: '9007889', extractions: {}, rawExtractions: {}, citations: {}, files: []};
        flow = {step: 'review', files: [], edits: {}, quiz: {}, intake: JSON.parse(JSON.stringify(__i)), declaredName: __i.borrowerName || '', declaredCif: '9007889'};
@@ -37,8 +37,6 @@ function load(intake, exts, opts){
 }
 const cell = ref => { ctx.__r = ref; return run(`(() => { const [s, a] = __r.split('!'); const sec = LA_SECTIONS.find(x => x.k === s);
   let c = secCells(sec).find(x => x.addr === a); const v = cellValue(sec, c); return v ? v.v : null; })()`); };
-const cellHtml = ref => { ctx.__r = ref; return run(`(() => { const [s, a] = __r.split('!'); const sec = LA_SECTIONS.find(x => x.k === s);
-  return _xlCellHtml(sec, secCells(sec).find(x => x.addr === a)); })()`); };
 
 
 const st = {'structure#part0': {customer_name: 'ACME TRADING LLC', _file: 's.xlsx', _party: 'borrower', total_proposed_limit_aed: 1000000,

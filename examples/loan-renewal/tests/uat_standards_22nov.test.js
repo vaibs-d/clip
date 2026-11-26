@@ -117,6 +117,6 @@ console.log('ok uat_standards_22nov menu');
   assert.ok(/medium confidence <b>2<\/b>/.test(k), 'legend counts medium');
   assert.ok(/class="xcfj none" disabled[^>]*>.*low confidence <b>0<\/b>/.test(key([{cells: []}])), 'zero count is disabled');
   assert.ok(/\$\{_xlConfKey\(cur\.secs\)\}/.test(script), 'legend uses the counts');
-  assert.ok(/function _xlGoCheck\(cid, secK\)\{\n  const host = _xlVisibleSheet\(\);/.test(script.replace(/\r/g, '')), 'check links act on the visible sheet');
+  assert.ok(/function _xlGoCheck\(cid, secK\)\{\n {2}const host = _xlVisibleSheet\(\);/.test(script.replace(/\r/g, '')), 'check links act on the visible sheet');
   console.log('ok uat_standards_22nov confidence visible');
 }

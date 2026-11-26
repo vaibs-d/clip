@@ -13,7 +13,6 @@ from datetime import datetime, timedelta, timezone
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-import sme_la as S  # noqa: E402
 
 SRC = (ROOT / "src" / "agent.py").read_text(encoding="utf-8")
 

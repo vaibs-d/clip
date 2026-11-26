@@ -30,13 +30,13 @@ vm.createContext(ctx);
 vm.runInContext(script, ctx, {filename: 'index.js'});
 const run = code => vm.runInContext(code, ctx);
 ctx.__j = null;
-function load(intake, exts, opts){
+function load(intake, exts, _opts){
   ctx.__i = intake; ctx.__e = exts;
   run(`state = {caseId: 'LA-1', cif: '9007889', extractions: {}, rawExtractions: {}, citations: {}, files: []};
        flow = {step: 'review', files: [], edits: {}, quiz: {}, intake: JSON.parse(JSON.stringify(__i)), declaredName: __i.borrowerName || '', declaredCif: '9007889'};
        cvInvalidate(); applyExtractions(JSON.parse(JSON.stringify(__e))); cvInvalidate();`);
 }
-const cellV = (ref, row) => { ctx.__r = ref; return run(`(() => { const [s, a] = __r.split('!'); const sec = LA_SECTIONS.find(x => x.k === s);
+const cellV = (ref, _row) => { ctx.__r = ref; return run(`(() => { const [s, a] = __r.split('!'); const sec = LA_SECTIONS.find(x => x.k === s);
   const col = a.replace(/\\d+/g, ''), r = +a.replace(/\\D+/g, ''); const it = sec.sh === 't' ? sec.it.find(i => i.a === col) : sec.it.find(i => i.a === a);
   return cellValue(sec, {it, addr: a, row: r}); })()`); };
 const cell = ref => { const c = cellV(ref); return c && c.v != null && c.v !== '' ? c.v : null; };

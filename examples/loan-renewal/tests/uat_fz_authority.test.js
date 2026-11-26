@@ -20,7 +20,7 @@ function grabConst(name){
   const m = new RegExp('(^|\\n)const ' + name + ' = ').exec(script);
   if(!m) throw new Error('no const ' + name);
   const at = m.index + m[1].length, rest = script.slice(at), first = rest.split('\n')[0];
-  if(!/[\[{]\s*\r?$/.test(first) && /;\s*\r?$/.test(first)) return first;
+  if(!/[[{]\s*\r?$/.test(first) && /;\s*\r?$/.test(first)) return first;
   const open = Math.min(...['{', '['].map(c => { const j = rest.indexOf(c); return j < 0 ? 1e9 : j; }));
   let i = at + open, d = 0;
   for(; i < script.length; i++){

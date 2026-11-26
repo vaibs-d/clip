@@ -7,7 +7,6 @@ platform half of the fix; the fan-out itself is ctx.jobs.schedule_group.
 
 from __future__ import annotations
 
-from typing import Optional
 
 
 def split_pdf(content: bytes, max_bytes: int = 3_000_000, max_pages: int = 25,

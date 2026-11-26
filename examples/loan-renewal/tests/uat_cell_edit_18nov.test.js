@@ -29,7 +29,6 @@ vm.runInContext(script, ctx, {filename: 'index.js'});
 const run = code => vm.runInContext(code, ctx);
 (async () => {
   run(`flow = {step: 'review', files: [], edits: {}, quiz: {}, intake: {}};`);
-  const sec = run(`LA_SECTIONS.find(s => s.k === 'pre_screening')`);
   const c236 = run(`secCells(LA_SECTIONS.find(s => s.k === 'pre_screening')).find(c => c.addr === 'C236')`);
   assert.ok(c236 && c236.it.ty === 'prose');
   // Which cells get the multi-line box.

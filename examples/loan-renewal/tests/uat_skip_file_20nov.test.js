@@ -42,7 +42,7 @@ run(`flow = {step: 'classify', aiRun: true, files: [
 run(`renderClassify()`);
 assert.ok(/value="__skip__">Skip this file/.test(tray.innerHTML), 'skip option offered');
 // Approval waits for a decision on the two untyped files.
-let posted = 0; run(`apiJsonReq = async () => { globalThis.__posted = 1; return {runId: 'r'}; }`);
+ run(`apiJsonReq = async () => { globalThis.__posted = 1; return {runId: 'r'}; }`);
 run(`flowApproveDocs()`);
 assert.ok(/2 files have no type/.test(note.innerHTML) && /flowSkipUndecided\(\)/.test(note.innerHTML), 'blocked: ' + note.innerHTML);
 assert.ok(!ctx.__posted, 'nothing sent');

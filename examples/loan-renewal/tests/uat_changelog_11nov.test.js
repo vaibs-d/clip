@@ -62,7 +62,7 @@ assert.ok(/of \$\{total\} uploaded/.test(html), 'no upload count while files are
 
 // 6. The case wins over this browser's saved copy for committed files.
 assert.ok(/UAT 11 Nov change log, item 6/.test(html));
-const sync = html.match(/if\(flow && state\.caseId && srv\.length\)\{[\s\S]*?\n    \}\r?\n  \}catch/);
+const sync = html.match(/if\(flow && state\.caseId && srv\.length\)\{[\s\S]*?\n {4}\}\r?\n {2}\}catch/);
 assert.ok(sync, 'sync block not found');
 run(`flowSave = () => {}; renderClassify = () => {}; state = {caseId: 'c1'};
   flow = {files: [
@@ -71,7 +71,7 @@ run(`flowSave = () => {}; renderClassify = () => {}; state = {caseId: 'c1'};
     {name: 'c.pdf', fileId: 'f3', key: 'tl', conf: 0.3, src: 'ai', party: 'borrower'}]};
   var srv = [{docType: 'bank_statement', fileId: 'f1', name: 'a.pdf', party: 'coborrower', subject: 'Beta LLC'},
              {docType: 'bank_statement', fileId: 'f2', name: 'b.pdf'}];`);
-run(sync[0].replace(/\r?\n  \}catch$/, ''));
+run(sync[0].replace(/\r?\n {2}\}catch$/, ''));
 const f = JSON.parse(run(`JSON.stringify(flow.files)`));
 assert.deepStrictEqual([f[0].key, f[0].conf, f[0].party], ['bank_statement', null, 'coborrower']);
 assert.deepStrictEqual([f[1].key, f[1].conf, f[1].party], ['bank_statement', null, 'borrower']);
@@ -79,7 +79,7 @@ assert.deepStrictEqual([f[1].key, f[1].conf, f[1].party], ['bank_statement', nul
 assert.deepStrictEqual([f[2].key, f[2].conf], ['tl', 0.3]);
 // A copy from an earlier upload (another file id, same name) is matched by name (UAT 12 Nov).
 run(`flow = {files: [{name: 'b.pdf', fileId: 'old2', key: 'aecb_consent', conf: 0.72, src: 'ai', party: 'borrower'}]};`);
-run(sync[0].replace(/\r?\n  \}catch$/, ''));
+run(sync[0].replace(/\r?\n {2}\}catch$/, ''));
 assert.deepStrictEqual(JSON.parse(run(`JSON.stringify([flow.files[0].fileId, flow.files[0].key, flow.files[0].conf])`)), ['f2', 'bank_statement', null]);
 assert.strictEqual(run(`flow.files.filter(_flowNeedsCheck).length`), 0);
 

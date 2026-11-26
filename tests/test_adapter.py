@@ -5,7 +5,6 @@ Token, and it fails closed when governance is unavailable. These tests pin that
 contract — a regression here is a contract breach, so they run in CI.
 """
 import json
-import os
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 

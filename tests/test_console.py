@@ -1,6 +1,5 @@
 """The built-in web console: aggregate endpoint, served page, and auth gating."""
 
-import pytest
 from fastapi.testclient import TestClient
 
 from rya.api.app import build_app

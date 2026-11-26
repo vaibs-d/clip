@@ -1,7 +1,6 @@
 """Document utilities - splitting caps + provenance merge."""
 import io
 
-import pytest
 
 from rya.documents import merge_extractions, split_pdf
 

@@ -90,6 +90,11 @@ def main(be_dir, fe_dir):
     head = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], text=True).strip()
     be = {q: d for p, d in src.items() if (q := backend_path(p))}
     fe = {q: d for p, d in src.items() if (q := frontend_path(p))}
+    # Repo-level files kept in clip under deploy/split/<side>/ (lint configs, standards page).
+    for p, d in src.items():
+        for side, target in (("deploy/split/frontend/", fe), ("deploy/split/backend/", be)):
+            if p.startswith(side):
+                target[p[len(side):]] = d
 
     df = be["Dockerfile"].decode()
     df = df.replace("ARG PROJECT\n", "ARG PROJECT=app\n")
@@ -115,22 +120,41 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: Commit types and PR title (fix, feat, docs, ci, chore)
+        if: github.event_name == 'pull_request'
+        env: {TITLE: "${{ github.event.pull_request.title }}", BASE: "${{ github.event.pull_request.base.sha }}"}
+        run: |
+          ok='^(fix|feat|docs|ci|chore)(\\([a-z0-9._/-]+\\))?!?: .+'
+          echo "$TITLE" | grep -Eq "$ok" || { echo "::error::PR title must start with fix/feat/docs/ci/chore: $TITLE"; exit 1; }
+          bad=$(git log --format=%s "$BASE"..HEAD | grep -Ev "$ok" | grep -v '^Merge ' || true)
+          [ -z "$bad" ] || { echo "::error::commit subjects not in the allowed types:"; echo "$bad"; exit 1; }
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
+      - name: Ruff lint
+        run: pip install 'ruff==0.17.6' && ruff check .
       - uses: actions/setup-node@v4
         with: {node-version: "20"}
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends jbig2dec
       - run: |
           pip install '.[api,postgres,llm,mcp,bedrock]' pytest pypdf Pillow pypdfium2 'xlrd==2.0.1'
           pip install 'rapidocr-onnxruntime==1.4.4' && pip uninstall -y opencv-python && pip install 'opencv-python-headless==4.10.0.84'
+      # The frontend repo is private: reading it needs a token with read access to it,
+      # stored in this repo as the FRONTEND_TOKEN secret. Without it the page-dependent
+      # tests are skipped and named in the log.
       - name: Fetch the frontend at FRONTEND_REF
-        run: scripts/fetch_frontend.sh
-      - name: LA app tests (template-dependent ones skip without the bank's template)
+        env: {FRONTEND_TOKEN: "${{ secrets.FRONTEND_TOKEN }}"}
+        run: |
+          if [ -z "$FRONTEND_TOKEN" ]; then echo "::warning::FRONTEND_TOKEN secret not set - page-dependent tests skipped"; exit 0; fi
+          FRONTEND_REPO="https://x-access-token:${FRONTEND_TOKEN}@github.com/vaibs-d/clip-la-frontend.git" scripts/fetch_frontend.sh
+      - name: LA app tests (template / page dependent ones skip when those are absent)
         working-directory: app
         run: python -m pytest -q tests
       - name: Cross-repo page tests
         working-directory: app
-        run: for t in tests/*.test.js; do node "$t" || exit 1; done
+        run: |
+          if [ ! -f web/index.html ]; then echo "skipped: no frontend page"; exit 0; fi
+          for t in tests/*.test.js; do node "$t" || exit 1; done
       - name: Runtime tests
         # Four runtime tests already fail before the split (cloud login, page-cap split,
         # remote MCP x2); they are listed in TESTING.md and deselected until fixed.
@@ -159,6 +183,12 @@ jobs:
 
 The LA rules themselves (every cell, golden scenarios, invariants, fuzzing, coverage) are
 tested in the frontend repo - see its TESTING.md.
+
+## CI and the private frontend
+
+CI fetches the frontend with the `FRONTEND_TOKEN` secret (a fine-grained token with read
+access to clip-la-frontend's contents). Without it, the page-dependent tests are skipped and
+named in the log; everything else still runs.
 
 ## Needs the bank's template
 
@@ -223,7 +253,7 @@ rm -rf app/web && cp -R "$TMP/fe/web" app/web
 rm -rf app/tests/frontend && mkdir -p app/tests/frontend
 cp -R "$TMP/fe/tests/golden" app/tests/frontend/golden
 cp "$TMP/fe/tests/harness/schemas.json" app/tests/frontend/schemas.json
-echo "app/web, app/tests/frontend <- $REPO @ $(git -C "$TMP/fe" rev-parse --short HEAD)"
+echo "app/web, app/tests/frontend <- clip-la-frontend @ $(git -C "$TMP/fe" rev-parse --short HEAD)"
 """,
     ".gitignore": """__pycache__/
 *.pyc
@@ -255,12 +285,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - uses: actions/setup-node@v4
         with: {node-version: "20"}
+      - name: Commit types and PR title (fix, feat, docs, ci, chore)
+        if: github.event_name == 'pull_request'
+        env: {TITLE: "${{ github.event.pull_request.title }}", BASE: "${{ github.event.pull_request.base.sha }}"}
+        run: |
+          ok='^(fix|feat|docs|ci|chore)(\\([a-z0-9._/-]+\\))?!?: .+'
+          echo "$TITLE" | grep -Eq "$ok" || { echo "::error::PR title must start with fix/feat/docs/ci/chore: $TITLE"; exit 1; }
+          bad=$(git log --format=%s "$BASE"..HEAD | grep -Ev "$ok" | grep -v '^Merge ' || true)
+          [ -z "$bad" ] || { echo "::error::commit subjects not in the allowed types:"; echo "$bad"; exit 1; }
+      - run: npm install --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run format:check
       - run: npm test
       - name: Deeper fuzz on main
         if: github.ref == 'refs/heads/main'
-        run: FUZZ=400 node tests/harness_invariants.test.js
+        run: npm run test:fuzz
 """,
     "TESTING.md": """# Testing the CLIP frontend
 
@@ -330,9 +372,19 @@ here reaches the backend only when that pin moves.
   "description": "CLIP web app - static page, no build step",
   "scripts": {
     "test": "node tests/run_all.js",
+    "lint": "eslint .",
+    "format:check": "prettier --check 'tests/harness/**/*.js' 'tests/harness_*.test.js' eslint.config.mjs",
+    "format": "prettier --write 'tests/harness/**/*.js' 'tests/harness_*.test.js' eslint.config.mjs",
     "test:golden:update": "UPDATE_GOLDEN=1 node tests/harness_golden.test.js",
     "test:coverage:update": "COVERAGE_UPDATE=1 node tests/harness_coverage.test.js",
     "test:fuzz": "FUZZ=400 node tests/harness_invariants.test.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "eslint-plugin-html": "8.2.1",
+    "globals": "15.15.0",
+    "prettier": "3.10.1"
   }
 }
 """,

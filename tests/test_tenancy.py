@@ -200,7 +200,7 @@ def test_workspace_membership_invite_and_claim(tmp_path, monkeypatch):
 
     # Owner signs up -> workspace + session.
     owner = client.post("/v1/signup", json={"email": "owner@csa.test",
-                                            "password": "password123",
+                                            "password": "test-password-123",
                                             "workspaceName": "ChatStudyAbroad"}).json()
     ws_id = owner["workspace"]["id"]
     oh = {"Authorization": "Bearer " + owner["token"]}
@@ -213,10 +213,10 @@ def test_workspace_membership_invite_and_claim(tmp_path, monkeypatch):
     # Teammate signs up -> the invite is claimed; shared workspace is listed
     # as 'member' next to their own.
     mate = client.post("/v1/signup", json={"email": "teammate@csa.test",
-                                           "password": "password123",
+                                           "password": "test-password-123",
                                            "workspaceName": "My own"}).json()
     login = client.post("/v1/login", json={"email": "teammate@csa.test",
-                                           "password": "password123"}).json()
+                                           "password": "test-password-123"}).json()
     roles = {w["id"]: w["role"] for w in login["workspaces"]}
     assert roles[ws_id] == "member"
     assert roles[mate["workspace"]["id"]] == "owner"
@@ -232,7 +232,7 @@ def test_workspace_membership_invite_and_claim(tmp_path, monkeypatch):
     r = client.post(f"/v1/workspaces/{ws_id}/members", json={"email": "x@y.test"}, headers=mh)
     assert r.status_code == 403
     stranger = client.post("/v1/signup", json={"email": "stranger@nowhere.test",
-                                               "password": "password123"}).json()
+                                               "password": "test-password-123"}).json()
     sh = {"Authorization": "Bearer " + stranger["token"]}
     assert client.post(f"/v1/workspaces/{ws_id}/keys", json={}, headers=sh).status_code == 403
 
@@ -262,12 +262,12 @@ def test_key_management_removal_and_password(tmp_path, monkeypatch):
     scaffold.write_project(tmp_path, "mgmt-agent", template="demo")
     client = TestClient(build_app(tmp_path))
 
-    owner = client.post("/v1/signup", json={"email": "own@csa.test", "password": "password123",
+    owner = client.post("/v1/signup", json={"email": "own@csa.test", "password": "test-password-123",
                                             "workspaceName": "W"}).json()
     ws, oh = owner["workspace"]["id"], {"Authorization": "Bearer " + owner["token"]}
 
     client.post(f"/v1/workspaces/{ws}/members", json={"email": "m@csa.test"}, headers=oh)
-    mate = client.post("/v1/signup", json={"email": "m@csa.test", "password": "password123"}).json()
+    mate = client.post("/v1/signup", json={"email": "m@csa.test", "password": "test-password-123"}).json()
     mh = {"Authorization": "Bearer " + mate["token"]}
     mate_key = client.post(f"/v1/workspaces/{ws}/keys", json={}, headers=mh).json()["apiKey"]
     assert client.get("/tools", headers={"Authorization": "Bearer " + mate_key}).status_code == 200
@@ -281,15 +281,15 @@ def test_key_management_removal_and_password(tmp_path, monkeypatch):
     r = client.delete(f"/v1/workspaces/{ws}/members/m@csa.test", headers=oh).json()
     assert r["removed"] is True and r["keysRevoked"] == 1
     assert client.get("/tools", headers={"Authorization": "Bearer " + mate_key}).status_code == 401
-    login = client.post("/v1/login", json={"email": "m@csa.test", "password": "password123"}).json()
+    login = client.post("/v1/login", json={"email": "m@csa.test", "password": "test-password-123"}).json()
     assert all(w["id"] != ws for w in login["workspaces"])
 
     # password change: wrong current rejected; new one takes effect
-    assert client.post("/v1/password", json={"current": "wrong", "new": "newpassword1"},
+    assert client.post("/v1/password", json={"current": "wrong", "new": "test-new-password-1"},
                        headers=oh).status_code == 401
-    assert client.post("/v1/password", json={"current": "password123", "new": "newpassword1"},
+    assert client.post("/v1/password", json={"current": "test-password-123", "new": "test-new-password-1"},
                        headers=oh).json()["ok"] is True
     assert client.post("/v1/login", json={"email": "own@csa.test",
-                                          "password": "password123"}).status_code == 401
+                                          "password": "test-password-123"}).status_code == 401
     assert client.post("/v1/login", json={"email": "own@csa.test",
-                                          "password": "newpassword1"}).json()["ok"] is True
+                                          "password": "test-new-password-1"}).json()["ok"] is True

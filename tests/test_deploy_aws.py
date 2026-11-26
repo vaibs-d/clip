@@ -1,5 +1,4 @@
 """rya deploy aws - orchestrator units (fake boto3, no AWS)."""
-from pathlib import Path
 
 import pytest
 

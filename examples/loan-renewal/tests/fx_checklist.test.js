@@ -21,8 +21,8 @@ const LA_SECTIONS = sheetMap;
 function secCells(sec){ return sec.sh === 'f' ? sec.it.map(it => ({it, addr: it.a})) : []; }
 function cellValue(sec, cell){ return {v: answers[(sec.s || 'LA') + '!' + cell.addr]}; }
 const fx = new Function('LA_SECTIONS', 'secCells', 'cellValue',
-  code + '\nreturn {run(f, sheet){ _fxSheet = sheet || "LA"; return _fxEval(_fxParse(_fxTokenize(f.replace(/^=/, "").replace(/\\bLA!/g, ""))), []); }};')
-  (LA_SECTIONS, secCells, cellValue);
+  code + '\nreturn {run(f, sheet){ _fxSheet = sheet || "LA"; return _fxEval(_fxParse(_fxTokenize(f.replace(/^=/, "").replace(/\\bLA!/g, ""))), []); }};')(
+  LA_SECTIONS, secCells, cellValue);
 const hdr = LA_SECTIONS.find(s => s.k === 'header');
 const B10 = hdr.it.find(i => i.a === 'B10').fx, E10 = hdr.it.find(i => i.a === 'E10').fx;
 const sicr = [11, 12, 13, ...Array.from({length: 15}, (_, i) => 15 + i)];

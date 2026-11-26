@@ -87,7 +87,7 @@ def test_governed_agent_loop_calls_tool_then_answers(tmp_path):
         assert "done" in out["text"].lower()
         return out
 
-    out = asyncio.run(go())
+    asyncio.run(go())
     # the tool call is in the run trace (governed + audited like any ctx.tools.call)
     kinds = [(e["kind"], e.get("label")) for e in ctx.run["trace"]]
     assert ("tool.call", "lookup") in kinds

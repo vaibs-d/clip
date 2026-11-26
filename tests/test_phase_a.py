@@ -4,7 +4,6 @@ import json
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-import pytest
 
 from rya.manifest import load_manifest
 from rya.providers.embeddings import cosine, embed

@@ -3,8 +3,6 @@ import pytest
 
 import rya.files_s3 as fs3
 from rya.cli import scaffold
-from rya.manifest import load_manifest
-from rya.runtime import Engine, load_agent
 from rya.store import Store
 
 

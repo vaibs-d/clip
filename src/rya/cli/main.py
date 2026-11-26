@@ -23,7 +23,6 @@ from ..manifest import find_manifest, load_manifest
 from ..manifest.loader import MANIFEST_NAME
 from ..runtime import Engine, load_agent
 from ..store import Store, open_store
-from ..sdk.context import load_env
 from ..tools.registry import default_registry as default_tools
 from ..models.registry import default_registry as default_models
 from . import scaffold
@@ -993,7 +992,6 @@ def secrets_list(json: bool = typer.Option(False, "--json")):
     """List secret names (never values)."""
     with guard(json):
         root, _ = _project()
-        names = sorted(load_env(root).keys())
         # Only surface names that look like project secrets (defined in .env).
         env_path = root / ".env"
         defined = []

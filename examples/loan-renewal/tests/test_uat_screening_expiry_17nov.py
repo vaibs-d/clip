@@ -1,7 +1,7 @@
 """UAT 17 Nov review: clear screening answers worded differently are not a conflict,
 expired licences and limits are flagged, and existing / previous-year rows the model
 left 'Not available' are filled from the prior LA that prints them."""
-import ast, os, re, sys
+import ast, os, re
 from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))

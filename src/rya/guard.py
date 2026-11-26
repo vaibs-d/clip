@@ -20,7 +20,6 @@ import fnmatch
 import ipaddress
 import os
 import re
-import time
 from pathlib import Path
 from typing import Optional
 from urllib.parse import urlparse

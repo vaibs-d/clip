@@ -44,7 +44,7 @@ const pack = {_file: 'CBRB Checks (SS).docx', _fileId: 'k1', subject_name: 'Acme
              {name: 'John Arun Doe', relationship: 'borrower', funded_limit_aed: 616000, funded_outstanding_aed: 616000, classification: null, number_of_banks: 1}]};
 load(intake, {'cbrb#part0': pack});
 const LA = run(`laWorkbookValues().values.LA || {}`);
-const rowOf = n => Object.keys(LA).find(k => /^A1(8[3-9]|9[0-2])$/.test(k) && /doe/i.test(LA[k]));
+const rowOf = _n => Object.keys(LA).find(k => /^A1(8[3-9]|9[0-2])$/.test(k) && /doe/i.test(LA[k]));
 const r = rowOf();
 assert.ok(r, 'the party has a CBRB row');
 assert.strictEqual(LA['J' + r.slice(1)], 'Normal', 'the party\'s own page classification fills J');

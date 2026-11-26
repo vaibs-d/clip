@@ -1,8 +1,6 @@
 """Encryption-at-rest for connection secrets — seal/unseal + store integration."""
 
-import json
 
-import pytest
 
 from rya import seal as sealmod
 from rya.store import Store
@@ -63,7 +61,7 @@ def test_reseal_migrates_legacy_plaintext(tmp_path, monkeypatch):
     monkeypatch.delenv("RYA_SECRET_KEY", raising=False)
     store = Store(tmp_path); store.ensure()
     # one secret written ENCRYPTED via the normal path...
-    store.create_connection("slack", ["chat:write"], secret="xoxb-already-sealed-tok")
+    store.create_connection("slack", ["chat:write"], secret="fake-slack-token-already-sealed")
     # ...and one LEGACY plaintext row written directly (pre-encryption format)
     cid = "conn_legacyplaintext1"
     store._write(store.connections_dir / f"{cid}.json", {

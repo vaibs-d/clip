@@ -1,5 +1,5 @@
 """UAT 6 Nov (Nuwan, Ruwani): one pack gives one LA, and the workbook's own cells."""
-import ast, hashlib, json, os, pathlib, re, zipfile, io
+import ast, hashlib, json, os, pathlib, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "src")

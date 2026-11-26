@@ -120,7 +120,7 @@ def deploy_plan(target: str, manifest, root: Path) -> dict:
     required.append("RYA_WEBHOOK_SECRET (optional) # sign inbound webhooks")
 
     commands = {
-        "fly": f"fly launch --copy-config --no-deploy && fly secrets set RYA_DATABASE_URL=… RYA_TOKEN=… && fly deploy",
+        "fly": "fly launch --copy-config --no-deploy && fly secrets set RYA_DATABASE_URL=… RYA_TOKEN=… && fly deploy",
         "render": "git push to a Render-connected repo (render.yaml provisions the service)",
         "docker": f"docker build -t {name} . && docker run -p 8787:8787 "
                   f"-e RYA_DATABASE_URL=… -e RYA_TOKEN=… {name}",
