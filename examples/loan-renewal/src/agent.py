@@ -859,7 +859,10 @@ EXTRACTION_SCHEMAS = {
                 "number_of_banks": {},
                 # The name the bureau holds a party under, when its licence number
                 # finds it under another (UAT 7 Nov, Lily: a former name).
-                "bureau_name": {}}}},
+                "bureau_name": {},
+                # The RB5 checklist grid's three answers for the row, as printed (YES /
+                # NO): the LA's RB5 remarks are read from them (UAT 26 Nov, LA-9341946).
+                "blacklist_match": {}, "firco_match": {}, "rb5_exp_found": {}}}},
             # Each Commercial Credit System search the print shows: what was searched
             # (a name or a licence number) and what it found. The read cannot know a
             # licence number is the borrower's; the page matches it to the licence.
@@ -2007,7 +2010,10 @@ EXTRACTION_PROMPTS = {
             "'RB5 Exp Found' reads NO, the bureau holds no borrowings for the party: set its "
             "funded_limit_aed, funded_outstanding_aed, non_funded_limit_aed and "
             "non_funded_outstanding_aed to 0, classification to 'NA' and number_of_banks to 0 "
-            "- these zeros are the stated result, not missing data. Where it reads YES, take "
+            "- these zeros are the stated result, not missing data. On every grid row also return "
+            "its three answers exactly as printed (YES / NO): `blacklist_match` from the "
+            "Blacklist Match column, `firco_match` from the FIRCO column and `rb5_exp_found` "
+            "from the RB5 Exp Found column; null where the row leaves one blank. Where it reads YES, take "
             "the party's figures from the exposure print attached for it (or leave them null "
             "when none is attached) and name the banks. A FIRCO / sanctions screening print "
             "(ENC number, OFAC alert details) carries no borrowings data: return the subject "

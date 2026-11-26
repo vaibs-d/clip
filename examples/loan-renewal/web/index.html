@@ -22933,6 +22933,23 @@ function _knownFact(sec, cell){
       const raw = (state && state.rawExtractions) || {};
       const rows = [], seen = new Set();
       let dk = '', date = '', cite = null;
+      // A PERSON named in full on one print and shortened on another is one party: 'SAMIR
+      // GUPTA' and 'Samir Gupta Jagdish Chandra Gupta' (UAT 23 Nov, row 321, Arrow - two
+      // lines, one 'match found', one 'NIL'). Every word of the shorter name, in order, at
+      // least two words, and neither name a company. Companies merge on the exact name only:
+      // a borrower and its own branch are two screens.
+      const words = s => String(s || '').toLowerCase().replace(/^\s*(mr|mrs|ms|dr)\.?\s+/, '').split(/[^a-z]+/).filter(Boolean);
+      const NOT_MAN = /\b(wll|w\.l\.l|plc|spc|corp|corporation|oil|gas|and|&)\b|&/i;
+      const sameMan = (a, b, aInd, bInd) => {
+        // Only two screens the prints call individuals ('TECBUILD OIL AND GAS' and its Qatar
+        // WLL are two companies with no company word CLIP knows).
+        if(!aInd || !bInd) return false;
+        if(_CORP_RE.test(a) || _CORP_RE.test(b) || NOT_MAN.test(a) || NOT_MAN.test(b)) return false;
+        let x = words(a), y = words(b); if(x.length > y.length) [x, y] = [y, x];
+        if(x.length < 2) return false;
+        let j = 0; for(const w of y) if(j < x.length && w === x[j]) j++;
+        return j === x.length;
+      };
       for(const [k, v] of Object.entries(raw)){
         if(!v || !/^(screening|rb5|cbrb)(#|$)/.test(k)) continue;
         const f = String(v._file || '');
@@ -22950,23 +22967,6 @@ function _knownFact(sec, cell){
         if(!nm) continue;
         const m = f.match(/\((20\d{2})_(\d{2})_(\d{2})_/);
         if(m && m[1] + m[2] + m[3] > dk){ dk = m[1] + m[2] + m[3]; date = m[3] + '/' + m[2] + '/' + m[1]; }
-        // A PERSON named in full on one print and shortened on another is one party: 'SAMIR
-        // GUPTA' and 'Samir Gupta Jagdish Chandra Gupta' (UAT 23 Nov, row 321, Arrow - two
-        // lines, one 'match found', one 'NIL'). Every word of the shorter name, in order, at
-        // least two words, and neither name a company. Companies merge on the exact name only:
-        // a borrower and its own branch are two screens.
-        const words = s => String(s || '').toLowerCase().replace(/^\s*(mr|mrs|ms|dr)\.?\s+/, '').split(/[^a-z]+/).filter(Boolean);
-        const NOT_MAN = /\b(wll|w\.l\.l|plc|spc|corp|corporation|oil|gas|and|&)\b|&/i;
-        const sameMan = (a, b, aInd, bInd) => {
-          // Only two screens the prints call individuals ('TECBUILD OIL AND GAS' and its Qatar
-          // WLL are two companies with no company word CLIP knows).
-          if(!aInd || !bInd) return false;
-          if(_CORP_RE.test(a) || _CORP_RE.test(b) || NOT_MAN.test(a) || NOT_MAN.test(b)) return false;
-          let x = words(a), y = words(b); if(x.length > y.length) [x, y] = [y, x];
-          if(x.length < 2) return false;
-          let j = 0; for(const w of y) if(j < x.length && w === x[j]) j++;
-          return j === x.length;
-        };
         let key = _nameKey(nm);
         if(!key) continue;
         // An individual by the print's own party type, or - where it states none - by its
@@ -22994,6 +22994,42 @@ function _knownFact(sec, cell){
         if(det) rows.find(r => r.key === key).det = det;
         cite = cite || {chunk: k, file: v._file, fileId: v._fileId || null, pages: v._pages || null};
       }
+      // The RB5 checklist ('RB5 Checklist - COPS': its Company Checks and Individual Checks
+      // grid) is what these remarks are read from first, and what they cite (UAT 26 Nov,
+      // LA-9341946: the cell cited one related party's ENC page, not the checklist). Its
+      // Blacklist Match / FIRCO / RB5 Exp Found answer each row; the ENC prints add a FIRCO
+      // hit's details. The newest run's checklist: a print named as the checklist or carrying
+      // the grid's answers outranks a read that only quotes it.
+      let ck = null, ckKey = '', ckRank = '';
+      for(const [k, v] of Object.entries(raw)){
+        if(!v || !/^cbrb(#|$)/.test(k) || !Array.isArray(v.entities)) continue;
+        const f = String(v._file || '');
+        if(/\bENC\d{6,}/i.test(f)) continue;
+        const grid = v.entities.some(e => e && (e.rb5_exp_found != null || e.blacklist_match != null || e.firco_match != null));
+        const named = /checklist/i.test(f);
+        const quoted = /RB5 Checklist/i.test(JSON.stringify(v._evidence || ''));
+        if(!grid && !named && !quoted) continue;
+        const rk = (grid || named ? '1' : '0') + (_fileDateKey(f) || '');
+        if(!ck || rk > ckRank){ ck = v; ckKey = k; ckRank = rk; }
+      }
+      const ckYes = s => /^\s*y(es)?\b/i.test(String(s == null ? '' : s));
+      const ckNo = s => /^\s*no?\b/i.test(String(s == null ? '' : s));
+      if(ck){
+        const m = String(ck._file || '').match(/\((20\d{2})_(\d{2})_(\d{2})_/);
+        if(m) date = m[3] + '/' + m[2] + '/' + m[1];
+        const partyOf = rel => /co-?\s*borrower/i.test(rel) ? 'coborrower' : /borrower/i.test(rel) ? 'borrower'
+          : /partner|signator|shareholder|guarantor|individual/i.test(rel) ? 'guarantor' : /related/i.test(rel) ? 'related' : '';
+        for(const e of ck.entities){
+          if(!e || !e.name) continue;
+          const key = _nameKey(e.name);
+          if(!key) continue;
+          const rel = String(e.relationship || ''), ind = !_CORP_RE.test(String(e.name)) && partyOf(rel) === 'guarantor';
+          let r = rows.find(x => x.key === key || _coNameNear(x.nm, e.name) || sameMan(x.nm, e.name, x.ind, ind));
+          if(!r){ r = {key, nm: String(e.name).trim(), st: null, ind, party: partyOf(rel)}; rows.push(r); }
+          r.ck = {bl: e.blacklist_match, fc: e.firco_match, rx: e.rb5_exp_found};
+        }
+        cite = {chunk: ckKey, file: ck._file, fileId: ck._fileId || null, pages: ck._pages || null};
+      }
       if(!rows.length || !date) return null;
       const rank = {borrower: 0, coborrower: 1, guarantor: 2, corp_guarantor: 3, related: 4};
       rows.sort((a, b) => (rank[a.party] ?? 5) - (rank[b.party] ?? 5));
@@ -23020,11 +23056,29 @@ function _knownFact(sec, cell){
         if(/no\s*match/i.test(m)) return 'no match';
         return m.replace(/^CBRB:?\s*/i, '').replace(/^match found/i, 'match found');
       };
-      const line = r => r.nm + ' - Blacklist: ' + (r.bl || 'no match')
-        + '; Firco: ' + firco(r) + '; RB5 exposure: ' + rb5(r);
+      // The checklist's own answer stands where the prints say less: a YES is a match the
+      // BU / RM investigates, a NO is none. A print that states a hit outranks a checklist NO.
+      const blTxt = r => r.bl ? r.bl
+        : r.ck && ckYes(r.ck.bl) ? 'match found per the RB5 checklist - BU / RM to investigate and update' : 'no match';
+      const fcTxt = r => {
+        const clear = r.st != null && /^\s*no\s*hit\s*$/i.test(String(r.st));
+        if(r.st != null && !clear) return firco(r);
+        if(r.ck && ckYes(r.ck.fc)) return 'match found per the RB5 checklist (' + (clear ? 'the ENC print reads No Hit' : 'details on the ENC print')
+          + ') - BU / RM to investigate and update';
+        if(r.st == null && r.ck && ckNo(r.ck.fc)) return 'no match';
+        return firco(r);
+      };
+      const rxTxt = r => {
+        const t = rb5(r);
+        if(t !== 'not stated on the RB5 checklist' || !r.ck) return t;
+        return ckYes(r.ck.rx) ? 'match found' : ckNo(r.ck.rx) ? 'no match' : t;
+      };
+      const line = r => r.nm + ' - Blacklist: ' + blTxt(r)
+        + '; Firco: ' + fcTxt(r) + '; RB5 exposure: ' + rxTxt(r);
       return {v: 'As per CBRB Reports Dated ' + date + ':\n\n' + rows.map(line).join('\n'),
-              from: 'screening', field: 'firco', cite,
-              note: 'One line per party from the ENC (FIRCO / OFAC) screens in the CBRB Checks pack, with its CBRB match per the RB5 checklist; the date is the pack\'s run date.'};
+              from: ck ? 'cbrb' : 'screening', field: ck ? 'entities' : 'firco', cite,
+              note: ck ? 'One line per party from the RB5 checklist (Blacklist Match / FIRCO / RB5 Exp Found), with the details of any FIRCO hit from the ENC screens in the CBRB Checks pack; the date is the checklist\'s run date.'
+                       : 'One line per party from the ENC (FIRCO / OFAC) screens in the CBRB Checks pack, with its CBRB match per the RB5 checklist; the date is the pack\'s run date.'};
     }
     case 'pre_screening!C240':
     case 'pre_screening!C241': {
