@@ -29,7 +29,10 @@ vm.createContext(ctx);
 vm.runInContext(script, ctx, {filename: 'index.js'});
 const run = code => vm.runInContext(code, ctx);
 const zlib = require('zlib');
-const zip = fs.readFileSync(path.join(__dirname, '..', 'data', 'la-template.xlsx'));
+const TPL = process.env.LA_TEMPLATE_PATH || path.join(__dirname, '..', 'data', 'la-template.xlsx');
+// The bank's template is not in git: without it (public CI) this test says so and skips.
+if (!fs.existsSync(TPL)) { console.log('skipped uat_sheets_19nov: needs the bank LA template (data/la-template.xlsx)'); process.exit(0); }
+const zip = fs.readFileSync(TPL);
 // The workbook part off the zip's central directory.
 function entry(name){
   let e = zip.length - 22; while(zip.readUInt32LE(e) !== 0x06054b50) e--;
