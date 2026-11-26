@@ -2409,6 +2409,7 @@ h1,h2,h3,.xt,.sect b{letter-spacing:-.011em}
     </form>
   </div>
 </div>
+<script src="config.js"></script>
 <script src="calibration.local.js"></script>
 <script>
 const API = (() => {
@@ -2416,6 +2417,10 @@ const API = (() => {
   const override = qs.get('api') || localStorage.getItem('rya.api');
   if(qs.get('api')) localStorage.setItem('rya.api', qs.get('api').replace(/\/$/,''));
   if(override) return override.replace(/\/$/,'');
+  // config.js sets the API address when the page is hosted apart from the backend
+  // (its own S3 / CloudFront site); left empty, the page calls the host it came from.
+  const cfg = globalThis.CLIP_CONFIG && globalThis.CLIP_CONFIG.apiBase;
+  if(cfg) return String(cfg).replace(/\/$/,'');
   return location.port === '8932' ? 'http://localhost:8931' : '';
 })();
 let auth = JSON.parse(localStorage.getItem('rya.auth') || 'null');
