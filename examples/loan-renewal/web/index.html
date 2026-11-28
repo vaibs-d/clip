@@ -8622,6 +8622,10 @@ const CLASSIFY_RULES = [
 ];
 function classifyDocType(name){
   const cat = _docCategory(name);
+  // An ENC (FIRCO / OFAC) page in the CBRB Checks folder is the RB5 check, as the
+  // server types it (_rb5_folder_type): the folder alone read it as the RB5 Checklist
+  // (UAT 19 Nov, Pradeep, 9502116: one pack's ENC prints under both types).
+  if(/cbrb[\s_-]*checks?/i.test(cat) && /(^|[^a-z0-9])enc\d{6,}/i.test(_innerDocName(name))) return 'rb5';
   const hit = _classifyDocTypeBare(_innerDocName(name));
   return hit || (cat ? _classifyDocTypeBare(cat) : '');
 }
@@ -9731,9 +9735,20 @@ const LA_CELL_MAP = {
   // Dedupe and ALOC are two screens with two outcomes and the LA gives them two
   // cells, so they read two fields. One status answering both would put the same
   // sentence in both boxes, which reads as two checks passing when one was run.
+  // The System Checks files are the dedupe's own record: where the pack has one, the
+  // remarks read only those, not the ENC (FIRCO) screens or a CBRB print the screening
+  // read also carries (UAT 25 Nov, Nuwan, 9341946: 'to be captured from System checks
+  // word files'; 23 Nov, Pradeep, 9814593: fifty ENC alert lines 'not supported by the
+  // source document'). A check the file answers with no finding (OK, N, No record found)
+  // is left out of the line, and a party with none is no line (the same 23 Nov point:
+  // 'concise'); a file with no finding at all reads the bank's own nil sentence.
   'pre_screening!C238':       {doc:'screening', arr:'parties', dedupe:{path:'name'},
                                where:{path:'blacklist', re:'\\S'},
-                               list:{sep:'\n', caseParties:true, tmpl:[
+                               list:{sep:'\n', caseParties:true,
+                                     fileFirst:'system[\\s_-]*checks?|systemcheck|systm[\\s_-]*checks?|\\bsys[\\s_-]*cks?\\b',
+                                     dropClear:'^(ok|n|na|n/a|no|nil|none|clear|no hit|no records? found|no data found|not listed|ok\\b[\\s-]*applicable for (ntb|renewals?))\\.?$',
+                                     allClear:'Nil adverse remarks on borrower,signatory and related entities in Dedupe/System checks',
+                                     tmpl:[
                                 {p:'name'}, {l:'Blacklist', p:'blacklist'},
                                 // The report's reasons ride with the flag (UAT 9 Nov, Nuwan 2i).
                                 {l:'Blacklist reason', p:'blacklist_reason'},
@@ -13959,6 +13974,12 @@ function laWorkbookValues(){
       // block look filled on a case that is not a restructure (UAT 27 Oct).
       if(_condLock(sec.k + '!' + c0.addr)) continue;
       const cv = cellValue(sec, c0);
+      // An empty cell the review marks Low (the borrower's CBRB row nothing was read for)
+      // carries its colour into the file, still empty.
+      if((cv.v == null || cv.v === '') && sec.k === 'external_borrowings' && c0.row != null && c0.row <= sec.r1){
+        const cf = _cellConf(sec, c0);
+        if(cf) (confidence[sheet] = confidence[sheet] || {})[c.addr] = cf.lv;
+      }
       if(cv.v == null || cv.v === '') continue;
       // Never write an Excel error read out of a prior workbook (#REF!, #N/A...)
       // as if it were a value - the cell is better left blank.
@@ -18169,6 +18190,19 @@ function _tabRowsRaw(tab, ex){
       const bare = String(n || '').replace(/[\s,(-]*\b(closed|deleted|cancell?ed|inactive|dormant|liquidated|struck\s*off)\b[\s.)]*$/i, '').trim();
       if(bare && bare !== String(n || '').trim()) names.push(bare);
     }
+    // A declared party found by its licence number under another name is that party:
+    // its row is named as declared, and the bureau's name kept (_cbrbLicenceAliases).
+    if(tab.doc === 'cbrb'){
+      const al = _cbrbLicenceAliases(names);
+      const rel = String((flow.intake || {}).relatedPartyNames || '') + ';' + String((flow.intake || {}).corpGuarantorNames || '');
+      if(al.size) arr = arr.map(el => {
+        const to = el && typeof el === 'object' && al.get(_nameKey(_dig(el, tab.rosterOnly)));
+        if(!to) return el;
+        const o = Object.assign({}, el, {[tab.rosterOnly]: to, bureau_name: el.bureau_name || _dig(el, tab.rosterOnly), _licAlias: true});
+        if(rel.split(';').some(n => _nameKey(n) && _nameKey(n) === _nameKey(to))) o.relationship = 'related entity';
+        return o;
+      });
+    }
     const keys = names.map(_nameKey).filter(Boolean);
     const toks = names.map(_nameTokens).filter(t => t.length >= 2);
     const known = v => {
@@ -18177,6 +18211,8 @@ function _tabRowsRaw(tab, ex){
       // The same words one typo apart is the same company (_coNameNear): the RM
       // declared "Enviromental" and the CBRB prints "ENVIRONMENTAL" (UAT 29 Oct, Brightway).
       if(names.some(n => _coNameNear(v, n))) return true;
+      // The same company under another legal form or '&' for 'and' (_coLegalSame).
+      if(_CORP_RE.test(String(v)) && names.some(n => _coLegalSame(v, n))) return true;
       // A COMPANY matches by exact name only: "<Group> Star Building Contracting"
       // is not "<Group> Contracting LLC", however much they share. People may be
       // written in a different word order by different prints, so they match on
@@ -18191,10 +18227,14 @@ function _tabRowsRaw(tab, ex){
     // Near spellings of one party are one row, under the spelling most prints use: a
     // misread name kept the borrower's 6,870 off its own row (7 Nov, LA-9626856-c2).
     const spelt = el => String((el && _dig(el, tab.rosterOnly)) || '');
-    const count = s => arr.filter(el => _nameKey(spelt(el)) === _nameKey(s)).length;
+    // A spelling the RM declared wins a tie: the CBRB's two spellings of one related
+    // company, twice each, stayed two rows (UAT 22 Nov, 0951051).
+    const count = s => { const k = _nameKey(s);
+      return arr.filter(el => _nameKey(spelt(el)) === k).length + (k && keys.some(w => w === k || w.indexOf(k) === 0) ? 0.5 : 0); };
     arr = arr.map(el => {
       if(!el || typeof el !== 'object' || !spelt(el)) return el;
-      const kin = arr.map(spelt).filter(s => s && _nameKey(s) !== _nameKey(spelt(el)) && _coNameNear(s, spelt(el)));
+      const kin = arr.map(spelt).filter(s => s && _nameKey(s) !== _nameKey(spelt(el))
+        && (_coNameNear(s, spelt(el)) || (_CORP_RE.test(s) && _coLegalSame(s, spelt(el)))));
       const best = kin.reduce((b, s) => count(s) > count(b) ? s : b, spelt(el));
       return best === spelt(el) ? el : Object.assign({}, el, {[tab.rosterOnly]: best});
     });
@@ -18864,6 +18904,58 @@ function _coNameNear(a, b){
     used.add(i);
     return true;
   });
+}
+// A company's words, its limited-liability form written one way: '&' is 'and', letters
+// spelt apart are one word ('A B C', 'A.B.C', 'W L L'), W.L.L / Ltd / Limited are LLC,
+// 'Company' / 'Co' and an aka in brackets are not part of the name. A free-zone form
+// (FZE, FZC, FZCO, FZ, DMCC) or an Est. is kept: it is another company.
+function _coWords(s){
+  const raw = String(s == null ? '' : s).toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/&/g, ' and ').split(/[^a-z0-9]+/).filter(Boolean);
+  const out = [];
+  for(const t of raw){ if(t.length === 1 && out.length && /^[a-z]+$/.test(out[out.length - 1]) && out._run) out[out.length - 1] += t; else { out.push(t); out._run = t.length === 1; continue; } }
+  return out.map(t => /^(llc|wll|ltd|limited)$/.test(t) ? 'llc' : t).filter(t => !/^(company|co|and|the|of)$/.test(t));
+}
+// One company declared with its legal form and printed by the CBRB with another: the RM's
+// 'BETA PUMPS & VALVES CONTRACTING COMPANY - W L L' is the bureau's 'Beta Pumps
+// And Valves Contracting Llc' (UAT 22 Nov, Pradeep, 0951051: the related
+// entity's CBRB exposure was left out). Every other word must agree.
+function _coLegalSame(a, b){
+  const x = _coWords(a), y = _coWords(b);
+  return x.length >= 2 && x.join(' ') === y.join(' ');
+}
+// CBRB searches on a declared party's own licence number that found ONE customer under
+// another name: that customer is the party, as the bureau knows it. Map of the bureau
+// name's key to the declared name (UAT 23 Nov, Anith, 0960528: a related company's
+// licence search found it under its older name, with its exposure, and the row was left
+// out as no party of the case). The two names must share a word that is not generic, so
+// a number another emirate's licence also carries does not answer.
+function _cbrbLicenceAliases(names){
+  const raw = (state && state.rawExtractions) || {}, lic = new Map(), out = new Map();
+  const declared = n => names.find(d => d && (_nameKey(d) === _nameKey(n) || _coNameNear(d, n) || _coLegalSame(d, n)));
+  for(const [k, v] of Object.entries(raw)){
+    if(!/^trade_licence(#|$)/.test(k) || !v) continue;
+    for(const e of (Array.isArray(v.entities) ? v.entities : [])){
+      const n = String((e && e.trade_license_number) || '').replace(/\D/g, '');
+      const d = e && e.name && !/branch/i.test(String(e.name)) && declared(e.name);
+      if(n.length >= 5 && d) lic.set(n, d);
+    }
+  }
+  if(!lic.size) return out;
+  const words = n => _coWords(n).filter(t => !_PARTY_GENERIC.has(t));
+  for(const [k, v] of Object.entries(raw)){
+    if(!/^cbrb(#|$)/.test(k) || !v || !Array.isArray(v.searches)) continue;
+    for(const sr of v.searches){
+      if(!sr || !/licen/i.test(String(sr.search_by || ''))) continue;
+      const to = lic.get(String(sr.term || '').replace(/\D/g, ''));
+      const res = (Array.isArray(sr.results) ? sr.results : []).filter(r => r && r.name);
+      if(!to || res.length !== 1) continue;
+      const hit = String(res[0].name).trim();
+      if(_nameKey(hit) === _nameKey(to) || _coNameNear(hit, to) || _coLegalSame(hit, to)) continue;
+      const b = new Set(words(to));
+      if(words(hit).some(t => b.has(t))) out.set(_nameKey(hit), to);
+    }
+  }
+  return out;
 }
 // Is this name the case's borrower or one of its DECLARED co-borrowers (the
 // declared spelling, a near spelling, or the name the bank's own print gives a
@@ -21827,8 +21919,43 @@ function _laChecks(){
   let out = [];
   try{ out = out.concat(_geChecks((state && state.extractions) || {})); }catch(e){}
   try{ out = out.concat(_idChecks()); }catch(e){}
+  try{ const g = _cbrbBorrowerGap(); if(g) out.push({sec: 'external_borrowings', cell: g.cell, kind: 'cbrb', text: g.text}); }catch(e){}
   t.checks = out;
   return out;
+}
+// The borrower's own CBRB line, when the pack's reads could not state it: no figure for
+// the borrower at all, or Nil where last year's LA had the borrower borrowing. Several
+// testers found the borrower row blank or wrong with nothing saying so (UAT 12-25 Nov:
+// 'if the data cannot be captured or validated, the field should be marked as low or
+// medium confidence for the user to review'). {row, cell, text}, or null. A figure the
+// reviewer types clears it.
+function _cbrbBorrowerGap(){
+  const t = _tickCache();
+  if('cbrbGap' in t) return t.cbrbGap;
+  t.cbrbGap = null;
+  const raw = (state && state.rawExtractions) || {};
+  if(!Object.keys(raw).some(k => /^cbrb(#|$)/.test(k))) return null;
+  const sec = LA_SECTIONS.find(s => s.k === 'external_borrowings');
+  if(!sec) return null;
+  const at = (a, r) => { const it = sec.it.find(i => i.a === a); return it ? cellValue(sec, {it, addr: a + r, row: r}) : {v: null}; };
+  let row = null;
+  for(let r = sec.r0; r <= sec.r1 && row == null; r++) if(/^borrower$/i.test(String(at('C', r).v || ''))) row = r;
+  if(row == null) return null;
+  const who = String(at('A', row).v || 'the borrower');
+  const figs = ['D', 'E', 'F', 'G'].map(a => at(a, row).v);
+  const blank = figs.every(v => v == null || v === '');
+  const nil = !blank && figs.every(v => v === 'Nil' || v === 0 || v === '0');
+  const py = String(at('L', row).v || '');
+  const pyFl = (/FL\s*:\s*([\d,]+(?:\.\d+)?)/i.exec(py) || [])[1];
+  const pyHas = pyFl != null && parseFloat(pyFl.replace(/,/g, '')) > 0;
+  let text = null;
+  if(blank)
+    text = 'CBRB exposure of ' + who + ' (the borrower) was not captured: no figure for the borrower was read from the CBRB prints in the pack'
+      + (pyHas ? ', and last year\'s LA had "' + py + '"' : '') + '. Check the borrower\'s CBRB page and enter the figures.';
+  else if(nil && pyHas)
+    text = 'CBRB reads Nil for ' + who + ' (the borrower), but last year\'s LA had "' + py + '". Confirm the borrower\'s own CBRB page was read.';
+  if(text) t.cbrbGap = {row, cell: 'external_borrowings!D' + row, text};
+  return t.cbrbGap;
 }
 function _laChecksFor(id){ return _laChecks().filter(c => c.cell === id); }
 const _CHK_FILE = f => String(f || '').split(/[\\/]/).pop();
@@ -22081,6 +22208,15 @@ function _cellConf(sec, cell, depth){
       res = {lv: 'low', why: ['Group Exposure: confirm against the CMR / exposure reports - CLIP cannot confirm group exposure (bank, 23 Nov)']};
       t.conf.set(id, res);
       return res;
+    }
+    // The borrower's CBRB row the pack could not state reads Low, blank or not (_cbrbBorrowerGap).
+    if(sec.k === 'external_borrowings' && cell.row != null && 'DEFGJK'.includes(cell.it.a) && !v.edited){
+      const g = _cbrbBorrowerGap();
+      if(g && g.row === cell.row){
+        res = {lv: 'low', why: [g.text]};
+        t.conf.set(id, res);
+        return res;
+      }
     }
     if(v.v != null && v.v !== '' && !v.edited && cell.it.kd !== 'manual'){
       let lv = 0; const why = [];
@@ -24457,7 +24593,19 @@ function _machineValue0(sec, cell){
         const list = c.list || one.list;
         let rows = _dig(_exDoc(ex, c.doc), c.arr);
         rows = Array.isArray(rows) ? rows : [];
-        if(c.where) rows = rows.filter(el => _whereOk(el, c.where));
+        // fileFirst: rows read off files whose name matches, when the pack has any; each
+        // answers on any check the line prints, not only the `where` one (C238).
+        let ffHit = false;
+        if(c === one && list.fileFirst && list.tmpl){
+          const fre = new RegExp(list.fileFirst, 'i'), rawX = (state && state.rawExtractions) || {};
+          const fileOf = el => String((el && (el._file || (rawX[el._chunk] || {})._file)) || '');
+          const mine = rows.filter(el => fre.test(fileOf(el)));
+          if(mine.length){
+            ffHit = true;
+            rows = mine.filter(el => list.tmpl.some(sg => sg.l && _dig(el, sg.p) != null && String(_dig(el, sg.p)).trim() !== ''));
+          }
+        }
+        if(c.where && !ffHit) rows = rows.filter(el => _whereOk(el, c.where));
         // by: a "Top N" block means top BY the stated measure, not by the order
         // the rows were read in. Sort descending on the named numeric field;
         // rows without the figure keep arrival order after the ranked ones.
@@ -24514,8 +24662,14 @@ function _machineValue0(sec, cell){
               if(typeof sv === 'string' && /adobe\s+acrobat\s+reader\s+has\s+finished\s+searching[\s\S]*no\s+match(es)?\s+(were\s+)?found/i.test(sv))
                 sv = sg.l === 'ALOC' ? 'No match in ALOC list' : 'No match found';
               if(sv == null || sv === '') return null;
+              // dropClear: a check that states no finding says nothing to the reviewer.
+              // An empty form ('Company Name:- Signatory:- Status:- Remarks:-') is none either.
+              if(ffHit && list.dropClear && sg.l && (new RegExp(list.dropClear, 'i').test(String(sv).trim())
+                 || !String(sv).replace(/[A-Za-z][A-Za-z .\/]*:\s*-\s*/g, '').replace(/\(blank\)/ig, '').trim())) return null;
               return sg.l ? sg.l + ': ' + sv : String(sv);
             }).filter(x => x != null);
+            // The name alone, every check clear, is no line.
+            if(ffHit && list.dropClear && !list.tmpl.some((sg, i) => sg.l && parts.some(p => p.indexOf(sg.l + ': ') === 0))) return null;
             return parts.length ? parts.join(list.sep2 || '; ') : null;
           }
           const base = list.path ? _dig(el, list.path) : el;
@@ -24549,9 +24703,13 @@ function _machineValue0(sec, cell){
                     field: c.arr + '[' + one.pick + ']', raw: ln};
           }
           return {v: lines.join(list.sep || '\n'), from: c.doc,
-                  note: one.note, cite: _cite(c.doc, c.arr),
+                  note: one.note, cite: ffHit ? _rowCite(rows[0], {doc: c.doc, arr: c.arr}) : _cite(c.doc, c.arr),
                   field: c.arr, raw: rows};
         }
+        // Every party the System Checks files name, every check clear: the bank's nil line.
+        if(ffHit && list.allClear && rows.length)
+          return {v: list.allClear, from: c.doc, cite: _rowCite(rows[0], {doc: c.doc, arr: c.arr}), field: c.arr, raw: rows,
+                  note: 'Every check the System Checks file' + (new Set(rows.map(r => r._file)).size > 1 ? 's state' : ' states') + ' for this case\'s parties reads clear (OK / N / no record found).'};
       }
     }
     // A Yes/No cell answering the SAME question the source document asks in the

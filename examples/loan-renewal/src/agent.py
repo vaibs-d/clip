@@ -5961,15 +5961,20 @@ def _rb5_folder_type(dt, file_name):
     there is what the bank calls its RB5 check (tester feedback, 26 Oct) and
     is typed `rb5` - _commit_doc_types still attaches it as screening, so the
     dedupe remarks keep its FIRCO result. A system-checks, ALOC or EMCR name
-    inside the folder keeps its own type."""
-    if dt != "screening":
+    inside the folder keeps its own type.
+
+    A `cbrb` verdict on an ENC page there is the same RB5 check: two ENC prints
+    of one pack were typed 'RB5 Checklist' and 'RB5 Checks' by the read alone
+    (UAT 19 Nov, Pradeep, 9502116: 'the classification logic needs to be made
+    consistent'). Every ENC page in the folder is `rb5`, however it was read."""
+    if dt not in ("screening", "cbrb"):
         return dt
     name = str(file_name or "")
     inner = re.sub(r"^[^()]*\(\d{4}_\d\d_\d\d_\d\d_\d\d_\d\d\)\((.*)\)(\.[A-Za-z0-9]+)?$",
                    r"\1", name)
     m = re.match(r"^([^()]*)\(\d{4}_\d\d_\d\d_\d\d_\d\d_\d\d\)\(", name)
     folder = m.group(1) if m else ""
-    in_folder = bool(re.search(r"cbrb\s*checks?", folder or name, re.IGNORECASE))
+    in_folder = bool(re.search(r"cbrb[\s_-]*checks?", folder or name, re.IGNORECASE))
     named = bool(re.search(r"(^|[^a-z0-9])(rb\s*5|cbrb)\s*(checks?|checklist)", inner, re.IGNORECASE))
     if not (in_folder or named):
         return dt
@@ -5978,7 +5983,7 @@ def _rb5_folder_type(dt, file_name):
         return dt
     if re.search(r"(^|[^a-z0-9])enc\d{6,}", inner, re.IGNORECASE):
         return "rb5"
-    return "cbrb"
+    return "cbrb" if dt == "screening" else dt
 
 
 _READ_ROOTS = ("_extract_unit_impl", "_classify_one", "_classify_read")

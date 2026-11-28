@@ -75,7 +75,9 @@ assert.ok(/LOCIMB MOHDOLO HOLOSOHOH - Blacklist: no match; Firco: no match; RB5 
 assert.ok(/ZULUMB MOHDOLO HOLOSOHOH - Blacklist: no match; Firco: no match; RB5 exposure: no match/i.test(rb5), rb5);
 console.log('ok 2 rb5 cbrb match');
 const dd = String(mval('pre_screening!C238'));
-assert.ok(!/click on back/i.test(dd) && /Raknet reject: No record found/.test(dd), dd);
+// Every check the System Checks file states is clear: the bank's nil line, not each 'No record
+// found' (UAT 23 Nov, Pradeep: dedupe remarks concise).
+assert.ok(!/click on back/i.test(dd) && /^Nil adverse remarks on borrower,signatory and related entities in Dedupe\/System checks$/.test(dd), dd);
 console.log('ok 3 dedupe');
 const al = String(mval('pre_screening!C239'));
 assert.ok(/GRANTIX/.test(al) && !/RAWAEA|FRAUD/.test(al), al);
