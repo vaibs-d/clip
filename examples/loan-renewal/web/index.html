@@ -21207,7 +21207,12 @@ function _outerLimitNo(s){
 // The ladder rows whose Borrowing columns the bank reads off the structure sheet
 // facility by facility (UAT 29 Oct, Brightway 3): D = the outer limits seated on
 // the row, C = the securities listed against those limit numbers, B = D - C.
-const _LADDER_BY_LIMIT = {34: true, 36: true, 37: true, 38: true};
+// CREL too (UAT 23-25 Nov, LA rows 31-44: a warehouse loan of 12,500 secured by a
+// mortgage at FSV 14,800 read all clean; the bank's own figures are clean (2,300),
+// security 14,800, total 12,500). Its security is the FSV as the sheet prints it, not
+// held at the limit, so clean can be negative there.
+const _LADDER_BY_LIMIT = {34: true, 35: true, 36: true, 37: true, 38: true};
+const _LADDER_UNCAPPED = {35: true};
 function _structureLadder(ex){
   const num = x => { const n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(n) ? n : null; };
   let src = 'structure', d = _exDoc(ex, 'structure');
@@ -21278,7 +21283,11 @@ function _structureLadder(ex){
     const exact = new Set();
     let ok = true;
     for(const it of items){
-      if(!it || !/^\s*t/i.test(String(it.tangible_or_intangible || ''))) continue;
+      // Tangible - and a mortgage over property valued at FSV is, whatever its T / I mark
+      // reads: a real sheet's mortgage at FSV 14.8M was read 'I', and its TOTAL row's FSV
+      // (16.05M with two FDs of 1.25M) counts it.
+      if(!it || !(/^\s*t/i.test(String(it.tangible_or_intangible || ''))
+                  || ((num(it.fsv_aed) || 0) > 0 && /\bmortgage\b/i.test(String(it.security_type || ''))))) continue;
       const v = _secItemFsv(it);
       if(v == null) continue;
       const cov = String(it.limits_covered == null ? '' : it.limits_covered).trim();
@@ -21363,7 +21372,7 @@ function _structureLadder(ex){
       const row = rows[r];
       const mine = secItems.filter(x => x.rs.length === 1 && x.rs[0] === +r);
       const s = mine.reduce((a, x) => a + x.v, 0);
-      row.security = Math.min(s, row.total); row.clean = row.total - row.security; row.capped = s > row.total;
+      row.security = _LADDER_UNCAPPED[r] ? s : Math.min(s, row.total); row.clean = row.total - row.security; row.capped = !_LADDER_UNCAPPED[r] && s > row.total;
       row.byLimit = true;
       row.secNames = mine.map(x => { const n = x.name.replace(/\s+as stated in the particulars above\.?/i, '');
         return (n.length > 70 ? n.slice(0, 67).trim() + '...' : n) + ' ' + _aed(x.v) + ' (limits ' + x.cov + ')'; });
