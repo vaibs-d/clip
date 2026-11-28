@@ -74,7 +74,8 @@ const c45 = String(cell('exposure_summary!C45'));
 assert.ok(/BETA SPORTS LLC - RBL\/RIF: AED 450,000 \[related\]/.test(c45), c45);
 assert.ok(!/20700002/.test(c45), c45);
 assert.ok(/ACME TRADING LLC - Auto Loan\/Finance: AED 100,000/.test(c45), c45);
-assert.ok(/JOHN Q OWNER - Credit card limit: AED 8,000 \[related\]/.test(c45), c45);
+// The card by its masked number (UAT 25 Nov).
+assert.ok(/JOHN Q OWNER - Credit card limit: AED 8,000 \(5239 xxxx xxxx 1004\) \[related\]/.test(c45), c45);
 assert.strictEqual(cell('group_exposure!B38'), 300);
 // RBL takeover table: the borrower's live Amal loan - not the collateral mortgage, not the paid-off Amal line.
 const tk = ctx => run(`(() => { const sec = LA_SECTIONS.find(x => x.k === 'conduct_of_loans'); const c = secCells(sec).find(x => x.addr === '${ctx}'); const v = cellValue(sec, c); return v ? v.v : null; })()`);

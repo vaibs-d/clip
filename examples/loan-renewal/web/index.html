@@ -21527,6 +21527,9 @@ function _exposureLadder(ex){
   // copy on another report is not counted as a related party's (9581067-c2: the co-borrower's
   // Amal Trade Finance lines, also on a group report printed under CIF 9897162).
   const cmrSkippedBorrow = new Set();
+  // The cards left to the CMR, as the holder's own report prints them: the CMR prints a card
+  // by its CRN, so these give its card number and its Primary / Secondary slot.
+  const skippedCards = [];
   for(const k of Object.keys(raw)){
     if(!/^cmr(#|$)/.test(k)) continue;
     const p = raw[k] || {}, pc = digits(p.cif);
@@ -21570,6 +21573,7 @@ function _exposureLadder(ex){
       if(/^bank_exposure(#|$)/.test(k) && kindOf(a) === 'card' && cmrHolders.has((hc || cif) + '|card')){
         const sk = lineKey(a.account_number);
         if(sk && ((hc && cif && hc !== cif) ? (hc === caseCif || coCifs.has(hc)) : borrowing)) cmrSkippedBorrow.add(sk);
+        skippedCards.push({h: hc || cif, limit: num(a.limit_aed), os: num(a.outstanding_aed), no: a.account_number, text, status: String(a.status || '')});
         continue;
       }
       const other = !!(hc && cif && hc !== cif);
@@ -21628,6 +21632,26 @@ function _exposureLadder(ex){
   const primaryFam = new Set(lines.filter(ln => ln.card && fullCard(ln.no) && fullCard(ln.no)[13] === '0').map(ln => fullCard(ln.no).slice(0, 13)));
   const heldElsewhere = new Set(lines.filter(ln => ln.card && !ln.borrowing && ln.key).map(ln => ln.key));
   for(const ln of lines) if(ln.card && ln.borrowing && heldElsewhere.has(ln.key)) ln.borrowing = false;
+  // A CMR card is the holder's own report's card with the same holder and limit - and the
+  // same outstanding, or the only one of that limit on both sides (the two print on
+  // different days). That card's number is the one Details on Group Exposure shows masked
+  // (UAT 25 Nov), and a card that report prints as Secondary is an add-on, not exposure,
+  // though the CMR lists it beside the primary cards (UAT 23 Nov: four cards, 250k, read 255k).
+  {
+    const shut = c => /^\s*(clsb|clsc|ccps|ccto|ccp|dbcl)\s*$/i.test(c.status) || /clos(ed|ure)/i.test(c.status);
+    const cmrCards = lines.filter(ln => ln.card && /^cmr(#|$)/.test(String(ln.src || '')) && !fullCard(ln.no));
+    for(const ln of cmrCards){
+      // One card per number: several reports print the same card, and the CMR pair (the
+      // borrower's and the co-borrower's) the same CRN.
+      const one = arr => [...new Map(arr.map(c => [String(c.no), c])).values()];
+      const cand = one(skippedCards.filter(c => c.h && c.h === ln.hcif && !shut(c) && c.limit != null && c.limit > 0 && c.limit === ln.limit));
+      let hit = cand.filter(c => c.os != null && ln.os != null && Math.abs(Math.abs(c.os) - Math.abs(ln.os)) < 0.01);
+      if(hit.length !== 1) hit = cand.length === 1 && one(cmrCards.filter(x => x.hcif === ln.hcif && x.limit === ln.limit)).length === 1 ? cand : [];
+      if(hit.length !== 1) continue;
+      ln.cardNo = hit[0].no;
+      if(/secondary|supplementary|add[\s-]*on/i.test(hit[0].text)) ln.addon = true;
+    }
+  }
   const texts = {};
   for(const ln of lines) if(ln.key) texts[ln.key] = (texts[ln.key] || '') + ' ' + ln.text;
   const borrowKeys = new Set(lines.filter(ln => ln.borrowing && ln.key).map(ln => ln.key).concat([...cmrSkippedBorrow]));
@@ -21673,7 +21697,7 @@ function _exposureLadder(ex){
     }
     let amt, clean, security, how;
     if(row === 41){
-      if(/secondary|supplementary|add[\s-]*on/i.test(text)) continue;
+      if(/secondary|supplementary|add[\s-]*on/i.test(text) || ln.addon) continue;
       const fc = fullCard(ln.no);
       if(fc && fc[13] !== '0' && primaryFam.has(fc.slice(0, 13)) && !/primary/i.test(text)) continue;
       // A closed card is no exposure (bank call 23 Nov, Pradeep, card status list): CLSB closed
@@ -21704,7 +21728,8 @@ function _exposureLadder(ex){
     if(clean == null){ r.clean = null; r.security = null; }
     else if(r.clean != null){ r.clean += clean; r.security += security; }
     r.parts.push(ln.holder + ' ' + (ln.no || ln.text) + ' ' + _aed(amt) + ' (' + how + ')');
-    (r.items = r.items || []).push({holder: ln.holder, amt: Math.abs(amt)});
+    (r.items = r.items || []).push({holder: ln.holder, amt: Math.abs(amt), no: row === 41 ? (ln.cardNo || ln.no || null) : null,
+                                    crn: row === 41 && !ln.cardNo && /^cmr(#|$)/.test(String(ln.src || '')) && !fullCard(ln.no)});
   }
   for(const s of ['borrowing', 'related']) for(const row in out[s]){
     const r = out[s][row];
@@ -23312,10 +23337,20 @@ function _knownFact(sec, cell){
           const label = KNOWN_STATIC['group_exposure!A' + row] || ('Row ' + row);
           const by = {};
           for(const it of (r.items || [])){ const h = String(it.holder || '').trim() || (side === 'related' ? 'Related party' : 'Borrower');
-            (by[h] = by[h] || {n: 0, amt: 0}); by[h].n++; by[h].amt += it.amt; }
-          for(const h of Object.keys(by))
+            (by[h] = by[h] || {n: 0, amt: 0, nos: []}); by[h].n++; by[h].amt += it.amt;
+            // A CMR card no other report gives the number of shows its CRN, as the CMR prints it;
+            // anything else in the number column (a misread) is left out.
+            const cn = String(it.no == null ? '' : it.no).replace(/\s/g, '');
+            const shown = /^\d{4}[\dX*]{4,10}\d{4}$/i.test(cn) ? _maskCardNo(cn) : it.crn && /^\d{6,12}$/.test(cn) ? 'CRN ' + cn : '';
+            if(row === 41 && shown) by[h].nos.push(shown); }
+          // Each card by its number, masked as the bank masks it (UAT 25 Nov: name and limit
+          // captured, the masked card number not).
+          for(const h of Object.keys(by)){
+            const nos = by[h].nos.length ? ': ' + by[h].nos.join(', ') : '';
+            const cnt = by[h].n > 1 ? by[h].n + (row === 41 ? ' cards' : ' lines') + nos : (row === 41 && nos ? nos.slice(2) : '');
             lines.push(h + ' - ' + label + (row === 41 ? ' limit' + (by[h].n > 1 ? 's' : '') : '') + ': AED ' + Math.round(by[h].amt).toLocaleString('en-US')
-              + (by[h].n > 1 ? ' (' + by[h].n + (row === 41 ? ' cards' : ' lines') + ')' : '') + (side === 'related' ? ' [related]' : ''));
+              + (cnt ? ' (' + cnt + ')' : '') + (side === 'related' ? ' [related]' : ''));
+          }
         }
       }
       if(!lines.length) return null;

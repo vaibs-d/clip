@@ -5,6 +5,10 @@
 // - A loan's statement of account (SOA) is not one of the reports the table reads (the CMR,
 //   else the customer exposure report): repaid auto loans with a fee balance on their SOAs
 //   are no auto loan in the table or in Details on Group Exposure.
+// - Cards: a CMR prints a card by its CRN; the holder's own exposure report prints it by card
+//   number and slot. The two are the same card when holder and limit agree (and the
+//   outstanding, or it is the only card of that limit). A card that report prints Secondary
+//   is an add-on, not exposure, and Details on Group Exposure shows each card masked.
 //   node tests/uat_group_exposure_28nov.test.js
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const html = fs.readFileSync(path.join(__dirname, '..', 'web', 'index.html'), 'utf8');
@@ -81,5 +85,29 @@ assert.strictEqual(cell('group_exposure!B37'), null, 'the warehouse loan is CREL
   load({borrowerName: 'Nova Trading LLC'}, {'cmr#part0': cmr, 'bank_exposure#part1': soa('20111111', 'Loan fully serviced')});
   assert.strictEqual(cell('group_exposure!C40'), 54);
   assert.ok(/Auto Loan\/Finance: AED 54,000$/m.test(String(cell('exposure_summary!C45'))), cell('exposure_summary!C45'));
+}
+
+// Cards: CRN on the CMR, card number and slot on the holder's own report.
+{
+  const cmr = {_file: 'BBGCMR - BORROWER.pdf', _party: 'borrower', cif: '9007889', customer_name: 'NOVA TRADING LLC', limit_utilization_aed: 0,
+    accounts: [
+      {account_number: '011111100', account_type: 'Credit Card', facility_type: 'Primary', limit_aed: 50000, outstanding_aed: -21000.5, status: 'NORM', holder_cif: '1100001'},
+      {account_number: '011111101', account_type: 'Credit Card', facility_type: 'Primary', limit_aed: 5000, outstanding_aed: 0, status: 'NORM', holder_cif: '1100001'},
+      {account_number: '022222200', account_type: 'Credit Card', facility_type: 'Primary', limit_aed: 95000, outstanding_aed: -16000, status: 'NORM', holder_cif: '1100002'},
+      {account_number: '033333300', account_type: 'Credit Card', facility_type: 'Primary', limit_aed: 20000, outstanding_aed: -100, status: 'NORM', holder_cif: '1100003'}],
+    related_parties: [{name: 'SAM LEE', cif: '1100001'}, {name: 'RIA LEE', cif: '1100002'}, {name: 'TOM LEE', cif: '1100003'}]};
+  const crm1 = {_file: 'CRM_Report_1100001_11092026.pdf', _party: 'guarantor', cif: '1100001', customer_name: 'SAM LEE', accounts: [
+      {account_number: '5196300000009921', account_type: 'Credit Card', facility_type: 'Primary', limit_aed: 50000, outstanding_aed: -21000.5, status: 'NORM', holder_cif: '1100001'},
+      {account_number: '5196300000006005', account_type: 'Credit Card', facility_type: 'Primary', limit_aed: 0, outstanding_aed: 0, status: 'CLSC', holder_cif: '1100001'},
+      {account_number: '5196300000006104', account_type: 'Credit Card', facility_type: 'Secondary', limit_aed: 5000, outstanding_aed: 0, status: 'NORM', holder_cif: '1100001'}]};
+  const crm2 = {_file: 'CRM_Report_1100002_11092026.pdf', _party: 'guarantor', cif: '1100002', customer_name: 'RIA LEE', accounts: [
+      {account_number: '5221250000004482', account_type: 'Credit Card', facility_type: 'Primary', limit_aed: 95000, outstanding_aed: -14000, status: 'NORM', holder_cif: '1100002'}]};
+  load({borrowerName: 'Nova Trading LLC'}, {'cmr#part0': cmr, 'bank_exposure#part0': crm1, 'bank_exposure#part1': crm2});
+  assert.strictEqual(cell('group_exposure!F41'), 165, '50 + 95 + 20: the CMR card its holder\'s report prints Secondary is out');
+  const c45 = String(cell('exposure_summary!C45'));
+  assert.ok(/SAM LEE - Credit card limit: AED 50,000 \(5196 xxxx xxxx 9921\) \[related\]/.test(c45), c45);
+  assert.ok(/RIA LEE - Credit card limit: AED 95,000 \(5221 xxxx xxxx 4482\) \[related\]/.test(c45), 'paired on holder and limit though the outstanding moved: ' + c45);
+  assert.ok(/TOM LEE - Credit card limit: AED 20,000 \(CRN 033333300\) \[related\]/.test(c45), 'no other report: the CRN as the CMR prints it: ' + c45);
+  assert.ok(!/5196300000009921|xxxx xxxx 6104/.test(c45), 'never a full number, never the add-on');
 }
 console.log('uat_group_exposure_28nov ok');
