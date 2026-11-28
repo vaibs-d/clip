@@ -866,6 +866,25 @@ def msg_text(data):
     return ("\n".join(head) + "\n\n" + body).strip()
 
 
+def office_encrypted(data):
+    """True for an encrypted Office file: a compound file holding the
+    `EncryptedPackage` stream (MS-OFFCRYPTO), which Excel and Word write for a
+    file with a password to open, or with a sensitivity label that encrypts it."""
+    if data[:8] != _CFB_MAGIC:
+        return False
+    return "EncryptedPackage" in _ole_streams(data)
+
+
+def is_xlsb(data):
+    """True for an Excel Binary workbook (.xlsb): a zip whose workbook part is
+    `xl/workbook.bin`."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            return "xl/workbook.bin" in z.namelist()
+    except Exception:
+        return False
+
+
 def pdf_unlock(data):
     """`(bytes, locked)` for a PDF that may be encrypted.
 
@@ -938,6 +957,10 @@ def prepare(name, fmt, data):
 
     if kind == "zip":
         flavour = zip_kind(data)
+        if flavour is None and is_xlsb(data):
+            return None, [], ("%s is saved in Excel Binary format (.xlsb), which CLIP "
+                              "cannot open, and was NOT read. Open it in Excel, save it as "
+                              "an Excel Workbook (.xlsx) and add it again." % name)
         if flavour in ("xlsm", "docm"):
             plain = demacro(data)
             if plain:
@@ -951,6 +974,17 @@ def prepare(name, fmt, data):
                           "Office document, and was NOT read." % name)
 
     if kind == "ole":
+        # A protected Excel or Word file (a password to open it, or a sensitivity
+        # label that encrypts it) is NOT a zip any more: Office wraps the encrypted
+        # package in a compound file, whatever the extension says. It was read as an
+        # Outlook .msg and came back unclassified, with a reason that named the
+        # wrong thing (UAT 16-18 Nov: SAS Excel files not taken).
+        if office_encrypted(data):
+            return None, [], (
+                "%s is a protected Excel / Word file (a password to open it, or a "
+                "sensitivity label that encrypts it). CLIP cannot open it, so NOTHING "
+                "in it was read. Remove the protection in Excel (File > Info), save it "
+                "again and add it again." % name)
         # A legacy Office binary. Which one is not in the header - the stream
         # names inside say, but the extension is right here and is reliable for
         # this narrow case, because nothing renames a .doc to .xls.

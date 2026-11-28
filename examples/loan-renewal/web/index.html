@@ -10658,6 +10658,7 @@ function flowSave(){
         party: f.party || null, subject: f.subject || null, src: f.src,
         conf: f.conf, fileId: f.fileId || null, cif: f.cif || null,
         partySetByHand: f.partySetByHand || undefined, skipped: f.skipped || undefined,
+        readWhy: f.readWhy || undefined,
         covers: (f.covers && f.covers.length) ? f.covers : undefined}))
     }));
   }catch(e){}
@@ -10718,6 +10719,7 @@ function flowRestore(){
         src: (f.src === 'work' && !f.fileId) ? '' : (f.src || 'name'),
         conf: f.conf ?? null, fileId: f.fileId || null, cif: f.cif || null,
         partySetByHand: !!f.partySetByHand, skipped: !!f.skipped || undefined,
+        readWhy: f.readWhy || undefined,
         covers: Array.isArray(f.covers) ? f.covers : null}));
     // Show again what the classified pack said the case is (placeholders and the
     // Declare note), now that the files and the detected identity are back.
@@ -11321,6 +11323,7 @@ function renderClassify(){
   const srcBadge = f => {
     if(f.src === 'work') return '<span class="fsrc work">reading...</span>';
     if(f.uploadErr) return `<span class="fsrc review" title="${escAttr(f.uploadErr)}">upload failed</span>`;
+    if(f.readWhy && !f.key && !f.skipped) return `<span class="fsrc review" title="${escAttr(f.readWhy)}">could not be read</span>`;
     if(f.skipped) return `<span class="fsrc human" title="${escAttr('You chose to skip this file' + (f.wasBy ? ' (' + f.wasBy + ')' : '') + '. It is left out of extraction. Pick a type to use it.')}">skipped</span>`;
     if(!f.key) return flow.aiRun && !flow.aiBusy
       ? '<span class="fsrc review" title="The AI could not place this file - pick its type by hand">needs manual review</span>'
@@ -11449,6 +11452,7 @@ function renderClassify(){
   renderClsPartySel(all);
   renderClsTypeSel();
   const failedUp = flow.files.filter(f => f.uploadErr);
+  const unread = flow.files.filter(f => f.readWhy && !f.key && !f.skipped && !f.uploadErr);
   const lookN = look ? flow.files.filter(f => _clsLookAlikeParty(f, look, rowsD) || _partyLookAlikeFlag(f, look)).length : 0;
   const tally = {high: 0, medium: 0, low: 0};
   for(const f of flow.files){ const c = _clsConf(f, look, rowsD); if(c) tally[c.lv]++; }
@@ -11464,6 +11468,8 @@ function renderClassify(){
       + (lookN ? ` ${lookN} file${lookN === 1 ? ' is' : 's are'} marked <i>Low</i> below until you confirm each one's party.` : '') + `</div></div>` : '';
   tray.innerHTML = tallyHtml + lookHtml + (failedUp.length ? `<div class="fissues"><b>${failedUp.length} file${failedUp.length === 1 ? '' : 's'} did not upload, so CLIP has not read ${failedUp.length === 1 ? 'it' : 'them'}</b>`
       + failedUp.map(f => `<div>${escapeHtml(f.name)}: <span class="why">${escapeHtml(f.uploadErr)}</span></div>`).join('') + `</div>` : '')
+    + (unread.length ? `<div class="fissues"><b>${unread.length} file${unread.length === 1 ? ' was' : 's were'} uploaded but CLIP could not read ${unread.length === 1 ? 'it' : 'them'}</b>`
+      + unread.map(f => `<div>${escapeHtml(f.name)}: <span class="why">${escapeHtml(f.readWhy)}</span></div>`).join('') + `</div>` : '')
     + (!shown.length
     ? `<div class="emptytab">${filtering ? 'Nothing matches these filters.' : ''}</div>`
     : shown.map(x =>
@@ -12994,6 +13000,10 @@ function _applyClsVerdict(f, out){
   if(f.aiCatchAll) key = '';
   if(key){ f.key = key; f.src = 'ai'; f.conf = out.confidence; }
   else { f.src = ''; }
+  // Why the server could not read the file (a protected or .xlsb workbook, an
+  // unreadable container): shown on the row, so a file that is not taken says why
+  // instead of sitting untyped (UAT 16-18 Nov: SAS Excel files "not uploaded").
+  f.readWhy = (!key && out.note && /NOT read|not read|cannot be read|cannot open/i.test(String(out.note))) ? String(out.note) : undefined;
   if(out.subjectName) f.subject = out.subjectName;
   // Every party a multi-party file covers (three partners' net worth in one PDF,
   // one system-checks Word file for all parties): the parties table counts the
