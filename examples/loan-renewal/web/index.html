@@ -18107,6 +18107,19 @@ function _tabRowsRaw(tab, ex){
       const bare = String(n || '').replace(/[\s,(-]*\b(closed|deleted|cancell?ed|inactive|dormant|liquidated|struck\s*off)\b[\s.)]*$/i, '').trim();
       if(bare && bare !== String(n || '').trim()) names.push(bare);
     }
+    // A declared party found by its licence number under another name is that party:
+    // its row is named as declared, and the bureau's name kept (_cbrbLicenceAliases).
+    if(tab.doc === 'cbrb'){
+      const al = _cbrbLicenceAliases(names);
+      const rel = String((flow.intake || {}).relatedPartyNames || '') + ';' + String((flow.intake || {}).corpGuarantorNames || '');
+      if(al.size) arr = arr.map(el => {
+        const to = el && typeof el === 'object' && al.get(_nameKey(_dig(el, tab.rosterOnly)));
+        if(!to) return el;
+        const o = Object.assign({}, el, {[tab.rosterOnly]: to, bureau_name: el.bureau_name || _dig(el, tab.rosterOnly), _licAlias: true});
+        if(rel.split(';').some(n => _nameKey(n) && _nameKey(n) === _nameKey(to))) o.relationship = 'related entity';
+        return o;
+      });
+    }
     const keys = names.map(_nameKey).filter(Boolean);
     const toks = names.map(_nameTokens).filter(t => t.length >= 2);
     const known = v => {
@@ -18115,6 +18128,8 @@ function _tabRowsRaw(tab, ex){
       // The same words one typo apart is the same company (_coNameNear): the RM
       // declared "Enviromental" and the CBRB prints "ENVIRONMENTAL" (UAT 29 Oct, Brightway).
       if(names.some(n => _coNameNear(v, n))) return true;
+      // The same company under another legal form or '&' for 'and' (_coLegalSame).
+      if(_CORP_RE.test(String(v)) && names.some(n => _coLegalSame(v, n))) return true;
       // A COMPANY matches by exact name only: "<Group> Star Building Contracting"
       // is not "<Group> Contracting LLC", however much they share. People may be
       // written in a different word order by different prints, so they match on
@@ -18129,10 +18144,14 @@ function _tabRowsRaw(tab, ex){
     // Near spellings of one party are one row, under the spelling most prints use: a
     // misread name kept the borrower's 6,870 off its own row (7 Nov, LA-9626856-c2).
     const spelt = el => String((el && _dig(el, tab.rosterOnly)) || '');
-    const count = s => arr.filter(el => _nameKey(spelt(el)) === _nameKey(s)).length;
+    // A spelling the RM declared wins a tie: the CBRB's two spellings of one related
+    // company, twice each, stayed two rows (UAT 22 Nov, 0951051).
+    const count = s => { const k = _nameKey(s);
+      return arr.filter(el => _nameKey(spelt(el)) === k).length + (k && keys.some(w => w === k || w.indexOf(k) === 0) ? 0.5 : 0); };
     arr = arr.map(el => {
       if(!el || typeof el !== 'object' || !spelt(el)) return el;
-      const kin = arr.map(spelt).filter(s => s && _nameKey(s) !== _nameKey(spelt(el)) && _coNameNear(s, spelt(el)));
+      const kin = arr.map(spelt).filter(s => s && _nameKey(s) !== _nameKey(spelt(el))
+        && (_coNameNear(s, spelt(el)) || (_CORP_RE.test(s) && _coLegalSame(s, spelt(el)))));
       const best = kin.reduce((b, s) => count(s) > count(b) ? s : b, spelt(el));
       return best === spelt(el) ? el : Object.assign({}, el, {[tab.rosterOnly]: best});
     });
@@ -18802,6 +18821,58 @@ function _coNameNear(a, b){
     used.add(i);
     return true;
   });
+}
+// A company's words, its limited-liability form written one way: '&' is 'and', letters
+// spelt apart are one word ('A B C', 'A.B.C', 'W L L'), W.L.L / Ltd / Limited are LLC,
+// 'Company' / 'Co' and an aka in brackets are not part of the name. A free-zone form
+// (FZE, FZC, FZCO, FZ, DMCC) or an Est. is kept: it is another company.
+function _coWords(s){
+  const raw = String(s == null ? '' : s).toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/&/g, ' and ').split(/[^a-z0-9]+/).filter(Boolean);
+  const out = [];
+  for(const t of raw){ if(t.length === 1 && out.length && /^[a-z]+$/.test(out[out.length - 1]) && out._run) out[out.length - 1] += t; else { out.push(t); out._run = t.length === 1; continue; } }
+  return out.map(t => /^(llc|wll|ltd|limited)$/.test(t) ? 'llc' : t).filter(t => !/^(company|co|and|the|of)$/.test(t));
+}
+// One company declared with its legal form and printed by the CBRB with another: the RM's
+// 'BETA PUMPS & VALVES CONTRACTING COMPANY - W L L' is the bureau's 'Beta Pumps
+// And Valves Contracting Llc' (UAT 22 Nov, Pradeep, 0951051: the related
+// entity's CBRB exposure was left out). Every other word must agree.
+function _coLegalSame(a, b){
+  const x = _coWords(a), y = _coWords(b);
+  return x.length >= 2 && x.join(' ') === y.join(' ');
+}
+// CBRB searches on a declared party's own licence number that found ONE customer under
+// another name: that customer is the party, as the bureau knows it. Map of the bureau
+// name's key to the declared name (UAT 23 Nov, Anith, 0960528: a related company's
+// licence search found it under its older name, with its exposure, and the row was left
+// out as no party of the case). The two names must share a word that is not generic, so
+// a number another emirate's licence also carries does not answer.
+function _cbrbLicenceAliases(names){
+  const raw = (state && state.rawExtractions) || {}, lic = new Map(), out = new Map();
+  const declared = n => names.find(d => d && (_nameKey(d) === _nameKey(n) || _coNameNear(d, n) || _coLegalSame(d, n)));
+  for(const [k, v] of Object.entries(raw)){
+    if(!/^trade_licence(#|$)/.test(k) || !v) continue;
+    for(const e of (Array.isArray(v.entities) ? v.entities : [])){
+      const n = String((e && e.trade_license_number) || '').replace(/\D/g, '');
+      const d = e && e.name && !/branch/i.test(String(e.name)) && declared(e.name);
+      if(n.length >= 5 && d) lic.set(n, d);
+    }
+  }
+  if(!lic.size) return out;
+  const words = n => _coWords(n).filter(t => !_PARTY_GENERIC.has(t));
+  for(const [k, v] of Object.entries(raw)){
+    if(!/^cbrb(#|$)/.test(k) || !v || !Array.isArray(v.searches)) continue;
+    for(const sr of v.searches){
+      if(!sr || !/licen/i.test(String(sr.search_by || ''))) continue;
+      const to = lic.get(String(sr.term || '').replace(/\D/g, ''));
+      const res = (Array.isArray(sr.results) ? sr.results : []).filter(r => r && r.name);
+      if(!to || res.length !== 1) continue;
+      const hit = String(res[0].name).trim();
+      if(_nameKey(hit) === _nameKey(to) || _coNameNear(hit, to) || _coLegalSame(hit, to)) continue;
+      const b = new Set(words(to));
+      if(words(hit).some(t => b.has(t))) out.set(_nameKey(hit), to);
+    }
+  }
+  return out;
 }
 // Is this name the case's borrower or one of its DECLARED co-borrowers (the
 // declared spelling, a near spelling, or the name the bank's own print gives a

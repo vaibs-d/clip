@@ -66,4 +66,41 @@ assert.strictEqual(run(`classifyDocType('CBRB Checks(2026_11_09_10_19_33)(TWC_00
   load(intake, {'screening#part0': enc}, '1234567');
   assert.ok(/Sr\.2-50/.test(String(cell('pre_screening!C238').v)));
 }
+
+// --- Related parties in the CBRB table --------------------------------------------------------
+{
+  const B = 'ALPHA WIDGETS TRADING LLC';
+  const rowsOf = () => { const out = []; for(let r = 183; r <= 192; r++){ const a = cell('external_borrowings!A' + r).v; if(a) out.push([a, cell('external_borrowings!C' + r).v, cell('external_borrowings!D' + r).v, cell('external_borrowings!K' + r).v]); } return out; };
+  // A declared related company, declared with '&' and 'COMPANY - W L L', printed by the CBRB
+  // as '... And ... Llc' with its exposure, and as declared with none: one row, the exposure.
+  load({borrowerName: B, relatedParties: 'yes', relatedPartyNames: 'BETA PUMPS & VALVES CONTRACTING COMPANY - W L L (BETA PUMPS - L.L.C)'}, {
+    'cbrb#part0': {_file: 'CBRB Checklist(2026_11_01_10_00_00)(TWC_0000000001.pdf).pdf', _party: 'borrower', subject_name: B, no_record_found: false, entities: [
+      {name: B, relationship: 'borrower', funded_limit_aed: 500000, funded_outstanding_aed: 400000, non_funded_limit_aed: 0, non_funded_outstanding_aed: 0, classification: 'Normal', number_of_banks: 1},
+      {name: 'BETA PUMPS & VALVES CONTRACTING COMPANY - W L L', relationship: 'related entity', funded_limit_aed: 0, funded_outstanding_aed: 0, non_funded_limit_aed: 0, non_funded_outstanding_aed: 0, classification: 'NA', number_of_banks: 0}]},
+    'cbrb#part1': {_file: 'CBRB Checks(2026_11_01_10_00_00)(TWC_0000000001_ss.docx).docx', _party: 'borrower', subject_name: B, no_record_found: false, entities: [
+      {name: 'Beta Pumps And Valves Contracting Llc', relationship: 'related entity', funded_limit_aed: 1204000, funded_outstanding_aed: 1100000, non_funded_limit_aed: 0, non_funded_outstanding_aed: 0, classification: 'Normal', number_of_banks: 1}]}}, '1234567');
+  let rows = rowsOf();
+  const beta = rows.filter(r => /beta pumps/i.test(r[0]));
+  assert.strictEqual(beta.length, 1, JSON.stringify(rows));
+  assert.deepStrictEqual(beta[0].slice(1), ['Related', 1204, 1], JSON.stringify(beta));
+  // A free-zone company of the same words is another company: it is not folded into it.
+  assert.strictEqual(run(`_coLegalSame('Gamma Widgets Trading LLC', 'Gamma Widgets Trading FZE')`), false);
+  // A declared related company found by its own licence number under its older name: that
+  // row is the declared company's, with its exposure.
+  load({borrowerName: B, relatedParties: 'yes', relatedPartyNames: 'D E F MARINE SERVICES L.L.C'}, {
+    'trade_licence#part0': {_file: 'DEF TRADE LICENSE 2026.pdf', _party: 'related', entities: [{name: 'D E F MARINE SERVICES L.L.C', trade_license_number: '512345'}]},
+    'cbrb#part0': {_file: 'CBRB Checklist(2026_11_01_10_00_00)(TWC_0000000001.pdf).pdf', _party: 'borrower', subject_name: B, no_record_found: false, entities: [
+      {name: B, relationship: 'borrower', funded_limit_aed: 500000, funded_outstanding_aed: 400000, non_funded_limit_aed: 0, non_funded_outstanding_aed: 0, classification: 'Normal', number_of_banks: 1},
+      {name: 'D E F MARINE SERVICES LLC', relationship: 'related entity'}]},
+    'cbrb#part1': {_file: 'CBRB Checks(2026_11_01_10_00_00)(TWC_0000000001_ss.docx).docx', _party: 'borrower', subject_name: B, no_record_found: false,
+      searches: [{search_by: 'licence', term: '512345', results: [{name: 'D.E.F Ship Supplies Llc', status: 'Active Customer'}]},
+                 {search_by: 'licence', term: '99881', results: [{name: 'Unrelated Heavy Equipment Llc', status: 'Active Customer'}]}],
+      entities: [{name: 'D.E.F Ship Supplies Llc', relationship: 'borrower', funded_limit_aed: 2615000, funded_outstanding_aed: 1638000, non_funded_limit_aed: 0, non_funded_outstanding_aed: 0, classification: 'Normal', number_of_banks: 2},
+                 {name: 'Unrelated Heavy Equipment Llc', relationship: 'related entity', funded_limit_aed: 900000, number_of_banks: 1}]}}, '1234567');
+  rows = rowsOf();
+  const def = rows.filter(r => /^D\.?\s?E\.?\s?F/i.test(r[0]));
+  assert.strictEqual(def.length, 1, JSON.stringify(rows));
+  assert.deepStrictEqual(def[0], ['D E F MARINE SERVICES LLC', 'Related', 2615, 2], JSON.stringify(def));
+  assert.ok(!rows.some(r => /unrelated/i.test(r[0])), JSON.stringify(rows));
+}
 console.log('ok uat_screening_28nov');
