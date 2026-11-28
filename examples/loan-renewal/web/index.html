@@ -9732,9 +9732,20 @@ const LA_CELL_MAP = {
   // Dedupe and ALOC are two screens with two outcomes and the LA gives them two
   // cells, so they read two fields. One status answering both would put the same
   // sentence in both boxes, which reads as two checks passing when one was run.
+  // The System Checks files are the dedupe's own record: where the pack has one, the
+  // remarks read only those, not the ENC (FIRCO) screens or a CBRB print the screening
+  // read also carries (UAT 25 Nov, Nuwan, 9341946: 'to be captured from System checks
+  // word files'; 23 Nov, Pradeep, 9814593: fifty ENC alert lines 'not supported by the
+  // source document'). A check the file answers with no finding (OK, N, No record found)
+  // is left out of the line, and a party with none is no line (the same 23 Nov point:
+  // 'concise'); a file with no finding at all reads the bank's own nil sentence.
   'pre_screening!C238':       {doc:'screening', arr:'parties', dedupe:{path:'name'},
                                where:{path:'blacklist', re:'\\S'},
-                               list:{sep:'\n', caseParties:true, tmpl:[
+                               list:{sep:'\n', caseParties:true,
+                                     fileFirst:'system[\\s_-]*checks?|systemcheck|systm[\\s_-]*checks?|\\bsys[\\s_-]*cks?\\b',
+                                     dropClear:'^(ok|n|na|n/a|no|nil|none|clear|no hit|no records? found|no data found|not listed|ok\\b[\\s-]*applicable for (ntb|renewals?))\\.?$',
+                                     allClear:'Nil adverse remarks on borrower,signatory and related entities in Dedupe/System checks',
+                                     tmpl:[
                                 {p:'name'}, {l:'Blacklist', p:'blacklist'},
                                 // The report's reasons ride with the flag (UAT 9 Nov, Nuwan 2i).
                                 {l:'Blacklist reason', p:'blacklist_reason'},
@@ -24262,7 +24273,19 @@ function _machineValue0(sec, cell){
         const list = c.list || one.list;
         let rows = _dig(_exDoc(ex, c.doc), c.arr);
         rows = Array.isArray(rows) ? rows : [];
-        if(c.where) rows = rows.filter(el => _whereOk(el, c.where));
+        // fileFirst: rows read off files whose name matches, when the pack has any; each
+        // answers on any check the line prints, not only the `where` one (C238).
+        let ffHit = false;
+        if(c === one && list.fileFirst && list.tmpl){
+          const fre = new RegExp(list.fileFirst, 'i'), rawX = (state && state.rawExtractions) || {};
+          const fileOf = el => String((el && (el._file || (rawX[el._chunk] || {})._file)) || '');
+          const mine = rows.filter(el => fre.test(fileOf(el)));
+          if(mine.length){
+            ffHit = true;
+            rows = mine.filter(el => list.tmpl.some(sg => sg.l && _dig(el, sg.p) != null && String(_dig(el, sg.p)).trim() !== ''));
+          }
+        }
+        if(c.where && !ffHit) rows = rows.filter(el => _whereOk(el, c.where));
         // by: a "Top N" block means top BY the stated measure, not by the order
         // the rows were read in. Sort descending on the named numeric field;
         // rows without the figure keep arrival order after the ranked ones.
@@ -24319,8 +24342,14 @@ function _machineValue0(sec, cell){
               if(typeof sv === 'string' && /adobe\s+acrobat\s+reader\s+has\s+finished\s+searching[\s\S]*no\s+match(es)?\s+(were\s+)?found/i.test(sv))
                 sv = sg.l === 'ALOC' ? 'No match in ALOC list' : 'No match found';
               if(sv == null || sv === '') return null;
+              // dropClear: a check that states no finding says nothing to the reviewer.
+              // An empty form ('Company Name:- Signatory:- Status:- Remarks:-') is none either.
+              if(ffHit && list.dropClear && sg.l && (new RegExp(list.dropClear, 'i').test(String(sv).trim())
+                 || !String(sv).replace(/[A-Za-z][A-Za-z .\/]*:\s*-\s*/g, '').replace(/\(blank\)/ig, '').trim())) return null;
               return sg.l ? sg.l + ': ' + sv : String(sv);
             }).filter(x => x != null);
+            // The name alone, every check clear, is no line.
+            if(ffHit && list.dropClear && !list.tmpl.some((sg, i) => sg.l && parts.some(p => p.indexOf(sg.l + ': ') === 0))) return null;
             return parts.length ? parts.join(list.sep2 || '; ') : null;
           }
           const base = list.path ? _dig(el, list.path) : el;
@@ -24354,9 +24383,13 @@ function _machineValue0(sec, cell){
                     field: c.arr + '[' + one.pick + ']', raw: ln};
           }
           return {v: lines.join(list.sep || '\n'), from: c.doc,
-                  note: one.note, cite: _cite(c.doc, c.arr),
+                  note: one.note, cite: ffHit ? _rowCite(rows[0], {doc: c.doc, arr: c.arr}) : _cite(c.doc, c.arr),
                   field: c.arr, raw: rows};
         }
+        // Every party the System Checks files name, every check clear: the bank's nil line.
+        if(ffHit && list.allClear && rows.length)
+          return {v: list.allClear, from: c.doc, cite: _rowCite(rows[0], {doc: c.doc, arr: c.arr}), field: c.arr, raw: rows,
+                  note: 'Every check the System Checks file' + (new Set(rows.map(r => r._file)).size > 1 ? 's state' : ' states') + ' for this case\'s parties reads clear (OK / N / no record found).'};
       }
     }
     // A Yes/No cell answering the SAME question the source document asks in the
