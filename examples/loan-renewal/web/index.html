@@ -10177,7 +10177,12 @@ const LA_TABLE_MAP = {
     // as 'Term Loan (One-off)' seated limit 2 only, and 3 and 4 never reached the
     // LA (UAT 29 Oct, Brightway 7b - June rows 279/280). A row with no number still
     // dedupes on its name.
-    {doc:'structure', arr:'facilities', dedupe:{path:['limit_no', 'name']}, latestFile:true,
+    // prefer: the structure sheet's own read wins whenever it lists a facility. A second
+    // read of the same sheet as a term sheet numbers nothing, prints the inner limits as
+    // rows of their own and adds a line the sheet does not have ('Letters of Guarantee /
+    // Trade Facilities (aggregate)'), and with one row more it won the count (UAT 16-17
+    // Nov: Limit # 1-5 shown for a sheet's 1, 1a, 1b, 2; a Limit #2 the sheet lacks).
+    {doc:'structure', arr:'facilities', dedupe:{path:['limit_no', 'name']}, latestFile:true, prefer:true,
       filter:{path:'name', notMatch:'^\\s*((grand|sub)[\\s-]*)?total|^\\s*unknown'},
       // A name with no limit, outstanding, pricing or tenor is a heading the reader
       // took for a facility ("<customer> - Facility", a real pack, 26 Oct).
