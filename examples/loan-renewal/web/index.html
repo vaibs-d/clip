@@ -11940,9 +11940,19 @@ function _healPartyNames(it){
   for(const key of ['coBorrowerNames', 'guarantorNames', 'corpGuarantorNames', 'relatedPartyNames']){
     const parts = String(it[key] || '').split(';').map(x => x.trim()).filter(Boolean);
     const out = [];
-    for(const p of parts){
+    // A bracket left open takes the next piece only when that piece (or the one after)
+    // closes it: a name typed with a bracket never closed took every later name into
+    // it, so a pasted list lost all the names after it (UAT catch-up call 26 Nov).
+    const depth = s => (s.match(/\(/g) || []).length - (s.match(/\)/g) || []).length;
+    for(let j = 0; j < parts.length; j++){
+      const p = parts[j];
       const prev = out[out.length - 1];
-      const open = prev != null && ((prev.match(/\(/g) || []).length > (prev.match(/\)/g) || []).length || /[–—-]$/.test(prev));
+      if(prev != null && depth(prev) > 0){
+        let k = j, joined = prev;
+        while(k < parts.length && k < j + 2){ joined += ' ' + parts[k]; if(depth(joined) <= 0) break; k++; }
+        if(k < parts.length && k < j + 2){ out[out.length - 1] = joined; j = k; continue; }
+      }
+      const open = prev != null && /[–—-]$/.test(prev);
       // A bare "CIF 9598308" saved as a party of its own is the CIF of the name
       // before it (UAT 10 Nov, Pradeep 7): it goes beside that name.
       const cm = prev != null && p.match(/^CIF\s*(\d{6,9})$/i);
@@ -12008,7 +12018,10 @@ function _partyListHtml(key, label, addLabel){
 function flowAddParty(key, text){
   if(!flow) return;
   const inp = $('fpadd-' + key);
-  let raw = text != null ? String(text) : (inp ? String(inp.value || '') : '');
+  // Every kind of line break separates names, and so does a tab: cells copied from a
+  // spreadsheet row, or a list with old-style breaks, pasted as one run-on name (UAT
+  // catch-up call 26 Nov).
+  let raw = (text != null ? String(text) : (inp ? String(inp.value || '') : '')).replace(_PARTY_BREAKS, '\n');
   // The co-borrower CIF box goes beside the one name typed in the name box.
   const cin = text == null ? $('fpaddcif-' + key) : null;
   const cv = cin ? String(cin.value || '').replace(/\D/g, '') : '';
@@ -12088,9 +12101,10 @@ function _coCif(n){
 // A paste of several names (one per line, or comma / semicolon separated) goes
 // straight onto the list: an <input> would have flattened the line breaks into
 // one run-on name before we ever saw it.
+const _PARTY_BREAKS = /\r\n?|[\t\u0085\u2028\u2029]/g;
 function flowPasteParty(ev, key){
-  const text = ev && ev.clipboardData ? String(ev.clipboardData.getData('text') || '') : '';
-  if(!/[\n;,]/.test(text)) return;          // a single name pastes into the box as usual
+  const text = ev && ev.clipboardData ? String(ev.clipboardData.getData('text') || '').replace(_PARTY_BREAKS, '\n') : '';
+  if(!/[\n;,]/.test(text.trim())) return;   // a single name pastes into the box as usual
   ev.preventDefault();
   flowAddParty(key, text);
 }
