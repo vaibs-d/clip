@@ -21,6 +21,7 @@ const env = {
   escJsAttr: s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, "\\'"),
   _condLock: () => null, _rowIt: () => null, _xlDisp: (s, c, v) => String(v),
   citeText: () => '', fxHuman: () => '', gateLabel: k => k,
+  _xed: null, _cellRuns: () => null, _runsHtml: () => '',
 };
 const names = Object.keys(env);
 const code = [grabLine(/const _RESTRUCTURE_DEPS = .*/), grabLine(/const _K_DEFAULT = .*/),

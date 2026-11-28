@@ -262,7 +262,7 @@ class Workbook(object):
 
     def fill(self, values, allow_overwrite_formula=False, highlight=True,
              percent=None, grow_sheets=None, overwrite=None, confidence=None, style_as=None,
-             bold_lead=None, plain=None):
+             bold_lead=None, plain=None, rich=None):
         """values: {sheet name: {address: value}}. Addresses may be merged
         ranges as the section map declares them.
 
@@ -286,6 +286,9 @@ class Workbook(object):
         plain names cells ({sheet: [addr]}) whose number is a count, not a date, where
         the template formats the cell as a date (LA!C301 No of EMI Serviced is dd/mm/yy,
         so 36 printed as 05/02/00 - UAT 20 Nov): written as a plain number.
+        rich gives a text cell the bold and colour a reviewer put on parts of it
+        ({sheet: {addr: [{'t': text, 'b': bool, 'c': 'RRGGBB'}]}}). The runs must
+        spell the cell's value exactly, or the cell is written as plain text.
 
         Returns a report - never a bare success. Every address that did not
         get written says why, because a filler that quietly drops a third of
@@ -309,6 +312,7 @@ class Workbook(object):
             self._formula_ok = set((overwrite or {}).get(name) or ())
             self._style_as = dict((style_as or {}).get(name) or {})
             self._bold_lead = set((bold_lead or {}).get(name) or ())
+            self._rich = dict((rich or {}).get(name) or {})
             n, notes = self._fill_sheet(part, cells, allow_overwrite_formula,
                                         grow=name in (grow_sheets or ()))
             if self._highlight and self._conf:
@@ -735,8 +739,9 @@ class Workbook(object):
 
     _LEAD = re.compile(r'^([^;:\n]{2,160}?)(\s-\s|;\s)')
 
-    def _font_rpr(self, sidx, bold):
-        """<rPr> carrying the cell's own font (so a run keeps its size and face), bold or not."""
+    def _font_rpr(self, sidx, bold, color=None):
+        """<rPr> carrying the cell's own font (so a run keeps its size and face), bold or not,
+        in the cell's own colour or in `color` (RRGGBB)."""
         st = self._parts.get('xl/styles.xml', b'').decode('utf-8', 'replace')
         xfs = re.search(r'<cellXfs[^>]*>(.*?)</cellXfs>', st, re.S)
         fonts = re.search(r'<fonts[^>]*>(.*?)</fonts>', st, re.S)
@@ -760,9 +765,12 @@ class Workbook(object):
             parts.append('<b/>')
         if get('i'):
             parts.append('<i/>')
-        for tag in ('color', 'sz'):
-            if get(tag):
-                parts.append(get(tag))
+        if color:
+            parts.append('<color rgb="FF%s"/>' % color)
+        elif get('color'):
+            parts.append(get('color'))
+        if get('sz'):
+            parts.append(get('sz'))
         if get('scheme'):
             parts.append(get('scheme'))
         return '<rPr>%s</rPr>' % ''.join(parts)
@@ -782,6 +790,33 @@ class Workbook(object):
             return None
         rp = {True: self._font_rpr(sidx, True), False: self._font_rpr(sidx, False)}
         body = ''.join('<r>%s<t xml:space="preserve">%s</t></r>' % (rp[b], _esc(t)) for t, b in runs if t)
+        st = ' s="%d"' % sidx if sidx is not None else ''
+        return '<c r="%s"%s t="inlineStr"><is>%s</is></c>' % (addr, st, body)
+
+    _RGB = re.compile(r'^[0-9A-Fa-f]{6}$')
+
+    def _rich_xml(self, addr, s, sidx, runs):
+        """A reviewer's own bold and colour (UAT 25-26 Nov): one run per stretch of text,
+        each in the cell's own font. None unless the runs spell the value exactly."""
+        if not isinstance(runs, list) or not runs:
+            return None
+        clean = []
+        for r in runs:
+            if not isinstance(r, dict) or not isinstance(r.get('t'), str):
+                return None
+            c = r.get('c')
+            c = c.upper() if isinstance(c, str) and self._RGB.match(c) else None
+            clean.append((r['t'], bool(r.get('b')), c))
+        if ''.join(t for t, _, _ in clean) != s or not any(b or c for _, b, c in clean):
+            return None
+        rp = {}
+        body = ''
+        for t, b, c in clean:
+            if not t:
+                continue
+            if (b, c) not in rp:
+                rp[(b, c)] = self._font_rpr(sidx, b, c)
+            body += '<r>%s<t xml:space="preserve">%s</t></r>' % (rp[(b, c)], _esc(t))
         st = ' s="%d"' % sidx if sidx is not None else ''
         return '<c r="%s"%s t="inlineStr"><is>%s</is></c>' % (addr, st, body)
 
@@ -814,6 +849,10 @@ class Workbook(object):
         n = None if isinstance(val, str) and re.match(r'^0\d+$', val.strip()) else _num(val)
         if n is not None:
             return '<c r="%s"%s><v>%s</v></c>' % (addr, s, _fmt_num(n))
+        if addr in getattr(self, '_rich', {}) and isinstance(val, str):
+            rich = self._rich_xml(addr, val, sidx, self._rich[addr])
+            if rich:
+                return rich
         if addr in getattr(self, '_bold_lead', ()) and isinstance(val, str):
             rich = self._bold_lead_xml(addr, val, sidx)
             if rich:
@@ -1147,7 +1186,7 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
                   highlight=True, blank=None, anchors=None, layout=None,
                   percent=None, lists=None, grow_sheets=None, list_columns=None,
                   overwrite=None, overflow=None, confidence=None, formulas=None, bold_lead=None,
-                  plain=None):
+                  plain=None, rich=None):
     """One-shot: template bytes plus {sheet: {addr: value}} -> (bytes, report).
     highlight paints every cell this writer fills so the reviewer can see what
     was populated versus what the template already carried. blank names cells
@@ -1224,6 +1263,8 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
             lists = {**lists, sheet: {place(a): v for a, v in lists[sheet].items()}}
         if bold_lead and sheet in bold_lead:
             bold_lead = {**bold_lead, sheet: [place(a) for a in bold_lead[sheet]]}
+        if rich and sheet in rich:
+            rich = {**rich, sheet: {place(a): v for a, v in rich[sheet].items()}}
         grown[sheet] = sum(c for _, c in ins)
         # What is written to an added row wins over the formula it copied.
         added = ['%s%d' % (col, (move(t['r1']) if t.get('below') else move(t['r1'] - 1) + 1) + int(r) - t['r1'])
@@ -1267,7 +1308,7 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
         cleared = 0
     rep = wb.fill(values, allow_overwrite_formula=allow_overwrite_formula, overwrite=overwrite,
                   highlight=highlight, percent=percent, grow_sheets=grow_sheets, confidence=confidence,
-                  style_as=style_as, bold_lead=bold_lead, plain=plain)
+                  style_as=style_as, bold_lead=bold_lead, plain=plain, rich=rich)
     rep['blanked'] = cleared
     rep['rowsAdded'] = grown
     ranges = {}

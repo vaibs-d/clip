@@ -3792,6 +3792,8 @@ async def la_update_record(input: dict) -> dict:
     ovr = _exec("SELECT field_key, value, entered_by FROM la_overrides WHERE case_id = %s",
                 (input["caseId"],), fetch=True)
     for field_key, value, entered_by in ovr:
+        if field_key.startswith("fmt:"):
+            continue        # a comment's bold / colour runs, not a value for the report
         by = entered_by or "reviewer"
         tagged = f"Not available [source: {field_key}]"
         if tagged in report:
@@ -4060,6 +4062,19 @@ async def la_workbook(input: dict) -> dict:
             at = (_la.translate_la_addr(a, layout) if s == "LA" and layout and layout != _la.TEMPLATE_LAYOUT else a)
             if at:
                 bold_lead.setdefault(s, []).append(at)
+    # Bold and colour a reviewer put on a comment (UAT 25-26 Nov): runs that spell the cell's
+    # text, written as rich text in the cell's own font. The writer checks the runs against
+    # the value and writes plain text when they do not match.
+    rich = {}
+    for s, cells in (input.get("rich") or {}).items():
+        if not isinstance(cells, dict):
+            continue
+        for a, runs in cells.items():
+            if not re.match(r"^[A-Z]{1,3}\d+$", str(a)) or not isinstance(runs, list):
+                continue
+            at = (_la.translate_la_addr(a, layout) if s == "LA" and layout and layout != _la.TEMPLATE_LAYOUT else a)
+            if at:
+                rich.setdefault(s, {})[at] = runs[:400]
     # Cells a reviewer typed on the bank's own sheets (CAM, ROA, ...; UAT 24 Nov) are written
     # as typed, over the template's formula where the cell has one. The LA sheet's own
     # formulas stay the template's.
@@ -4077,7 +4092,7 @@ async def la_workbook(input: dict) -> dict:
     try:
         out, report = _wb.fill_template(tpl_bytes, values, blank=blank, overflow=overflow, confidence=confidence,
                                         plain=plain,
-                                        formulas=formulas, bold_lead=bold_lead,
+                                        formulas=formulas, bold_lead=bold_lead, rich=rich,
                                         anchors=_la.LAYOUTS[layout or _la.TEMPLATE_LAYOUT]["anchors"],
                                         layout=layout or _la.TEMPLATE_LAYOUT,
                                         percent=percent, lists=lists,
