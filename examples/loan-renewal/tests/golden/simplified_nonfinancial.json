@@ -757,36 +757,20 @@
    "from": "call_report"
   },
   "structure_proposed!A284": {
-   "v": "1",
-   "from": "formula"
+   "v": "0.00",
+   "from": "structure"
   },
   "structure_proposed!B284": {
    "v": "MARLOW PACKAGING LLC",
-   "from": "term_sheet"
+   "from": "structure"
   },
   "structure_proposed!C284": {
-   "v": 242,
-   "from": "term_sheet"
+   "v": 8903,
+   "from": "structure"
   },
   "structure_proposed!D284": {
-   "v": 6911,
-   "from": "term_sheet"
-  },
-  "structure_proposed!A285": {
-   "v": "2",
-   "from": "formula"
-  },
-  "structure_proposed!B285": {
-   "v": "TARIQ NOOR QUILL",
-   "from": "term_sheet"
-  },
-  "structure_proposed!C285": {
-   "v": 192,
-   "from": "term_sheet"
-  },
-  "structure_proposed!D285": {
-   "v": 509,
-   "from": "term_sheet"
+   "v": 653,
+   "from": "structure"
   },
   "related_party_details!A298": {
    "v": "MARLOW PACKAGING LLC",
@@ -1492,14 +1476,10 @@
     "B274": "Qatar",
     "F274": "Taiwan",
     "B280": "MARLOW PACKAGING LLC",
-    "A284": "1",
+    "A284": "0.00",
     "B284": "MARLOW PACKAGING LLC",
-    "C284": 242,
-    "D284": 6911,
-    "A285": "2",
-    "B285": "TARIQ NOOR QUILL",
-    "C285": 192,
-    "D285": 509,
+    "C284": 8903,
+    "D284": 653,
     "A298": "MARLOW PACKAGING LLC",
     "F298": "General Trading",
     "A305": "Account conduct is conformity with business model :",

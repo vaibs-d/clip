@@ -1005,52 +1005,20 @@
    "from": "call_report"
   },
   "structure_proposed!A284": {
-   "v": "1",
-   "from": "formula"
+   "v": "8.00",
+   "from": "structure"
   },
   "structure_proposed!B284": {
    "v": "ORBIT BUILDING MATERIALS TRADING LLC",
-   "from": "term_sheet"
+   "from": "structure"
   },
   "structure_proposed!C284": {
-   "v": 357,
-   "from": "term_sheet"
+   "v": 3899,
+   "from": "structure"
   },
   "structure_proposed!D284": {
-   "v": 6198,
-   "from": "term_sheet"
-  },
-  "structure_proposed!A285": {
-   "v": "2",
-   "from": "formula"
-  },
-  "structure_proposed!B285": {
-   "v": "SARA NOOR HADRIN",
-   "from": "term_sheet"
-  },
-  "structure_proposed!C285": {
-   "v": 169,
-   "from": "term_sheet"
-  },
-  "structure_proposed!D285": {
-   "v": 5533,
-   "from": "term_sheet"
-  },
-  "structure_proposed!A286": {
-   "v": "3",
-   "from": "formula"
-  },
-  "structure_proposed!B286": {
-   "v": "OMAR LENA BRANTE",
-   "from": "term_sheet"
-  },
-  "structure_proposed!C286": {
-   "v": 3032,
-   "from": "term_sheet"
-  },
-  "structure_proposed!D286": {
-   "v": 3534,
-   "from": "term_sheet"
+   "v": 4265,
+   "from": "structure"
   },
   "related_party_details!A298": {
    "v": "ORBIT BUILDING MATERIALS TRADING LLC",
@@ -1822,18 +1790,10 @@
     "B274": "statement repayment",
     "F274": "facility review supply",
     "B280": "ORBIT BUILDING MATERIALS TRADING LLC",
-    "A284": "1",
+    "A284": "8.00",
     "B284": "ORBIT BUILDING MATERIALS TRADING LLC",
-    "C284": 357,
-    "D284": 6198,
-    "A285": "2",
-    "B285": "SARA NOOR HADRIN",
-    "C285": 169,
-    "D285": 5533,
-    "A286": "3",
-    "B286": "OMAR LENA BRANTE",
-    "C286": 3032,
-    "D286": 3534,
+    "C284": 3899,
+    "D284": 4265,
     "A298": "ORBIT BUILDING MATERIALS TRADING LLC",
     "F298": "General Trading",
     "A305": "Account conduct is conformity with business model :",

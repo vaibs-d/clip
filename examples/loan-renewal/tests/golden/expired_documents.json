@@ -733,52 +733,20 @@
    "from": "call_report"
   },
   "structure_proposed!A284": {
-   "v": "1",
-   "from": "formula"
+   "v": "9.00",
+   "from": "structure"
   },
   "structure_proposed!B284": {
    "v": "SILVERLINE ELECTRONICS TRADING L.L.C",
-   "from": "term_sheet"
+   "from": "structure"
   },
   "structure_proposed!C284": {
-   "v": 9063,
-   "from": "term_sheet"
+   "v": 7780,
+   "from": "structure"
   },
   "structure_proposed!D284": {
-   "v": 234,
-   "from": "term_sheet"
-  },
-  "structure_proposed!A285": {
-   "v": "2",
-   "from": "formula"
-  },
-  "structure_proposed!B285": {
-   "v": "SARA MAYA SOLVI",
-   "from": "term_sheet"
-  },
-  "structure_proposed!C285": {
-   "v": 2808,
-   "from": "term_sheet"
-  },
-  "structure_proposed!D285": {
-   "v": 1395,
-   "from": "term_sheet"
-  },
-  "structure_proposed!A286": {
-   "v": "3",
-   "from": "formula"
-  },
-  "structure_proposed!B286": {
-   "v": "ANIKA ELISE MARIS",
-   "from": "term_sheet"
-  },
-  "structure_proposed!C286": {
-   "v": 343,
-   "from": "term_sheet"
-  },
-  "structure_proposed!D286": {
-   "v": 304,
-   "from": "term_sheet"
+   "v": 1521,
+   "from": "structure"
   },
   "related_party_details!A298": {
    "v": "SILVERLINE ELECTRONICS TRADING L.L.C",
@@ -1508,18 +1476,10 @@
     "B274": "Oman",
     "F274": "Taiwan, credit balance monthly, cheque renewal monthly facility",
     "B280": "SILVERLINE ELECTRONICS TRADING L.L.C",
-    "A284": "1",
+    "A284": "9.00",
     "B284": "SILVERLINE ELECTRONICS TRADING L.L.C",
-    "C284": 9063,
-    "D284": 234,
-    "A285": "2",
-    "B285": "SARA MAYA SOLVI",
-    "C285": 2808,
-    "D285": 1395,
-    "A286": "3",
-    "B286": "ANIKA ELISE MARIS",
-    "C286": 343,
-    "D286": 304,
+    "C284": 7780,
+    "D284": 1521,
     "A298": "SILVERLINE ELECTRONICS TRADING L.L.C",
     "F298": "General Trading",
     "A299": "SARA MAYA SOLVI",
