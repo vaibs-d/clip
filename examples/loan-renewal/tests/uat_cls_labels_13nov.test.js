@@ -16,14 +16,16 @@ const src = html.slice(html.indexOf('    const busy = flow.aiBusy || pending > 0
 const tail = "`<span class=\"cnt${!busy && !act && total && assigned === total ? ' okc' : ''}\">${main}</span>` + act";
 const labels = (o) => {
   const f = new Function('flow', 'files', 'total', 'pending', 'scoped', 'assigned', 'unplaced', 'needsReview', 'checkList',
-                         'missing', 'gateLabel', 'escapeHtml', src + '; return ' + tail + ';');
+                         'missing', 'gateLabel', 'escapeHtml', 'skipped', src + '; return ' + tail + ';');
   const files = o.files;
   return f(o.flow || {}, files, files.length, 0, {on: false}, files.filter(x => x.key).length,
-           files.filter(x => !x.key).length, o.check || 0, [], o.missing || [], k => ({fs: 'Audited Financial Statements'}[k] || k),
-           s => String(s)).replace(/<[^>]+>/g, '|').split('|').filter(Boolean);
+           files.filter(x => !x.key && !x.skipped).length, o.check || 0, [], o.missing || [], k => ({fs: 'Audited Financial Statements'}[k] || k),
+           s => String(s), files.filter(x => !x.key && x.skipped).length).replace(/<[^>]+>/g, '|').split('|').filter(Boolean);
 };
 const ok = {key: 'aecb', fileId: 'f1'}, none = {key: '', fileId: 'f2'}, local = {key: 'aecb'};
 assert.deepStrictEqual(labels({files: [ok, ok]}), ['2 files · all classified']);
+// A skipped file is said beside the classified ones (UAT 16 Nov: skipped files are decided).
+assert.deepStrictEqual(labels({files: [ok, ok, {key: '', skipped: true, fileId: 'f3'}]}), ['3 files · 2 classified, 1 skipped']);
 assert.deepStrictEqual(labels({files: [ok, none, none]}), ['3 files · 1 classified', '2 unclassified']);
 assert.deepStrictEqual(labels({files: [ok], missing: ['fs']}), ['1 file · all classified', 'Missing: Audited Financial Statements']);
 assert.deepStrictEqual(labels({files: [ok], missing: ['fs', 'cbrb']}), ['1 file · all classified', 'Missing: 2 documents']);

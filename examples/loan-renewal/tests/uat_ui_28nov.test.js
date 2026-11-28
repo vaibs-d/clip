@@ -100,4 +100,25 @@ assert.deepStrictEqual(rm, {addr: 'C193', kd: 'manual', l: 'Remarks if any on th
 assert.ok(!('C193' in (J(`laWorkbookValues().values.LA`) || {})), 'blank until typed');
 typed('external_borrowings_remarks', 'C193', 'Two banks; facilities as named.');
 assert.strictEqual(J(`laWorkbookValues().values.LA.C193`), 'Two banks; facilities as named.');
+
+// ---- Classify bar: a skipped file counts as done ----
+const el = () => ({style: {}, title: '', innerHTML: '', textContent: '', classList: {s: new Set(), toggle(c, on){ on ? this.s.add(c) : this.s.delete(c); }, contains(c){ return this.s.has(c); }},
+  insertAdjacentHTML(){}, firstElementChild: {style: {}}});
+const bar = el(), cts = el(), cov = el();
+ctx.__els = {classBar: bar, classCounts: cts, fCov: cov};
+const doc0 = ctx.document;
+ctx.document = new Proxy({}, {get: (t, k) => k === 'getElementById' ? (id => ctx.__els[id] || doc0.getElementById(id))
+  : k === 'querySelectorAll' ? (() => []) : doc0[k]});
+run(`flow = {step: 'classify', aiRun: true, aiBusy: false, edits: {}, quiz: {}, intake: {borrowerName: 'Test Trading LLC'}, declaredCif: '1234567', files: [
+  {name: 'a.pdf', key: 'aecb', src: 'ai', conf: 0.9, fileId: 'a'},
+  {name: 'b.pdf', key: 'trade_licence', src: 'ai', conf: 0.9, fileId: 'b'},
+  {name: 'c.pdf', key: '', skipped: true, src: 'human', fileId: 'c'}]};
+  renderCoverage();`);
+assert.strictEqual(bar.firstElementChild.style.width, '100%', bar.firstElementChild.style.width);
+assert.ok(bar.classList.contains('done'));
+assert.ok(/2 classified, 1 skipped/.test(cts.innerHTML), cts.innerHTML);
+// An undecided file still keeps it short of 100%.
+run(`flow.files[2].skipped = undefined; renderCoverage();`);
+assert.strictEqual(bar.firstElementChild.style.width, '67%');
+assert.ok(!bar.classList.contains('done'));
 console.log('uat-ui-28nov-ok');
