@@ -5875,6 +5875,23 @@ def _roster_party(roster, subj, subj_cif, party):
         cob = [n for n in _roster_names(roster, "coBorrowerNames") if not _CIF_ONLY.match(n)]
         if ts and any(_ent_tokens(n) == ts for n in cob):
             return "coborrower"
+    # The owner name on the page against the declared parties (UAT 13 / 16 Nov: a
+    # partner's or guarantor's paper filed under the borrower, and the borrower's own
+    # AECB, CMR, statements and licence filed under its guarantor). A subject that is
+    # the declared borrower and no other declared party is the borrower's; a person
+    # whose name is exactly one declared guarantor's, and not the borrower's, is that
+    # guarantor's. Anything less clear keeps the model's call and the page's flag.
+    if subj and party in ("guarantor", "corp_guarantor", "coborrower") and own:
+        others = [n for k in ("guarantorNames", "corpGuarantorNames", "coBorrowerNames")
+                  for n in _roster_names(roster, k) if not _CIF_ONLY.match(n)]
+        if not any(_same_entity(subj, n) for n in others):
+            return "borrower"
+    if subj and party == "borrower" and not own and not _looks_corporate(subj):
+        ts = _ent_tokens(subj)
+        hits = [n for n in _roster_names(roster, "guarantorNames") if ts and _ent_tokens(n) == ts]
+        if len(hits) == 1 and not any(_ent_tokens(n) == ts for k in ("coBorrowerNames", "corpGuarantorNames")
+                                      for n in _roster_names(roster, k)):
+            return "guarantor"
     if party not in ("borrower", "related") or not subj:
         return party
     if not borrower:
