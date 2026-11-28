@@ -10544,7 +10544,7 @@ const LA_TABLE_MAP = {
   // NIL - so anything outward, a transfer or a reversal is filtered out of the table.
   inward_return_detail: {srcs: [
     {doc:'bank_statement', arr:'inward_return_detail', returnRows:true,
-    unlessAnyRow:{doc:'bank_statement', arr:'conduct_by_bank', path:'inward_returns_count', eq:0},
+    unlessAnyRow:{doc:'bank_statement', arr:'conduct_by_bank', path:'inward_returns_count', eq:0, perfiosNonTech:true},
     filter:{path:'instrument_type', notMatch:'outward|transfer|\\botd\\b|reversal|refund|charge'},
     dedupe:{path:['cheque_number','return_date','amount_aed']},
     cols:{A:{path:'instrument_type'}, B:{path:'return_date', xf:'excel_date'},
@@ -17994,7 +17994,11 @@ function _tabRowsRaw(tab, ex){
     // Where the pack has the analyst's SAS, its count alone decides, as it does for the
     // conduct tables: a raw statement page counting a bounced deposit kept 16 rows beside
     // an SAS of 0 (7 Nov, LA-9007889 rows 132-147).
-    const rows = Array.isArray(all) && all.some(_isSasRow) ? all.filter(_isSasRow) : all;
+    // With no SAS, the counts the conduct table shows: Perfios' non-technical returns
+    // (UAT 17 Nov). A Perfios count of technical bounces kept the list open, and another
+    // statement's stray line listed beside a conduct table of zeros (UAT 18 Nov, Salwa).
+    const rows = Array.isArray(all) && all.some(_isSasRow) ? all.filter(_isSasRow)
+      : (u.perfiosNonTech && Array.isArray(all) ? _perfiosNonTech(all) : all);
     // Only while nothing in the pack counts one: with several statements read, one
     // account's 0 blanked the returns another printed, and the LA read NIL beside a count
     // of 6 (UAT 4 Nov, Ruwani 2; 2 Nov, Mustufa 8).
