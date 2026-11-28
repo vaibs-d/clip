@@ -21538,7 +21538,12 @@ function _exposureLadder(ex){
   // took the borrower's 1,670,233 STL as Nouvelle's own (9183124).
   const borrowBal = [];
   // CMR parts first: a loan both reports print (same agreement number) takes the CMR's figure.
-  const expKeys = Object.keys(raw).filter(isExp).sort((a, b) => (/^cmr/.test(b) ? 1 : 0) - (/^cmr/.test(a) ? 1 : 0));
+  // A loan's statement of account (SOA_<agreement>_<date>.pdf) is neither of the two reports
+  // the table reads (bank calls 23-24 Nov: the CMR, else the customer exposure report): a pack's
+  // SOAs of auto loans repaid years ago, each left with a 210 fee balance, put an auto loan in
+  // Details on Group Exposure for a customer who has none (UAT 24 Nov, Ruwani).
+  const isSoa = k => /^bank_exposure(#|$)/.test(k) && /(^|[^a-z])soa([^a-z]|$)|statement[\s_-]*of[\s_-]*account/i.test(String((raw[k] || {})._file || '').split(/[\\/]/).pop());
+  const expKeys = Object.keys(raw).filter(k => isExp(k) && !isSoa(k)).sort((a, b) => (/^cmr/.test(b) ? 1 : 0) - (/^cmr/.test(a) ? 1 : 0));
   for(const k of expKeys){
     if(!isExp(k)) continue;
     const p = raw[k] || {};

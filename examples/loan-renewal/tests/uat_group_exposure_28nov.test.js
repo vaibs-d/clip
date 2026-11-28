@@ -2,6 +2,9 @@
 // - CREL is split facility by facility like SME: security = the FSV of the securities the
 //   structure sheet lists against the CREL limit, clean = limit less security (negative
 //   where the FSV is above the limit, as the bank writes it: clean (2,300), security 14,800).
+// - A loan's statement of account (SOA) is not one of the reports the table reads (the CMR,
+//   else the customer exposure report): repaid auto loans with a fee balance on their SOAs
+//   are no auto loan in the table or in Details on Group Exposure.
 //   node tests/uat_group_exposure_28nov.test.js
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const html = fs.readFileSync(path.join(__dirname, '..', 'web', 'index.html'), 'utf8');
@@ -59,4 +62,24 @@ assert.strictEqual(cell('group_exposure!D35'), 12500);
 assert.strictEqual(cell('group_exposure!B34'), 4000, 'SME clean unchanged: 5,000 less the FD');
 assert.strictEqual(cell('group_exposure!C34'), 1000);
 assert.strictEqual(cell('group_exposure!B37'), null, 'the warehouse loan is CREL, not a term loan');
+
+// SOAs of repaid auto loans: no auto loan.
+{
+  const crm = {_file: 'CRM_Report_9007889_04082026.pdf', _party: 'borrower', cif: '9007889', customer_name: 'NOVA TRADING LLC',
+    accounts: [{account_number: '0359007889001', account_type: 'CURRENT ACCOUNT', balance_aed: 120000, holder_cif: '9007889'}]};
+  const soa = (no, rem) => ({_file: 'SOA_' + no + '_20260804.044826.pdf', _party: 'borrower', customer_name: 'NOVA TRADING LLC',
+    accounts: [{account_number: no, account_type: 'AUTO CREDIT APPROVED', outstanding_aed: -210, balance_aed: -210}],
+    loans: [{agreement_number: no, product: 'AUTO CREDIT APPROVED', amount_aed: 70000, outstanding_aed: -210, tenor_months: 36, remarks: rem}]});
+  load({borrowerName: 'Nova Trading LLC'}, {'bank_exposure#part0': crm, 'bank_exposure#part1': soa('20111111', 'Loan fully serviced'),
+       'bank_exposure#part2': soa('20222222', 'Balance as at statement date')});
+  assert.strictEqual(cell('group_exposure!B40'), null);
+  assert.strictEqual(cell('group_exposure!C40'), null);
+  assert.ok(!/auto/i.test(String(cell('exposure_summary!C45') || '')), 'no auto loan in Details on Group Exposure');
+  // The same loan on the CMR is still read.
+  const cmr = {_file: 'BBG Customer Monitoring.pdf', _party: 'borrower', cif: '9007889', customer_name: 'NOVA TRADING LLC',
+    loans: [{agreement_number: '20333333', product: 'AUTO CREDIT APPROVED', amount_aed: 90000, outstanding_aed: -54000, tenor_months: 48, remarks: 'REGULAR'}]};
+  load({borrowerName: 'Nova Trading LLC'}, {'cmr#part0': cmr, 'bank_exposure#part1': soa('20111111', 'Loan fully serviced')});
+  assert.strictEqual(cell('group_exposure!C40'), 54);
+  assert.ok(/Auto Loan\/Finance: AED 54,000$/m.test(String(cell('exposure_summary!C45'))), cell('exposure_summary!C45'));
+}
 console.log('uat_group_exposure_28nov ok');
