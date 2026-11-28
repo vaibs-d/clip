@@ -19,7 +19,7 @@ def _ns():
     tree = ast.parse(AGENT.read_text(encoding="utf-8"))
     want = {"handle_credit_view", "handle_credit_draft", "_fix_citations", "_cv_cleaner", "_cv_refs",
             "CREDIT_VIEW_TERMS", "CREDIT_VIEW_SCHEMA", "CREDIT_FIN_TERMS", "CREDIT_COMMENT_SCHEMA",
-            "CREDIT_COVENANT_SCHEMA", "_CREDIT_CITE_RULES", "CREDIT_QUESTIONS_SCHEMA", "_cv_plain",
+            "CREDIT_COVENANT_SCHEMA", "_ENGLISH_WRITE", "_CREDIT_CITE_RULES", "CREDIT_QUESTIONS_SCHEMA", "_cv_plain",
             "_this_case", "_before", "handle_case_flags", "handle_copilot_history"}
     keep = [n for n in tree.body
             if (isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name in want)
