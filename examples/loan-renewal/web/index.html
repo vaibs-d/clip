@@ -8619,6 +8619,10 @@ const CLASSIFY_RULES = [
 ];
 function classifyDocType(name){
   const cat = _docCategory(name);
+  // An ENC (FIRCO / OFAC) page in the CBRB Checks folder is the RB5 check, as the
+  // server types it (_rb5_folder_type): the folder alone read it as the RB5 Checklist
+  // (UAT 19 Nov, Pradeep, 9502116: one pack's ENC prints under both types).
+  if(/cbrb[\s_-]*checks?/i.test(cat) && /(^|[^a-z0-9])enc\d{6,}/i.test(_innerDocName(name))) return 'rb5';
   const hit = _classifyDocTypeBare(_innerDocName(name));
   return hit || (cat ? _classifyDocTypeBare(cat) : '');
 }
