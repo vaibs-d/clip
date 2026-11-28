@@ -262,7 +262,7 @@ class Workbook(object):
 
     def fill(self, values, allow_overwrite_formula=False, highlight=True,
              percent=None, grow_sheets=None, overwrite=None, confidence=None, style_as=None,
-             bold_lead=None):
+             bold_lead=None, plain=None):
         """values: {sheet name: {address: value}}. Addresses may be merged
         ranges as the section map declares them.
 
@@ -283,6 +283,10 @@ class Workbook(object):
         style_as gives a cell another cell's format ({sheet: {addr: cellXfs index}}):
         an added row's cells look like the template block they repeat.
 
+        plain names cells ({sheet: [addr]}) whose number is a count, not a date, where
+        the template formats the cell as a date (LA!C301 No of EMI Serviced is dd/mm/yy,
+        so 36 printed as 05/02/00 - UAT 20 Nov): written as a plain number.
+
         Returns a report - never a bare success. Every address that did not
         get written says why, because a filler that quietly drops a third of
         the pack is indistinguishable from one that worked.
@@ -299,6 +303,7 @@ class Workbook(object):
                                            'why': 'no sheet by that name in the template'})
                 continue
             self._percent = set((percent or {}).get(name) or ())
+            self._plain = set((plain or {}).get(name) or ())
             self._conf = {str(a).split(':')[0]: lv for a, lv in ((confidence or {}).get(name) or {}).items()
                           if lv in self.CONFIDENCE_RGB}
             self._formula_ok = set((overwrite or {}).get(name) or ())
@@ -760,6 +765,8 @@ class Workbook(object):
             return '<c r="%s"%s><f>%s</f></c>' % (addr, s, _esc(val['f']))
         if addr in getattr(self, '_percent', ()) and _num(val) is not None:
             sidx = self._pct_style(sidx)
+        if addr in getattr(self, '_plain', ()) and _num(val) is not None and sidx in self._date_styles:
+            sidx = self._plain_style(sidx)
         if getattr(self, '_highlight', False):
             sidx = self._hl_style(sidx, self.CONFIDENCE_RGB.get(getattr(self, '_conf', {}).get(addr)))
         if isinstance(val, str) and '\n' in val:
@@ -865,6 +872,33 @@ class Workbook(object):
                         % (count + 1, body, clone), 1)
         self._parts['xl/styles.xml'] = st.encode('utf-8')
         self._pct_map[key] = count
+        return count
+
+    def _plain_style(self, sidx):
+        """The cellXfs index of 'this cell's own format, as a General number' - for a
+        count written into a cell the template formats as a date."""
+        if not hasattr(self, '_plain_map'):
+            self._plain_map = {}
+        if sidx in self._plain_map:
+            return self._plain_map[sidx]
+        st = self._parts.get('xl/styles.xml', b'').decode('utf-8', 'replace')
+        xfs = re.search(r'<cellXfs count="(\d+)">(.*?)</cellXfs>', st, re.S)
+        elems = re.findall(r'<xf\b[^>]*?(?:/>|>.*?</xf>)', xfs.group(2), re.S) if xfs else []
+        if not xfs or sidx is None or sidx >= len(elems):
+            self._plain_map[sidx] = sidx
+            return sidx
+        count, body, src = int(xfs.group(1)), xfs.group(2), elems[sidx]
+        head = re.match(r'<xf\b([^>]*?)(/?)>', src)
+        attrs, selfclose = head.group(1), head.group(2)
+        attrs = re.sub(r'\s*numFmtId="[^"]*"', '', attrs)
+        attrs = re.sub(r'\s*applyNumberFormat="[^"]*"', '', attrs)
+        attrs += ' numFmtId="0" applyNumberFormat="1"'
+        clone = '<xf' + attrs + ('/>' if selfclose else
+                                 '>' + src[head.end():src.rfind('</xf>')] + '</xf>')
+        st = st.replace(xfs.group(0), '<cellXfs count="%d">%s%s</cellXfs>'
+                        % (count + 1, body, clone), 1)
+        self._parts['xl/styles.xml'] = st.encode('utf-8')
+        self._plain_map[sidx] = count
         return count
 
     # ---- highlight styles --------------------------------------------------
@@ -1083,12 +1117,13 @@ class LayoutMismatch(ValueError):
 def fill_template(template_bytes, values, allow_overwrite_formula=False,
                   highlight=True, blank=None, anchors=None, layout=None,
                   percent=None, lists=None, grow_sheets=None, list_columns=None,
-                  overwrite=None, overflow=None, confidence=None, formulas=None, bold_lead=None):
+                  overwrite=None, overflow=None, confidence=None, formulas=None, bold_lead=None,
+                  plain=None):
     """One-shot: template bytes plus {sheet: {addr: value}} -> (bytes, report).
     highlight paints every cell this writer fills so the reviewer can see what
     was populated versus what the template already carried. blank names cells
     whose template default must be emptied ({sheet: [addr]}); a cell also named
-    in values is written, not blanked. percent: see Workbook.fill. lists adds a
+    in values is written, not blanked. percent, plain: see Workbook.fill. lists adds a
     dropdown the template lacks ({sheet: {addr: [items]}}) - never replacing one
     the template already has. A lists entry may instead be a formula string; any
     {name} in it is replaced by the range list_columns stored for that name
@@ -1139,6 +1174,8 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
             confidence = {**confidence, sheet: {place(str(a).split(':')[0]): lv for a, lv in confidence[sheet].items()}}
         pct = set((percent or {}).get(sheet) or ())
         new_pct = {place(a) for a in pct}
+        if plain and sheet in plain:
+            plain = {**plain, sheet: [place(a) for a in plain[sheet]]}
         for t in tables:
             base = move(t['r1']) if t.get('below') else move(t['r1'] - 1) + 1
             for r, row in t['rows'].items():
@@ -1201,7 +1238,7 @@ def fill_template(template_bytes, values, allow_overwrite_formula=False,
         cleared = 0
     rep = wb.fill(values, allow_overwrite_formula=allow_overwrite_formula, overwrite=overwrite,
                   highlight=highlight, percent=percent, grow_sheets=grow_sheets, confidence=confidence,
-                  style_as=style_as, bold_lead=bold_lead)
+                  style_as=style_as, bold_lead=bold_lead, plain=plain)
     rep['blanked'] = cleared
     rep['rowsAdded'] = grown
     ranges = {}

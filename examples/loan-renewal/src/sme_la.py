@@ -1638,6 +1638,13 @@ SECTIONS = [
            note="The CBRB report date is stated in the D181 heading and must "
                 "be carried into the rendered LA. A193 takes remarks "
                 "reconciling the bank count against the named facilities."),
+    # The template's 'Remarks if any on the above:' line under the CBRB table (A193 is
+    # the label, C193:L193 the box), for the RM to type into (UAT 22 Nov).
+    _fields("external_borrowings_remarks", "External Borrowings - Remarks", "R193:R193", [
+        _f("C193", "Remarks if any on the above", "prose", "manual", "manual",
+           note="The RM's remarks on the CBRB exposure above, e.g. the bank "
+                "count against the named facilities."),
+    ]),
 
     _table("other_bank_facilities",
            "Other Bank Borrowing - A. Facilities", "R195:R208", 197, 198, 207, [

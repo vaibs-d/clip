@@ -1564,6 +1564,8 @@ body.dgfull .tabpanel.on{animation:none}
 .xaddr .xadd{background:transparent;border:0;padding:4px 6px}
 .xaddbtn{font:inherit;font-size:11px;color:#0b57d0;background:none;border:1px dashed #9db8e8;border-radius:4px;padding:2px 10px;cursor:pointer}
 .xaddbtn:hover{background:#eef3fd}
+.xdelbtn{font:inherit;font-size:11px;line-height:1;color:#8a8f98;background:none;border:1px solid transparent;border-radius:3px;padding:0 3px;margin-left:3px;cursor:pointer}
+.xdelbtn:hover{color:#b3261e;border-color:#e6b8b4;background:#fdf1f0}
 .savetoast svg{width:13px;height:13px;stroke:#7ed4a2;stroke-width:2.5;fill:none;
   stroke-linecap:round;stroke-linejoin:round}
 .savetoast .stk{font-family:ui-monospace,Menlo,monospace;font-size:11px;opacity:.65;font-weight:400}
@@ -3257,6 +3259,7 @@ const LA_SECTIONS = [
   {"k":"projects_orders","t":"Projects / Orders in Hand","sh":"f","rows":"R178:R179","it":[{"a":"A179","l":"Projects / orders in hand (value)","ty":"text","kd":"manual","sr":"manual"},{"a":"D179","l":"Comment in brief","ty":"prose","kd":"manual","sr":"manual","n":"Project details themselves belong in the Call Report."}]},
   {"k":"external_borrowings_heading","t":"External Borrowings - heading","sh":"f","rows":"R181:R181","it":[{"a":"D181","l":"CBRB report date heading","ty":"text","kd":"extract","sr":"cbrb","n":"'CBRB EXPOSURE AS PER CBRB REPORT DATED dd-MMM-yyyy' - the date as per the RB5 / CBRB checklist (bank, 22 Oct)."}]},
   {"k":"external_borrowings","t":"External Borrowings - CBRB Exposure","sh":"t","rows":"R181:R193","hdr":182,"r0":183,"r1":192,"it":[{"a":"A","l":"Name of borrower / related entity / partner","ty":"text","kd":"extract","sr":"cbrb"},{"a":"C","l":"Relationship","ty":"enum","kd":"fetch","sr":"intake","e":"relationship_role"},{"a":"D","l":"Funded Limit","ty":"money","kd":"extract","sr":"cbrb","u":"AED","n":"A party the CBRB / RB5 checklist carries with no exposure reads 'Nil', not 0 (bank, 23 Oct)."},{"a":"E","l":"Funded Outstanding","ty":"money","kd":"extract","sr":"cbrb","u":"AED","n":"'Nil' where the CBRB shows no exposure."},{"a":"F","l":"Non Funded Limit","ty":"money","kd":"extract","sr":"cbrb","u":"AED","n":"'Nil' where the CBRB shows no exposure."},{"a":"G","l":"Non Funded Outstanding","ty":"money","kd":"extract","sr":"cbrb","u":"AED","n":"'Nil' where the CBRB shows no exposure."},{"a":"H","l":"Total Limit","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=D{row}+F{row}"},{"a":"I","l":"Total O/S","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=E{row}+G{row}"},{"a":"J","l":"Classification","ty":"text","kd":"extract","sr":"cbrb","n":"POLICY GATE: must be unclassified / Normal."},{"a":"K","l":"No. of Banks","ty":"number","kd":"extract","sr":"cbrb"},{"a":"L","l":"CBRB as per PY LA","ty":"prose","kd":"extract","sr":"la_prior","n":"Free text carrying prior-year Funded Limit, Funded O/S, bank count and classification, e.g. 'FL :6,052 / FO :5,968 / Banks :3 / Normal'. The year-on-year comparison a reviewer reads first. Built from the party's CBRB figures the prior LA reported, never that LA's own 'CBRB as per PY LA' column (UAT 26 Oct, Pradeep 17)."}],"n":"The CBRB report date is stated in the D181 heading and must be carried into the rendered LA. A193 takes remarks reconciling the bank count against the named facilities."},
+  {"k":"external_borrowings_remarks","t":"External Borrowings - Remarks","sh":"f","rows":"R193:R193","it":[{"a":"C193","l":"Remarks if any on the above","ty":"prose","kd":"manual","sr":"manual","n":"The RM's remarks on the CBRB exposure above, e.g. the bank count against the named facilities."}]},
   {"k":"other_bank_facilities","t":"Other Bank Borrowing - A. Facilities","sh":"t","rows":"R195:R208","hdr":197,"r0":198,"r1":207,"tr":208,"it":[{"a":"A","l":"Bank Name","ty":"text","kd":"extract","sr":"other_bank_fol","e":"banks"},{"a":"C","l":"Type of facility","ty":"text","kd":"extract","sr":"other_bank_fol"},{"a":"E","l":"Aggregate Limits","ty":"money","kd":"extract","sr":"other_bank_fol","u":"AED"},{"a":"F","l":"Clean","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=E{row}-G{row}"},{"a":"G","l":"Security","ty":"money","kd":"extract","sr":"other_bank_fol","u":"AED"},{"a":"H","l":"Security %","ty":"percent","kd":"derive","sr":"formula","fx":"=IF(E{row}>0,G{row}/E{row},\" \")"},{"a":"I","l":"Interest/Profit Rate","ty":"percent","kd":"extract","sr":"other_bank_fol"},{"a":"J","l":"PY Total","ty":"money","kd":"extract","sr":"la_prior","u":"AED"},{"a":"K","l":"PY Clean","ty":"money","kd":"extract","sr":"la_prior","u":"AED"},{"a":"L","l":"PY Security","ty":"money","kd":"derive","sr":"formula","u":"AED","fx":"=IF(J{row}>0,J{row}-K{row},\" \")"}],"n":"A209 takes remarks. F208 feeds the other-bank clean exposure total at I224. Limits come from the attached FOLs and are CROSS-REFERENCED against the AECB report - a facility on the AECB with no FOL in the pack is still disclosed here (from AECB) and flagged in remarks as FOL-not-obtained. Only bank FACILITIES belong here; term/business loans go in the next block and retail products in neither. FOL reading rules (bank workshop): Security = the FOL's stated cash margin percentage applied to the aggregate limit (e.g. 20% margin on 700K = 140K security, 560K clean); Interest/Profit Rate = the FOL's base rate plus stated margin (e.g. '2% above bank rate of 18.5%' = 20.5%). FOL formats differ by bank - when a margin, rate or limit is not CLEARLY stated, leave the cell BLANK for manual entry; never infer or guess. The A209 remarks must summarise ALL securities each FOL names per bank (personal guarantees, mortgages, assignments, collateral) so credit sees additional securities given to other banks at a glance."},
   {"k":"other_bank_facilities_remarks","t":"Other Bank Facilities - Securities Summary","sh":"f","rows":"R209","it":[{"a":"A209","l":"Remarks (securities summary per FOL)","ty":"prose","kd":"manual","sr":"manual","n":"Left blank for manual entry (20 Oct instruction). The reviewer summarises every security each FOL names per bank (personal guarantees, mortgages, assignments, collateral)."}]},
   {"k":"other_bank_term_loans","t":"Other Bank Borrowing - B. Term Loans / Business Loans","sh":"t","rows":"R210:R225","hdr":211,"r0":212,"r1":221,"tr":222,"it":[{"a":"A","l":"Bank Name","ty":"text","kd":"extract","sr":"other_bank_fol","e":"banks"},{"a":"C","l":"Type of loan/finance","ty":"text","kd":"extract","sr":"other_bank_fol"},{"a":"D","l":"Amount","ty":"money","kd":"extract","sr":"other_bank_fol","u":"AED"},{"a":"E","l":"EMI","ty":"money","kd":"extract","sr":"other_bank_fol","u":"AED"},{"a":"F","l":"Security if any","ty":"money","kd":"extract","sr":"other_bank_fol","u":"AED"},{"a":"G","l":"No. of EMIs serviced / total tenor","ty":"text","kd":"extract","sr":"other_bank_fol","n":"Text, not a number, e.g. '14/24'."},{"a":"H","l":"EMIs serviced from","ty":"text","kd":"extract","sr":"bank_statement","n":"Which bank account the EMIs are debited from."},{"a":"I","l":"Clean Exposure","ty":"money","kd":"extract","sr":"other_bank_fol","u":"AED"},{"a":"J","l":"Current O/s.","ty":"money","kd":"extract","sr":"other_bank_fol","u":"AED"},{"a":"K","l":"PY Amount","ty":"money","kd":"extract","sr":"la_prior","u":"AED"},{"a":"L","l":"PY Clean","ty":"money","kd":"extract","sr":"la_prior","u":"AED"}],"n":"ABF facilities from other banks appear here too, not in the Facilities table above. A225 takes the variance / personal borrowing / recent-loan-purpose comment. Amounts come from the term/business loan schedules and the AECB report. ONLY commercial/business loans are addressed here - retail products (personal loans, auto, cards, mortgages) are disclosed on the AECB remarks, never in this block. When a figure is not clearly stated in the FOL/schedule, leave the cell blank for manual entry rather than inferring."},
@@ -12260,6 +12263,9 @@ function renderCoverage(){
   cov.innerHTML = '';
   const missing = req.filter(k => !have.has(k) && !_nrWaived(scoped.on ? scoped.party : 'borrower', k));
   const assigned = files.filter(f => f.key).length;
+  // A file the analyst skipped is decided too (UAT 16 Nov, Pradeep: the bar stayed under
+  // 100% while skipped files had no type): the bar counts typed and skipped files.
+  const skipped = files.filter(f => !f.key && f.skipped).length, decided = assigned + skipped;
   const stat = $('classStat');
   // The header chip is the live counter while the AI pass reads files, with an
   // elapsed clock; once it finishes the labels below carry the state.
@@ -12276,9 +12282,9 @@ function renderCoverage(){
   if(bar){
     const pct = flow.aiBusy
       ? Math.round(((flow.aiDone || 0) / Math.max(1, flow.aiTotal || 0)) * 100)
-      : Math.round((assigned / Math.max(1, files.length)) * 100);
+      : Math.round((decided / Math.max(1, files.length)) * 100);
     bar.classList.toggle('on', flow.aiBusy || files.length > 0);
-    bar.classList.toggle('done', !flow.aiBusy && assigned === files.length && assigned > 0);
+    bar.classList.toggle('done', !flow.aiBusy && decided === files.length && decided > 0);
     bar.firstElementChild.style.width = pct + '%';
     // The figure as well as the fill (UAT 10 Nov, Pradeep 1).
     bar.title = pct + '% ' + (flow.aiBusy ? 'read' : 'assigned');
@@ -12304,7 +12310,7 @@ function renderCoverage(){
     const main = busy ? `${nf(total)} \u00b7 classifying`
       : !scoped.on && up < total ? `${up} of ${total} uploaded`
       : (scoped.on ? escapeHtml(scoped.label) + ': ' : '') + `${nf(total)} \u00b7 `
-        + (assigned === total ? 'all classified' : `${assigned} classified`);
+        + (assigned === total ? 'all classified' : `${assigned} classified` + (skipped ? `, ${skipped} skipped` : ''));
     const miss = [...new Set(missing.map(gateLabel))];
     const btn = 'role="button" style="cursor:pointer"';
     let act = '';
@@ -13695,6 +13701,39 @@ let _secR1Busy = false;
 // Rows typed into below the template's own count on any browser: the edits are saved
 // with the case, the click only in this browser. The workbook writer inserts rows past
 // the template's last one under it, like any overflow.
+// Delete row beside Add row (UAT 19 and 22 Nov, Pradeep: Ownership Structure and Credit
+// Policy Breaches & Deviations), so a row CLIP read wrongly, or one added by mistake, can
+// be taken out. A deleted row is kept with the case as 'rowdel:<section>!<row>' beside the
+// edits (so it holds on any browser and Undo puts it back); it leaves the screen, and the
+// rows under it move up one, on screen and in the downloaded LA.
+const _DEL_ROW_TABLES = new Set(['ownership', 'policy_breaches']);
+const ROW_DEL = 'rowdel:';
+function _delRowSet(sec){
+  const out = new Set();
+  if(!sec || !_DEL_ROW_TABLES.has(sec.k) || typeof flow === 'undefined' || !flow || !flow.edits) return out;
+  const pre = ROW_DEL + sec.k + '!';
+  for(const id in flow.edits){
+    if(id.indexOf(pre) !== 0) continue;
+    const e = flow.edits[id], r = +id.slice(pre.length);
+    if(r && e && String(e.value == null ? '' : e.value).trim() !== '') out.add(r);
+  }
+  return out;
+}
+// The row a table row is written to once the deleted rows above it are taken out.
+function _xlOutRow(sec, r, del){
+  del = del || _delRowSet(sec);
+  let n = 0;
+  for(const d of del) if(d < r) n++;
+  return r - n;
+}
+function laDelRow(k, r){
+  if(!flow || !state || !state.caseId) return;
+  const sec = LA_SECTIONS.find(s => s.k === k); if(!sec || !_DEL_ROW_TABLES.has(k)) return;
+  const p = putEdit(ROW_DEL + k, String(r), 'deleted', null);
+  cvInvalidate(); flowSave(); renderLaSheet(); renderCellLineage();
+  ackSave(sec.t, 'Row deleted - Undo puts it back');
+  return p;
+}
 function _rowsTo(k){
   if(typeof flow === 'undefined' || !flow) return 0;
   let n = (flow.addRows && +flow.addRows[k]) || 0;
@@ -13731,8 +13770,11 @@ function secCells(sec){
   const out = [];
   if(sec.sh === 'f'){ for(const it of sec.it) out.push({it, addr: it.a}); return out; }
   const last = _secR1(sec);
-  for(let r = sec.r0; r <= last; r++)
+  const del = _delRowSet(sec);
+  for(let r = sec.r0; r <= last; r++){
+    if(del.has(r)) continue;
     for(const it of sec.it) out.push({it, addr: it.a + r, row: r});
+  }
   return out;
 }
 function uiExtractableCell(sec, c){
@@ -13889,18 +13931,29 @@ function renderReadiness(){
 // docx stays the artifact of record. They are still collected and still sent, so
 // the filler reports them as having no home rather than this function silently
 // deciding they do not count.
+// The template's own last formatted row of a table, where the section map runs further.
+// Ownership Structure is mapped R77:R84, but the template styles only 77-82 as the table
+// (83 is a spacer, 84 the end of the collapsed group): a 7th and 8th owner landed on
+// unformatted rows and a 9th was inserted copying the spacer (UAT 17-23 Nov, Ownership
+// Structure rows 83-84). Rows past 82 are added under 82, each a copy of it - borders,
+// the A:B merge, the dropdowns - so the file's table runs on as the screen's does.
+const _XL_TABLE_END = {ownership: 82};
 function laWorkbookValues(){
   const values = {}, byKind = {}, overflow = {}, confidence = {};
   let held = 0;
   for(const sec of LA_SECTIONS){
     const sheet = sec.s || 'LA';
-    for(const c of secCells(sec)){
+    const end = _XL_TABLE_END[sec.k] || sec.r1;
+    const del = _delRowSet(sec);
+    for(const c0 of secCells(sec)){
+      // Rows under a deleted one move up (Delete row, UAT 19 and 22 Nov).
+      const c = del.size && c0.row != null ? Object.assign({}, c0, {row: _xlOutRow(sec, c0.row, del), addr: c0.it.a + _xlOutRow(sec, c0.row, del)}) : c0;
       // A cell held by another cell's answer (restructure fields while A8 is not
       // Yes, breach rows while I13 is not Yes) shows NA on screen and stays EMPTY
       // in the workbook - writing the held or extracted value made a restructure
       // block look filled on a case that is not a restructure (UAT 27 Oct).
-      if(_condLock(sec.k + '!' + c.addr)) continue;
-      const cv = cellValue(sec, c);
+      if(_condLock(sec.k + '!' + c0.addr)) continue;
+      const cv = cellValue(sec, c0);
       if(cv.v == null || cv.v === '') continue;
       // Never write an Excel error read out of a prior workbook (#REF!, #N/A...)
       // as if it were a value - the cell is better left blank.
@@ -13908,15 +13961,16 @@ function laWorkbookValues(){
       held++;
       byKind[c.it.kd] = (byKind[c.it.kd] || 0) + 1;
       // Past the template's last row: an address here would land on the next section.
-      if(sec.sh === 't' && c.row > sec.r1){
-        const t = overflow[sec.k] = overflow[sec.k] || {sheet, r1: sec.r1, rows: {},
-          // Its last row is a labelled step of a ladder: the added rows go under it.
-          below: sec.k === 'financial_highlights'};
+      if(sec.sh === 't' && c.row > end){
+        const t = overflow[sec.k] = overflow[sec.k] || {sheet, r1: end, rows: {},
+          // Its last row is a labelled step of a ladder, or the template's last table row
+          // above its spacer rows: the added rows go under it.
+          below: sec.k === 'financial_highlights' || end !== sec.r1};
         (t.rows[c.row] = t.rows[c.row] || {})[c.it.a] = cv.v;
         continue;
       }
       (values[sheet] = values[sheet] || {})[c.addr] = cv.v;
-      const cf = _cellConf(sec, c);
+      const cf = _cellConf(sec, c0);
       if(cf) (confidence[sheet] = confidence[sheet] || {})[c.addr] = cf.lv;
     }
   }
@@ -16356,8 +16410,13 @@ function _xlTableSection(sec){
         `<th class="xlbl" title="${escAttr(it.l)}">${escapeHtml(it.l)}</th>`).join('')}</tr>`;
   // Rows the workbook adds under Financial Highlights (co-borrower and group blocks) are
   // numbered from the ladder's last row, not as the template rows that follow it.
-  const rowNo = r => sec.k === 'financial_highlights' && r > sec.r1 ? '+' + (r - sec.r1) : _xr(sec, r);
-  const body = active.map(r => `<tr${sec.k === 'financial_highlights' && r > sec.r1 ? ' class="xblock"' : ''}><th class="xg tnum">${rowNo(r)}</th>`
+  // A table with Delete row numbers its rows as the download writes them (the rows under
+  // a deleted one move up), and offers the delete on each row.
+  const canDel = _DEL_ROW_TABLES.has(sec.k), del = _delRowSet(sec);
+  const rowNo = r => sec.k === 'financial_highlights' && r > sec.r1 ? '+' + (r - sec.r1) : _xr(sec, canDel ? _xlOutRow(sec, r, del) : r);
+  const delBtn = r => canDel && state && state.caseId ? `<button class="xdelbtn" onclick="event.stopPropagation(); laDelRow('${escJsAttr(sec.k)}', ${r})"`
+    + ` title="Delete this row: it is left out of the downloaded LA and the rows under it move up. Undo puts it back." aria-label="Delete row">\u00d7</button>` : '';
+  const body = active.map(r => `<tr${sec.k === 'financial_highlights' && r > sec.r1 ? ' class="xblock"' : ''}><th class="xg tnum">${rowNo(r)}${delBtn(r)}</th>`
     + sec.it.map(it => _xlCellHtml(sec, {it, addr: it.a + r, row: r})).join('') + `</tr>`).join('');
   const add = sec.k === 'financial_highlights' ? '' : `<tr class="xaddr"><th class="xg"></th><td class="xadd" colspan="${colArr.length}">`
     + `<button class="xaddbtn" onclick="laAddRow('${escJsAttr(sec.k)}')" title="Add a row under this table; it is written into the downloaded LA under the template's rows">+ Add row</button></td></tr>`;
@@ -16374,21 +16433,27 @@ function _xlShownRows(sec){
   // unnamed 'FYE'25' rows).
   const labelled = sec.k === 'financial_highlights'
     || Object.keys(KNOWN_STATIC).some(k => k.indexOf(sec.k + '!A') === 0);
+  const del = _delRowSet(sec);
   if(!_GROWING_TABLES.has(sec.k) && labelled){
-    for(let r = sec.r0, last = _secR1(sec); r <= last; r++) out.push(r);
+    for(let r = sec.r0, last = _secR1(sec); r <= last; r++) if(!del.has(r)) out.push(r);
     return out;
   }
   let lastUsed = sec.r0 - 1;
-  for(let r = sec.r0, last = _secR1(sec); r <= last; r++) if(_rowActive(sec, r)){ out.push(r); lastUsed = r; }
-  const to = Math.max(lastUsed + 1 <= _secR1(sec) ? lastUsed + 1 : lastUsed, _rowsTo(sec.k), sec.r0);
-  for(let r = lastUsed + 1; r <= to; r++) out.push(r);
+  for(let r = sec.r0, last = _secR1(sec); r <= last; r++) if(!del.has(r) && _rowActive(sec, r)){ out.push(r); lastUsed = r; }
+  let open = lastUsed + 1;
+  while(del.has(open)) open++;
+  const to = Math.max(open <= _secR1(sec) ? open : lastUsed, _rowsTo(sec.k), sec.r0);
+  for(let r = lastUsed + 1; r <= to; r++) if(!del.has(r)) out.push(r);
   return out;
 }
 function laAddRow(k){
   if(!flow) return;
   const sec = LA_SECTIONS.find(s => s.k === k); if(!sec) return;
   flow.addRows = flow.addRows || {};
-  flow.addRows[k] = Math.max(..._xlShownRows(sec)) + 1;
+  const del = _delRowSet(sec);
+  let n = Math.max(..._xlShownRows(sec)) + 1;
+  while(del.has(n)) n++;
+  flow.addRows[k] = n;
   // Both views of the sheet: the LA step's and the Workbook tab's.
   cvInvalidate(); flowSave(); renderLaSheet(); renderCellLineage();
   ackSave(sec.t, 'Row added');
@@ -27212,7 +27277,7 @@ function _undoPush(id){
 }
 function _undoBtns(){
   const u = _undoStack[_undoStack.length - 1];
-  const where = u ? u.id.replace(/^sheet:/, '') : '';
+  const where = u ? u.id.replace(/^sheet:/, '').replace(/^rowdel:([^!]+)!(\d+)$/, 'delete of row $2') : '';
   document.querySelectorAll('.undoBtn').forEach(b => { b.disabled = !u; b.title = u ? 'Undo your last change (' + where + ')' : 'Nothing to undo'; });
 }
 function _renderStep(){

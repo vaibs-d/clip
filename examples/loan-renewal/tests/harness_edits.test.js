@@ -53,7 +53,7 @@ const typed = (m, i) =>
       if (p.run(`_condLock(${JSON.stringify(ref)})`)) continue
       const tableOverflow =
         p.run(`(() => { const [k, a] = ${JSON.stringify([ref.split('!')[0], addr])}; const s = LA_SECTIONS.find(z => z.k === k);
-        const c = secCells(s).find(z => z.addr === a); return !!(s.sh === 't' && c && c.row > s.r1); })()`)
+        const c = secCells(s).find(z => z.addr === a); return !!(s.sh === 't' && c && c.row > (_XL_TABLE_END[s.k] || s.r1)); })()`)
       if (tableOverflow) continue
       if (/!A144$|!D144$/.test(ref)) continue // labelled per taxpayer on joint cases
       assert.ok(addr in sheet, `${name} ${ref}: the edit is not in the downloaded LA`)

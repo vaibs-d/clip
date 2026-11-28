@@ -3972,8 +3972,12 @@ async def la_workbook(input: dict) -> dict:
     # totals are the template's formulas): written as typed, at its June address.
     la_typed = [a for a in ((input.get("overwrite") or {}).get("LA") or [])
                 if re.match(r"^[A-Z]{1,3}\d+$", str(a))]
+    # No of EMI Serviced (Jul C311 / Jun C301) is a count; the template formats it dd/mm/yy,
+    # so 36 printed as a date (UAT 20 Nov). Written as a plain number.
+    plain = {"LA": [a for a in [_la.translate_la_addr("C311", layout) if layout and layout != _la.TEMPLATE_LAYOUT else "C311"] if a]}
     try:
         out, report = _wb.fill_template(tpl_bytes, values, blank=blank, overflow=overflow, confidence=confidence,
+                                        plain=plain,
                                         formulas=formulas, bold_lead=bold_lead,
                                         anchors=_la.LAYOUTS[layout or _la.TEMPLATE_LAYOUT]["anchors"],
                                         layout=layout or _la.TEMPLATE_LAYOUT,

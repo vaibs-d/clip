@@ -114,9 +114,10 @@ console.log('uat_repeatable ok');
     'trade_licence#part0': {_file: 'tl.pdf', _fileId: 'tl', _party: 'borrower', partners: many}});
   const out = run(`laWorkbookValues()`);
   assert.ok(!out.values.LA['A85'], 'row 85 belongs to the next section');
-  const t = out.overflow.find(x => x.r1 === 84);
-  assert.ok(t && t.sheet === 'LA', JSON.stringify(out.overflow));
-  assert.strictEqual(Object.keys(t.rows).length, 12 - 8);
+  // Added under the template's last table row (82), as copies of it (UAT 17-23 Nov).
+  const t = out.overflow.find(x => x.r1 === 82);
+  assert.ok(t && t.sheet === 'LA' && t.below, JSON.stringify(out.overflow));
+  assert.strictEqual(Object.keys(t.rows).length, 12 - 6);
   assert.ok(/LUTFI/i.test(t.rows['88'].A), JSON.stringify(t.rows));
   // Fixed ladders stay fixed.
   assert.strictEqual(run(`_secR1(LA_SECTIONS.find(s => s.k === 'group_exposure'))`), 43);
