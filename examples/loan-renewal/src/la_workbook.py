@@ -306,6 +306,9 @@ class Workbook(object):
             self._bold_lead = set((bold_lead or {}).get(name) or ())
             n, notes = self._fill_sheet(part, cells, allow_overwrite_formula,
                                         grow=name in (grow_sheets or ()))
+            if self._highlight and self._conf:
+                given = {str(a).split(':')[0] for a in cells}
+                self._paint_blank(part, [a for a in self._conf if a not in given])
             rep['written'] += n
             rep['sheets'][name] = n
             for note in notes:
@@ -652,6 +655,32 @@ class Workbook(object):
 
         self._parts[part] = xml.encode('utf-8')
         return written, notes
+
+    def _paint_blank(self, part, addrs):
+        """Colour, by its confidence, a cell the review flags with nothing read into it:
+        the borrower's CBRB row when no figure for the borrower was read (UAT 25 Nov,
+        'if the data cannot be captured, mark it low or medium confidence'). The cell
+        stays empty; only its fill changes. A cell holding a value or a formula, a cell
+        inside a merge, and a cell the template does not store are left alone."""
+        if not addrs:
+            return
+        xml = self._parts[part].decode('utf-8', 'replace')
+        swallowed = self._merges(part)
+        for addr in addrs:
+            try:
+                col, row = split_addr(addr)
+            except ValueError:
+                continue
+            rgb = self.CONFIDENCE_RGB.get(self._conf.get(addr))
+            if not rgb or (col_to_num(col), row) in swallowed:
+                continue
+            m = re.search(r'<c\b[^>]*?\br="%s"[^>]*?(/>|>(.*?)</c>)' % re.escape(addr), xml, re.S)
+            if not m or (m.group(2) and re.search(r'<(v|f|is)\b', m.group(2))):
+                continue
+            st = re.search(r'\bs="(\d+)"', m.group(0)[:m.start(1) - m.start()])
+            new = '<c r="%s" s="%d"/>' % (addr, self._hl_style(int(st.group(1)) if st else None, rgb))
+            xml = xml[:m.start()] + new + xml[m.end():]
+        self._parts[part] = xml.encode('utf-8')
 
     def _fill_row(self, inner, rnum, wanted, allow_formula):
         """Rewrite one row's cells. Existing cells keep their style; a cell the

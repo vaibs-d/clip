@@ -13916,6 +13916,12 @@ function laWorkbookValues(){
       // block look filled on a case that is not a restructure (UAT 27 Oct).
       if(_condLock(sec.k + '!' + c.addr)) continue;
       const cv = cellValue(sec, c);
+      // An empty cell the review marks Low (the borrower's CBRB row nothing was read for)
+      // carries its colour into the file, still empty.
+      if((cv.v == null || cv.v === '') && sec.k === 'external_borrowings' && c.row != null && c.row <= sec.r1){
+        const cf = _cellConf(sec, c);
+        if(cf) (confidence[sheet] = confidence[sheet] || {})[c.addr] = cf.lv;
+      }
       if(cv.v == null || cv.v === '') continue;
       // Never write an Excel error read out of a prior workbook (#REF!, #N/A...)
       // as if it were a value - the cell is better left blank.
@@ -21797,8 +21803,43 @@ function _laChecks(){
   let out = [];
   try{ out = out.concat(_geChecks((state && state.extractions) || {})); }catch(e){}
   try{ out = out.concat(_idChecks()); }catch(e){}
+  try{ const g = _cbrbBorrowerGap(); if(g) out.push({sec: 'external_borrowings', cell: g.cell, kind: 'cbrb', text: g.text}); }catch(e){}
   t.checks = out;
   return out;
+}
+// The borrower's own CBRB line, when the pack's reads could not state it: no figure for
+// the borrower at all, or Nil where last year's LA had the borrower borrowing. Several
+// testers found the borrower row blank or wrong with nothing saying so (UAT 12-25 Nov:
+// 'if the data cannot be captured or validated, the field should be marked as low or
+// medium confidence for the user to review'). {row, cell, text}, or null. A figure the
+// reviewer types clears it.
+function _cbrbBorrowerGap(){
+  const t = _tickCache();
+  if('cbrbGap' in t) return t.cbrbGap;
+  t.cbrbGap = null;
+  const raw = (state && state.rawExtractions) || {};
+  if(!Object.keys(raw).some(k => /^cbrb(#|$)/.test(k))) return null;
+  const sec = LA_SECTIONS.find(s => s.k === 'external_borrowings');
+  if(!sec) return null;
+  const at = (a, r) => { const it = sec.it.find(i => i.a === a); return it ? cellValue(sec, {it, addr: a + r, row: r}) : {v: null}; };
+  let row = null;
+  for(let r = sec.r0; r <= sec.r1 && row == null; r++) if(/^borrower$/i.test(String(at('C', r).v || ''))) row = r;
+  if(row == null) return null;
+  const who = String(at('A', row).v || 'the borrower');
+  const figs = ['D', 'E', 'F', 'G'].map(a => at(a, row).v);
+  const blank = figs.every(v => v == null || v === '');
+  const nil = !blank && figs.every(v => v === 'Nil' || v === 0 || v === '0');
+  const py = String(at('L', row).v || '');
+  const pyFl = (/FL\s*:\s*([\d,]+(?:\.\d+)?)/i.exec(py) || [])[1];
+  const pyHas = pyFl != null && parseFloat(pyFl.replace(/,/g, '')) > 0;
+  let text = null;
+  if(blank)
+    text = 'CBRB exposure of ' + who + ' (the borrower) was not captured: no figure for the borrower was read from the CBRB prints in the pack'
+      + (pyHas ? ', and last year\'s LA had "' + py + '"' : '') + '. Check the borrower\'s CBRB page and enter the figures.';
+  else if(nil && pyHas)
+    text = 'CBRB reads Nil for ' + who + ' (the borrower), but last year\'s LA had "' + py + '". Confirm the borrower\'s own CBRB page was read.';
+  if(text) t.cbrbGap = {row, cell: 'external_borrowings!D' + row, text};
+  return t.cbrbGap;
 }
 function _laChecksFor(id){ return _laChecks().filter(c => c.cell === id); }
 const _CHK_FILE = f => String(f || '').split(/[\\/]/).pop();
@@ -22051,6 +22092,15 @@ function _cellConf(sec, cell, depth){
       res = {lv: 'low', why: ['Group Exposure: confirm against the CMR / exposure reports - CLIP cannot confirm group exposure (bank, 23 Nov)']};
       t.conf.set(id, res);
       return res;
+    }
+    // The borrower's CBRB row the pack could not state reads Low, blank or not (_cbrbBorrowerGap).
+    if(sec.k === 'external_borrowings' && cell.row != null && 'DEFGJK'.includes(cell.it.a) && !v.edited){
+      const g = _cbrbBorrowerGap();
+      if(g && g.row === cell.row){
+        res = {lv: 'low', why: [g.text]};
+        t.conf.set(id, res);
+        return res;
+      }
     }
     if(v.v != null && v.v !== '' && !v.edited && cell.it.kd !== 'manual'){
       let lv = 0; const why = [];

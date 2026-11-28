@@ -103,4 +103,38 @@ assert.strictEqual(run(`classifyDocType('CBRB Checks(2026_11_09_10_19_33)(TWC_00
   assert.deepStrictEqual(def[0], ['D E F MARINE SERVICES LLC', 'Related', 2615, 2], JSON.stringify(def));
   assert.ok(!rows.some(r => /unrelated/i.test(r[0])), JSON.stringify(rows));
 }
+
+// --- The borrower's own CBRB row: blank or unvalidated reads Low, and says why ----------------
+{
+  const B = 'ALPHA WIDGETS TRADING LLC';
+  const chk = (ents, prior, nrf) => {
+    const ex = {'cbrb#part0': {_file: 'CBRB Checklist(2026_11_01_10_00_00)(TWC_0000000001.pdf).pdf', _party: 'borrower', subject_name: B, no_record_found: !!nrf, entities: ents}};
+    if(prior) ex['la_prior#part0'] = {_file: 'PY LA.xlsm', _party: 'borrower', cbrb_prior: [{entity_name: B, summary: prior}]};
+    load({borrowerName: B}, ex, '1234567');
+  };
+  const pal = {name: 'RAVI KUMAR MENON', relationship: 'partner', funded_limit_aed: 0, funded_outstanding_aed: 0, non_funded_limit_aed: 0, non_funded_outstanding_aed: 0, classification: 'NA', number_of_banks: 0};
+  // Nothing read for the borrower: its figure cells are Low (blank), a check names it, the file colours them.
+  chk([{name: B, relationship: 'borrower'}, pal], 'FL :4,000 / FO :3,500 / Banks :2 / Normal');
+  let d = cell('external_borrowings!D183');
+  assert.strictEqual(d.v, null);
+  assert.strictEqual(d.conf, 'low');
+  assert.strictEqual(cell('external_borrowings!K183').conf, 'low');
+  assert.ok(checks().some(c => c.cell === 'external_borrowings!D183' && /not captured.*FL :4,000/.test(c.text)), JSON.stringify(checks()));
+  const conf = JSON.parse(run('JSON.stringify(laWorkbookValues().confidence.LA || {})'));
+  assert.strictEqual(conf.D183, 'low'); assert.strictEqual(conf.G183, 'low');
+  // The partner's Nil row is not touched.
+  assert.strictEqual(cell('external_borrowings!D184').conf, null);
+  // Nil for the borrower while last year's LA had it borrowing: Low, with last year's line.
+  chk([{name: B, relationship: 'borrower', funded_limit_aed: 0, funded_outstanding_aed: 0, non_funded_limit_aed: 0, non_funded_outstanding_aed: 0, classification: 'NA', number_of_banks: 0}],
+      'FL :4,000 / FO :3,500 / Banks :2 / Normal', true);
+  d = cell('external_borrowings!D183');
+  assert.strictEqual(d.v, 'Nil', JSON.stringify(d));
+  assert.strictEqual(d.conf, 'low');
+  assert.ok(checks().some(c => /reads Nil .*FL :4,000/.test(c.text)));
+  // The borrower's figures read: no flag.
+  chk([{name: B, relationship: 'borrower', funded_limit_aed: 500000, funded_outstanding_aed: 400000, non_funded_limit_aed: 0, non_funded_outstanding_aed: 0, classification: 'Normal', number_of_banks: 1}],
+      'FL :4,000 / FO :3,500 / Banks :2 / Normal');
+  assert.strictEqual(cell('external_borrowings!D183').conf, null);
+  assert.ok(!checks().some(c => c.kind === 'cbrb'));
+}
 console.log('ok uat_screening_28nov');
