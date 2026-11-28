@@ -13927,11 +13927,19 @@ function renderReadiness(){
 // docx stays the artifact of record. They are still collected and still sent, so
 // the filler reports them as having no home rather than this function silently
 // deciding they do not count.
+// The template's own last formatted row of a table, where the section map runs further.
+// Ownership Structure is mapped R77:R84, but the template styles only 77-82 as the table
+// (83 is a spacer, 84 the end of the collapsed group): a 7th and 8th owner landed on
+// unformatted rows and a 9th was inserted copying the spacer (UAT 17-23 Nov, Ownership
+// Structure rows 83-84). Rows past 82 are added under 82, each a copy of it - borders,
+// the A:B merge, the dropdowns - so the file's table runs on as the screen's does.
+const _XL_TABLE_END = {ownership: 82};
 function laWorkbookValues(){
   const values = {}, byKind = {}, overflow = {}, confidence = {};
   let held = 0;
   for(const sec of LA_SECTIONS){
     const sheet = sec.s || 'LA';
+    const end = _XL_TABLE_END[sec.k] || sec.r1;
     const del = _delRowSet(sec);
     for(const c0 of secCells(sec)){
       // Rows under a deleted one move up (Delete row, UAT 19 and 22 Nov).
@@ -13949,10 +13957,11 @@ function laWorkbookValues(){
       held++;
       byKind[c.it.kd] = (byKind[c.it.kd] || 0) + 1;
       // Past the template's last row: an address here would land on the next section.
-      if(sec.sh === 't' && c.row > sec.r1){
-        const t = overflow[sec.k] = overflow[sec.k] || {sheet, r1: sec.r1, rows: {},
-          // Its last row is a labelled step of a ladder: the added rows go under it.
-          below: sec.k === 'financial_highlights'};
+      if(sec.sh === 't' && c.row > end){
+        const t = overflow[sec.k] = overflow[sec.k] || {sheet, r1: end, rows: {},
+          // Its last row is a labelled step of a ladder, or the template's last table row
+          // above its spacer rows: the added rows go under it.
+          below: sec.k === 'financial_highlights' || end !== sec.r1};
         (t.rows[c.row] = t.rows[c.row] || {})[c.it.a] = cv.v;
         continue;
       }

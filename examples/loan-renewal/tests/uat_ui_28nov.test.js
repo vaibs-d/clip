@@ -75,4 +75,20 @@ la = J(`laWorkbookValues().values.LA`);
 assert.strictEqual(la.B15, 'Breach B');
 assert.strictEqual(la.B16, 'Breach C');
 assert.ok(!la.B17, 'the third row is empty once the first is deleted');
+
+// ---- Ownership rows past the template's sixth: added under row 82, like it ----
+run(`flow.edits = {}; cvInvalidate();`);
+for(let r = 77; r <= 85; r++) typed('ownership', 'A' + r, 'Holder ' + r);
+const w = J(`laWorkbookValues()`);
+assert.strictEqual(w.values.LA.A82, 'Holder 82');
+assert.ok(!('A83' in w.values.LA) && !('A84' in w.values.LA), 'not written on the spacer rows');
+const ot = w.overflow.find(o => o.rows && o.rows[83] && o.rows[83].A === 'Holder 83');
+assert.ok(ot, JSON.stringify(w.overflow));
+assert.strictEqual(ot.r1, 82);
+assert.strictEqual(ot.below, true);
+assert.deepStrictEqual(Object.keys(ot.rows), ['83', '84', '85']);
+// Other tables keep their own last row.
+run(`flow.edits = {}; flow.edits['policy_breaches!B20'] = {value: 'X'}; flow.edits['header!I13'] = {value: 'Yes'}; cvInvalidate();`);
+const pb = J(`laWorkbookValues().overflow.find(o => o.r1 === 19)`);
+assert.ok(pb && !pb.below, JSON.stringify(pb));
 console.log('uat-ui-28nov-ok');

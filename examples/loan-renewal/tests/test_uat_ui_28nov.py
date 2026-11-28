@@ -1,7 +1,9 @@
-"""UAT 20 Nov, workbook UI (made-up data, a small hand-built template).
+"""UAT 17-23 Nov, workbook UI (made-up data, a small hand-built template).
 
 - No of EMI Serviced: the template formats the cell dd/mm/yy, so a count of 36 printed
   as 05/02/00. A cell named in `plain` is written as a plain number.
+- Ownership rows past the template's last table row are added under it (below=True),
+  each a copy of that row: its styles, its A:B merge and its row height.
 """
 import io
 import os
@@ -95,3 +97,19 @@ def test_emi_count_is_a_number_not_a_date():
     sheet, styles = _parts(out)
     assert _numfmt(styles, _cell(sheet, "C301")) == 164
 
+
+def test_ownership_rows_past_the_table_copy_its_last_row():
+    tpl = _template()
+    values = {"LA": {"A%d" % r: "Holder %d" % r for r in range(77, 83)}}
+    overflow = {"LA": [{"r1": 82, "below": True, "rows": {83: {"A": "Holder 83"}, 84: {"A": "Holder 84"}}}]}
+    out, rep = wb.fill_template(tpl, values, overflow=overflow, highlight=False)
+    sheet, _ = _parts(out)
+    for r in range(77, 85):
+        assert "Holder %d" % r in (_cell(sheet, "A%d" % r) or ""), r
+    for r in (83, 84):
+        assert 's="3"' in _cell(sheet, "C%d" % r), _cell(sheet, "C%d" % r)     # the table's border
+        assert re.search(r'<row r="%d"[^>]*ht="25.05"' % r, sheet)
+        assert '<mergeCell ref="A%d:B%d"/>' % (r, r) in sheet
+    # The spacer and the next section moved down under the added rows.
+    assert "FINANCIAL HIGHLIGHTS" in _cell(sheet, "A87")
+    assert rep["rowsAdded"] == {"LA": 2}
