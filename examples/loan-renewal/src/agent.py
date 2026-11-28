@@ -5978,6 +5978,23 @@ def _roster_party(roster, subj, subj_cif, party):
         cob = [n for n in _roster_names(roster, "coBorrowerNames") if not _CIF_ONLY.match(n)]
         if ts and any(_ent_tokens(n) == ts for n in cob):
             return "coborrower"
+    # The owner name on the page against the declared parties (UAT 13 / 16 Nov: a
+    # partner's or guarantor's paper filed under the borrower, and the borrower's own
+    # AECB, CMR, statements and licence filed under its guarantor). A subject that is
+    # the declared borrower and no other declared party is the borrower's; a person
+    # whose name is exactly one declared guarantor's, and not the borrower's, is that
+    # guarantor's. Anything less clear keeps the model's call and the page's flag.
+    if subj and party in ("guarantor", "corp_guarantor", "coborrower") and own:
+        others = [n for k in ("guarantorNames", "corpGuarantorNames", "coBorrowerNames")
+                  for n in _roster_names(roster, k) if not _CIF_ONLY.match(n)]
+        if not any(_same_entity(subj, n) for n in others):
+            return "borrower"
+    if subj and party == "borrower" and not own and not _looks_corporate(subj):
+        ts = _ent_tokens(subj)
+        hits = [n for n in _roster_names(roster, "guarantorNames") if ts and _ent_tokens(n) == ts]
+        if len(hits) == 1 and not any(_ent_tokens(n) == ts for k in ("coBorrowerNames", "corpGuarantorNames")
+                                      for n in _roster_names(roster, k)):
+            return "guarantor"
     if party not in ("borrower", "related") or not subj:
         return party
     if not borrower:
@@ -6031,6 +6048,51 @@ def _approval_email_prior_la(dt, file_name, raw_bytes):
     if known or (years and max(years) < datetime.now(timezone.utc).year):
         return "la_prior"
     return dt
+
+
+#: What a credit rating REPORT prints and an email about one does not: the bank's
+#: rating reports are Moody's Risk Analyst (MRA) / CreditLens outputs.
+_RATING_REPORT = re.compile(r"\bMRA\b|moody'?s|risk\s*analyst|credit\s*lens|creditlens|"
+                            r"rating\s*(report|model|scorecard)|scorecard|obligor\s*risk\s*rating",
+                            re.IGNORECASE)
+_EMAIL_HEAD = re.compile(r"^\s*from\s*:.*?^\s*(sent|date)\s*:.*?^\s*subject\s*:",
+                         re.IGNORECASE | re.MULTILINE | re.DOTALL)
+
+
+def _email_parts(blob, name, is_msg):
+    """(body text, [(attachment name, its text)]) when the file is an email - an
+    Outlook .msg, or a PDF print of one (its first page opens with From / Sent /
+    Subject) - else (None, []). A PDF print's later pages stand in for what it
+    carried. An attachment with no text (a scan, a picture) has text None."""
+    if is_msg or str(name).lower().endswith(".msg"):
+        dp = _sibling("docprep")
+        atts = []
+        for fn, ab in (dp.msg_attachments(blob, max_files=20) or []):
+            t = "\n".join(x for _p, _a, x in _pages_of(ab, fn or "", 1)) if ab and not _is_image(ab, fn or "") else ""
+            atts.append((fn or "", t or None))
+        return dp.msg_text(blob) or "", atts
+    if blob[:5] == b"%PDF-":
+        import io
+        from pypdf import PdfReader
+        pages = [(pg.extract_text() or "") for pg in PdfReader(io.BytesIO(blob)).pages[:30]]
+        if pages and _EMAIL_HEAD.search(pages[0][:2500]):
+            rest = "\n".join(pages[1:])
+            return pages[0], ([("", rest)] if rest.strip() else [])
+    return None, []
+
+
+def _email_not_rating(body, atts):
+    """True when an email the model typed as a credit rating carries no rating report
+    (UAT 25 Nov: an email classified 'CLR - Credit Rating' at 92%). An email that
+    talks about the rating is correspondence; it is the rating only when an
+    attachment is the report. An attachment that cannot be read as text (a scan)
+    leaves the model's call alone. Pure, so it is testable without a model."""
+    if body is None:
+        return False
+    for fn, text in atts or []:
+        if text is None or _RATING_REPORT.search(str(fn or "")) or _RATING_REPORT.search(text):
+            return False
+    return True
 
 
 def _rb5_folder_type(dt, file_name):
@@ -6520,6 +6582,18 @@ async def _classify_read(ctx, file_id, doc, roster=None):
     # attached as screening at commit, so the dedupe remarks keep its result.
     dt = _rb5_folder_type(dt, str((doc or {}).get("name") or ""))
     dt = _approval_email_prior_la(dt, str((doc or {}).get("name") or ""), (raw or {}).get("bytes"))
+    if dt == "rating":
+        try:
+            body, atts = _email_parts((raw or {}).get("bytes") or b"", str((raw or {}).get("name") or ""),
+                                      "Outlook .msg" in (prep_note or ""))
+        except Exception:
+            body, atts = None, []
+        if _email_not_rating(body, atts):
+            dt = "correspondence"
+            out = {**out, "confidence": min(float(out.get("confidence") or 0), 0.6)}
+            prep_note = "; ".join(n for n in (
+                prep_note, "an email typed as a credit rating, but nothing it carries is a rating "
+                           "report - typed correspondence; check it") if n)
     party = out.get("party") or ""
     # A document ABOUT a company that is not the declared borrower or a declared
     # co-borrower is a related party's, whatever the model called it. The one
