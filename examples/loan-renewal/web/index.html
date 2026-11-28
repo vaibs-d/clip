@@ -22096,8 +22096,74 @@ function _ageInvoices(d){
   return {rows: BANDS.map(([, label], i) => ({label, amt: Math.round(amt[i] * 100) / 100, field: 'invoices[]'})),
     note: 'Aged from the ' + inv.length + ' invoice dates on the list, as at ' + _fmtDate(asat) + '.'};
 }
+// Every distinct ageing schedule the pack's reads hold, the borrower's own first. A
+// schedule is one file (one sheet of a workbook read sheet by sheet), plus any table a
+// read returns under `other_schedules` for another entity. Copies of one schedule (the
+// same file uploaded twice: same total, same buckets) count once, and an invoice /
+// balance list with no buckets is not a schedule.
+function _receivablesSchedules(){
+  const raw = (state && state.rawExtractions) || {};
+  const num = x => { const n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(n) ? n : null; };
+  const LEGACY = ['bucket_0_30_aed', 'bucket_31_60_aed', 'bucket_61_90_aed', 'bucket_over_90_aed'];
+  const amts = d => {
+    const b = (Array.isArray(d.buckets) ? d.buckets : []).filter(x => x && String(x.label || '').trim() && num(x.amount_aed) != null).map(x => num(x.amount_aed));
+    return b.length ? b : LEGACY.map(f => num(d[f])).filter(v => v != null);
+  };
+  const keys = Object.keys(raw).filter(k => k.split('#part')[0] === 'receivables_ageing')
+    .sort((a, b) => (+(a.split('#part')[1] || 0)) - (+(b.split('#part')[1] || 0)));
+  const out = [], seenUnit = new Set(), seenSig = new Set();
+  const add = (d, k, p, who, party, unit) => {
+    if(!d || typeof d !== 'object') return;
+    const a = amts(d);
+    if(!a.length) return;
+    if(unit != null){ if(seenUnit.has(unit)) return; seenUnit.add(unit); }
+    out.units = (out.units || 0) + 1;
+    const sig = [num(d.total_aed), String(d.currency || '').toLowerCase()].concat(a.map(v => Math.round(v))).join('|');
+    if(seenSig.has(sig)) return;
+    seenSig.add(sig);
+    out.push({d, k, who: String(who || '').trim(), party: party || '', file: p._file || null,
+              cite: {chunk: k, file: p._file || null, fileId: p._fileId || null, pages: p._pages || null}});
+  };
+  for(const k of keys){
+    const p = raw[k] || {};
+    const sheet = (String(p._pages || '').match(/sheet\s+(.+?)(\s+rows|$)/i) || [])[1] || '';
+    add(p, k, p, p._subject, p._party, (p._fileId || p._file || k) + '|' + sheet.toLowerCase());
+    for(const o of (Array.isArray(p.other_schedules) ? p.other_schedules : []))
+      add(Object.assign({as_at_date: p.as_at_date, layout: 'columns'}, o), k, p, o && o.entity, 'other', null);
+  }
+  const own = s => s.party === 'borrower' || !s.party;
+  return Object.assign(out.filter(own).concat(out.filter(s => !own(s))), {units: out.units || 0});
+}
+// The C. Receivables block holds ONE ageing schedule: its buckets across B-K and its
+// total in the next column. A pack with several schedules (a co-borrower's, a branch's,
+// a second sheet) had them run on along the one row as a single table, the second
+// schedule's buckets after the first's and over 100% of the first's total (UAT 28 Nov).
+// The block now holds the borrower's own schedule; the others are named in the note
+// with their totals, since the template has one ageing row and no place for them.
 function _receivablesBands(ex){
   const d = _exDoc(ex, 'receivables_ageing');
+  if(!d || typeof d !== 'object') return null;
+  const sch = _receivablesSchedules();
+  // One file (or none with buckets): the merged read, as ever - a schedule split over
+  // several reads of one file joins there. Two files that are copies: the one schedule.
+  if(!sch.length || (sch.units || 0) < 2) return _receivablesBandsOf(d);
+  const main = sch[0];
+  const rb = _receivablesBandsOf(main.d);
+  if(!rb) return _receivablesBandsOf(d);
+  if(sch.length < 2) return Object.assign(rb, {cite: main.cite});
+  const base = f => String(f || '').split(/[\\/]/).pop();
+  const rest = sch.slice(1).map(s => {
+    const o = _receivablesBandsOf(s.d);
+    return (s.who || base(s.file) || 'another file') + (s.party === 'coborrower' ? ' (co-borrower)' : '')
+      + (o ? ", total AED '000 " + _unit(o.tot, true) : '');
+  });
+  const extra = 'This row is ' + (main.who ? main.who + "'s" : "the borrower's") + ' schedule'
+    + (main.file ? ' (' + base(main.file) + ')' : '') + '. ' + rest.length + ' more ageing schedule'
+    + (rest.length > 1 ? 's are' : ' is') + ' in the pack and not added to this row: ' + rest.join('; ') + '.';
+  return Object.assign(rb, {note: (rb.note ? rb.note + ' ' : '') + extra, cite: main.cite,
+                            asat: main.d.as_at_date || null, schedules: sch.length});
+}
+function _receivablesBandsOf(d){
   if(!d || typeof d !== 'object') return null;
   const num = x => { const n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(n) ? n : null; };
   let rows = (Array.isArray(d.buckets) ? d.buckets : [])
@@ -22303,6 +22369,13 @@ function _knownFact(sec, cell){
               note: 'The document attached is an invoice / balance list with no ageing buckets' + (dR.amount_note ? ' - ' + dR.amount_note : '') + '. The ageing row stays blank until an ageing schedule is attached.'};
     }
   }
+  if(sec.k === 'receivables' && cell.addr === 'A167'){
+    // Several schedules: the date is the one the block's own schedule is struck at.
+    const rb = _receivablesBands((state && state.extractions) || {});
+    if(rb && rb.schedules && rb.asat)
+      return {v: _xf(rb.asat, 'asat_phrase', null, (state && state.extractions) || {}), from: 'receivables_ageing', field: 'as_at_date',
+              raw: rb.asat, cite: rb.cite};
+  }
   if(sec.k === 'receivables' && cell.addr === 'C167'){
     // The "Current Receivables as at ..." line's single figure: the schedule's
     // total, the same number as the total column on row 169. A balance list with
@@ -22314,8 +22387,8 @@ function _knownFact(sec, cell){
     if(tot == null || !isFinite(tot)) return null;
     const summed = rb ? rb.rows[rb.rows.length - 1].summed : false;
     return {v: _unit(tot, true), from: 'receivables_ageing', field: summed ? 'buckets' : 'total_aed',
-            cite: _cite('receivables_ageing', 'total_aed'), raw: tot, k1000: true,
-            note: summed ? 'The schedule prints no total: the buckets added up.' : undefined};
+            cite: (rb && rb.cite) || _cite('receivables_ageing', 'total_aed'), raw: tot, k1000: true,
+            note: summed ? 'The schedule prints no total: the buckets added up.' : (rb && rb.schedules ? rb.note : undefined)};
   }
   if(sec.k === 'receivables'){
     const rm = /^([B-L])(168|169|170)$/.exec(String(cell.addr || ''));
@@ -22324,7 +22397,7 @@ function _knownFact(sec, cell){
       const rb = _receivablesBands(exR);
       const b = rb && rb.rows[rm[1].charCodeAt(0) - 66];
       if(!b) return null;
-      const cite = _cite('receivables_ageing', b.field.replace(/\[.*$/, ''));
+      const cite = rb.cite || _cite('receivables_ageing', b.field.replace(/\[.*$/, ''));
       if(rm[2] === '168')
         return {v: b.label, from: 'receivables_ageing', field: b.total ? 'total_label' : b.field + '.label', cite,
                 note: b.total ? 'The schedule\'s own total column.' : 'Bucket label as the customer\'s ageing report prints it.'};
