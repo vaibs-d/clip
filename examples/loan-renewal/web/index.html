@@ -17043,6 +17043,13 @@ function _cellValueRaw(sec, cell){
   // sheet gives it: each loan's amount over the days it was open inside the window,
   // averaged over the window and divided by the product's existing limit on the
   // structure sheet (UAT 10 Nov, Pradeep 29: F316/H316 blank).
+  // The Average Balance Report prints a loan account's debit balance negative; the column is
+  // the average amount UTILISED, so it is the amount, not the sign (UAT 20 Nov, Lalitha:
+  // "outstanding amount captured negative").
+  if(sec.k === 'facility_utilization' && (cell.it.a === 'F' || cell.it.a === 'H') && base && /^\s*-[\d,.]+\s*$/.test(String(base.v))
+     && isFinite(parseFloat(base.v)) && parseFloat(base.v) < 0)
+    base = Object.assign({}, base, {v: Math.abs(parseFloat(base.v)), raw: base.v,
+      note: 'Printed ' + base.v + ' (a debit balance): the amount utilised.' + (base.note ? ' ' + base.note : '')});
   if(sec.k === 'facility_utilization' && (cell.it.a === 'F' || cell.it.a === 'H') && !(base && base.v != null && base.v !== '')){
     const itA = sec.it.find(i => i.a === 'A');
     const u = _turnoverUtil(cellValue(sec, {it: itA, addr: 'A' + cell.row, row: cell.row}).v, cell.it.a === 'F' ? 12 : 6, state.rawExtractions || {}, state.extractions);
