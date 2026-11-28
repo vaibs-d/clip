@@ -23767,8 +23767,11 @@ function _machineMayFill(sec, cell, base){
   if(base.declared || base.from === 'formula') return true;
   return base.from === 'intake' && sec.k + '!' + cell.addr !== 'header!A5';
 }
-// No PY LA: Industry, Sector, Activity, Activity in Detail and Effective LOB stay for
-// the RM, even where the CMR or licence could fill them (UAT Nov, items 15-16).
+// No PY LA: Industry, Sector, Activity in Detail and Effective LOB stay for the RM,
+// even where the CMR or licence could fill them (UAT Nov, items 15-16). Activity (G) is
+// not one of them: the template derives it from Sector by its own List Sheet VLOOKUP, so
+// once the RM picks a Sector, Activity follows it, PY LA or not (UAT 22-23 Nov: 'Activity
+// should populate automatically based on the Sector details').
 // YTD and Projected sales (rows 90-91) are the customer's own declaration, typed by the RM:
 // never from VAT returns, a spread or the call report (UAT call 24 Nov: "YTD figures will be
 // manually filled... don't take the VAT returns"; "projected sales, there will be no data...
@@ -23779,7 +23782,7 @@ function _manualNoPy(sec, cell){
   if(sec.k === 'financial_highlights' && cell.row > sec.r1 && (cell.it.a === 'B' || cell.it.a === 'C')){
     try{ if((_fhBlocks()[cell.row - sec.r1 - 1] || {}).manual) return true; }catch(e){}
   }
-  return sec.k === 'industry' && cell.row != null && ['C', 'E', 'G', 'I', 'L'].indexOf(cell.it.a) >= 0
+  return sec.k === 'industry' && cell.row != null && ['C', 'E', 'I', 'L'].indexOf(cell.it.a) >= 0
     && !!(typeof flow !== 'undefined' && flow && flow.intake && flow.intake.priorLa === 'no');
 }
 /* ---- Corporate tax per borrowing entity (UAT 17 Nov) ----

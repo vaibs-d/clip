@@ -102,7 +102,8 @@ const cmr = {'cmr#part0': {_file: 'c.pdf', industry: 'TRADE - TRADE', sector: 'S
 load({borrowerName: 'ALPHA TRADING LLC', priorLa: 'no'}, cmr);
 assert.ok(!cell('industry!C66') && !cell('industry!E66'));
 assert.ok(/Manual update required \/ User to update/.test(cellHtml('industry!C66')));
-assert.ok(/Manual update required \/ User to update/.test(cellHtml('industry!G66')));
+// Activity (G) is the template's lookup from Sector, not the RM's: it is not marked manual.
+assert.ok(!/Manual update required/.test(cellHtml('industry!G66')));
 load({borrowerName: 'ALPHA TRADING LLC', priorLa: 'yes'}, cmr);
 assert.ok(!/Manual update required/.test(cellHtml('industry!G66')));
 
