@@ -1967,6 +1967,29 @@
     "type": "array"
    },
    "layout": {},
+   "other_schedules": {
+    "items": {
+     "properties": {
+      "as_at_date": {},
+      "buckets": {
+       "items": {
+        "properties": {
+         "amount_aed": {},
+         "label": {}
+        },
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "currency": {},
+      "entity": {},
+      "total_aed": {},
+      "total_label": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
    "total_aed": {},
    "total_computed": {},
    "total_label": {}

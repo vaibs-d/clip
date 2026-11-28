@@ -1318,6 +1318,14 @@ EXTRACTION_SCHEMAS = {
             # them against as_at_date itself (UAT 10 Nov, Pradeep 23).
             "invoices": {"type": "array", "items": {"type": "object", "properties": {
                 "date": {}, "due_date": {}, "age_days": {}, "amount_aed": {}}}},
+            # A table or sheet for ANOTHER entity in the same file (a workbook with one
+            # sheet for the borrower and one for the co-borrower, UAT 28 Nov): its own
+            # schedule, never added into the borrower's buckets. The page counts each
+            # one as a schedule of its own.
+            "other_schedules": {"type": "array", "items": {"type": "object", "properties": {
+                "entity": {}, "as_at_date": {}, "currency": {}, "total_label": {}, "total_aed": {},
+                "buckets": {"type": "array", "items": {"type": "object", "properties": {
+                    "label": {}, "amount_aed": {}}}}}}},
             # Kept so a case extracted before 23 Oct still reads its old figures.
             **{n: {} for n in ("as_at_date", "current_receivables_aed",
                                "bucket_0_30_aed", "bucket_31_60_aed",
@@ -2478,6 +2486,13 @@ EXTRACTION_PROMPTS = {
                  "branch, currency or salesperson plus a consolidated / grand-total table, "
                  "read the consolidated one; without a consolidated table, add the tables "
                  "bucket by matching bucket label and set `total_computed` to true. "
+                 "ANOTHER ENTITY: read EVERY sheet of a workbook. A table or sheet whose "
+                 "heading names a different company (a co-borrower, a sister company) is "
+                 "never added into the main schedule: return it in `other_schedules`, one "
+                 "object per entity - `entity` = the company name as printed, and its own "
+                 "`buckets`, `total_label`, `total_aed`, `currency` and `as_at_date`, read "
+                 "exactly as for the main schedule. The main fields hold the schedule of "
+                 "the company the file is filed for, or the first one when unclear. "
                  "CURRENCY: amounts in AED; if a schedule is in another currency and "
                  "prints an AED equivalent, use the AED column; if it prints only the "
                  "foreign currency, return those figures and name the currency in "
