@@ -10180,7 +10180,12 @@ const LA_TABLE_MAP = {
     // as 'Term Loan (One-off)' seated limit 2 only, and 3 and 4 never reached the
     // LA (UAT 29 Oct, Brightway 7b - June rows 279/280). A row with no number still
     // dedupes on its name.
-    {doc:'structure', arr:'facilities', dedupe:{path:['limit_no', 'name']}, latestFile:true,
+    // prefer: the structure sheet's own read wins whenever it lists a facility. A second
+    // read of the same sheet as a term sheet numbers nothing, prints the inner limits as
+    // rows of their own and adds a line the sheet does not have ('Letters of Guarantee /
+    // Trade Facilities (aggregate)'), and with one row more it won the count (UAT 16-17
+    // Nov: Limit # 1-5 shown for a sheet's 1, 1a, 1b, 2; a Limit #2 the sheet lacks).
+    {doc:'structure', arr:'facilities', dedupe:{path:['limit_no', 'name']}, latestFile:true, prefer:true,
       filter:{path:'name', notMatch:'^\\s*((grand|sub)[\\s-]*)?total|^\\s*unknown'},
       // A name with no limit, outstanding, pricing or tenor is a heading the reader
       // took for a facility ("<customer> - Facility", a real pack, 26 Oct).
@@ -17103,6 +17108,13 @@ function _cellValueRaw(sec, cell){
   // sheet gives it: each loan's amount over the days it was open inside the window,
   // averaged over the window and divided by the product's existing limit on the
   // structure sheet (UAT 10 Nov, Pradeep 29: F316/H316 blank).
+  // The Average Balance Report prints a loan account's debit balance negative; the column is
+  // the average amount UTILISED, so it is the amount, not the sign (UAT 20 Nov, Lalitha:
+  // "outstanding amount captured negative").
+  if(sec.k === 'facility_utilization' && (cell.it.a === 'F' || cell.it.a === 'H') && base && /^\s*-[\d,.]+\s*$/.test(String(base.v))
+     && isFinite(parseFloat(base.v)) && parseFloat(base.v) < 0)
+    base = Object.assign({}, base, {v: Math.abs(parseFloat(base.v)), raw: base.v,
+      note: 'Printed ' + base.v + ' (a debit balance): the amount utilised.' + (base.note ? ' ' + base.note : '')});
   if(sec.k === 'facility_utilization' && (cell.it.a === 'F' || cell.it.a === 'H') && !(base && base.v != null && base.v !== '')){
     const itA = sec.it.find(i => i.a === 'A');
     const u = _turnoverUtil(cellValue(sec, {it: itA, addr: 'A' + cell.row, row: cell.row}).v, cell.it.a === 'F' ? 12 : 6, state.rawExtractions || {}, state.extractions);
@@ -21267,7 +21279,12 @@ function _outerLimitNo(s){
 // The ladder rows whose Borrowing columns the bank reads off the structure sheet
 // facility by facility (UAT 29 Oct, Brightway 3): D = the outer limits seated on
 // the row, C = the securities listed against those limit numbers, B = D - C.
-const _LADDER_BY_LIMIT = {34: true, 36: true, 37: true, 38: true};
+// CREL too (UAT 23-25 Nov, LA rows 31-44: a warehouse loan of 12,500 secured by a
+// mortgage at FSV 14,800 read all clean; the bank's own figures are clean (2,300),
+// security 14,800, total 12,500). Its security is the FSV as the sheet prints it, not
+// held at the limit, so clean can be negative there.
+const _LADDER_BY_LIMIT = {34: true, 35: true, 36: true, 37: true, 38: true};
+const _LADDER_UNCAPPED = {35: true};
 function _structureLadder(ex){
   const num = x => { const n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(/[^0-9.-]/g, '')); return isFinite(n) ? n : null; };
   let src = 'structure', d = _exDoc(ex, 'structure');
@@ -21338,7 +21355,11 @@ function _structureLadder(ex){
     const exact = new Set();
     let ok = true;
     for(const it of items){
-      if(!it || !/^\s*t/i.test(String(it.tangible_or_intangible || ''))) continue;
+      // Tangible - and a mortgage over property valued at FSV is, whatever its T / I mark
+      // reads: a real sheet's mortgage at FSV 14.8M was read 'I', and its TOTAL row's FSV
+      // (16.05M with two FDs of 1.25M) counts it.
+      if(!it || !(/^\s*t/i.test(String(it.tangible_or_intangible || ''))
+                  || ((num(it.fsv_aed) || 0) > 0 && /\bmortgage\b/i.test(String(it.security_type || ''))))) continue;
       const v = _secItemFsv(it);
       if(v == null) continue;
       const cov = String(it.limits_covered == null ? '' : it.limits_covered).trim();
@@ -21423,7 +21444,7 @@ function _structureLadder(ex){
       const row = rows[r];
       const mine = secItems.filter(x => x.rs.length === 1 && x.rs[0] === +r);
       const s = mine.reduce((a, x) => a + x.v, 0);
-      row.security = Math.min(s, row.total); row.clean = row.total - row.security; row.capped = s > row.total;
+      row.security = _LADDER_UNCAPPED[r] ? s : Math.min(s, row.total); row.clean = row.total - row.security; row.capped = !_LADDER_UNCAPPED[r] && s > row.total;
       row.byLimit = true;
       row.secNames = mine.map(x => { const n = x.name.replace(/\s+as stated in the particulars above\.?/i, '');
         return (n.length > 70 ? n.slice(0, 67).trim() + '...' : n) + ' ' + _aed(x.v) + ' (limits ' + x.cov + ')'; });
@@ -21578,6 +21599,9 @@ function _exposureLadder(ex){
   // copy on another report is not counted as a related party's (9581067-c2: the co-borrower's
   // Amal Trade Finance lines, also on a group report printed under CIF 9897162).
   const cmrSkippedBorrow = new Set();
+  // The cards left to the CMR, as the holder's own report prints them: the CMR prints a card
+  // by its CRN, so these give its card number and its Primary / Secondary slot.
+  const skippedCards = [];
   for(const k of Object.keys(raw)){
     if(!/^cmr(#|$)/.test(k)) continue;
     const p = raw[k] || {}, pc = digits(p.cif);
@@ -21589,7 +21613,12 @@ function _exposureLadder(ex){
   // took the borrower's 1,670,233 STL as Nouvelle's own (9183124).
   const borrowBal = [];
   // CMR parts first: a loan both reports print (same agreement number) takes the CMR's figure.
-  const expKeys = Object.keys(raw).filter(isExp).sort((a, b) => (/^cmr/.test(b) ? 1 : 0) - (/^cmr/.test(a) ? 1 : 0));
+  // A loan's statement of account (SOA_<agreement>_<date>.pdf) is neither of the two reports
+  // the table reads (bank calls 23-24 Nov: the CMR, else the customer exposure report): a pack's
+  // SOAs of auto loans repaid years ago, each left with a 210 fee balance, put an auto loan in
+  // Details on Group Exposure for a customer who has none (UAT 24 Nov, Ruwani).
+  const isSoa = k => /^bank_exposure(#|$)/.test(k) && /(^|[^a-z])soa([^a-z]|$)|statement[\s_-]*of[\s_-]*account/i.test(String((raw[k] || {})._file || '').split(/[\\/]/).pop());
+  const expKeys = Object.keys(raw).filter(k => isExp(k) && !isSoa(k)).sort((a, b) => (/^cmr/.test(b) ? 1 : 0) - (/^cmr/.test(a) ? 1 : 0));
   for(const k of expKeys){
     if(!isExp(k)) continue;
     const p = raw[k] || {};
@@ -21616,6 +21645,7 @@ function _exposureLadder(ex){
       if(/^bank_exposure(#|$)/.test(k) && kindOf(a) === 'card' && cmrHolders.has((hc || cif) + '|card')){
         const sk = lineKey(a.account_number);
         if(sk && ((hc && cif && hc !== cif) ? (hc === caseCif || coCifs.has(hc)) : borrowing)) cmrSkippedBorrow.add(sk);
+        skippedCards.push({h: hc || cif, limit: num(a.limit_aed), os: num(a.outstanding_aed), no: a.account_number, text, status: String(a.status || '')});
         continue;
       }
       const other = !!(hc && cif && hc !== cif);
@@ -21674,6 +21704,26 @@ function _exposureLadder(ex){
   const primaryFam = new Set(lines.filter(ln => ln.card && fullCard(ln.no) && fullCard(ln.no)[13] === '0').map(ln => fullCard(ln.no).slice(0, 13)));
   const heldElsewhere = new Set(lines.filter(ln => ln.card && !ln.borrowing && ln.key).map(ln => ln.key));
   for(const ln of lines) if(ln.card && ln.borrowing && heldElsewhere.has(ln.key)) ln.borrowing = false;
+  // A CMR card is the holder's own report's card with the same holder and limit - and the
+  // same outstanding, or the only one of that limit on both sides (the two print on
+  // different days). That card's number is the one Details on Group Exposure shows masked
+  // (UAT 25 Nov), and a card that report prints as Secondary is an add-on, not exposure,
+  // though the CMR lists it beside the primary cards (UAT 23 Nov: four cards, 250k, read 255k).
+  {
+    const shut = c => /^\s*(clsb|clsc|ccps|ccto|ccp|dbcl)\s*$/i.test(c.status) || /clos(ed|ure)/i.test(c.status);
+    const cmrCards = lines.filter(ln => ln.card && /^cmr(#|$)/.test(String(ln.src || '')) && !fullCard(ln.no));
+    for(const ln of cmrCards){
+      // One card per number: several reports print the same card, and the CMR pair (the
+      // borrower's and the co-borrower's) the same CRN.
+      const one = arr => [...new Map(arr.map(c => [String(c.no), c])).values()];
+      const cand = one(skippedCards.filter(c => c.h && c.h === ln.hcif && !shut(c) && c.limit != null && c.limit > 0 && c.limit === ln.limit));
+      let hit = cand.filter(c => c.os != null && ln.os != null && Math.abs(Math.abs(c.os) - Math.abs(ln.os)) < 0.01);
+      if(hit.length !== 1) hit = cand.length === 1 && one(cmrCards.filter(x => x.hcif === ln.hcif && x.limit === ln.limit)).length === 1 ? cand : [];
+      if(hit.length !== 1) continue;
+      ln.cardNo = hit[0].no;
+      if(/secondary|supplementary|add[\s-]*on/i.test(hit[0].text)) ln.addon = true;
+    }
+  }
   const texts = {};
   for(const ln of lines) if(ln.key) texts[ln.key] = (texts[ln.key] || '') + ' ' + ln.text;
   const borrowKeys = new Set(lines.filter(ln => ln.borrowing && ln.key).map(ln => ln.key).concat([...cmrSkippedBorrow]));
@@ -21719,7 +21769,7 @@ function _exposureLadder(ex){
     }
     let amt, clean, security, how;
     if(row === 41){
-      if(/secondary|supplementary|add[\s-]*on/i.test(text)) continue;
+      if(/secondary|supplementary|add[\s-]*on/i.test(text) || ln.addon) continue;
       const fc = fullCard(ln.no);
       if(fc && fc[13] !== '0' && primaryFam.has(fc.slice(0, 13)) && !/primary/i.test(text)) continue;
       // A closed card is no exposure (bank call 23 Nov, Pradeep, card status list): CLSB closed
@@ -21750,7 +21800,8 @@ function _exposureLadder(ex){
     if(clean == null){ r.clean = null; r.security = null; }
     else if(r.clean != null){ r.clean += clean; r.security += security; }
     r.parts.push(ln.holder + ' ' + (ln.no || ln.text) + ' ' + _aed(amt) + ' (' + how + ')');
-    (r.items = r.items || []).push({holder: ln.holder, amt: Math.abs(amt)});
+    (r.items = r.items || []).push({holder: ln.holder, amt: Math.abs(amt), no: row === 41 ? (ln.cardNo || ln.no || null) : null,
+                                    crn: row === 41 && !ln.cardNo && /^cmr(#|$)/.test(String(ln.src || '')) && !fullCard(ln.no)});
   }
   for(const s of ['borrowing', 'related']) for(const row in out[s]){
     const r = out[s][row];
@@ -23431,10 +23482,20 @@ function _knownFact(sec, cell){
           const label = KNOWN_STATIC['group_exposure!A' + row] || ('Row ' + row);
           const by = {};
           for(const it of (r.items || [])){ const h = String(it.holder || '').trim() || (side === 'related' ? 'Related party' : 'Borrower');
-            (by[h] = by[h] || {n: 0, amt: 0}); by[h].n++; by[h].amt += it.amt; }
-          for(const h of Object.keys(by))
+            (by[h] = by[h] || {n: 0, amt: 0, nos: []}); by[h].n++; by[h].amt += it.amt;
+            // A CMR card no other report gives the number of shows its CRN, as the CMR prints it;
+            // anything else in the number column (a misread) is left out.
+            const cn = String(it.no == null ? '' : it.no).replace(/\s/g, '');
+            const shown = /^\d{4}[\dX*]{4,10}\d{4}$/i.test(cn) ? _maskCardNo(cn) : it.crn && /^\d{6,12}$/.test(cn) ? 'CRN ' + cn : '';
+            if(row === 41 && shown) by[h].nos.push(shown); }
+          // Each card by its number, masked as the bank masks it (UAT 25 Nov: name and limit
+          // captured, the masked card number not).
+          for(const h of Object.keys(by)){
+            const nos = by[h].nos.length ? ': ' + by[h].nos.join(', ') : '';
+            const cnt = by[h].n > 1 ? by[h].n + (row === 41 ? ' cards' : ' lines') + nos : (row === 41 && nos ? nos.slice(2) : '');
             lines.push(h + ' - ' + label + (row === 41 ? ' limit' + (by[h].n > 1 ? 's' : '') : '') + ': AED ' + Math.round(by[h].amt).toLocaleString('en-US')
-              + (by[h].n > 1 ? ' (' + by[h].n + (row === 41 ? ' cards' : ' lines') + ')' : '') + (side === 'related' ? ' [related]' : ''));
+              + (cnt ? ' (' + cnt + ')' : '') + (side === 'related' ? ' [related]' : ''));
+          }
         }
       }
       if(!lines.length) return null;

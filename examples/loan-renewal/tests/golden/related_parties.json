@@ -821,84 +821,20 @@
    "from": "call_report"
   },
   "structure_proposed!A284": {
-   "v": "1",
-   "from": "formula"
+   "v": "0.00",
+   "from": "structure"
   },
   "structure_proposed!B284": {
    "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
-   "from": "term_sheet"
+   "from": "structure"
   },
   "structure_proposed!C284": {
-   "v": 8150,
-   "from": "term_sheet"
+   "v": 0,
+   "from": "structure"
   },
   "structure_proposed!D284": {
-   "v": 176,
-   "from": "term_sheet"
-  },
-  "structure_proposed!A285": {
-   "v": "2",
-   "from": "formula"
-  },
-  "structure_proposed!B285": {
-   "v": "DEV TARIQ PELLAR",
-   "from": "term_sheet"
-  },
-  "structure_proposed!C285": {
-   "v": 391,
-   "from": "term_sheet"
-  },
-  "structure_proposed!D285": {
-   "v": 3854,
-   "from": "term_sheet"
-  },
-  "structure_proposed!A286": {
-   "v": "3",
-   "from": "formula"
-  },
-  "structure_proposed!B286": {
-   "v": "COBALT STEEL INDUSTRIES LLC",
-   "from": "term_sheet"
-  },
-  "structure_proposed!C286": {
-   "v": 154,
-   "from": "term_sheet"
-  },
-  "structure_proposed!D286": {
-   "v": 3953,
-   "from": "term_sheet"
-  },
-  "structure_proposed!A287": {
-   "v": "4",
-   "from": "formula"
-  },
-  "structure_proposed!B287": {
-   "v": "ZENITH TEXTILE INDUSTRIES LLC",
-   "from": "term_sheet"
-  },
-  "structure_proposed!C287": {
-   "v": 7153,
-   "from": "term_sheet"
-  },
-  "structure_proposed!D287": {
-   "v": 3820,
-   "from": "term_sheet"
-  },
-  "structure_proposed!A288": {
-   "v": "5",
-   "from": "formula"
-  },
-  "structure_proposed!B288": {
-   "v": "MARLOW MARINE INDUSTRIES LLC",
-   "from": "term_sheet"
-  },
-  "structure_proposed!C288": {
-   "v": 9666,
-   "from": "term_sheet"
-  },
-  "structure_proposed!D288": {
-   "v": 2239,
-   "from": "term_sheet"
+   "v": 4922,
+   "from": "structure"
   },
   "related_party_details!A298": {
    "v": "COBALT STEEL INDUSTRIES LLC",
@@ -1812,26 +1748,10 @@
     "B274": "transfer deposit credit renewal",
     "F274": "India",
     "B280": "SILVERLINE TEXTILE INDUSTRIES LLC",
-    "A284": "1",
+    "A284": "0.00",
     "B284": "SILVERLINE TEXTILE INDUSTRIES LLC",
-    "C284": 8150,
-    "D284": 176,
-    "A285": "2",
-    "B285": "DEV TARIQ PELLAR",
-    "C285": 391,
-    "D285": 3854,
-    "A286": "3",
-    "B286": "COBALT STEEL INDUSTRIES LLC",
-    "C286": 154,
-    "D286": 3953,
-    "A287": "4",
-    "B287": "ZENITH TEXTILE INDUSTRIES LLC",
-    "C287": 7153,
-    "D287": 3820,
-    "A288": "5",
-    "B288": "MARLOW MARINE INDUSTRIES LLC",
-    "C288": 9666,
-    "D288": 2239,
+    "C284": 0,
+    "D284": 4922,
     "A298": "COBALT STEEL INDUSTRIES LLC",
     "A299": "ZENITH TEXTILE INDUSTRIES LLC",
     "A300": "MARLOW MARINE INDUSTRIES LLC",

@@ -729,36 +729,20 @@
    "from": "call_report"
   },
   "structure_proposed!A284": {
-   "v": "1",
-   "from": "formula"
+   "v": "9.00",
+   "from": "structure"
   },
   "structure_proposed!B284": {
    "v": "HARBOR TEXTILE TRADING L.L.C",
-   "from": "term_sheet"
+   "from": "structure"
   },
   "structure_proposed!C284": {
-   "v": 2285,
-   "from": "term_sheet"
+   "v": 0,
+   "from": "structure"
   },
   "structure_proposed!D284": {
-   "v": 831,
-   "from": "term_sheet"
-  },
-  "structure_proposed!A285": {
-   "v": "2",
-   "from": "formula"
-  },
-  "structure_proposed!B285": {
-   "v": "NOOR SARA ORREN",
-   "from": "term_sheet"
-  },
-  "structure_proposed!C285": {
-   "v": 8735,
-   "from": "term_sheet"
-  },
-  "structure_proposed!D285": {
-   "v": 7227,
-   "from": "term_sheet"
+   "v": 402,
+   "from": "structure"
   },
   "related_party_details!A298": {
    "v": "HARBOR TEXTILE TRADING L.L.C",
@@ -1465,14 +1449,10 @@
     "B274": "Qatar",
     "F274": "India",
     "B280": "HARBOR TEXTILE TRADING L.L.C",
-    "A284": "1",
+    "A284": "9.00",
     "B284": "HARBOR TEXTILE TRADING L.L.C",
-    "C284": 2285,
-    "D284": 831,
-    "A285": "2",
-    "B285": "NOOR SARA ORREN",
-    "C285": 8735,
-    "D285": 7227,
+    "C284": 0,
+    "D284": 402,
     "A298": "HARBOR TEXTILE TRADING L.L.C",
     "F298": "General Trading",
     "A305": "Account conduct is conformity with business model :",
