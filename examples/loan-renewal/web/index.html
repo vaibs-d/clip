@@ -1412,6 +1412,9 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 .xc.xfill{background:#fff2cc}
 /* Typed over the machine's value, so the reviewer can find every amendment (UAT Nov). */
 .xc.xamend,.xc.xamend .xsel{color:#0b57d0;font-weight:600}
+/* ...but a comment carrying the reviewer's own bold and colour shows them as the download
+   will, and keeps the amendment mark as a blue bar at its edge. */
+.xc.xamend.xrich{color:var(--ink);font-weight:400;box-shadow:inset 3px 0 0 #0b57d0}
 /* Exposure reported on the CBRB. */
 .xc.xexp,.xc.xexp .xsel{color:#b3261e;font-weight:700}
 .xc.xwrapc{white-space:pre-wrap;max-width:480px}
@@ -1484,6 +1487,29 @@ button.fcvadd:hover{filter:brightness(0.96);box-shadow:var(--sh-xs)}
 /* a long text's editor: grows with what is typed; Enter saves, Shift+Enter is a new line */
 textarea.xin{display:block;height:auto;min-height:48px;padding:4px 6px;line-height:1.4;resize:vertical;white-space:pre-wrap}
 textarea.xin.xin1{min-height:24px}
+/* the comment editor, docked at the side of the window so the sheet stays in view (UAT
+   catch-up call 26 Nov); its text box is white like the sheet, so colours read as in Excel */
+.xed{display:none;position:fixed;top:84px;right:16px;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 110px);
+  z-index:9000;flex-direction:column;background:var(--surface);border:1px solid var(--line-2);border-radius:10px;
+  box-shadow:var(--sh-md);font-size:12.5px;color:var(--ink)}
+.xed.on{display:flex}
+.xed.xedleft{right:auto;left:16px}
+.xedh{display:flex;align-items:baseline;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line)}
+.xeda{font:600 11px ui-monospace,Menlo,Consolas,monospace;color:var(--ink-3)}
+.xedt{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xedx{border:0;background:none;font-size:18px;line-height:1;color:var(--ink-3);cursor:pointer;padding:0 2px}
+.xedbar{display:flex;align-items:center;gap:6px;padding:7px 12px;border-bottom:1px solid var(--line)}
+.xedb{min-width:28px;height:26px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+.xedc{width:22px;height:22px;border-radius:50%;border:1px solid var(--line-2);cursor:pointer;padding:0;font:700 11px Inter,sans-serif;color:#111;background:#fff}
+.xedb:hover,.xedc:hover{border-color:var(--ink-3)}
+.xedtip{margin-left:auto;font-size:11px;color:var(--ink-4)}
+.xedbox{flex:1 1 auto;min-height:140px;max-height:55vh;overflow:auto;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;
+  font:400 12.5px/1.45 Inter,sans-serif;background:#fff;color:#111;outline:none}
+.xedbox:focus{box-shadow:inset 0 0 0 2px #1a7340}
+.xedf{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line)}
+.xedhint{flex:1;font-size:11px;color:var(--ink-4)}
+.xc.xediting{outline:2px solid #1a7340;outline-offset:-2px}
+@media (max-width:720px){.xed,.xed.xedleft{top:auto;bottom:12px;left:12px;right:12px;width:auto;max-height:60vh}}
 /* key-figures summary above the LA sheet */
 .kfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:4px 0 6px}
 .kfcard{border:1px solid var(--line-2);border-radius:10px;background:var(--surface);padding:10px 13px;min-width:0}
@@ -13904,7 +13930,7 @@ function renderReadiness(){
 // the filler reports them as having no home rather than this function silently
 // deciding they do not count.
 function laWorkbookValues(){
-  const values = {}, byKind = {}, overflow = {}, confidence = {};
+  const values = {}, byKind = {}, overflow = {}, confidence = {}, rich = {};
   let held = 0;
   for(const sec of LA_SECTIONS){
     const sheet = sec.s || 'LA';
@@ -13930,6 +13956,8 @@ function laWorkbookValues(){
         continue;
       }
       (values[sheet] = values[sheet] || {})[c.addr] = cv.v;
+      const runs = _cellRuns(sec, c, cv.v);
+      if(runs) (rich[sheet] = rich[sheet] || {})[c.addr] = runs;
       const cf = _cellConf(sec, c);
       if(cf) (confidence[sheet] = confidence[sheet] || {})[c.addr] = cf.lv;
     }
@@ -13974,7 +14002,11 @@ function laWorkbookValues(){
   }
   // The screening remarks' party names in bold in the file too (UAT 24 Nov).
   const boldLead = {LA: [..._BOLD_LEAD].map(k => k.split('!')[1]).filter(a => values.LA && values.LA[a] != null)};
-  return {values, overflow: Object.values(overflow), held, byKind, confidence, overwrite, formulas, boldLead,
+  // A comment's own bold and colour, only where the runs still spell what is written.
+  for(const sh of Object.keys(rich))
+    for(const a of Object.keys(rich[sh]))
+      if(!values[sh] || String(values[sh][a]) !== _runsText(rich[sh][a])) delete rich[sh][a];
+  return {values, overflow: Object.values(overflow), held, byKind, confidence, overwrite, formulas, boldLead, rich,
           sheets: Object.keys(values).map(s => s + ' ' + Object.keys(values[s]).length)};
 }
 // ---- editing the bank's own sheets ----
@@ -14093,7 +14125,7 @@ document.addEventListener('keydown', e => {
 async function downloadLaWorkbook(){
   const btn = $('revXlsx'), note = $('repNote') || $('revNote');
   const said = m => { if(note) note.textContent = m; };
-  const {values, overflow, held, confidence, overwrite, formulas, boldLead} = laWorkbookValues();
+  const {values, overflow, held, confidence, overwrite, formulas, boldLead, rich} = laWorkbookValues();
   if(!held){ said('Nothing to write yet - no cell holds a value.'); return; }
   if(btn){ btn.disabled = true; btn.textContent = 'Filling...'; }
   try{
@@ -14101,7 +14133,7 @@ async function downloadLaWorkbook(){
       headers: {'content-type': 'application/json'},
       body: JSON.stringify({type: 'la.workbook', payload: {
         caseId: state.caseId, cif: state.cif,
-        customerName: caseName(), values, overflow, confidence, overwrite, formulas, boldLead}})});
+        customerName: caseName(), values, overflow, confidence, overwrite, formulas, boldLead, rich}})});
     const {runId} = await r.json();
     // The fill is a turn a worker runs; read once immediately it is still
     // `running` with no output and the button said "could not be filled" on a
@@ -15794,6 +15826,127 @@ function _boldLeadHtml(s){
     return m ? '<b>' + escapeHtml(m[1]) + '</b>' + escapeHtml(l.slice(m[1].length)) : escapeHtml(l);
   }).join('\n');
 }
+/* ---- a comment's own bold and colour (UAT 25 Nov; catch-up call 26 Nov) ----
+   Kept as runs [{t, b, c}] that spell the cell's text - b bold, c a colour as RRGGBB - beside
+   the value (flow.cellFmt, saved with the case as 'fmt:<cell>'), never inside it: every
+   reader of the value still reads the plain text. The runs show only while they spell the
+   value exactly; when the text changes another way the cell is plain again. The download
+   writes the same runs as rich text in the cell's own font (la_workbook rich), so the
+   screen and the file match. Only a text cell written at its own address can carry them. */
+const _RICH_COLOURS = [['', 'Automatic'], ['C00000', 'Red'], ['0070C0', 'Blue'], ['00B050', 'Green']];
+const _FMT = 'fmt:';
+function _fmtMap(){ return flow ? (flow.cellFmt = flow.cellFmt || {}) : {}; }
+const _runsText = runs => (runs || []).map(r => r.t).join('');
+const _runsStyled = runs => (runs || []).some(r => r.b || r.c);
+function _runsNorm(runs){
+  const out = [];
+  for(const r of runs || []){
+    if(!r || typeof r.t !== 'string' || !r.t) continue;
+    const b = !!r.b, c = /^[0-9A-F]{6}$/i.test(r.c || '') ? r.c.toUpperCase() : '';
+    const last = out[out.length - 1];
+    if(last && !!last.b === b && (last.c || '') === c){ last.t += r.t; continue; }
+    const n = {t: r.t};
+    if(b) n.b = true;
+    if(c) n.c = c;
+    out.push(n);
+  }
+  return out;
+}
+const _runsEq = (a, b) => JSON.stringify(_runsNorm(a || [])) === JSON.stringify(_runsNorm(b || []));
+// Can this cell carry formatting into the download? A text cell written at its own
+// address - not a row past the template's table, which goes in as a plain added row.
+function _richOk(sec, cell){
+  if(!sec || !cell || !cell.it || (cell.it.ty !== 'prose' && cell.it.ty !== 'text')) return false;
+  return !(sec.sh === 't' && cell.row != null && cell.row > sec.r1);
+}
+// The runs a cell shows (and the file gets) for value v, or null for plain text.
+function _cellRuns(sec, cell, v){
+  if(v == null || (typeof v !== 'string' && typeof v !== 'number')) return null;
+  const s = String(v);
+  if(!/[A-Za-z]/.test(s) || !_richOk(sec, cell)) return null;   // a number is written as a number
+  const runs = _fmtMap()[sec.k + '!' + cell.addr];
+  return Array.isArray(runs) && _runsText(runs) === s && _runsStyled(runs) ? runs : null;
+}
+function _runsHtml(runs){
+  return (runs || []).map(r => {
+    let h = escapeHtml(r.t);
+    if(r.c) h = `<span style="color:#${r.c}">${h}</span>`;
+    return r.b ? `<b>${h}</b>` : h;
+  }).join('');
+}
+// The text at offsets a..b given `patch` ({b: true/false} or {c: 'RRGGBB' / ''}).
+function _runsApply(runs, a, b, patch){
+  const out = [];
+  let at = 0;
+  for(const r of runs || []){
+    const s = at, e = at + r.t.length;
+    at = e;
+    const lo = Math.min(e, Math.max(s, a)), hi = Math.max(lo, Math.min(e, b));
+    if(lo > s) out.push(Object.assign({}, r, {t: r.t.slice(0, lo - s)}));
+    if(hi > lo) out.push(Object.assign({}, r, patch, {t: r.t.slice(lo - s, hi - s)}));
+    if(e > hi) out.push(Object.assign({}, r, {t: r.t.slice(hi - s)}));
+  }
+  return _runsNorm(out);
+}
+// Offsets a..b replaced by `text`, plain.
+function _runsSplice(runs, a, b, text){
+  const left = [], right = [];
+  let at = 0;
+  for(const r of runs || []){
+    const s = at, e = at + r.t.length;
+    at = e;
+    if(s < a) left.push(Object.assign({}, r, {t: r.t.slice(0, Math.min(e, a) - s)}));
+    if(e > b) right.push(Object.assign({}, r, {t: r.t.slice(Math.max(s, b) - s)}));
+  }
+  return _runsNorm(left.concat(text ? [{t: text}] : [], right));
+}
+// Saved as the value is: without the spaces and line breaks around it.
+function _runsTrim(runs){
+  const s = _runsText(runs), lead = s.length - s.replace(/^\s+/, '').length;
+  return _runsSplice(_runsSplice(runs, lead + s.trim().length, s.length, ''), 0, lead, '');
+}
+// Is every character (but spaces) of a..b bold already? Then Bold takes it off.
+function _runsAllBold(runs, a, b){
+  let at = 0;
+  for(const r of runs || []){
+    const s = at, e = at + r.t.length;
+    at = e;
+    if(e > a && s < b && !r.b && r.t.slice(Math.max(a, s) - s, Math.min(b, e) - s).trim()) return false;
+  }
+  return true;
+}
+// With nothing selected, Bold or a colour applies to the word at the caret.
+function _wordAt(text, i){
+  let a = i, b = i;
+  while(a > 0 && /\S/.test(text[a - 1])) a--;
+  while(b < text.length && /\S/.test(text[b])) b++;
+  return [a, b];
+}
+// The screening remarks' automatic bold party names, as runs: what the editor starts from.
+function _boldLeadRuns(s){
+  const lines = String(s).split('\n'), out = [];
+  lines.forEach((l, i) => {
+    const tail = i < lines.length - 1 ? '\n' : '', m = l.match(_LEAD_RE);
+    if(m) out.push({t: m[1], b: true}, {t: l.slice(m[1].length) + tail});
+    else out.push({t: l + tail});
+  });
+  return _runsNorm(out);
+}
+// Kept with the case like an entry, under its own key; the text stays in the cell's entry.
+async function _fmtSave(id, runs){
+  const m = _fmtMap();
+  if(runs) m[id] = runs; else delete m[id];
+  if(!state || !state.caseId) return;
+  try{
+    await apiFetch(`/agents/loan-renewal/events`, {method:'POST',
+      headers:{'content-type':'application/json'},
+      body: JSON.stringify({type:'overrides.submitted', payload:{
+        caseId: state.caseId, cif: state.cif, enteredBy: (auth && auth.email) || 'reviewer',
+        fields: [runs ? {key: _FMT + id, value: JSON.stringify(runs)} : {key: _FMT + id, value: '', cleared: true}]}})});
+  }catch(err){
+    say('agent', 'That formatting is held locally - the server did not accept it: ' + (err.message || err), {instant:true});
+  }
+}
 function _xlDisp(sec, cell, v){
   if(v == null || v === '') return '';
   const s = String(v), ty = cell.it.ty;
@@ -15848,7 +16001,9 @@ function _cbrbReported(sec, row){
 }
 // A cell a check names carries an amber corner and the check on hover (see _laChecks).
 function _xlCellHtml(sec, cell){
-  const h = _xlCellHtml0(sec, cell);
+  let h = _xlCellHtml0(sec, cell);
+  // The cell the docked editor is open on keeps its outline through a redraw.
+  if(_xed && _xed.id === sec.k + '!' + cell.addr) h = h.replace(/^<td class="xc/, '<td class="xc xediting');
   // A cell another answer holds (greyed, fixed NA) is not the read's: no colour.
   if(/^<td class="xc xoff/.test(h)) return h;
   let ck = [], cf = null;
@@ -15924,6 +16079,10 @@ function _xlCellHtml0(sec, cell){
       + ` onkeydown="laSheetKeyInSelect(event, this)">${opts}</select>${lin}</td>`;
   }
   let disp = has ? _xlDisp(sec, cell, val.v) : '';
+  // The reviewer's own bold and colour, as the download writes them.
+  const runs = has ? _cellRuns(sec, cell, val.v) : null;
+  if(runs) disp = _runsHtml(runs);
+  const richCls = runs ? ' xrich' : '';
   // A party's heading in the owners table: bold, role in brackets (UAT Nov, item 18).
   if(has && sec.k === 'ownership' && cell.it.a === 'A' && val.field === 'case.party_heading'){
     const k = _nameKey(val.v), own = _nameKey((typeof caseName === 'function' && caseName()) || '');
@@ -15949,12 +16108,13 @@ function _xlCellHtml0(sec, cell){
     return `<td class="xc ${cls}${manCls}" title="${escAttr(cell.addr + ' - ' + cell.it.l + ' - ' + why)}" tabindex="0" data-cid="${escAttr(id)}"`
       + ` onclick="laSheetEdit(this, '${escJsAttr(id)}')">${lab}${mark ? `<span class="xmk">${mark}</span>` : ''}${inTable ? `<span class="xph">${escapeHtml(cell.it.l)}</span>` : ''}</td>`;
   }
-  return `<td class="xc xfill${num ? ' xnum' : ''}${manCls}${marks}"${prov} title="${tip}" tabindex="0" data-cid="${escAttr(id)}"`
+  return `<td class="xc xfill${num ? ' xnum' : ''}${manCls}${marks}${richCls}"${prov} title="${tip}" tabindex="0" data-cid="${escAttr(id)}"`
     + ` onclick="laSheetEdit(this, '${escJsAttr(id)}')">${lab}${disp}${lin}</td>`;
 }
 function laSheetEdit(td, id){
   _xlPending = null;   // the click landed - no deferred reopen needed
   if(td.querySelector('input,textarea')) return;
+  if(_xed && _xed.id === id){ const b = _xedBox(); if(b) b.focus(); return; }
   const [secKey, addr] = id.split('!');
   const sec = LA_SECTIONS.find(s => s.k === secKey);
   const cell = secCells(sec).find(c => c.addr === addr);
@@ -15965,7 +16125,9 @@ function laSheetEdit(td, id){
   // Every text cell edits in a box that takes Shift+Enter (UAT 26 Nov); a short one keeps
   // a one-line height until it grows.
   const long = cur.length > 40 || /\n/.test(cur) || cell.it.ty === 'prose';
-  if(long || cell.it.ty === 'text'){
+  // A comment (a long text) edits in the editor docked at the side (UAT catch-up call 26 Nov).
+  if(long){ _xedOpen(td, id, sec, cell, cur); return; }
+  if(cell.it.ty === 'text'){
     td.innerHTML = `<textarea class="xin${long ? '' : ' xin1'}" rows="${long ? 3 : 1}" title="${_NL_HINT}"`
       + ` oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"`
       + ` onkeydown="laSheetKeyInInput(event, '${escJsAttr(id)}', this)"`
@@ -16076,6 +16238,7 @@ function _xlFocusCell(td){
 // Let go of an open cell editor without saving it: the sheet patch never replaces a
 // cell whose input has focus, so a redraw alone left it open (Escape, a refused date).
 function _xlDropEditor(){
+  if(_xed) _xedClose();
   const ae = document.activeElement;
   if(ae && ae.classList && ae.classList.contains('xin')){ ae.onblur = null; ae.blur(); }
 }
@@ -16111,6 +16274,221 @@ function _xlRefocus(id, dir){
   if(!td) return;
   if(dir){ _xlFocusCell(td); _xlMove(td, dir); } else _xlFocusCell(td);
 }
+/* ---- the comment editor, docked at the side (UAT catch-up call 26 Nov) ----
+   A comment cell edits in a panel fixed at the side of the window, not over the cell, so
+   the sheet around it stays readable while the reviewer types. It docks on the side away
+   from the cell (on a narrow screen, along the bottom) and the cell keeps a green outline.
+   The keys are the in-cell editor's: Enter saves and moves down, Tab saves and moves on,
+   Shift+Enter (or Alt+Enter) starts a new line, Escape closes without saving; clicking
+   away saves. Where the download can carry it (_richOk), Bold (Ctrl+B) and a few colours
+   format the selected text - or the word at the caret. A paste goes in as plain text. */
+let _xed = null;   // {id, ok} while the docked editor is open
+function _xedDock(){
+  let d = $('xedDock');
+  if(d) return d;
+  d = document.createElement('div');
+  d.id = 'xedDock'; d.className = 'xed';
+  d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Edit cell');
+  document.body.appendChild(d);
+  // The buttons never take the focus: the text and its selection stay where they are.
+  d.addEventListener('mousedown', e => { if(e.target.closest('button')) e.preventDefault(); });
+  d.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]');
+    if(!b || !_xed) return;
+    const act = b.dataset.act;
+    if(act === 'bold') _xedFormat({bold: true});
+    else if(act === 'colour') _xedFormat({c: b.dataset.c || ''});
+    else if(act === 'save') _xedCommit(null);
+    else if(act === 'cancel') _xedCancel();
+  });
+  d.addEventListener('keydown', _xedKey);
+  d.addEventListener('paste', e => {
+    if(!_xed || !e.target.closest('.xedbox')) return;
+    e.preventDefault();
+    const t = String((e.clipboardData && e.clipboardData.getData('text')) || '').replace(/\r\n?/g, '\n');
+    if(t) _xedInsert(t);
+  });
+  // Clicking away saves, as leaving the in-cell editor did.
+  d.addEventListener('focusout', e => {
+    if(!_xed || (e.relatedTarget && d.contains(e.relatedTarget))) return;
+    _xedCommit(undefined);
+  });
+  return d;
+}
+const _xedBox = () => { const d = $('xedDock'); return d && d.querySelector('.xedbox'); };
+function _xedOpen(td, id, sec, cell, cur){
+  if(_xed) _xedClose();
+  const ok = _richOk(sec, cell);
+  const runs = _cellRuns(sec, cell, cur) || (ok && _BOLD_LEAD.has(id) && cur ? _boldLeadRuns(cur) : [{t: cur}]);
+  _xed = {id, ok};
+  hideCitePop(true);
+  const d = _xedDock();
+  d.innerHTML = `<div class="xedh"><span class="xeda">${escapeHtml(cell.addr)}</span><span class="xedt">${escapeHtml(cell.it.l || '')}</span>`
+    + `<button type="button" class="xedx" data-act="cancel" title="Close without saving (Esc)" aria-label="Close without saving">&times;</button></div>`
+    + (ok ? `<div class="xedbar" role="toolbar" aria-label="Format the selected text">`
+      + `<button type="button" class="xedb" data-act="bold" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button>`
+      + _RICH_COLOURS.map(([k, l]) => `<button type="button" class="xedc${k ? '' : ' xedauto'}" data-act="colour" data-c="${k}"`
+        + ` title="${l} text" aria-label="${l} text"${k ? ` style="background:#${k}"` : ''}>${k ? '' : 'A'}</button>`).join('')
+      + `<span class="xedtip">Select text, then Bold or a colour</span></div>` : '')
+    + `<div class="xedbox" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true"`
+    + ` aria-label="${escAttr(cell.addr + ' ' + (cell.it.l || ''))}"></div>`
+    + `<div class="xedf"><span class="xedhint">${escapeHtml(_NL_HINT)}</span>`
+    + `<button type="button" class="editbtn" data-act="cancel">Cancel</button>`
+    + `<button type="button" class="pos editbtn" data-act="save">Save</button></div>`;
+  const box = d.querySelector('.xedbox');
+  _xedRender(box, runs);
+  // Docked on the side away from the cell, so the cell and its neighbours stay in view.
+  const r = td.getBoundingClientRect();
+  d.classList.toggle('xedleft', (r.left + r.right) / 2 > window.innerWidth / 2);
+  d.classList.add('on');
+  td.classList.add('xediting');
+  box.focus();
+  const n = _runsText(runs).length;
+  _xedSelect(box, n, n);
+}
+function _xedRender(box, runs){
+  const t = _runsText(runs);
+  // A last line break shows only with something after it.
+  box.innerHTML = _runsHtml(runs) + (/\n$/.test(t) ? '<br data-end="1">' : '');
+}
+// The editing box read back as runs: each text takes bold / colour from the elements around
+// it; a <br> or a new block is a line break.
+function _hexOf(v){
+  if(!v) return null;
+  let m = String(v).match(/^#?([0-9a-f]{6})$/i);
+  if(m) return m[1].toUpperCase();
+  m = String(v).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  return m ? [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join('').toUpperCase() : null;
+}
+function _domRuns(root){
+  const out = [];
+  const walk = (n, b, c) => {
+    for(const k of Array.from(n.childNodes || [])){
+      if(k.nodeType === 3){ out.push({t: String(k.nodeValue || '').replace(/ /g, ' '), b, c}); continue; }
+      if(k.nodeType !== 1) continue;
+      const tag = k.nodeName;
+      if(tag === 'BR'){ if(!(k.getAttribute && k.getAttribute('data-end'))) out.push({t: '\n'}); continue; }
+      if(/^(DIV|P|LI)$/.test(tag) && out.length && !/\n$/.test(_runsText(out))) out.push({t: '\n'});
+      const fw = String((k.style && k.style.fontWeight) || '');
+      const nb = tag === 'B' || tag === 'STRONG' || fw === 'bold' || +fw >= 600 ? true
+        : (fw === 'normal' || (+fw && +fw < 600) ? false : b);
+      const col = _hexOf((k.getAttribute && k.getAttribute('color')) || (k.style && k.style.color));
+      walk(k, nb, col != null ? col : c);
+    }
+  };
+  walk(root, false, '');
+  return _runsNorm(out);
+}
+// The selection as text offsets in the box, or null when it is not in the box.
+function _xedSel(box){
+  const s = window.getSelection && window.getSelection();
+  if(!s || !s.rangeCount) return null;
+  const r = s.getRangeAt(0);
+  if(!box.contains(r.startContainer) || !box.contains(r.endContainer)) return null;
+  const off = (node, o) => {
+    const q = document.createRange();
+    q.setStart(box, 0); q.setEnd(node, o);
+    return _runsText(_domRuns(q.cloneContents())).length;
+  };
+  return [off(r.startContainer, r.startOffset), off(r.endContainer, r.endOffset)];
+}
+function _xedSelect(box, a, b){
+  const at = i => {
+    const tw = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+    let n, k = 0;
+    while((n = tw.nextNode())){
+      const L = n.nodeValue.length;
+      if(i <= k + L) return [n, i - k];
+      k += L;
+    }
+    return [box, box.lastChild && box.lastChild.nodeName === 'BR' ? box.childNodes.length - 1 : box.childNodes.length];
+  };
+  try{
+    const r = document.createRange(), [sn, so] = at(a), [en, eo] = at(b);
+    r.setStart(sn, so); r.setEnd(en, eo);
+    const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+  }catch(e){}
+}
+function _xedFormat(what){
+  const box = _xedBox();
+  if(!_xed || !_xed.ok || !box) return;
+  const runs = _domRuns(box), text = _runsText(runs);
+  const sel = _xedSel(box) || [text.length, text.length];
+  let [a, b] = sel;
+  if(a === b) [a, b] = _wordAt(text, a);
+  if(a === b){ ackSave(_xed.id.split('!')[1], 'Select the text to format first', true); return; }
+  const patch = what.bold ? {b: !_runsAllBold(runs, a, b)} : {c: what.c || ''};
+  _xedRender(box, _runsApply(runs, a, b, patch));
+  _xedSelect(box, sel[0], sel[1]);
+}
+function _xedInsert(t){
+  const box = _xedBox();
+  if(!box) return;
+  const runs = _domRuns(box), n = _runsText(runs).length;
+  const [a, b] = _xedSel(box) || [n, n];
+  _xedRender(box, _runsSplice(runs, a, b, t));
+  _xedSelect(box, a + t.length, a + t.length);
+}
+// Typing on a comment cell starts it over with that character, as the in-cell editor did.
+function _xedReplace(t){
+  const box = _xedBox();
+  if(!box) return;
+  _xedRender(box, [{t}]);
+  _xedSelect(box, t.length, t.length);
+}
+function _xedKey(e){
+  if(!_xed) return;
+  if(!e.target.closest('.xedbox')){
+    if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); _xedCancel(); }
+    return;
+  }
+  if(_nlKey(e)){ e.preventDefault(); _xedInsert('\n'); return; }
+  if(e.key === 'Enter' && !e.ctrlKey && !e.metaKey){ e.preventDefault(); _xedCommit('down'); return; }
+  if(e.key === 'Tab'){ e.preventDefault(); _xedCommit(e.shiftKey ? 'prev' : 'next'); return; }
+  if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); _xedCancel(); return; }
+  if((e.ctrlKey || e.metaKey) && !e.altKey && /^[biu]$/i.test(e.key)){
+    // The browser's own Ctrl+B / I / U would add markup the download does not carry.
+    e.preventDefault();
+    if(/^b$/i.test(e.key)) _xedFormat({bold: true});
+  }
+}
+function _xedClose(){
+  const d = $('xedDock');
+  _xed = null;
+  document.querySelectorAll('.xc.xediting').forEach(td => td.classList.remove('xediting'));
+  if(d){ d.classList.remove('on'); d.innerHTML = ''; }
+}
+function _xlCellText(id){
+  const [sk, a] = id.split('!');
+  const sec = LA_SECTIONS.find(s => s.k === sk), cell = sec && secCells(sec).find(c => c.addr === a);
+  const v = cell ? cellValue(sec, cell).v : null;
+  return v == null ? '' : String(v);
+}
+// dir: 'down' / 'next' / 'prev' carry the keyboard on, null returns to the cell, undefined
+// (clicked away) leaves the focus where the click put it.
+function _xedCommit(dir){
+  const box = _xedBox();
+  if(!_xed || !box) return;
+  const {id, ok} = _xed;
+  const runs = _runsTrim(_domRuns(box)), text = _runsText(runs);
+  let fmt = ok && text && _runsStyled(runs) ? runs : null;
+  // The screening remarks' own bold names are drawn anyway: nothing of the reviewer's to keep.
+  if(fmt && _BOLD_LEAD.has(id) && _runsEq(fmt, _boldLeadRuns(text))) fmt = null;
+  const had = _fmtMap()[id] || null, fmtChanged = !_runsEq(had, fmt);
+  if(fmtChanged) _fmtSave(id, fmt);
+  _xedClose();
+  if(dir !== undefined) _xlFocus = {id, dir};
+  // Only the formatting changed: no entry is made; the save redraws the cell with it.
+  if(fmtChanged && text === _xlCellText(id).trim()) ackSave(id.split('!')[1], 'Saved');
+  laSheetPut(id, text);
+}
+function _xedCancel(){
+  if(!_xed) return;
+  const id = _xed.id;
+  _xedClose();
+  if(!_xlRestoreCell(id)){ renderLaSheet(); renderCellLineage(); }
+  _xlRefocus(id, null);
+}
 document.addEventListener('keydown', e => {
   const td = e.target.closest && e.target.closest('.xc[data-cid]');
   if(!td || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;  const id = td.dataset.cid;
@@ -16126,6 +16504,7 @@ document.addEventListener('keydown', e => {
     laSheetEdit(td, id);
     const inp = td.querySelector('input,textarea');
     if(inp){ inp.value = e.key; e.preventDefault(); }
+    else if(_xed && _xed.id === id){ _xedReplace(e.key); e.preventDefault(); }
   }
 });
 /* ---- global navigation shortcuts ----
@@ -27202,6 +27581,11 @@ async function loadReviewState(){
     const run = await (await apiFetch(`/runs/${runId}`)).json();
     const out = run.output || {};
     for(const e of (out.edits || [])){
+      // A comment's bold / colour runs, kept under their own key.
+      if(String(e.key || '').indexOf(_FMT) === 0){
+        try{ const r = JSON.parse(e.value); if(Array.isArray(r)) _fmtMap()[e.key.slice(_FMT.length)] = _runsNorm(r); }catch(x){}
+        continue;
+      }
       if(!e.sectionKey || !e.cell) continue;      // legacy rendered-field override
       flow.edits[e.sectionKey + '!' + e.cell] = {
         value: e.value, was: e.originalValue, enteredBy: e.enteredBy};
@@ -28792,6 +29176,8 @@ function ensureCitePop(){
   document.body.appendChild(el); _citePop = el; return el;
 }
 function showCitePop(pill){
+  // Not over the cell being typed in the docked editor (UAT catch-up call 26 Nov).
+  if(_xed && pill && pill.getAttribute && pill.getAttribute('data-cid') === _xed.id) return;
   const pop = ensureCitePop();
   const g = k => pill.getAttribute(k) || '';
   const doc = g('data-doc'), file = g('data-file'), page = g('data-page');
