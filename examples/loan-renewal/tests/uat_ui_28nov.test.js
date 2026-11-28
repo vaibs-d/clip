@@ -91,4 +91,13 @@ assert.deepStrictEqual(Object.keys(ot.rows), ['83', '84', '85']);
 run(`flow.edits = {}; flow.edits['policy_breaches!B20'] = {value: 'X'}; flow.edits['header!I13'] = {value: 'Yes'}; cvInvalidate();`);
 const pb = J(`laWorkbookValues().overflow.find(o => o.r1 === 19)`);
 assert.ok(pb && !pb.below, JSON.stringify(pb));
+
+// ---- CBRB: 'Remarks if any on the above' under the table, the RM's to type ----
+run(`flow.edits = {}; cvInvalidate();`);
+const rm = J(`(() => { const s = LA_SECTIONS.find(x => x.k === 'external_borrowings_remarks'); const c = secCells(s)[0];
+  return {addr: c.addr, kd: c.it.kd, l: c.it.l, v: cellValue(s, c).v, at: LA_SECTIONS.indexOf(s) - LA_SECTIONS.findIndex(x => x.k === 'external_borrowings')}; })()`);
+assert.deepStrictEqual(rm, {addr: 'C193', kd: 'manual', l: 'Remarks if any on the above', v: null, at: 1});
+assert.ok(!('C193' in (J(`laWorkbookValues().values.LA`) || {})), 'blank until typed');
+typed('external_borrowings_remarks', 'C193', 'Two banks; facilities as named.');
+assert.strictEqual(J(`laWorkbookValues().values.LA.C193`), 'Two banks; facilities as named.');
 console.log('uat-ui-28nov-ok');
