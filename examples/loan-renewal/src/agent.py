@@ -1613,6 +1613,90 @@ _EVIDENCE_TAIL = (" Respond as a JSON object with the schema's field names "
                   "exactly as printed in the document - never normalise, "
                   "re-spell or phonetically adjust a name.")
 
+# Everything the LA prints is in English (UAT 16 and 27 Nov: a related party's Nature of
+# Activity came through in Arabic where its licence prints the activity only in Arabic;
+# "all outputs to be in English", including related-party business descriptions). Every
+# read is asked for English, and a text value that still comes back in Arabic script
+# alone is translated by `_english_values` before it is stored. Names are left to the
+# NAME SCRIPT RULE and the page's own folding of an Arabic-only name into its Latin twin:
+# a transliterated name would not match the Latin spelling printed elsewhere.
+_ENGLISH_ONLY = (" LANGUAGE: every descriptive text value you return (an activity, a "
+                 "business description, an industry or sector, a legal form, a purpose, "
+                 "a remark) is in ENGLISH. Where the document prints it in English as well "
+                 "as Arabic, return the English wording as printed; where it prints it ONLY "
+                 "in Arabic, translate it into plain English. A proper name (company, "
+                 "person, place) inside such text is transliterated into Latin script, not "
+                 "translated. Name fields follow the name rules above, `name_ar` holds the "
+                 "Arabic, and `_quotes` stay verbatim as printed.")
+_EVIDENCE_TAIL += _ENGLISH_ONLY
+
+_AR_CHARS = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]")
+_LATIN_CHARS = re.compile(r"[A-Za-z]")
+# Fields that are not translated: names (matched across documents by spelling), the
+# Arabic name's own field, addresses and anything the read keeps about itself.
+_NO_TRANSLATE = re.compile(r"(^_|_ar$|_arabic$|(^|_)names?$|signator|address|po_box)", re.I)
+
+
+def _arabic_only_values(data, path=()):
+    """(path, text) for every string in a read that is written in Arabic script alone:
+    Arabic letters and no Latin letter. Pure, so it is testable without a model."""
+    if isinstance(data, dict):
+        for k, v in data.items():
+            if isinstance(k, str) and _NO_TRANSLATE.search(k):
+                continue
+            yield from _arabic_only_values(v, path + (k,))
+    elif isinstance(data, list):
+        for i, v in enumerate(data):
+            yield from _arabic_only_values(v, path + (i,))
+    elif isinstance(data, str) and _AR_CHARS.search(data) and not _LATIN_CHARS.search(data):
+        yield path, data
+
+
+def _set_path(data, path, value):
+    for k in path[:-1]:
+        data = data[k]
+    data[path[-1]] = value
+
+
+async def _english_values(ctx, data):
+    """Translate the Arabic-only text values of one read into English, in place, keeping
+    each original under `_arabic` (field path -> as printed) so a reviewer can see what
+    the document said. One small model call, and only when there is something to
+    translate; a value the model leaves in Arabic or blank is kept as read."""
+    if not isinstance(data, dict):
+        return data
+    items = list(_arabic_only_values(data))[:80]
+    if not items:
+        return data
+    res = await ctx.llm.respond(
+        route="intent",
+        system=("Translate each Arabic text value from a UAE trade licence, MOA or other bank "
+                "document into plain English, as a bank analyst would write it in a loan "
+                "application (e.g. a licensed activity 'Lighting Equipment Trading - "
+                "Wholesale'). Keep proper names of companies, people and places transliterated "
+                "into Latin script, not translated. Do not add, explain or summarise. Respond "
+                'as JSON {"values": [{"id": <id>, "english": "<text>"}]}, one per id given.'),
+        input={"values": [{"id": i, "field": str(pth[-1]), "text": t} for i, (pth, t) in enumerate(items)]},
+        schema={"type": "object", "properties": {"values": {"type": "array", "items": {
+            "type": "object", "properties": {"id": {"type": "integer"}, "english": {"type": "string"}},
+            "required": ["id", "english"]}}}, "required": ["values"]},
+    )
+    got = {}
+    for r in ((res.json or {}).get("values") or []):
+        if isinstance(r, dict) and isinstance(r.get("id"), int):
+            got[r["id"]] = str(r.get("english") or "").strip()
+    kept = dict(data.get("_arabic") or {})
+    for i, (pth, t) in enumerate(items):
+        en = got.get(i) or ""
+        if not en or _AR_CHARS.search(en):
+            continue
+        _set_path(data, pth, en)
+        kept[".".join(str(x) for x in pth)] = t
+    if kept:
+        data["_arabic"] = kept
+    return data
+
+
 EXTRACTION_PROMPTS = {
     "aecb": "Extract from this AECB credit bureau report pack. Return `parties` as an array "
             "with ONE OBJECT PER party reported (the borrower, every co-borrower, and every "
@@ -8236,6 +8320,10 @@ CREDIT_COVENANT_SCHEMA = {
         "reason": {"type": "string"}}, "required": ["row", "status", "evidence"]}}},
     "required": ["covenants"],
 }
+# Generated text is English, whatever script a document printed (UAT 27 Nov): see _ENGLISH_ONLY.
+_ENGLISH_WRITE = (" Write in English only: a value given in Arabic (an activity, a business "
+                  "description) is put into plain English, with proper names transliterated "
+                  "into Latin script rather than translated.")
 _CREDIT_CITE_RULES = (
     "Every figure is written exactly as given and followed by its reference in square brackets - a cell "
     "address like [B89] or a fact id like [F:12]; a cell with unit AED '000 is written as shown with "
@@ -8243,7 +8331,7 @@ _CREDIT_CITE_RULES = (
     "computed; write each input with its reference and mark the result as a calculation. Never state a "
     "reason, motive or cause unless a cell or fact states it; do not speculate (no 'suggesting', "
     "'likely', 'appears to'). Never recommend approving or declining. Plain words, no em dashes, no "
-    "headings, no markdown. Square brackets are only for references.")
+    "headings, no markdown. Square brackets are only for references." + _ENGLISH_WRITE)
 
 
 async def handle_credit_draft(ctx, event):
@@ -8413,7 +8501,7 @@ async def handle_credit_view(ctx, event):
             "Never recommend approving or declining and never give a risk grade of your own. Never state a "
             "reason, motive or cause unless a cell or fact states it; do not speculate (no 'suggesting', "
             "'likely', 'appears to'). Plain words, no em dashes, no headings, no markdown other than the "
-            "brackets. Square brackets are only for references."),
+            "brackets. Square brackets are only for references." + _ENGLISH_WRITE),
         input={"cells": cells, "reds": reds,
                "facts": [{"id": f"F:{i + 1}", "document": f["doc"], "field": f["field"], "value": f["value"],
                           "file": f["file"], "pages": f["pages"]} for i, f in enumerate(facts)]},
@@ -12024,6 +12112,10 @@ async def _extract_unit_impl(ctx, job):
                         _merge_extraction(data, res.json or {})
                         bi += len(batch)
 
+    # Arabic-only text the read returned is put into English before it is stored.
+    if isinstance(data, dict):
+        data = await _english_values(ctx, data)
+
     # _fileId and _page0 are what make a citation checkable rather than merely
     # printable: they name the exact bytes this chunk was read from and the page
     # number its first page has in the original document, so "page 9" can be
@@ -13999,7 +14091,8 @@ async def compose_report(ctx, job):
 
     res = await _respond_whole(ctx, 
         route="compose",
-        system="Write the final credit renewal report by mirroring the reference report's "
+        system=_ENGLISH_WRITE.strip() + " "
+               "Write the final credit renewal report by mirroring the reference report's "
                "structure. Emit EVERY section in `reportSchema.sections` in that EXACT order, "
                "using each section's title as the heading; do NOT add, merge, reorder, or omit "
                "any section. If a section has no data, still output its heading and write "
