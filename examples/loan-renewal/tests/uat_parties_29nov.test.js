@@ -59,3 +59,27 @@ const B = 'ALPHA WIDGETS TRADING LLC';
   load({borrowerName: B}, st, '1234567');
   assert.strictEqual(crops().length, 3);
 }
+
+// --- CROPS guarantor CIF: the exposure report first, then the CIF declared on Declare ------
+{
+  const G1 = 'RAVI KUMAR MENON', G2 = 'SUNITA RAO PILLAI';
+  const k = n => run(`_nameKey(${JSON.stringify(n)})`);
+  const ex = {
+    'structure#part0': {_file: 'Structure Sheet(2026_11_01_10_00_00)(s.xlsx).xlsx', _party: 'borrower', guarantors: [
+      {name: G1, guarantor_kind: 'personal'}, {name: G2, guarantor_kind: 'personal'}]},
+    'bank_exposure#part0': {_file: 'Customer Exposure(2026_11_01_10_00_00)(e.pdf).pdf', _party: 'borrower', cif: '1234567', customer_name: B,
+      related_parties: [{name: G1, cif: '7000001'}]}};
+  const rowOf = n => { for(let r = 353; r <= 356; r++) if(String(cell('guarantors!A' + r).v || '').toUpperCase() === n) return r; return 0; };
+  load({borrowerName: B, guarantorNames: G1 + '; ' + G2, partyCifs: {[k(G1)]: '7999999', [k(G2)]: '7000002'}}, ex, '1234567', {guarantors: 'yes'});
+  const r1 = rowOf(G1), r2 = rowOf(G2);
+  assert.ok(r1 && r2, 'both guarantors seated');
+  assert.strictEqual(String(cell('guarantors!D' + r1).v), '7000001', 'the exposure report answers first');
+  const d2 = cell('guarantors!D' + r2);
+  assert.strictEqual(String(d2.v), '7000002', JSON.stringify(d2));
+  assert.strictEqual(d2.from, 'intake');
+  assert.strictEqual(cell('guarantors!E' + r2).v, null, 'address stays blank');
+  assert.strictEqual(cell('guarantors!H' + r2).v, null, 'mobile stays blank');
+  // No CIF declared and none printed: blank, never a guess.
+  load({borrowerName: B, guarantorNames: G1 + '; ' + G2}, ex, '1234567', {guarantors: 'yes'});
+  assert.strictEqual(cell('guarantors!D' + rowOf(G2)).v, null);
+}

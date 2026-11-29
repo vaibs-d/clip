@@ -17446,6 +17446,17 @@ function _cellValueRaw(sec, cell){
     if(who && bn && state && state.cif && (_nameKey(who) === _nameKey(bn) || _coNameNear(who, bn)))
       base = {v: state.cif, from: 'intake', field: 'case.cif', note: 'The borrower\'s own CIF.'};
   }
+  // A guarantor's CIF that no report prints: the CIF the RM declared for him on the
+  // Declare step, as _coRowCif does for a co-borrower (UAT 13 Nov: the 2nd personal
+  // guarantor's CIF was blank in the CROPS notes). The customer exposure report and his
+  // own CRM / CMR print answer first (24 Nov). Address and mobile stay blank.
+  if(sec.k === 'guarantors' && cell.it.a === 'D' && cell.row >= 353 && cell.row <= 356
+     && !(base && base.v != null && String(base.v).trim() !== '')){
+    const itA = sec.it.find(i => i.a === 'A');
+    const who = cellValue(sec, {it: itA, addr: 'A' + cell.row, row: cell.row}).v;
+    const f = who ? _declaredGuarantorCif(who) : null;
+    if(f) base = f;
+  }
   // A CBRB screenshot pack prints one page per party. The reader can file a
   // party's "Facility Classification" as the document's own while its row in the
   // entities list stays blank (UAT 26 Oct, Pradeep 18: Joloz's Normal, J185 empty).
@@ -22933,6 +22944,26 @@ function _coRowCif(sec, row){
             cite: {chunk: k, file: p._file, fileId: p._fileId || null, pages: p._pages || null},
             note: 'CIF as this co-borrower\'s own RAKBANK print states it in its header.'};
   }
+  return null;
+}
+// The CIF declared on the Declare step for the personal or corporate guarantor a CROPS
+// row names: typed as the entry itself ('CIF 1234567') or recorded beside the name
+// (intake.partyCifs). Not the borrower's own CIF.
+function _declaredGuarantorCif(nm){
+  const nk = _nameKey(nm || '');
+  if(!nk) return null;
+  const caseCif = _cifDigits(state && state.cif);
+  const it = (flow && flow.intake) || {};
+  const pc = it.partyCifs || {};
+  const near = n => !!n && (_nameKey(n) === nk || _coNameNear(n, nm) || _samePerson(n, nm));
+  for(const key of ['guarantorNames', 'corpGuarantorNames'])
+    for(const n of String(it[key] || '').split(/[;\n]/).map(x => x.trim()).filter(Boolean)){
+      const m = n.match(_CIF_DECL_RE);
+      const c = _cifDigits(m ? m[1] : pc[_nameKey(n)]);
+      if(!c || c === caseCif) continue;
+      if((!m && near(n)) || near(_rosterName(n)) || near(_cifName(c)))
+        return {v: c, from: 'intake', field: 'partyCifs', note: 'The CIF declared for this guarantor on the Declare step: no report in the pack prints it.'};
+    }
   return null;
 }
 // One co-borrower row's fact off that party's own documents (see _knownFact).
