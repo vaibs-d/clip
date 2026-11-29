@@ -172,3 +172,27 @@ const B = 'ALPHA WIDGETS TRADING LLC';
   load({borrowerName: B, structure: 'joint', coBorrowerNames: C}, {'mol#part0': mol('coborrower', C, 19), 'mol#part1': mol('borrower', B, 12)}, '1234567');
   assert.strictEqual(cell('exposure_summary!C53').v, 'Borrower: 12; Co-Borrower: 19');
 }
+
+// --- CROPS roster: guarantors declared by CIF alone, and a name in two romanisations ---------
+{
+  const crops = () => { const out = []; for(let r = 353; r <= 356; r++){ const a = cell('guarantors!A' + r).v; if(a) out.push(String(a).toUpperCase().replace(/^MR\.? /, '')); } return out.sort(); };
+  // Two guarantors declared as 'CIF a; CIF b': both stay on the roster.
+  run(`__h = {guarantorNames: 'CIF 7000001; CIF 7000002'}; _healPartyNames(__h)`);
+  assert.strictEqual(run('__h.guarantorNames'), 'CIF 7000001; CIF 7000002', 'heal');
+  // 'Name; CIF n' still puts the CIF beside the name (UAT 10 Nov).
+  run(`__h = {guarantorNames: 'Ravi Kumar Menon; CIF 7000001'}; _healPartyNames(__h)`);
+  assert.strictEqual(run('__h.guarantorNames'), 'Ravi Kumar Menon');
+  const ex = {'structure#part0': {_file: 'Structure Sheet(2026_11_01_10_00_00)(s.xlsx).xlsx', _party: 'borrower', guarantors: [
+      {name: 'Mr. Ravi Kumar Menon', guarantor_kind: 'personal'}, {name: 'Mr. Sunil Rao Pillai', guarantor_kind: 'personal'}, {name: 'Mr. Arun Das', guarantor_kind: 'personal'}]},
+    'cmr#part0': {_file: 'BBG CMR(2026_11_01_10_00_00)(ravi.pdf).pdf', _party: 'guarantor', cif: '7000001', customer_name: 'RAVI KUMAR MENON'},
+    'cmr#part1': {_file: 'BBG CMR(2026_11_01_10_00_00)(sunil.pdf).pdf', _party: 'guarantor', cif: '7000002', customer_name: 'SUNIL RAO PILLAI'}};
+  const intake = {borrowerName: B, guarantorNames: 'CIF 7000001; CIF 7000002'};
+  run(`__h = ${JSON.stringify(intake)}; _healPartyNames(__h)`);
+  load(JSON.parse(run('JSON.stringify(__h)')), ex, '1234567', {guarantors: 'yes'});
+  assert.deepStrictEqual(crops(), ['RAVI KUMAR MENON', 'SUNIL RAO PILLAI'], JSON.stringify(crops()));
+  // The sheet's 'Pradeep' for the declared 'Pratheep' is the same guarantor; another person is not.
+  const ex2 = {'structure#part0': {_file: ex['structure#part0']._file, _party: 'borrower', guarantors: [
+    {name: 'Mr. Pradeep Kumar Thankappan', guarantor_kind: 'personal'}, {name: 'Mr. Pradeep Kumar Nair', guarantor_kind: 'personal'}]}};
+  load({borrowerName: B, guarantorNames: 'PRATHEEP KUMAR THANKAPPAN'}, ex2, '1234567', {guarantors: 'yes'});
+  assert.deepStrictEqual(crops(), ['PRADEEP KUMAR THANKAPPAN'], JSON.stringify(crops()));
+}

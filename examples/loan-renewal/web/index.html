@@ -12012,7 +12012,9 @@ function _healPartyNames(it){
       const open = prev != null && /[–—-]$/.test(prev);
       // A bare "CIF 9598308" saved as a party of its own is the CIF of the name
       // before it (UAT 10 Nov, Pradeep 7): it goes beside that name.
-      const cm = prev != null && p.match(/^CIF\s*(\d{6,9})$/i);
+      // A bare CIF after another bare CIF ('CIF 2000001; CIF 2000002') is a party of its
+      // own: both guarantors were declared by CIF, and the second one was lost.
+      const cm = prev != null && !/^CIF\s*\d{6,9}$/i.test(prev) && p.match(/^CIF\s*(\d{6,9})$/i);
       if(cm){
         const cifs = it.partyCifs = it.partyCifs || {};
         if(!cifs[_nameKey(prev)]) cifs[_nameKey(prev)] = cm[1];
@@ -18548,6 +18550,18 @@ function _rosterKnown(names){
       return sh.length >= 2 && sh.every(x => lo.some(u => _tokNear(x, u))); });
   };
 }
+// One person's name in two romanisations: every word of the shorter name (two at
+// least) in the longer once 'th'/'dh'/'d' are read as 't', 'ee' as 'i', 'oo' as 'u',
+// 'ph' as 'f', 'w' as 'v' and doubled letters as one ('Pratheep Kumar Thankappan',
+// 'Pradeep Kumar Thankappan'). Companies never match this way.
+function _personTranslit(a, b){
+  if(!a || !b || _CORP_RE.test(String(a)) || _CORP_RE.test(String(b))) return false;
+  const fold = t => t.replace(/ph/g, 'f').replace(/[td]h/g, 't').replace(/d/g, 't').replace(/ee/g, 'i').replace(/oo/g, 'u')
+    .replace(/w/g, 'v').replace(/(.)\1+/g, '$1');
+  const x = _nameTokens(a).map(fold), y = _nameTokens(b).map(fold);
+  const [sh, lo] = x.length <= y.length ? [x, y] : [y, x];
+  return sh.length >= 2 && sh.every(t => lo.indexOf(t) >= 0);
+}
 function _tabRowsRaw(tab, ex){
   if(tab.structCovenants) return _structCovenantRows();
   // unlessAnyRow: a printed statement elsewhere in the pack that says this table
@@ -18715,7 +18729,10 @@ function _tabRowsRaw(tab, ex){
       // The borrower standing as corporate guarantor keeps its row, with its own CIF
       // (UAT 2 Nov, Lalitha 13).
       const known = _rosterKnown(names.concat([flow.declaredName, (typeof caseName === 'function' && caseName()) || ''].filter(Boolean)));
-      arr = arr.filter(el => !(el && typeof el === 'object') || known(_dig(el, tab.guarantorRoster)));
+      // A person's name written two ways ('Pradeep' on the sheet, 'Pratheep' declared)
+      // is the same guarantor: _personTranslit.
+      arr = arr.filter(el => !(el && typeof el === 'object') || known(_dig(el, tab.guarantorRoster))
+        || names.some(n => _personTranslit(_dig(el, tab.guarantorRoster), n)));
     }else if(q.guarantors === 'no' && q.corpGuarantors === 'no') arr = [];
   }
   if(tab.pyCovenants) arr = _pyCovenantRows(arr);
