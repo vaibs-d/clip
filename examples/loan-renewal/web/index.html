@@ -22960,14 +22960,16 @@ function _coRowCif(sec, row){
 }
 // A co-borrower's CL rating off its OWN reads: the rating part tagged to that
 // co-borrower (proposed, else current), or - as row 59 does - its MRA's rating where
-// that read states a credit grade instead, or where no rating was read for it.
+// that read states a credit grade instead, or where no rating was read for it. Two
+// MRAs for one co-borrower: the newer file's.
 function _coRating(nm){
   const raw = (state && state.rawExtractions) || {};
   const same = s => !!s && (_nameKey(s) === _nameKey(nm) || _coNameNear(String(s), String(nm))
     || (_CORP_RE.test(String(s)) && _coLegalSame(String(s), String(nm))));
   const part = k => +((String(k).match(/#part(\d+)/) || [])[1] || 0);
   const own = dt => Object.keys(raw).filter(k => k.split('#part')[0] === dt && raw[k] && String(raw[k]._party || '') === 'coborrower'
-    && same(raw[k]._subject || raw[k].customer_name || raw[k].entity_name)).sort((a, b) => part(a) - part(b));
+    && same(raw[k]._subject || raw[k].customer_name || raw[k].entity_name))
+    .sort((a, b) => String(_fileDateKey(raw[b]._file)).localeCompare(String(_fileDateKey(raw[a]._file))) || part(a) - part(b));
   const cite = k => ({chunk: k, file: raw[k]._file, fileId: raw[k]._fileId || null, pages: raw[k]._pages || null});
   const val = x => x == null || String(x).trim() === '' ? null : String(x).trim();
   const mraK = own('spread').find(k => val(raw[k].mra_rating));

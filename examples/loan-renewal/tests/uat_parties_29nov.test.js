@@ -108,6 +108,10 @@ const B = 'ALPHA WIDGETS TRADING LLC';
   assert.ok(/delta_rating/.test(j1.file), 'J cites the co-borrower\'s own rating: ' + j1.file);
   assert.strictEqual(String(j2.v), '5', JSON.stringify(j2));
   assert.ok(/epsilon_rating/.test(j2.file), j2.file);
+  // Two MRAs for one co-borrower: the newer file's rating.
+  const ex3 = Object.assign({}, ex, {'rating#part3': Object.assign(rt(C1, 4, 9), {_file: 'Rating(2026_11_20_10_00_00)(delta_rating_new.pdf).pdf'})});
+  load({borrowerName: B, structure: 'joint', coBorrowerNames: C1 + '; ' + C2}, ex3, '1234567');
+  assert.strictEqual(String(cell('profile!J' + seat[C1]).v), '4');
   // A co-borrower with no rating of its own: blank, not another party's.
   const ex2 = Object.assign({}, ex); delete ex2['rating#part0'];
   load({borrowerName: B, structure: 'joint', coBorrowerNames: C1 + '; ' + C2}, ex2, '1234567');
