@@ -18833,11 +18833,22 @@ function _tabRowsRaw(tab, ex){
     // exactly that tax is the one it paid (UAT 26 Oct, Pradeep 16; 27 Oct, Nuwan 3m).
     {
       const tax = x => Math.round((parseFloat(String(x && x.payable_tax_aed).replace(/,/g, '')) || 0) * 100);
-      const receipts = arr.filter(x => x && !x.period && x.paid_on && tax(x));
+      // A receipt that words its period ('JUNE TO AUG 2026', 'FOR SEPT TO NOV FTA TAX
+      // PAYMENT') and prints no sales is a receipt all the same, not a quarter: it
+      // pushed two filed returns out of the latest four (UAT 17 Nov; 26 Oct ruling:
+      // receipts only date the return).
+      const receipts = arr.filter(x => x && (!x.period || (!_vatDated(x.period) && !sales(x))) && x.paid_on && tax(x));
+      const isRct = new Set(receipts);
       arr = arr.map(x => {
-        if(!x || !x.period || x.paid_on || !tax(x)) return x;
-        const dates = [...new Set(receipts.filter(r => tax(r) === tax(x) && (r._party || '') === (x._party || '')).map(r => r.paid_on))];
-        return dates.length === 1 ? Object.assign({}, x, {paid_on: dates[0]}) : x;
+        if(!x || !x.period || isRct.has(x) || x.paid_on || !tax(x)) return x;
+        const party = r => (r._party || '') === (x._party || '');
+        let hits = receipts.filter(r => tax(r) === tax(x) && party(r));
+        // No receipt for that tax: one whose worded period names this return's dates.
+        if(!hits.length) hits = receipts.filter(r => r.period && party(r) && _vatSameRange(_vatWordedRange(r.period), x.period));
+        const dates = [...new Set(hits.map(r => r.paid_on))];
+        // The paid-on date cites the receipt it was read off, not the return (UAT 25 Nov);
+        // the return's own cite stays on its period, sales and tax.
+        return dates.length === 1 ? _vatPaidFrom(x, hits[0]) : x;
       });
       // The receipt only dates a return: it is never a quarter of its own (it showed as
       // a '3rd Quarter' with a tax and a date and no period or sales).
@@ -18852,9 +18863,10 @@ function _tabRowsRaw(tab, ex){
     }).map(x => {
       const g = x && x.period ? groups[x.period] : null;
       if(!g || !g.some(r => !sales(r)) || !g.some(sales)) return x;
-      const out = Object.assign({}, x);
+      let out = Object.assign({}, x);
       for(const r of g) for(const f of ['payable_tax_aed', 'paid_on'])
-        if((out[f] == null || out[f] === '') && r[f] != null && r[f] !== '') out[f] = r[f];
+        if((out[f] == null || out[f] === '') && r[f] != null && r[f] !== '')
+          out = f === 'paid_on' ? _vatPaidFrom(out, r) : Object.assign(out, {[f]: r[f]});
       return out;
     });
   }
@@ -20851,13 +20863,7 @@ function _xf(v, xf, row, ex){
       // The LA writes a VAT period as "01/06/2025 - 31/08/2025". A payment
       // receipt names it "Stagger 2 Period 1 - Jun 2025 to Aug 2025": same
       // quarter, so it is written as the date range (first and last day).
-      const parts = s.split(/\bto\b/i);
-      const a = parts.length === 2 ? parts[0].match(MONTH_YEAR_RE) : null;
-      const b = parts.length === 2 ? parts[1].match(MONTH_YEAR_RE) : null;
-      if(!a || !b) return v;
-      const m1 = _monthIdx(a[1]), y1 = +a[2], m2 = _monthIdx(b[1]), y2 = +b[2];
-      const p = n => String(n).padStart(2, '0');
-      return '01/' + p(m1) + '/' + y1 + ' - ' + p(_monthEnd(y2, m2)) + '/' + p(m2) + '/' + y2;
+      return _vatWordedRange(s) || v;
     }
     case 'org_name': {
       // A CBRB screen run on a wildcard search string prints the string where
@@ -21406,9 +21412,12 @@ function _colValue(col, el, tab, ex){
   // name's suffix) to answer, rather than seating a blank.
   if(col.xf === 'constitution' && _xf(v, 'constitution', el, ex) == null) return null;
   // Row tables are cited at the array field: the extractor reports one page range
-  // and one locator for the table it read, not per row.
+  // and one locator for the table it read, not per row. A row may carry its own cite
+  // for one field (_cellCite): a VAT return's paid-on date is read off the payment
+  // receipt, and that cell opens the receipt.
+  const own = el && typeof el === 'object' && el._cellCite && el._cellCite[usedPath];
   return {v: _xf(_unit(_yn(v, col.yn), col.k1000), col.xf, el, ex), from: tab.doc,
-          cite: _rowCite(el, tab), field: tab.arr + '[].' + usedPath,
+          cite: _rowCite(own || el, tab), field: tab.arr + '[].' + usedPath,
           raw: v, k1000: !!col.k1000};
 }
 // A cell the CASE already knows the answer to, independent of any document. The
@@ -24665,6 +24674,39 @@ function _vatEnd(period){
   const ds = String(period || '').match(/(\d{1,2})[/.-](\d{1,2})[/.-](20\d{2})/g) || [];
   const m = ds.length ? ds[ds.length - 1].match(/(\d{1,2})[/.-](\d{1,2})[/.-](20\d{2})/) : null;
   return m ? +m[3] * 10000 + +m[2] * 100 + +m[1] : 0;
+}
+// A VAT period that states its first and last day as dates ('01/06/2026 - 31/08/2026'):
+// [{y, m, d}, {y, m, d}]. A worded period ('JUNE TO AUG 2026') is null.
+function _vatRange(period){
+  const ds = [];
+  String(period == null ? '' : period).replace(/\b(\d{1,2})[/.-](\d{1,2})[/.-](20\d{2})\b|\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/g,
+    (m, d, mo, y, y2, mo2, d2) => { ds.push(y ? {y: +y, m: +mo, d: +d} : {y: +y2, m: +mo2, d: +d2}); return m; });
+  return ds.length === 2 ? ds : null;
+}
+function _vatDated(period){ return !!_vatRange(period); }
+// 'Stagger 2 Period 1 - Jun 2025 to Aug 2025' as the LA writes it, '01/06/2025 - 31/08/2025';
+// null for a period that does not name both months with their years.
+function _vatWordedRange(s){
+  const parts = String(s == null ? '' : s).split(/\bto\b/i);
+  const a = parts.length === 2 ? parts[0].match(MONTH_YEAR_RE) : null;
+  const b = parts.length === 2 ? parts[1].match(MONTH_YEAR_RE) : null;
+  if(!a || !b) return null;
+  const m1 = _monthIdx(a[1]), y1 = +a[2], m2 = _monthIdx(b[1]), y2 = +b[2];
+  const p = n => String(n).padStart(2, '0');
+  return '01/' + p(m1) + '/' + y1 + ' - ' + p(_monthEnd(y2, m2)) + '/' + p(m2) + '/' + y2;
+}
+function _vatSameRange(a, b){
+  const x = _vatRange(a), y = _vatRange(b);
+  return !!x && !!y && x.every((p, i) => p.y === y[i].y && p.m === y[i].m && p.d === y[i].d);
+}
+// The return with its paid-on date taken from a receipt (or another paper of the same
+// period). The paid-on cell cites that paper; every other cell keeps the return's cite.
+function _vatPaidFrom(x, r){
+  const out = Object.assign({}, x, {paid_on: r.paid_on});
+  const src = (r._cellCite && r._cellCite.paid_on)
+    || (r._file ? {_file: r._file, _fileId: r._fileId || null, _pages: r._pages || null, _chunk: r._chunk || null} : null);
+  if(src && r !== x) out._cellCite = Object.assign({}, x._cellCite, {paid_on: src});
+  return out;
 }
 // Each co-borrower's last four VAT quarters ({entity key: [quarter]}, oldest first): by TRN
 // where the return prints one, else by the name on it.
