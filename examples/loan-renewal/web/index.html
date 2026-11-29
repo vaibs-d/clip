@@ -18432,11 +18432,39 @@ function _structCovenantRows(){
   return out.filter(r => r.internal_or_external === 'Internal').concat(out.filter(r => r.internal_or_external === 'External'));
 }
 function _pyCovenantRows(arr){
-  let rows = arr.filter(el => {
+  const real = el => {
     const t = String(_dig(el, 'covenant') || '').trim();
     // A line number read off the sheet's Sr. column is not a covenant.
     return t && !/^(na|n\/a|nil|none|-+)$/i.test(t) && !/_{3,}/.test(t) && !/^\W*\d*\W*$/.test(t);
-  });
+  };
+  let rows = arr.filter(real);
+  // Last year's LA is the newest approved LA workbook by its own reference (UAT 16 Nov, Anith: the
+  // 2025 renewal's covenants beside a newer approval; UAT 19 Nov: existing covenants come from last
+  // year's LA; UAT 23 Nov: the LA Excel only). Rows read off a file printing another reference - an
+  // older LA, or an approval email naming a newer one - give way; rows of that LA's own files (its
+  // approval email and attached structure sheet included) and of files printing no reference stay.
+  // A newer approved LA kept out of the prior-LA merge brings its own rows. The narrowing below
+  // then runs on what is left. No row from that LA: all rows, as before.
+  {
+    // (typeof: the helper is absent where this function runs on its own, as tests/prior_la.test.js does.)
+    const pl = typeof _priorLaFiles === 'function' ? _priorLaFiles((state && state.extractions) || {}) : null, top = pl && pl.top;
+    if(top){
+      const raw = (state && state.rawExtractions) || {};
+      const refOf = el => { const p = raw[el && el._chunk]; const r = p ? pl.refs[pl.fileOf(p)] : null; return r == null ? null : r; };
+      let pool = rows;
+      if(!top.merged){
+        const extra = [];
+        for(const k of top.ks){
+          const p = raw[k] || {};
+          for(const el of (Array.isArray(p.covenants) ? p.covenants : []))
+            if(el && typeof el === 'object') extra.push(Object.assign({_file: String(p._file || '').split(/[\\/]/).pop(), _pages: p._pages || null,
+                                                                   _chunk: k, _fileId: p._fileId || null, _party: String(p._party || '').toLowerCase()}, el));
+        }
+        pool = rows.concat(extra.filter(real));
+      }
+      if(pool.some(el => refOf(el) === top.ref)) rows = pool.filter(el => refOf(el) == null || refOf(el) === top.ref);
+    }
+  }
   const sect = el => String(_dig(el, 'section') || '');
   const prop = rows.filter(el => /proposed/i.test(sect(el)) && !/existing/i.test(sect(el)));
   if(prop.length) rows = prop;
@@ -21503,6 +21531,37 @@ function _isBorrowerBranch(subject){
   return Object.keys(raw).some(k => { const p = raw[k] || {};
     return p._party === 'borrower' && p._subject && !/\b(br|brnch|branch)\b/i.test(String(p._subject)) && key(p._subject) === head; });
 }
+// The year a corporate tax period ENDS: "Tax Year End Mar-2025" 2025, "01/04/2024 - 31/03/2025"
+// 2025, "January - December 2024" 2024. A figure is mapped by the date its source states (UAT 23
+// Nov), not by a year appearing anywhere in the text. Null when the text names no year.
+function _ctPeriodEnd(t){
+  const s = String(t == null ? '' : t), ys = [];
+  s.replace(/(?:^|[^0-9])(20\d{2})(?![0-9])/g, (m, a) => { ys.push(+a); return m; });
+  if(!ys.length) return null;
+  const e = s.match(/\bend\w*\b\D*?(20\d{2})(?![0-9])/i);
+  return e ? +e[1] : ys.length >= 2 ? ys[1] : ys[0];
+}
+// The tax year a corporate tax read belongs to, by the period it ends: its own period, else -
+// a column headed "Current Period" - the period the same return states on its other parts, else
+// the period in the return's file name ("corporate tax 01-01-2025 to 31-12-2025.pdf"). A
+// comparative column (prior / previous period) is not the return's year. Null when unknown.
+function _ctReturnYear(p, raw){
+  const own = _ctPeriodEnd(p && p.tax_period);
+  if(own != null) return own;
+  if(/prior|previous|comparative|preceding|last\s*year/i.test(String((p && p.tax_period) || ''))) return null;
+  const f = String((p && (p._fileId || p._file)) || '');
+  const ys = new Set();
+  if(f) for(const [k, v] of Object.entries(raw || {})){
+    if(k.split('#part')[0] !== 'corporate_tax' || !v || v === p || String(v._fileId || v._file || '') !== f) continue;
+    const y = _ctPeriodEnd(v.tax_period);
+    if(y != null) ys.add(y);
+  }
+  if(ys.size) return ys.size === 1 ? [...ys][0] : null;
+  // The file name, less any iBPS upload stamp ("(2026_02_28_15_56_56)"), which is not the period.
+  const name = String((p && p._file) || '').split(/[\\/]/).pop().replace(/\.\w+$/, '')
+    .replace(/20\d{2}[._-]\d{2}[._-]\d{2}(?:[._ T-]\d{2}[._:-]\d{2}[._:-]\d{2})?/g, ' ');
+  return _ctPeriodEnd(name);
+}
 function _ctHighlight(cell, yr, state){
   const raw = (state && state.rawExtractions) || {};
   let hit = null;
@@ -21511,8 +21570,10 @@ function _ctHighlight(cell, yr, state){
       if(k.split('#part')[0] !== 'corporate_tax') continue;
       const p = raw[k] || {};
       if(p._party && String(p._party) !== 'borrower' && !(pass && _isBorrowerBranch(p._subject))) continue;
-      if(String(p.tax_period || '').indexOf(yr) < 0) continue;
       if(p.sales_aed == null || p.sales_aed === '') continue;
+      // The return whose period ENDS in that year (UAT 25 Nov, Pradeep: FYE'24 sales on the return
+      // were passed over for the previous LA's - a "Current Period" column names no year).
+      if(_ctReturnYear(p, raw) !== +yr) continue;
       if(!hit || String(_fileDateKey(p._file || '')) > String(_fileDateKey(hit._file || ''))) hit = p;
     }
     if(hit) break;
@@ -22021,6 +22082,58 @@ function _currentApprovedLa(ex){
     }
   }
   return null;
+}
+// A prior-LA read off an LA workbook - the LA Excel itself, or one attached to last year's
+// approval email - and not the email body, a noting or a PDF: the previous LA's figures and
+// reference come from the LA Excel only (UAT 23 Nov, Pradeep: "It should take only from
+// previous Excel"). An attachment's _file ends with its own name.
+function _laExcelRead(v){
+  return /\.xls[xmb]?$/i.test(String((v && v._file) || '').split(/[\\/]/).pop().trim());
+}
+// A reference's sort key: year, then number (ER/SME/2026/150 before ER/SME/2025/583).
+function _laRefKey(r){
+  const m = String(r == null ? '' : r).match(/(20\d{2})(?:\D+(\d+))?\s*$/);
+  return m ? +m[1] * 1e6 + (m[2] ? +m[2] : 0) : null;
+}
+// The prior LA workbooks in the pack, grouped by file, each with its own reference - the newest
+// it prints as its own; a "PY LA Ref" column names the LA before it and does not count - and the
+// newest approved one (top): last year's LA files (the prior-LA merge), or a newer approved LA
+// kept out of that merge that _currentApprovedLa finds adding up to the structure sheet's
+// existing limits (a mid-year enhancement beside last year's LA). This cycle's application - the
+// file printing the reference declared at intake, or this year's reference beside a PY one - is
+// never one. Ranked by reference, file stamp as tiebreak, as _currentApprovedLa ranks. refs: the
+// own reference of every prior-LA file, an email's included (keyed by fileOf).
+function _priorLaFiles(ex){
+  const raw = (state && state.rawExtractions) || {};
+  const PY = /\b(PY|previous(\s*year)?|prior(\s*year)?|last\s*year)\s*LA\s*ref/i;
+  const norm = r => String(r == null ? '' : r).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const laRef = norm((typeof flow !== 'undefined' && flow && (flow.laRef || (flow.intake && flow.intake.laRef))) || '');
+  const inPrior = new Set(Array.isArray(state && state.priorLaKeys) ? state.priorLaKeys : []);
+  const fileOf = v => String((v && v._fileId) || '') + '|' + String((v && v._file) || '');
+  let ca = null;
+  try{ ca = _currentApprovedLa(ex); }catch(e){ ca = null; }
+  const caFile = ca && !ca.snap && raw[ca.chunk] ? fileOf(raw[ca.chunk]) : null;
+  const cy = _cycleYear(), groups = {}, refs = {};
+  const pyRef = v => PY.test(String((v._evidence || {}).la_reference_no || '') + ' ' + String((v._quotes || {}).la_reference_no || ''));
+  for(const [k, v] of Object.entries(raw)){
+    if(k.split('#part')[0] !== 'la_prior' || !v) continue;
+    const f = fileOf(v), rk0 = _laRefKey(v.la_reference_no);
+    if(rk0 != null && !pyRef(v) && !(refs[f] >= rk0)) refs[f] = rk0;
+    if(!_laExcelRead(v)) continue;
+    const g = groups[f] || (groups[f] = {f, ks: [], ref: null, refText: null, refChunk: null, py: false,
+                                         stamp: _fileStampKey(v._file), merged: false, working: false});
+    g.ks.push(k);
+    if(inPrior.has(k)) g.merged = true;
+    const r = v.la_reference_no, rk = _laRefKey(r);
+    if(rk == null) continue;
+    if(laRef && norm(r) === laRef) g.working = true;
+    if(pyRef(v)){ g.py = true; continue; }
+    if(g.ref == null || rk > g.ref){ g.ref = rk; g.refText = String(r).trim(); g.refChunk = k; }
+  }
+  for(const g of Object.values(groups)) if(g.py && g.ref != null && Math.floor(g.ref / 1e6) >= cy) g.working = true;
+  const list = Object.values(groups).filter(g => g.ref != null && !g.working && (g.merged || g.f === caFile))
+    .sort((a, b) => b.ref - a.ref || String(b.stamp).localeCompare(String(a.stamp)));
+  return {groups, refs, fileOf, top: list[0] || null};
 }
 // The prior LA is read in several parts (or the pack holds several prior LAs) that can
 // disagree: on Tecbuild one part summed two limits into a clean of 1,000,000, another read
@@ -23019,6 +23132,20 @@ function _knownFact(sec, cell){
   const m = String(cell.addr || '').match(/^([A-Z]+)(\d+)$/);
   const col = m ? m[1] : '';
   const row = m ? Number(m[2]) : 0;
+  // PY LA Reference No.: the newest approved LA workbook's own reference (UAT 16 Nov, Anith: last
+  // year's reference beside a newer approval), as B25:D25 rank them. Never a reference an approval
+  // email or a noting states (UAT 23 Nov); a campaign approved outside the LA route has no LA in
+  // the pack, so F5 keeps the last LA's reference for the RM to change (UAT 24 Nov). With no LA
+  // workbook stating its own reference, the merged read and the fallbacks below answer.
+  if(key === 'header!F5'){
+    const top = _priorLaFiles(ex).top;
+    if(top){
+      const p = ((state && state.rawExtractions) || {})[top.refChunk] || {};
+      return {v: top.refText, from: 'la_prior', field: 'la_reference_no', raw: top.refText,
+              cite: {chunk: top.refChunk, file: p._file, fileId: p._fileId || null, pages: p._pages || null},
+              note: 'The newest approved LA workbook in the pack, by its own reference.'};
+    }
+  }
   if(sec.k === 'receivables' && cell.addr === 'A167'){
     const dR = _exDoc((state && state.extractions) || {}, 'receivables_ageing');
     if(dR && dR.layout === 'invoice_list' && !(Array.isArray(dR.buckets) && dR.buckets.length) && !_ageInvoices(dR)){
@@ -23762,9 +23889,11 @@ function _knownFact(sec, cell){
       // This cycle's LA filed as the prior one: its 'approved' clean equals this
       // structure's proposed clean, and last cycle's approval is its snapshot (UAT 3 Nov,
       // Mustufa 1: Approved and Proposed the same on an enhancement).
+      // The LA is read in parts that can disagree on the snapshot (UAT 3 Nov, Mustufa 1, re-run:
+      // one part read the snapshot clean as the proposed clean, the others last cycle's): the merged
+      // read first, then each part of an LA workbook on its own - never an approval email's.
       {
-        const lp = _exDoc(ex, 'la_prior') || {}, n = x => parseFloat(String(x == null ? '' : x).replace(/,/g, ''));
-        const sn = n(lp['snapshot_approved_' + (cell.addr === 'B25' ? 'security_aed' : 'clean_exposure_aed')]);
+        const n = x => parseFloat(String(x == null ? '' : x).replace(/,/g, ''));
         const secS = LA_SECTIONS.find(s => s.k === 'facility_snapshot');
         const g25 = secCells(secS).find(c => c.addr === 'G25');
         const prop = g25 ? n(cellValue(secS, g25).v) : NaN;
@@ -23773,11 +23902,20 @@ function _knownFact(sec, cell){
         // structure calls existing.
         const fac = _latestRows(_dig(_exDoc(ex, 'structure'), 'facilities'));
         const existing = (Array.isArray(fac) ? fac : []).reduce((s, f) => s + (f && !_isInnerLimit(f) && isFinite(n(f.existing_limit_aed)) ? n(f.existing_limit_aed) : 0), 0);
-        const snapTotal = n(lp.snapshot_approved_security_aed) + n(lp.snapshot_approved_clean_exposure_aed);
-        if(isFinite(sn) && sn > 0 && isFinite(prop) && Math.abs(n(lp.approved_clean_exposure_aed) - prop) < 1000
-           && Math.abs(n(lp.snapshot_approved_clean_exposure_aed) - prop) >= 1000 && existing > 0 && Math.abs(snapTotal - existing) < 1000)
-          return {v: sn, from: 'la_prior', field: cell.addr === 'B25' ? 'snapshot_approved_security_aed' : 'snapshot_approved_clean_exposure_aed',
-                  raw: sn, note: 'Last cycle\'s approval as that LA prints it in its Facility Snapshot: its own approved column repeats this proposal.'};
+        const raw = (state && state.rawExtractions) || {};
+        const order = Array.isArray(state && state.priorLaKeys) ? state.priorLaKeys : [];
+        const parts = Object.keys(raw).filter(k => k.split('#part')[0] === 'la_prior' && raw[k] && _laExcelRead(raw[k]))
+          .sort((a, b) => (order.indexOf(a) < 0 ? 1e9 : order.indexOf(a)) - (order.indexOf(b) < 0 ? 1e9 : order.indexOf(b)));
+        const cands = [{lp: _exDoc(ex, 'la_prior') || {}, k: null}].concat(parts.map(k => ({lp: raw[k], k})));
+        for(const {lp, k} of cands){
+          const sn = n(lp['snapshot_approved_' + (cell.addr === 'B25' ? 'security_aed' : 'clean_exposure_aed')]);
+          const snapTotal = n(lp.snapshot_approved_security_aed) + n(lp.snapshot_approved_clean_exposure_aed);
+          if(isFinite(sn) && sn > 0 && isFinite(prop) && Math.abs(n(lp.approved_clean_exposure_aed) - prop) < 1000
+             && Math.abs(n(lp.snapshot_approved_clean_exposure_aed) - prop) >= 1000 && existing > 0 && Math.abs(snapTotal - existing) < 1000)
+            return {v: sn, from: 'la_prior', field: cell.addr === 'B25' ? 'snapshot_approved_security_aed' : 'snapshot_approved_clean_exposure_aed',
+                    raw: sn, cite: k ? {chunk: k, file: lp._file, fileId: lp._fileId || null, pages: lp._pages || null} : undefined,
+                    note: 'Last cycle\'s approval as that LA prints it in its Facility Snapshot: its own approved column repeats this proposal.'};
+        }
       }
       // Prior LA reads that disagree: the one reconciling to the structure's existing limits.
       {
