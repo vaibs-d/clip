@@ -453,8 +453,8 @@
    "from": "cmr"
   },
   "group!D73": {
-   "v": "2,858,983.76 - TALLAN STEEL FZCO\n4,513,475.13 - VERTEX CRATE TRADING LLC\n4,059,302.89 - SARA NOOR ORREN\n6,981,963.92 - MAYA ELISE HADRIN",
-   "from": "cmr"
+   "v": "4,059,302.89 - SARA NOOR ORREN\n6,981,963.92 - MAYA ELISE HADRIN",
+   "from": "bank_exposure"
   },
   "ownership!A77": {
    "v": "MERIDIAN MARINE TRADING LLC",
@@ -2024,7 +2024,7 @@
     "L66": "review balance payment supply",
     "A73": "4,873,411.88",
     "B73": "6967629",
-    "D73": "2,858,983.76 - TALLAN STEEL FZCO\n4,513,475.13 - VERTEX CRATE TRADING LLC\n4,059,302.89 - SARA NOOR ORREN\n6,981,963.92 - MAYA ELISE HADRIN",
+    "D73": "4,059,302.89 - SARA NOOR ORREN\n6,981,963.92 - MAYA ELISE HADRIN",
     "A77": "MERIDIAN MARINE TRADING LLC",
     "A78": "MERIDIAN MARINE TRADING LLC",
     "D78": "Jordan",
