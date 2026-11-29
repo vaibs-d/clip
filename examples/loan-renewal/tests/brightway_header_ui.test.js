@@ -26,7 +26,7 @@ const env = {
 const names = Object.keys(env);
 const code = [grabLine(/const _RESTRUCTURE_DEPS = .*/), grabLine(/const _K_DEFAULT = .*/),
   grabLine(/const _CHECKLIST_SECS = .*/), grabLine(/const CHECKLIST_TEXT = .*/),
-  ...['_restructureLocked', 'laListFor', '_manualNoPy', '_cbrbReported', '_xlCellHtml', '_xlCellHtml0', 'laJunRow', '_xr', '_xlFormSection', '_xlChecklistSection', 'laSheetKeyInSelect'].map(grab)].join('\n');
+  ...['_restructureLocked', 'laListFor', '_manualNoPy', '_manualAsk', '_cbrbReported', '_xlCellHtml', '_xlCellHtml0', 'laJunRow', '_xr', '_xlFormSection', '_xlChecklistSection', 'laSheetKeyInSelect'].map(grab)].join('\n');
 const moves = [];
 const T = new Function(...names, '_xlMove', code
   + '\nreturn {laListFor, _xlCellHtml, _xlFormSection, laSheetKeyInSelect};')(
