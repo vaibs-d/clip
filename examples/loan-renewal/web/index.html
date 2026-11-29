@@ -18432,11 +18432,39 @@ function _structCovenantRows(){
   return out.filter(r => r.internal_or_external === 'Internal').concat(out.filter(r => r.internal_or_external === 'External'));
 }
 function _pyCovenantRows(arr){
-  let rows = arr.filter(el => {
+  const real = el => {
     const t = String(_dig(el, 'covenant') || '').trim();
     // A line number read off the sheet's Sr. column is not a covenant.
     return t && !/^(na|n\/a|nil|none|-+)$/i.test(t) && !/_{3,}/.test(t) && !/^\W*\d*\W*$/.test(t);
-  });
+  };
+  let rows = arr.filter(real);
+  // Last year's LA is the newest approved LA workbook by its own reference (UAT 16 Nov, Anith: the
+  // 2025 renewal's covenants beside a newer approval; UAT 19 Nov: existing covenants come from last
+  // year's LA; UAT 23 Nov: the LA Excel only). Rows read off a file printing another reference - an
+  // older LA, or an approval email naming a newer one - give way; rows of that LA's own files (its
+  // approval email and attached structure sheet included) and of files printing no reference stay.
+  // A newer approved LA kept out of the prior-LA merge brings its own rows. The narrowing below
+  // then runs on what is left. No row from that LA: all rows, as before.
+  {
+    // (typeof: the helper is absent where this function runs on its own, as tests/prior_la.test.js does.)
+    const pl = typeof _priorLaFiles === 'function' ? _priorLaFiles((state && state.extractions) || {}) : null, top = pl && pl.top;
+    if(top){
+      const raw = (state && state.rawExtractions) || {};
+      const refOf = el => { const p = raw[el && el._chunk]; const r = p ? pl.refs[pl.fileOf(p)] : null; return r == null ? null : r; };
+      let pool = rows;
+      if(!top.merged){
+        const extra = [];
+        for(const k of top.ks){
+          const p = raw[k] || {};
+          for(const el of (Array.isArray(p.covenants) ? p.covenants : []))
+            if(el && typeof el === 'object') extra.push(Object.assign({_file: String(p._file || '').split(/[\\/]/).pop(), _pages: p._pages || null,
+                                                                   _chunk: k, _fileId: p._fileId || null, _party: String(p._party || '').toLowerCase()}, el));
+        }
+        pool = rows.concat(extra.filter(real));
+      }
+      if(pool.some(el => refOf(el) === top.ref)) rows = pool.filter(el => refOf(el) == null || refOf(el) === top.ref);
+    }
+  }
   const sect = el => String(_dig(el, 'section') || '');
   const prop = rows.filter(el => /proposed/i.test(sect(el)) && !/existing/i.test(sect(el)));
   if(prop.length) rows = prop;
@@ -22040,7 +22068,8 @@ function _laRefKey(r){
 // kept out of that merge that _currentApprovedLa finds adding up to the structure sheet's
 // existing limits (a mid-year enhancement beside last year's LA). This cycle's application - the
 // file printing the reference declared at intake, or this year's reference beside a PY one - is
-// never one. Ranked by reference, file stamp as tiebreak, as _currentApprovedLa ranks.
+// never one. Ranked by reference, file stamp as tiebreak, as _currentApprovedLa ranks. refs: the
+// own reference of every prior-LA file, an email's included (keyed by fileOf).
 function _priorLaFiles(ex){
   const raw = (state && state.rawExtractions) || {};
   const PY = /\b(PY|previous(\s*year)?|prior(\s*year)?|last\s*year)\s*LA\s*ref/i;
@@ -22051,10 +22080,13 @@ function _priorLaFiles(ex){
   let ca = null;
   try{ ca = _currentApprovedLa(ex); }catch(e){ ca = null; }
   const caFile = ca && !ca.snap && raw[ca.chunk] ? fileOf(raw[ca.chunk]) : null;
-  const cy = _cycleYear(), groups = {};
+  const cy = _cycleYear(), groups = {}, refs = {};
+  const pyRef = v => PY.test(String((v._evidence || {}).la_reference_no || '') + ' ' + String((v._quotes || {}).la_reference_no || ''));
   for(const [k, v] of Object.entries(raw)){
-    if(k.split('#part')[0] !== 'la_prior' || !v || !_laExcelRead(v)) continue;
-    const f = fileOf(v);
+    if(k.split('#part')[0] !== 'la_prior' || !v) continue;
+    const f = fileOf(v), rk0 = _laRefKey(v.la_reference_no);
+    if(rk0 != null && !pyRef(v) && !(refs[f] >= rk0)) refs[f] = rk0;
+    if(!_laExcelRead(v)) continue;
     const g = groups[f] || (groups[f] = {f, ks: [], ref: null, refText: null, refChunk: null, py: false,
                                          stamp: _fileStampKey(v._file), merged: false, working: false});
     g.ks.push(k);
@@ -22062,13 +22094,13 @@ function _priorLaFiles(ex){
     const r = v.la_reference_no, rk = _laRefKey(r);
     if(rk == null) continue;
     if(laRef && norm(r) === laRef) g.working = true;
-    if(PY.test(String((v._evidence || {}).la_reference_no || '') + ' ' + String((v._quotes || {}).la_reference_no || ''))){ g.py = true; continue; }
+    if(pyRef(v)){ g.py = true; continue; }
     if(g.ref == null || rk > g.ref){ g.ref = rk; g.refText = String(r).trim(); g.refChunk = k; }
   }
   for(const g of Object.values(groups)) if(g.py && g.ref != null && Math.floor(g.ref / 1e6) >= cy) g.working = true;
   const list = Object.values(groups).filter(g => g.ref != null && !g.working && (g.merged || g.f === caFile))
     .sort((a, b) => b.ref - a.ref || String(b.stamp).localeCompare(String(a.stamp)));
-  return {groups, fileOf, top: list[0] || null};
+  return {groups, refs, fileOf, top: list[0] || null};
 }
 // The prior LA is read in several parts (or the pack holds several prior LAs) that can
 // disagree: on Tecbuild one part summed two limits into a clean of 1,000,000, another read
