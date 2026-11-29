@@ -18675,7 +18675,9 @@ function _tabRowsRaw(tab, ex){
       .flatMap(k => _rosterNames(k).concat(_rosterCifs(k).map(_cifName))).filter(Boolean);
     const q = flow.quiz || {};
     if(names.length){
-      const known = _rosterKnown(names);
+      // The borrower standing as corporate guarantor keeps its row, with its own CIF
+      // (UAT 2 Nov, Lalitha 13).
+      const known = _rosterKnown(names.concat([flow.declaredName, (typeof caseName === 'function' && caseName()) || ''].filter(Boolean)));
       arr = arr.filter(el => !(el && typeof el === 'object') || known(_dig(el, tab.guarantorRoster)));
     }else if(q.guarantors === 'no' && q.corpGuarantors === 'no') arr = [];
   }

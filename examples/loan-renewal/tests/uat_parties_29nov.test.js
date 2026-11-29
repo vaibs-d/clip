@@ -55,6 +55,11 @@ const B = 'ALPHA WIDGETS TRADING LLC';
   // Both answers No: no guarantor row.
   load({borrowerName: B}, st, '1234567', {guarantors: 'no', corpGuarantors: 'no'});
   assert.deepStrictEqual(crops(), []);
+  // The borrower standing as corporate guarantor keeps its row and its own CIF.
+  const st2 = {'structure#part0': {_file: st['structure#part0']._file, _party: 'borrower', guarantors: [
+    {name: B, guarantor_kind: 'corporate'}, {name: 'RAVI KUMAR MENON', guarantor_kind: 'personal'}, {name: 'OMEGA IMPEX LLC', guarantor_kind: 'corporate'}]}};
+  load({borrowerName: B, guarantorNames: 'Ravi Kumar Menon'}, st2, '1234567', {guarantors: 'yes'});
+  assert.deepStrictEqual(crops().map(s => s.toUpperCase()).sort(), [B, 'RAVI KUMAR MENON'], JSON.stringify(crops()));
   // Nothing declared, nothing answered: the read stands.
   load({borrowerName: B}, st, '1234567');
   assert.strictEqual(crops().length, 3);
