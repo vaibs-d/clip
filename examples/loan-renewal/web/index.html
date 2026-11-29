@@ -18900,6 +18900,9 @@ function _tabRowsRaw(tab, ex){
     }else
     arr = _dedupeRows(arr, tab.dedupe, own);
   }
+  // Monthly VAT returns are added up into the quarters they fall in before the latest
+  // four are taken (UAT 16 Nov; 24 Nov: VAT is filed quarter to quarter).
+  if(tab.vatReads && Array.isArray(arr)) arr = _vatMonthsToQuarters(arr);
   // Joint cases: the analysts head each party's owners with a row naming the
   // entity (checked on two real LAs: "M/s. <borrower>" then its partners, then
   // "M/s. <co-borrower>" then its partners). Only when a co-borrower is declared.
@@ -21413,12 +21416,13 @@ function _colValue(col, el, tab, ex){
   if(col.xf === 'constitution' && _xf(v, 'constitution', el, ex) == null) return null;
   // Row tables are cited at the array field: the extractor reports one page range
   // and one locator for the table it read, not per row. A row may carry its own cite
-  // for one field (_cellCite): a VAT return's paid-on date is read off the payment
-  // receipt, and that cell opens the receipt.
+  // and note for one field (_cellCite / _cellNote): a VAT return's paid-on date is read
+  // off the payment receipt, and that cell opens the receipt.
   const own = el && typeof el === 'object' && el._cellCite && el._cellCite[usedPath];
-  return {v: _xf(_unit(_yn(v, col.yn), col.k1000), col.xf, el, ex), from: tab.doc,
+  const cnote = el && typeof el === 'object' && el._cellNote && el._cellNote[usedPath];
+  return Object.assign({v: _xf(_unit(_yn(v, col.yn), col.k1000), col.xf, el, ex), from: tab.doc,
           cite: _rowCite(own || el, tab), field: tab.arr + '[].' + usedPath,
-          raw: v, k1000: !!col.k1000};
+          raw: v, k1000: !!col.k1000}, cnote ? {note: cnote} : {});
 }
 // A cell the CASE already knows the answer to, independent of any document. The
 // borrower CIF at profile!C59 is the one that pays for itself: it is the key the
@@ -24708,6 +24712,70 @@ function _vatPaidFrom(x, r){
   if(src && r !== x) out._cellCite = Object.assign({}, x._cellCite, {paid_on: src});
   return out;
 }
+// Monthly VAT returns added up into the calendar quarter each falls in (UAT 16 Nov: monthly
+// returns sat as four quarters; 24 Nov: VAT is filed quarter to quarter). Each month counts
+// by its own stated period. The quarter's sales and tax are the months' printed figures
+// added, with the sum written out in the cell note; paid-on is the latest receipt date
+// among them, cited at that receipt. A quarter the pack holds fewer than three months of
+// covers just those months and says so - it is never padded. A figure one month does not
+// state leaves the quarter's figure blank. Quarterly returns pass through unchanged.
+const _VAT_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function _vatMonthsToQuarters(arr){
+  const month = el => {
+    const r = el && typeof el === 'object' ? _vatRange(el.period) : null;
+    if(!r) return null;
+    const [a, b] = r;
+    return a.d === 1 && a.y === b.y && a.m === b.m && b.d === _monthEnd(b.y, b.m) ? {y: a.y, m: a.m} : null;
+  };
+  if(!Array.isArray(arr) || !arr.some(month)) return arr;
+  const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : null; };
+  const r2 = n => Math.round(n * 100) / 100;
+  const fmt = n => n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const p2 = n => String(n).padStart(2, '0');
+  const groups = new Map(), out = [];
+  for(const el of arr){
+    const mo = month(el);
+    if(!mo){ out.push(el); continue; }
+    const k = (el._party || '') + '|' + mo.y + '|' + Math.floor((mo.m - 1) / 3);
+    if(!groups.has(k)) groups.set(k, {y: mo.y, ms: []});
+    groups.get(k).ms.push({el, m: mo.m});
+  }
+  for(const g of groups.values()){
+    const ms = g.ms.sort((a, b) => a.m - b.m), last = ms[ms.length - 1];
+    const lab = m => _VAT_MON[m - 1] + ' ' + g.y;
+    const names = ms.map(x => _VAT_MON[x.m - 1]).join(', ') + ' ' + g.y;
+    const short = ms.length < 3
+      ? ' Only ' + ms.length + ' of the quarter\'s 3 monthly returns ' + (ms.length === 1 ? 'is' : 'are')
+        + ' in the pack: the figures cover ' + (ms.length === 1 ? 'that month' : 'those months') + ' alone, not padded.'
+      : '';
+    const sumOf = f => {
+      const xs = ms.map(x => ({m: x.m, n: num(x.el[f])}));
+      if(xs.some(t => t.n == null)) return null;
+      const v = r2(xs.reduce((a, t) => a + t.n, 0));
+      return {v, note: 'Monthly returns added up: ' + xs.map(t => fmt(t.n) + ' (' + lab(t.m) + ')').join(' + ') + ' = ' + fmt(v) + '.' + short};
+    };
+    const sales = sumOf('sales_aed'), tax = sumOf('payable_tax_aed');
+    const paid = ms.filter(x => x.el.paid_on).sort((a, b) => {
+      const ka = _periodKey(a.el.paid_on), kb = _periodKey(b.el.paid_on);
+      return ka < kb ? -1 : ka > kb ? 1 : a.m - b.m;
+    }).pop();
+    const period = '01/' + p2(ms[0].m) + '/' + g.y + ' - ' + p2(_monthEnd(g.y, last.m)) + '/' + p2(last.m) + '/' + g.y;
+    const cc = {};
+    if(paid){
+      const pe = paid.el;
+      cc.paid_on = (pe._cellCite && pe._cellCite.paid_on)
+        || (pe._file ? {_file: pe._file, _fileId: pe._fileId || null, _pages: pe._pages || null, _chunk: pe._chunk || null} : null);
+      if(!cc.paid_on) delete cc.paid_on;
+    }
+    const cn = {period: 'Quarter built from ' + ms.length + ' monthly VAT return' + (ms.length === 1 ? '' : 's') + ' (' + names + ').' + short};
+    if(sales) cn.sales_aed = sales.note;
+    if(tax) cn.payable_tax_aed = tax.note;
+    if(paid) cn.paid_on = 'Latest paid-on date of the quarter\'s monthly returns (' + lab(paid.m) + ').';
+    out.push(Object.assign({}, last.el, {period, sales_aed: sales ? sales.v : null, payable_tax_aed: tax ? tax.v : null,
+      paid_on: paid ? paid.el.paid_on : null, _months: ms.map(x => lab(x.m)), _cellCite: cc, _cellNote: cn}));
+  }
+  return out;
+}
 // Each co-borrower's last four VAT quarters ({entity key: [quarter]}, oldest first): by TRN
 // where the return prints one, else by the name on it.
 function _vatByEntity(ents){
@@ -24728,8 +24796,11 @@ function _vatByEntity(ents){
     }
   }
   const out = {};
+  // A co-borrower's monthly returns are added into quarters as the borrower's are.
   for(const key of Object.keys(groups))
-    out[key] = Object.values(groups[key]).sort((a, b) => _vatEnd(a.period) - _vatEnd(b.period)).slice(-4);
+    out[key] = _vatMonthsToQuarters(Object.values(groups[key]).map(q => ({period: q.period, sales_aed: q.sales, payable_tax_aed: q.tax})))
+      .map(q => ({period: q.period, sales: q.sales_aed, tax: q.payable_tax_aed}))
+      .sort((a, b) => _vatEnd(a.period) - _vatEnd(b.period)).slice(-4);
   return out;
 }
 // Rows added under the tax blocks for a case with more than one taxpayer (UAT 23 Nov call,

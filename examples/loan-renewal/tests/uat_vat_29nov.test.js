@@ -1,6 +1,6 @@
-// UAT 17-25 Nov, VAT block (Other Quantitative Info - B. Value Added Tax, E146:H149):
-// a payment receipt with a worded period dates its return and is never a quarter of its
-// own; the Paid-on cell opens the receipt.
+// UAT 16-25 Nov, VAT block (Other Quantitative Info - B. Value Added Tax, E146:H149):
+// monthly returns are added up into quarters; a payment receipt with a worded period dates
+// its return and is never a quarter of its own; the Paid-on cell opens the receipt.
 //   node tests/uat_vat_29nov.test.js
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const html = fs.readFileSync(path.join(__dirname, '..', 'web', 'index.html'), 'utf8');
@@ -38,6 +38,27 @@ const hit = a => { ctx.__a = a; return JSON.parse(run(`(() => { const sec = LA_S
   const v = cellValue(sec, secCells(sec).find(x => x.addr === __a)) || {};
   return JSON.stringify({v: v.v == null ? null : v.v, file: v.cite ? v.cite.file : null, note: v.note || ''}); })()`)); };
 const val = a => hit(a).v;
+
+// 1. Monthly returns are added into the calendar quarters they fall in; a quarter the
+//    pack holds two months of covers those two and says so (UAT 16 Nov; 24 Nov).
+const months = [['01/04/2026 - 30/04/2026', 100000.10, 1000.01], ['01/05/2026 - 31/05/2026', 200000.20, -500.5],
+                ['01/06/2026 - 30/06/2026', 300000.30, 2000], ['01/07/2026 - 31/07/2026', 400000, 3000],
+                ['01/08/2026 - 31/08/2026', 500000, 4000.25]];
+const mx = {};
+months.forEach(([period, s, t], i) => { mx['vat_returns#part' + i] = {_file: 'month' + i + '.pdf',
+  quarters: [{period, sales_aed: s, payable_tax_aed: t, paid_on: i === 4 ? '28/09/2026' : null}]}; });
+load(mx);
+assert.strictEqual(val('E146'), '01/04/2026 - 30/06/2026');
+assert.strictEqual(val('F146'), 600000.6);
+assert.strictEqual(val('G146'), 2499.51);
+assert.ok(/added up: 100,000.10 \(Apr 2026\) \+ 200,000.20 \(May 2026\) \+ 300,000.30 \(Jun 2026\) = 600,000.60/.test(hit('F146').note));
+assert.strictEqual(val('E147'), '01/07/2026 - 31/08/2026');
+assert.strictEqual(val('F147'), 900000);
+assert.ok(/Only 2 of the quarter's 3 monthly returns/.test(hit('E147').note), 'a short quarter is flagged');
+assert.ok(/not padded/.test(hit('F147').note));
+assert.strictEqual(val('H147'), '28-Sep-26');
+assert.strictEqual(hit('H147').file, 'month4.pdf');
+assert.strictEqual(val('E148'), null, 'two quarters, not five months');
 
 // 2. A receipt whose period is worded and which prints no sales only dates the return
 //    with its tax; it is never a quarter (UAT 17 Nov; 26 Oct ruling). 3. The paid-on

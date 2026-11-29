@@ -51,7 +51,7 @@ const code = [
       'laClassifyByName', '_laClassifyBare', '_nameKey', '_nameTokens', '_tokNear', '_dig',
       '_rowEmpty', '_coalesceRow', '_dedupeRows', '_periodKey', '_exDoc', '_tabRowsRaw',
       '_noRecordRow', '_monthIdx', '_monthEnd', '_fileDateKey', '_dsVatQuarters', '_dsLatestDoc', '_fileRow', '_isBorrowerBranch',
-      '_vatRange', '_vatDated', '_vatWordedRange', '_vatSameRange', '_vatPaidFrom'].map(grab),
+      '_vatRange', '_vatDated', '_vatWordedRange', '_vatSameRange', '_vatPaidFrom', '_vatMonthsToQuarters'].map(grab), grabConst('_VAT_MON'),
 ].join('\n');
 const env = {state: {rawExtractions: {}}, flow: {files: [], intake: {}}};
 const api = new Function('env', 'with(env){' + code + '\nreturn {commitDocTypes, laClassifyByName, '
