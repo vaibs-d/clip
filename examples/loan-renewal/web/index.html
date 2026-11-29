@@ -21531,6 +21531,37 @@ function _isBorrowerBranch(subject){
   return Object.keys(raw).some(k => { const p = raw[k] || {};
     return p._party === 'borrower' && p._subject && !/\b(br|brnch|branch)\b/i.test(String(p._subject)) && key(p._subject) === head; });
 }
+// The year a corporate tax period ENDS: "Tax Year End Mar-2025" 2025, "01/04/2024 - 31/03/2025"
+// 2025, "January - December 2024" 2024. A figure is mapped by the date its source states (UAT 23
+// Nov), not by a year appearing anywhere in the text. Null when the text names no year.
+function _ctPeriodEnd(t){
+  const s = String(t == null ? '' : t), ys = [];
+  s.replace(/(?:^|[^0-9])(20\d{2})(?![0-9])/g, (m, a) => { ys.push(+a); return m; });
+  if(!ys.length) return null;
+  const e = s.match(/\bend\w*\b\D*?(20\d{2})(?![0-9])/i);
+  return e ? +e[1] : ys.length >= 2 ? ys[1] : ys[0];
+}
+// The tax year a corporate tax read belongs to, by the period it ends: its own period, else -
+// a column headed "Current Period" - the period the same return states on its other parts, else
+// the period in the return's file name ("corporate tax 01-01-2025 to 31-12-2025.pdf"). A
+// comparative column (prior / previous period) is not the return's year. Null when unknown.
+function _ctReturnYear(p, raw){
+  const own = _ctPeriodEnd(p && p.tax_period);
+  if(own != null) return own;
+  if(/prior|previous|comparative|preceding|last\s*year/i.test(String((p && p.tax_period) || ''))) return null;
+  const f = String((p && (p._fileId || p._file)) || '');
+  const ys = new Set();
+  if(f) for(const [k, v] of Object.entries(raw || {})){
+    if(k.split('#part')[0] !== 'corporate_tax' || !v || v === p || String(v._fileId || v._file || '') !== f) continue;
+    const y = _ctPeriodEnd(v.tax_period);
+    if(y != null) ys.add(y);
+  }
+  if(ys.size) return ys.size === 1 ? [...ys][0] : null;
+  // The file name, less any iBPS upload stamp ("(2026_02_28_15_56_56)"), which is not the period.
+  const name = String((p && p._file) || '').split(/[\\/]/).pop().replace(/\.\w+$/, '')
+    .replace(/20\d{2}[._-]\d{2}[._-]\d{2}(?:[._ T-]\d{2}[._:-]\d{2}[._:-]\d{2})?/g, ' ');
+  return _ctPeriodEnd(name);
+}
 function _ctHighlight(cell, yr, state){
   const raw = (state && state.rawExtractions) || {};
   let hit = null;
@@ -21539,8 +21570,10 @@ function _ctHighlight(cell, yr, state){
       if(k.split('#part')[0] !== 'corporate_tax') continue;
       const p = raw[k] || {};
       if(p._party && String(p._party) !== 'borrower' && !(pass && _isBorrowerBranch(p._subject))) continue;
-      if(String(p.tax_period || '').indexOf(yr) < 0) continue;
       if(p.sales_aed == null || p.sales_aed === '') continue;
+      // The return whose period ENDS in that year (UAT 25 Nov, Pradeep: FYE'24 sales on the return
+      // were passed over for the previous LA's - a "Current Period" column names no year).
+      if(_ctReturnYear(p, raw) !== +yr) continue;
       if(!hit || String(_fileDateKey(p._file || '')) > String(_fileDateKey(hit._file || ''))) hit = p;
     }
     if(hit) break;
