@@ -120,6 +120,15 @@ def _to_serial(v):
     return (d - _EPOCH).days
 
 
+def _bare_year(v):
+    """True for a year on its own (2013 or '2013'), which is not a date to serialise."""
+    if isinstance(v, bool):
+        return False
+    if isinstance(v, int) or (isinstance(v, float) and v.is_integer()):
+        return 1900 <= int(v) <= 2100
+    return isinstance(v, str) and re.match(r'^(19|20)\d{2}$', v.strip()) is not None
+
+
 def _num(v):
     """The value as a float if it is unambiguously a number, else None.
 
@@ -845,6 +854,12 @@ class Workbook(object):
             ser = _to_serial(val)
             if ser is not None:
                 return '<c r="%s"%s><v>%s</v></c>' % (addr, s, _fmt_num(ser))
+            if _bare_year(val):
+                # A year alone (Effective LOB '2013', as the PY LA prints it) is not a
+                # day: as the number 2013 a date format shows it as Jul-05 (serial 2013
+                # is 5 Jul 1905). It goes in as the text the reviewer sees (UAT 19 Nov).
+                return '<c r="%s"%s t="inlineStr"><is><t xml:space="preserve">%s</t></is></c>' % (
+                    addr, s, _esc(str(val).strip()))
         # A CIF or a mobile number keeps its leading zero (UAT 6 Nov, Nuwan D343).
         n = None if isinstance(val, str) and re.match(r'^0\d+$', val.strip()) else _num(val)
         if n is not None:
