@@ -132,3 +132,23 @@ const B = 'ALPHA WIDGETS TRADING LLC';
   assert.strictEqual(d2.cites, null);
   assert.ok(/borrower cmr/.test(d2.file), d2.file);
 }
+
+// --- No SAS: a co-borrower's statement row at the borrower's bank keeps its own seat ----------
+{
+  const C = 'DELTA SUPPLIES FZE';
+  load({borrowerName: B, structure: 'joint', coBorrowerNames: C}, {}, '1234567');
+  ctx.__rows = [
+    {bank_name: 'RAKBANK', _party: 'borrower', _file: 'Perfios(2026_11_01_10_00_00)(alpha.pdf).pdf', months_covered: 6, credit_turnover_aed: 2400000, average_balance_aed: 300000},
+    {bank_name: 'RAKBANK', _party: 'coborrower', _file: 'Perfios(2026_11_01_10_00_00)(delta.pdf).pdf', months_covered: 6, credit_turnover_aed: 0, average_balance_aed: 90000},
+    {bank_name: 'ADCB', _party: 'borrower', _file: 'Perfios(2026_11_01_10_00_00)(alpha adcb.pdf).pdf', months_covered: 6, credit_turnover_aed: 500000, average_balance_aed: 40000}];
+  const out = JSON.parse(run('JSON.stringify(_conductGrouped(JSON.parse(JSON.stringify(__rows)), state.extractions, 6))'));
+  const acc = out.filter(r => !r._head);
+  assert.deepStrictEqual(acc.map(r => r.average_balance_aed).sort((a, b) => a - b), [40000, 90000, 300000], JSON.stringify(out));
+  const heads = out.filter(r => r._head).map(r => r.bank_name);
+  assert.ok(heads.some(h => /-Borrower$/.test(h)) && heads.some(h => /Co-Borrower$/.test(h)), JSON.stringify(heads));
+  // Each party at its own bank only: nothing to keep apart, no party headings (as before).
+  ctx.__rows[1].bank_name = 'FAB';
+  const out2 = JSON.parse(run('JSON.stringify(_conductGrouped(JSON.parse(JSON.stringify(__rows)), state.extractions, 6))'));
+  assert.strictEqual(out2.filter(r => r._head).length, 0, JSON.stringify(out2));
+  assert.strictEqual(out2.length, 3);
+}

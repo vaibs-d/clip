@@ -20028,6 +20028,15 @@ function _conductGrouped(arr, ex, months){
   const sasLabels = p => new Set(arr.filter(x => x && x._party === p).map(x => String(x.bank_name || '').trim().toUpperCase()).filter(Boolean));
   const sasBorrower = sasMode ? sasLabels('borrower') : new Set();
   const sasClash = sasMode && [...sasLabels('coborrower')].some(x => sasBorrower.has(x));
+  // Without a SAS, the same: the borrower's and a co-borrower's statements or Perfios
+  // reads that name one bank ('RAKBANK' both) keep their party tags, or the co-borrower's
+  // row merged into the borrower's and its average balance was lost (UAT 16 Nov, Anith).
+  const tagClash = !sasMode && (() => {
+    const tags = co => new Set(arr.filter(x => x && (co ? x._party === 'coborrower' : String(x._party || 'borrower') === 'borrower'))
+      .map(x => _bankTag(x.bank_name || x.account_holder || x.entity)).filter(Boolean));
+    const own = tags(false);
+    return [...tags(true)].some(t => own.has(t));
+  })();
   // Account codes that name the party ('RAK-LPS' / 'RAK-OF', 'DU_RAK_AED_7001' / 'DM_...'):
   // on a joint case each block gets its party heading, as the packs that print one do
   // (co-borrower sweep, 10 Nov). A code counts only when its letters spell, in order, the
@@ -20094,6 +20103,7 @@ function _conductGrouped(arr, ex, months){
     let role = _rowRole(r.bank_name || r.account_holder || r.entity);
     if(role === 'other' && codeRole && codeRole.map.get(r)) role = codeRole.map.get(r);
     if(role === 'other' && sasClash) role = String(r._party || '') === 'coborrower' ? 'co' : String(r._party || '') === 'borrower' ? 'borrower' : role;
+    if(role === 'other' && tagClash) role = String(r._party || '') === 'coborrower' ? 'co' : String(r._party || 'borrower') === 'borrower' ? 'borrower' : role;
     if(role === 'other' && sasMode && typeof _sasCompanyRole === 'function') role = _sasCompanyRole(r) || role;
     const bank = _bankTag(r.bank_name || r.account_holder || r.entity);
     if(!bank) continue;
