@@ -53,8 +53,10 @@
       "non_funded_limit_aed": {},
       "non_funded_outstanding_aed": {},
       "number_of_banks": {},
+      "overdue_amount_aed": {},
       "report_date": {},
       "role": {},
+      "telecom_outstanding_aed": {},
       "total_outstanding_liabilities_aed": {},
       "worst_delinquency_bucket": {}
      },
@@ -67,6 +69,7 @@
      "properties": {
       "contract_type": {},
       "emi_amount_aed": {},
+      "overdue_amount_aed": {},
       "party": {},
       "provider": {},
       "remaining_installments": {},

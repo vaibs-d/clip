@@ -477,7 +477,13 @@ EXTRACTION_SCHEMAS = {
                 # settlement, deceased, left-country, NDDSF, NLS, restructured,
                 # court case). Text labels only, so nothing here trips the gate.
                 "adverse_indicators": {"type": "array", "items": {}},
-                "bounced_cheque_details": {}, "court_case_details": {}}}},
+                "bounced_cheque_details": {}, "court_case_details": {},
+                # The overdue amount the report prints for the party, and its
+                # telecom / utility outstanding (Etisalat, du, DEWA ...), which the
+                # bank's checklist reads apart from overdues ("Nil overdues except
+                # communication charges"). Both verbatim printed figures, never a
+                # total of the contract rows, so neither trips the grounding gate.
+                "overdue_amount_aed": {}, "telecom_outstanding_aed": {}}}},
             # Adverse indicators / red flags for the WHOLE obligor group - the
             # "highlight the risk" section the credit team reads first. One object
             # per flag so the report can list party + type + detail.
@@ -491,7 +497,7 @@ EXTRACTION_SCHEMAS = {
                 "provider": {}, "party": {}, "contract_type": {},
                 "total_approved_limit_aed": {}, "total_outstanding_aed": {},
                 "emi_amount_aed": {}, "total_installments": {},
-                "remaining_installments": {}, "status": {}}}},
+                "remaining_installments": {}, "overdue_amount_aed": {}, "status": {}}}},
             # Top-level = the primary borrower, kept for back-compat with the
             # single-party report and the cross-doc reconciliation.
             "credit_score": {}, "total_outstanding_liabilities_aed": {},
@@ -1724,7 +1730,9 @@ EXTRACTION_PROMPTS = {
             "the `provider` name, the `party`, the `contract_type` (e.g. Open, Overdraft, Loan, "
             "Credit Card, Auto, Mortgage), `total_approved_limit_aed`, `total_outstanding_aed`, "
             "`emi_amount_aed` (the monthly instalment where applicable), `total_installments` "
-            "and `remaining_installments` outstanding, and the account `status`. Read each "
+            "and `remaining_installments` outstanding, the contract's `overdue_amount_aed` "
+            "(the overdue / past-due amount printed on that contract's row; null where the "
+            "row prints none), and the account `status`. Read each "
             "amount from the SAME ROW as its provider; never sum or average across providers. "
             "PER-PARTY TOTALS: where the report prints its OWN summary of a party's "
             "borrowings, also set that party's `funded_limit_aed`, `funded_outstanding_aed`, "
@@ -1751,7 +1759,17 @@ EXTRACTION_PROMPTS = {
             "OUT OF READING ORDER - a Summary table's header row ('No. Of Records ... "
             "Total Exposure ... Number of Enquiries Last 90 Days') and its value row "
             "('49 7 3,769,764 ...') can sit lines apart; pair values to labels by their "
-            "POSITION in the row, and only fill a field when the pairing is unambiguous."
+            "POSITION in the row, and only fill a field when the pairing is unambiguous. "
+            "OVERDUE: set each party's `overdue_amount_aed` to the overdue (past-due) amount "
+            "the report prints for that party (e.g. 'Total Overdue Amount' / 'Overdue "
+            "Amount' on its summary); null where the report prints none - never infer it "
+            "from a delinquency bucket and never add contract rows together. "
+            "TELECOM / UTILITY: telecom and utility accounts (e.g. Etisalat, du, DEWA, "
+            "SEWA) are NOT credit providers - do not list them in `providers`. Set each "
+            "party's `telecom_outstanding_aed` to the outstanding the report prints for that "
+            "party's telecom / utility accounts: the report's own telecom total, or the one "
+            "account's outstanding where the party has a single such account. Null where the "
+            "report shows none, or where it lists several and prints no total - never sum them."
             + _AED_UNITS,
     "spread": "Extract from this financial spread (Balance-Sheet Spreading tab or similar). "
               "Return from INCOME STATEMENT: annual revenue, cost of sales, gross profit, "
