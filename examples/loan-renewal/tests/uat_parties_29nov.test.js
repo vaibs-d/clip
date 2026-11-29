@@ -108,3 +108,27 @@ const B = 'ALPHA WIDGETS TRADING LLC';
   load({borrowerName: B, structure: 'joint', coBorrowerNames: C1 + '; ' + C2}, ex2, '1234567');
   assert.strictEqual(cell('profile!J' + seat[C2]).v, null);
 }
+
+// --- Related CIFs (D73): CMR first, then the exposure report, each print cited, no co-borrower
+{
+  const C = 'DELTA SUPPLIES FZE';
+  const ex = {
+    'bank_exposure#part0': {_file: 'Customer Exposure(2026_11_01_10_00_00)(borrower exposure.pdf).pdf', _party: 'borrower', cif: '1234567', customer_name: B,
+      related_parties: [{cif: '7000003', name: 'OMEGA IMPEX LLC'}, {cif: '7000001', name: 'RAVI KUMAR MENON'}, {cif: '7000009', name: C}]},
+    'cmr#part0': {_file: 'BBG CMR(2026_11_01_10_00_00)(borrower cmr.pdf).pdf', _party: 'borrower', cif: '1234567', customer_name: B,
+      related_parties: [{cif: '7000001', name: 'RAVI KUMAR MENON'}, {cif: '1234567', name: B}]},
+    'cmr#part1': {_file: 'BBG CMR(2026_11_01_10_00_00)(delta cmr.pdf).pdf', _party: 'coborrower', cif: '7000009', customer_name: C,
+      related_parties: [{cif: '7000001', name: 'RAVI KUMAR MENON'}]}};
+  load({borrowerName: B, structure: 'joint', coBorrowerNames: C}, ex, '1234567');
+  const d = cell('group!D73');
+  assert.strictEqual(d.v, '7000001 - RAVI KUMAR MENON\n7000003 - OMEGA IMPEX LLC', JSON.stringify(d));
+  assert.strictEqual(d.from, 'cmr');
+  assert.ok(/borrower cmr/.test(d.file), d.file);
+  assert.deepStrictEqual(d.cites.map(f => /cmr\.pdf/.test(f) ? 'cmr' : 'exposure'), ['cmr', 'exposure'], JSON.stringify(d.cites));
+  // Only the CMR lists anyone: one source, that CMR.
+  load({borrowerName: B, structure: 'joint', coBorrowerNames: C}, {'cmr#part0': ex['cmr#part0'], 'cmr#part1': ex['cmr#part1']}, '1234567');
+  const d2 = cell('group!D73');
+  assert.strictEqual(d2.v, '7000001 - RAVI KUMAR MENON');
+  assert.strictEqual(d2.cites, null);
+  assert.ok(/borrower cmr/.test(d2.file), d2.file);
+}

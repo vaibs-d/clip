@@ -24184,34 +24184,62 @@ function _knownFact(sec, cell){
       const selfK = _nameKey(caseName() || '');
       const isSelf = (cif, nm) => (selfCif && cif && String(cif) === selfCif)
         || (selfK && nm && (_nameKey(nm) === selfK || _nameKey(nm).indexOf(selfK) === 0 || selfK.indexOf(_nameKey(nm)) === 0));
+      // The co-borrowers are not related CIFs: the cell asks for parties outside the
+      // borrower and co-borrowers (template note).
+      const it = (flow && flow.intake) || {};
+      const cobNames = String(it.coBorrowerNames || '').split(/[;\n]/).map(s => s.trim()).filter(Boolean)
+        .concat(_rosterNames('coBorrowerNames')).filter(n => !_CIF_DECL_RE.test(n));
+      const cobCifs = new Set(_rosterCifs('coBorrowerNames'));
+      for(const key of Object.keys(raw)){
+        const p = raw[key] || {};
+        if(!/^(cmr|bank_exposure)(#|$)/.test(key) || String(p._party || '').toLowerCase() !== 'coborrower') continue;
+        if(_cifDigits(p.cif)) cobCifs.add(_cifDigits(p.cif));
+        if(p.customer_name || p._subject) cobNames.push(String(p.customer_name || p._subject));
+      }
+      const isCob = (cif, nm) => (!!_cifDigits(cif) && cobCifs.has(_cifDigits(cif)))
+        || (!!nm && cobNames.some(n => _nameKey(n) === _nameKey(nm) || _coNameNear(String(n), String(nm))));
       const seen = {}, lines = [];
       const add = (cif, nm) => {
         const c = String(cif == null ? '' : cif).trim(), n = String(nm == null ? '' : nm).trim();
-        if(!c && !n) return;
-        if(isSelf(c, n)) return;
+        if(!c && !n) return false;
+        if(isSelf(c, n) || isCob(c, n)) return false;
         const k = c || _nameKey(n);
-        if(seen[k]) return;
+        if(seen[k]) return false;
         seen[k] = 1;
         lines.push(c && n ? c + ' - ' + n : (c || n));
+        return true;
       };
-      let any = false;
-      for(const key of Object.keys(raw)){
-        const dt = key.split('#part')[0];
-        if(dt !== 'bank_exposure' && dt !== 'cmr') continue;
+      // The CMR first, then the customer exposure report, no CIF twice (UAT 23 Nov,
+      // Pradeep): within each, the borrower's own print first. Every print a line comes
+      // from is cited, so the list matches the documents it opens (row 284: five CIFs
+      // under one cite that printed two).
+      const part = k => +((String(k).match(/#part(\d+)/) || [])[1] || 0);
+      const keys = Object.keys(raw).filter(k => /^(cmr|bank_exposure)(#|$)/.test(k) && raw[k]).sort((a, b) =>
+        (/^cmr/.test(a) ? 0 : 1) - (/^cmr/.test(b) ? 0 : 1)
+        || (String(raw[a]._party || 'borrower') === 'borrower' ? 0 : 1) - (String(raw[b]._party || 'borrower') === 'borrower' ? 0 : 1)
+        || part(a) - part(b));
+      const used = [];
+      for(const key of keys){
         const p = raw[key] || {};
-        any = true;
         const party = String(p._party || '').toLowerCase();
-        if(party === 'guarantor' || party === 'corp_guarantor' || party === 'related' || party === 'coborrower'){
-          add(p.cif, p.customer_name || p._subject);
-        }else{
+        let got = false;
+        if(party === 'guarantor' || party === 'corp_guarantor' || party === 'related'){
+          got = add(p.cif, p.customer_name || p._subject);
+        }else if(party !== 'coborrower'){
           for(const rp of (Array.isArray(p.related_parties) ? p.related_parties : []))
-            add(rp && rp.cif, rp && rp.name);
+            if(add(rp && rp.cif, rp && rp.name)) got = true;
         }
+        if(got) used.push(key);
       }
-      if(!any || !lines.length) return null;
-      return {v: lines.join('\n'), from: 'bank_exposure', field: 'related_parties',
-              cite: _cite('bank_exposure', 'related_parties'),
-              note: "Related CIFs: the borrower's exposure report's related parties, plus each guarantor's / related entity's own CIF."};
+      if(!lines.length) return null;
+      const cite = k => ({chunk: k, file: raw[k]._file, fileId: raw[k]._fileId || null, pages: raw[k]._pages || null});
+      const cites = [];
+      for(const k of used) if(raw[k]._file && !cites.some(c => c.file === raw[k]._file))
+        cites.push({label: String(raw[k].customer_name || raw[k]._subject || gateLabel(k.split('#part')[0])), doc: gateLabel(k.split('#part')[0]),
+                    file: raw[k]._file, fileId: raw[k]._fileId || null, pages: raw[k]._pages || null});
+      return {v: lines.join('\n'), from: used[0].split('#part')[0], field: 'related_parties',
+              cite: cite(used[0]), cites: cites.length > 1 ? cites : undefined,
+              note: "Related CIFs: the related parties the borrower's CMR, then its customer exposure report, prints, plus each guarantor's / related entity's own CIF; never the borrower or a co-borrower. Each print a line comes from is cited."};
     }
     // Recurring debits: one blank analysis format reading "false" answered for the whole
     // pack while the statements listed 25 recurring groups (Tecbuild c25). Any statement of
