@@ -24398,7 +24398,9 @@ function _knownFact(sec, cell){
       }
       if(!any) return null;
       const sum = o => Object.values(o).reduce((a, x) => a + x.n, 0);
-      const parts = ['Borrower: ' + sum(slots.borrower)];
+      // No MOL / WPS / staff list for the borrower: its count is left out, for the RM -
+      // never 'Borrower: 0' (UAT 16 Nov, Anith; 10 Nov: blank, not a guess).
+      const parts = Object.keys(slots.borrower).length ? ['Borrower: ' + sum(slots.borrower)] : [];
       if(Object.keys(slots.branch).length) parts.push('Branch: ' + sum(slots.branch));
       if(Object.keys(slots.coborrower).length) parts.push('Co-Borrower: ' + sum(slots.coborrower));
       // One source per party's list, so each one opens (UAT 23 Nov, row 315, Arrow: only

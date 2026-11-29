@@ -152,3 +152,14 @@ const B = 'ALPHA WIDGETS TRADING LLC';
   assert.strictEqual(out2.filter(r => r._head).length, 0, JSON.stringify(out2));
   assert.strictEqual(out2.length, 3);
 }
+
+// --- Number of employees: no borrower list, no 'Borrower: 0' --------------------------------
+{
+  const C = 'DELTA SUPPLIES FZE';
+  const mol = (party, n, count) => ({_file: 'MOL(2026_11_01_10_00_00)(' + n.split(' ')[0].toLowerCase() + ' mol.pdf).pdf', _party: party, employer_name: n,
+    establishments: [{name: n, employee_count: count, relation: 'subject'}]});
+  load({borrowerName: B, structure: 'joint', coBorrowerNames: C}, {'mol#part0': mol('coborrower', C, 19)}, '1234567');
+  assert.strictEqual(cell('exposure_summary!C53').v, 'Co-Borrower: 19');
+  load({borrowerName: B, structure: 'joint', coBorrowerNames: C}, {'mol#part0': mol('coborrower', C, 19), 'mol#part1': mol('borrower', B, 12)}, '1234567');
+  assert.strictEqual(cell('exposure_summary!C53').v, 'Borrower: 12; Co-Borrower: 19');
+}
