@@ -273,14 +273,15 @@ that a scalar would silently collapse.
 - `parties[]` (ONE per party - borrower, each co-borrower, each guarantor):
   `name`, `role`, `credit_score`, `total_outstanding_liabilities_aed`,
   `monthly_obligations_aed`, `active_facilities`, `defaults`, `bounced_cheques`,
-  `worst_delinquency_bucket`, `report_date`, `adverse_indicators[]` (flag types for that party)
+  `worst_delinquency_bucket`, `report_date`, `adverse_indicators[]` (flag types for that party),
+  `overdue_amount_aed`, `telecom_outstanding_aed` (telecom / utility accounts, kept out of `providers`)
 - `adverse_indicators[]` (group red flags, ONE per flag): `type` (Default,
   Write-off, Arrangement, Irregular status, Suspended account, Settlement,
   Deceased, Left Country, NDDSF, NLS, Restructured facility, Court case),
   `party`, `provider`, `details`, `status`, `amount_aed`
 - `providers[]` (other-bank exposure, ONE per credit provider): `provider`,
   `party`, `contract_type`, `total_approved_limit_aed`, `total_outstanding_aed`,
-  `emi_amount_aed`, `total_installments`, `remaining_installments`, `status`
+  `emi_amount_aed`, `total_installments`, `remaining_installments`, `overdue_amount_aed`, `status`
 - Top-level (primary borrower, for back-compat + reconciliation): `credit_score`,
   `total_outstanding_liabilities_aed`, `monthly_obligations_aed`,
   `active_facilities`, `defaults`, `bounced_cheques`, `worst_delinquency_bucket`
