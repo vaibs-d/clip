@@ -16154,7 +16154,7 @@ function _xlCellHtml0(sec, cell){
   }
   if(Array.isArray(list)){
     const cur = has ? String(val.v) : '';
-    const noPy = _manualNoPy(sec, cell);
+    const noPy = _manualNoPy(sec, cell) || _manualAsk(sec, cell);
     const opts = `<option value="">${noPy ? 'Manual update required / User to update' : ''}</option>` + list.map(o =>
       `<option${o === cur ? ' selected' : ''}>${escapeHtml(o)}</option>`).join('')
       + (cur && !list.includes(cur) ? `<option selected>${escapeHtml(cur)}</option>` : '');
@@ -16196,6 +16196,13 @@ function _xlCellHtml0(sec, cell){
     if(_manualNoPy(sec, cell)){
       return `<td class="xc xman${manCls}" title="${escAttr(cell.addr + ' - ' + cell.it.l + ' - no PY LA: for you to enter')}" tabindex="0" data-cid="${escAttr(id)}"`
         + ` onclick="laSheetEdit(this, '${escJsAttr(id)}')"><span class="xph">Manual update required / User to update</span></td>`;
+    }
+    // Every other empty cell the template marks manual says so too, on screen only (UAT 19 /
+    // 23 Nov: 'label fields that need manual input'). The cell's value stays blank: the label
+    // is never stored, never written to the download, and fills nothing.
+    if(_manualAsk(sec, cell)){
+      return `<td class="xc xman${manCls}" title="${escAttr(cell.addr + ' - ' + cell.it.l + ' - manual update required: for you to enter')}" tabindex="0" data-cid="${escAttr(id)}"`
+        + ` onclick="laSheetEdit(this, '${escJsAttr(id)}')">${lab}<span class="xph">Manual update required / User to update</span></td>`;
     }
     return `<td class="xc ${cls}${manCls}" title="${escAttr(cell.addr + ' - ' + cell.it.l + ' - ' + why)}" tabindex="0" data-cid="${escAttr(id)}"`
       + ` onclick="laSheetEdit(this, '${escJsAttr(id)}')">${lab}${mark ? `<span class="xmk">${mark}</span>` : ''}${inTable ? `<span class="xph">${escapeHtml(cell.it.l)}</span>` : ''}</td>`;
@@ -24801,6 +24808,13 @@ function _machineMayFill(sec, cell, base){
 // never from VAT returns, a spread or the call report (UAT call 24 Nov: "YTD figures will be
 // manually filled... don't take the VAT returns"; "projected sales, there will be no data...
 // right now this will be manual"). Later they will come from the amended call report.
+// An empty cell the template marks manual: the screen labels it 'Manual update required'
+// (display only - see _xlCellHtml0). A blank Designation (K4:K6) is itself an answer: the
+// download keeps the template's own title there, so it is not flagged.
+function _manualAsk(sec, cell){
+  if(!(cell && cell.it && cell.it.kd === 'manual')) return false;
+  return !(sec.k === 'header' && /^K[456]$/.test(cell.addr));
+}
 function _manualNoPy(sec, cell){
   if(sec.k === 'financial_highlights' && (cell.row === 90 || cell.row === 91) && (cell.it.a === 'B' || cell.it.a === 'C'))
     return true;
