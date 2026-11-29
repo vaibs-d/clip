@@ -83,3 +83,28 @@ const B = 'ALPHA WIDGETS TRADING LLC';
   load({borrowerName: B, guarantorNames: G1 + '; ' + G2}, ex, '1234567', {guarantors: 'yes'});
   assert.strictEqual(cell('guarantors!D' + rowOf(G2)).v, null);
 }
+
+// --- CL rating per co-borrower row, each citing its own read ---------------------------------
+{
+  const C1 = 'DELTA SUPPLIES FZE', C2 = 'EPSILON GENERAL TRADING LLC';
+  const lic = (n, i, party) => ({_file: 'Trade Licence(2026_11_01_10_00_0' + i + ')(' + n.split(' ')[0] + '.pdf).pdf', _party: party, _subject: n,
+    entities: [{name: n, license_issue_date: '01/0' + (i + 1) + '/2015', emirate: 'Dubai', legal_form: 'Limited Liability Company'}], partners: []});
+  const rt = (n, r, i) => ({_file: 'Rating(2026_11_01_10_00_0' + i + ')(' + n.split(' ')[0].toLowerCase() + '_rating.pdf).pdf', _party: 'coborrower', _subject: n,
+    current_rating: r, proposed_rating: r});
+  const ex = {'trade_licence#part0': lic(B, 0, 'borrower'), 'trade_licence#part1': lic(C1, 1, 'coborrower'), 'trade_licence#part2': lic(C2, 2, 'coborrower'),
+    'rating#part0': rt(C2, 5, 3), 'rating#part1': rt(C1, 7, 4),
+    'rating#part2': {_file: 'Rating(2026_11_01_10_00_05)(alpha_rating.pdf).pdf', _party: 'borrower', _subject: B, current_rating: 6, proposed_rating: 6}};
+  load({borrowerName: B, structure: 'joint', coBorrowerNames: C1 + '; ' + C2}, ex, '1234567');
+  const seat = {};
+  for(let r = 60; r <= 63; r++){ const a = cell('profile!A' + r).v; if(a) seat[String(a).toUpperCase()] = r; }
+  assert.ok(seat[C1] && seat[C2], JSON.stringify(seat));
+  const j1 = cell('profile!J' + seat[C1]), j2 = cell('profile!J' + seat[C2]);
+  assert.strictEqual(String(j1.v), '7', JSON.stringify(j1));
+  assert.ok(/delta_rating/.test(j1.file), 'J cites the co-borrower\'s own rating: ' + j1.file);
+  assert.strictEqual(String(j2.v), '5', JSON.stringify(j2));
+  assert.ok(/epsilon_rating/.test(j2.file), j2.file);
+  // A co-borrower with no rating of its own: blank, not another party's.
+  const ex2 = Object.assign({}, ex); delete ex2['rating#part0'];
+  load({borrowerName: B, structure: 'joint', coBorrowerNames: C1 + '; ' + C2}, ex2, '1234567');
+  assert.strictEqual(cell('profile!J' + seat[C2]).v, null);
+}

@@ -22946,6 +22946,36 @@ function _coRowCif(sec, row){
   }
   return null;
 }
+// A co-borrower's CL rating off its OWN reads: the rating part tagged to that
+// co-borrower (proposed, else current), or - as row 59 does - its MRA's rating where
+// that read states a credit grade instead, or where no rating was read for it.
+function _coRating(nm){
+  const raw = (state && state.rawExtractions) || {};
+  const same = s => !!s && (_nameKey(s) === _nameKey(nm) || _coNameNear(String(s), String(nm))
+    || (_CORP_RE.test(String(s)) && _coLegalSame(String(s), String(nm))));
+  const part = k => +((String(k).match(/#part(\d+)/) || [])[1] || 0);
+  const own = dt => Object.keys(raw).filter(k => k.split('#part')[0] === dt && raw[k] && String(raw[k]._party || '') === 'coborrower'
+    && same(raw[k]._subject || raw[k].customer_name || raw[k].entity_name)).sort((a, b) => part(a) - part(b));
+  const cite = k => ({chunk: k, file: raw[k]._file, fileId: raw[k]._fileId || null, pages: raw[k]._pages || null});
+  const val = x => x == null || String(x).trim() === '' ? null : String(x).trim();
+  const mraK = own('spread').find(k => val(raw[k].mra_rating));
+  const mra = note => mraK ? {v: val(raw[mraK].mra_rating), from: 'spread', field: 'mra_rating', raw: raw[mraK].mra_rating,
+    cite: cite(mraK), note} : null;
+  for(const k of own('rating')){
+    const p = raw[k], cur = val(p.current_rating);
+    if(cur && /^[RS]\s*\d|business|score/i.test(cur)){
+      const m = mra('This co-borrower\'s MRA rating. Its rating read states a credit grade (' + cur + '), which is not a CL rating.');
+      if(m) return m;
+      const alt = val(p.rating_for_approval) || val(p.proposed_rating);
+      if(alt) return {v: alt, from: 'rating', field: val(p.rating_for_approval) ? 'rating_for_approval' : 'proposed_rating', raw: alt, cite: cite(k)};
+      continue;
+    }
+    const r = val(p.proposed_rating) || cur;
+    if(r) return {v: r, from: 'rating', field: val(p.proposed_rating) ? 'proposed_rating' : 'current_rating', raw: r, cite: cite(k),
+                  note: 'This co-borrower\'s own rating.'};
+  }
+  return mra('This co-borrower\'s MRA rating.');
+}
 // The CIF declared on the Declare step for the personal or corporate guarantor a CROPS
 // row names: typed as the entry itself ('CIF 1234567') or recorded beside the name
 // (intake.partyCifs). Not the borrower's own CIF.
@@ -23158,6 +23188,16 @@ function _knownFact(sec, cell){
   if(sec.k === 'profile' && col === 'C' && row >= 60 && row <= 63){
     const f = _coRowCif(sec, row);
     if(f) return f;
+  }
+  // CL rating per co-borrower row (J60-J63), each off that co-borrower's own rating
+  // or MRA read and citing it, so its source opens (UAT 19 Nov: the 2nd co-borrower's
+  // MRA rating was not captured; 24 Nov: show the rating's source). A row with no
+  // party, or a party with no rating of its own, stays blank: the second MRA sat in
+  // J60 on its own, as if it were a co-borrower's (UAT 2 Nov, Mustufa 2).
+  if(sec.k === 'profile' && col === 'J' && row >= 60 && row <= 63){
+    const itA = sec.it.find(i => i.a === 'A');
+    const nm = itA ? (_machineValue(sec, {it: itA, addr: 'A' + row, row}) || {}).v : null;
+    return (nm && _coRating(nm)) || {v: null, from: null};
   }
   if(sec.k === 'profile' && cell.addr === 'C59'){
     // The bank's annotated template reads the CIF off the BBG CMR (22 Oct): when a
@@ -23511,14 +23551,7 @@ function _knownFact(sec, cell){
       const psec = LA_SECTIONS.find(s => s.k === 'profile'), itA = psec.it.find(i => i.a === 'A');
       return cellValue(psec, {it: itA, addr: 'A' + row, row}).v ? {v:'Co-borrower', from:'intake', field:'case.party_role'} : null;
     }
-    case 'profile!J60': {
-      // A row with no party has no rating: the second MRA sat here on its own, as if it
-      // were a co-borrower's (UAT 2 Nov, Mustufa 2).
-      const psec = LA_SECTIONS.find(s => s.k === 'profile'), itA = psec.it.find(i => i.a === 'A');
-      if(!cellValue(psec, {it: itA, addr: 'A60', row: 60}).v) return null;
-      const r = _dig(_exDoc(ex, 'rating'), 'proposed_rating') || _dig(_exDoc(ex, 'rating'), 'current_rating');
-      return r ? {v:String(r), from:'rating', field:'proposed_rating'} : null;
-    }
+    // profile!J60-J63 (CL rating per co-borrower): _coRating, above.
     // profile!K60 (Credit Grade) intentionally unmapped - reviewer always types it.
     // ownership!H (Active), exposure_summary!H54/C54/C55 and
     // documents_attached!G329 carried template defaults here until 20 Oct;
