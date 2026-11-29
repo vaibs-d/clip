@@ -1,0 +1,61 @@
+// UAT 29 Nov, parties theme: CROPS guarantors, guarantor and co-borrower CIFs and ratings,  node tests/uat_parties_29nov.test.js
+// related CIFs, joint conduct rows, headcount. Made-up data.
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+const html = fs.readFileSync(path.join(__dirname, '..', 'web', 'index.html'), 'utf8');
+const script = html.match(/<script>([\s\S]*?)<\/script>/g).pop().replace(/^<script>|<\/script>$/g, '');
+function stub(){
+  const f = function(){ return P; };
+  const P = new Proxy(f, {get(t, k){
+    if(k === Symbol.toPrimitive) return () => ''; if(k === 'length') return 0;
+    if(k === Symbol.iterator) return function*(){}; if(k === 'then') return undefined; return P; },
+    set(){ return true; }, apply(){ return P; }, construct(){ return P; }});
+  return P;
+}
+const S = stub();
+const ctx = {console, setTimeout: () => 0, clearTimeout(){}, setInterval: () => 0, clearInterval(){},
+  requestAnimationFrame: () => 0, document: S, location: {hash: '', search: '', pathname: '/', href: 'http://x/'},
+  navigator: {userAgent: 'node', clipboard: S},
+  localStorage: {getItem: () => null, setItem(){}, removeItem(){}}, sessionStorage: {getItem: () => null, setItem(){}, removeItem(){}},
+  fetch: () => new Promise(() => {}), getComputedStyle: () => S, matchMedia: () => ({matches: false, addEventListener(){}, addListener(){}}),
+  history: S, MutationObserver: function(){ return S; }, ResizeObserver: function(){ return S; }, IntersectionObserver: function(){ return S; },
+  addEventListener(){}, removeEventListener(){}, performance: {now: () => Date.now()}, URL, URLSearchParams,
+  TextEncoder, TextDecoder, Blob: function(){ return S; }, FileReader: function(){ return S; }, Event: function(){ return S; },
+  CustomEvent: function(){ return S; }, HTMLElement: function(){}, atob: s => Buffer.from(s, 'base64').toString('binary'),
+  btoa: s => Buffer.from(s, 'binary').toString('base64'), crypto: require('crypto').webcrypto, Intl, structuredClone: x => JSON.parse(JSON.stringify(x))};
+ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
+vm.createContext(ctx);
+vm.runInContext(script, ctx, {filename: 'index.js'});
+const run = code => vm.runInContext(code, ctx);
+function load(intake, exts, cif, quiz){
+  ctx.__i = intake; ctx.__e = exts; ctx.__c = cif; ctx.__q = quiz || {};
+  run(`state = {caseId: 'LA-1', cif: __c, extractions: {}, rawExtractions: {}, citations: {}, files: []};
+       flow = {step: 'review', files: [], edits: {}, quiz: JSON.parse(JSON.stringify(__q)), intake: JSON.parse(JSON.stringify(__i)), declaredName: __i.borrowerName || '', declaredCif: __c};
+       cvInvalidate(); applyExtractions(JSON.parse(JSON.stringify(__e))); cvInvalidate();`);
+}
+const cell = id => { const [s, a] = id.split('!'); return JSON.parse(run(`(() => { cvInvalidate(); const sec = LA_SECTIONS.find(x => x.k === '${s}');
+  const it = sec.it.find(i => i.a === '${a}') || sec.it.find(i => i.a === '${a}'.replace(/\\d+/g, ''));
+  const c = {it, addr: '${a}', row: it.a === '${a}' ? null : +'${a}'.replace(/\\D/g, '')}; const v = cellValue(sec, c);
+  return JSON.stringify({v: v.v == null ? null : v.v, note: v.note || '', from: v.from || null, file: v.cite && v.cite.file || null,
+    cites: Array.isArray(v.cites) ? v.cites.map(x => x.file) : null}); })()`)); };
+const B = 'ALPHA WIDGETS TRADING LLC';
+
+// --- Notes for CROPS: only the guarantors the RM declared ----------------------------------
+{
+  const crops = () => { const out = []; for(let r = 353; r <= 356; r++){ const a = cell('guarantors!A' + r).v; if(a) out.push(a); } return out; };
+  const st = {'structure#part0': {_file: 'Structure Sheet(2026_11_01_10_00_00)(s.xlsx).xlsx', _party: 'borrower', guarantors: [
+    {name: 'RAVI KUMAR MENON', guarantor_kind: 'personal'},
+    {name: 'OMEGA IMPEX LLC', guarantor_kind: 'corporate'},
+    {name: 'GAMMA HOLDINGS LLC', guarantor_kind: 'corporate'}]}};
+  // One PG and one CG declared: the third name the sheet reads is not seated.
+  load({borrowerName: B, guarantorNames: 'Ravi Kumar Menon', corpGuarantorNames: 'Gamma Holdings L.L.C'}, st, '1234567', {guarantors: 'yes', corpGuarantors: 'yes'});
+  assert.deepStrictEqual(crops().map(s => s.toUpperCase()).sort(), ['GAMMA HOLDINGS LLC', 'RAVI KUMAR MENON'], JSON.stringify(crops()));
+  // A related party the RM declared is not a guarantor.
+  load({borrowerName: B, guarantorNames: 'Ravi Kumar Menon', relatedPartyNames: 'Omega Impex LLC'}, st, '1234567', {guarantors: 'yes', related: 'yes'});
+  assert.deepStrictEqual(crops().map(s => s.toUpperCase()), ['RAVI KUMAR MENON'], JSON.stringify(crops()));
+  // Both answers No: no guarantor row.
+  load({borrowerName: B}, st, '1234567', {guarantors: 'no', corpGuarantors: 'no'});
+  assert.deepStrictEqual(crops(), []);
+  // Nothing declared, nothing answered: the read stands.
+  load({borrowerName: B}, st, '1234567');
+  assert.strictEqual(crops().length, 3);
+}

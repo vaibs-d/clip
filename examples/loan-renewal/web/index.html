@@ -10453,7 +10453,7 @@ const LA_TABLE_MAP = {
   // read when no offer letter states them. The address falls back to the licence
   // either way.
   guarantors: {srcs: [
-    {doc:'structure', arr:'guarantors', dedupe:{path:'name'}, sort:{path:'name', by:'guarantor_kind'},
+    {doc:'structure', arr:'guarantors', dedupe:{path:'name'}, sort:{path:'name', by:'guarantor_kind'}, guarantorRoster:'name',
       cols:{A:{path:'name', xf:'person_full'},
             D:{doc:'bank_exposure', arr:'related_parties', path:'cif',
                joinOn:{rowPath:'name', elPath:'name'}},
@@ -10461,7 +10461,7 @@ const LA_TABLE_MAP = {
             // the Finacle lookup fills them in phase 2 (UAT calls 10 and 24 Nov, Pradeep: "it
             // has to be blank for phase one").
             }},
-    {doc:'term_sheet', arr:'guarantors', dedupe:{path:'name'}, sort:{path:'name', by:'guarantor_kind'},
+    {doc:'term_sheet', arr:'guarantors', dedupe:{path:'name'}, sort:{path:'name', by:'guarantor_kind'}, guarantorRoster:'name',
       cols:{A:{path:'name', xf:'person_full'},
             // The CIF is a bank-system key: the exposure report lists every related
             // party with its CIF, so a guarantor named there gets its CIF from
@@ -18475,6 +18475,31 @@ function _pyCovenantRows(arr){
   return [Object.assign({}, blank, {covenant: String(blank.covenant).replace(/_{3,}/, pct + '%'),
                                     _file: src._file, _fileId: src._fileId || null, _pages: src._pages || null})];
 }
+// A matcher for names on a Declare-step roster (rosterOnly, guarantorRoster): the
+// declared spelling, one typo apart, another legal form of the same company, or the
+// same person's words in another order.
+function _rosterKnown(names){
+  const keys = names.map(_nameKey).filter(Boolean);
+  const toks = names.map(_nameTokens).filter(t => t.length >= 2);
+  return v => {
+    const k = _nameKey(v); if(!k) return false;
+    if(keys.some(w => w === k)) return true;
+    // The same words one typo apart is the same company (_coNameNear): the RM
+    // declared "Enviromental" and the CBRB prints "ENVIRONMENTAL" (UAT 29 Oct, Brightway).
+    if(names.some(n => _coNameNear(v, n))) return true;
+    // The same company under another legal form or '&' for 'and' (_coLegalSame).
+    if(_CORP_RE.test(String(v)) && names.some(n => _coLegalSame(v, n))) return true;
+    // A COMPANY matches by exact name only: "<Group> Star Building Contracting"
+    // is not "<Group> Contracting LLC", however much they share. People may be
+    // written in a different word order by different prints, so they match on
+    // shared name tokens.
+    if(_CORP_RE.test(String(v))) return false;
+    if(keys.some(w => w.indexOf(k) >= 0 || k.indexOf(w) >= 0)) return true;
+    const mine = _nameTokens(v);
+    return mine.length >= 2 && toks.some(t => { const [sh, lo] = mine.length <= t.length ? [mine, t] : [t, mine];
+      return sh.length >= 2 && sh.every(x => lo.some(u => _tokNear(x, u))); });
+  };
+}
 function _tabRowsRaw(tab, ex){
   if(tab.structCovenants) return _structCovenantRows();
   // unlessAnyRow: a printed statement elsewhere in the pack that says this table
@@ -18611,25 +18636,7 @@ function _tabRowsRaw(tab, ex){
       });
     }
     const keys = names.map(_nameKey).filter(Boolean);
-    const toks = names.map(_nameTokens).filter(t => t.length >= 2);
-    const known = v => {
-      const k = _nameKey(v); if(!k) return false;
-      if(keys.some(w => w === k)) return true;
-      // The same words one typo apart is the same company (_coNameNear): the RM
-      // declared "Enviromental" and the CBRB prints "ENVIRONMENTAL" (UAT 29 Oct, Brightway).
-      if(names.some(n => _coNameNear(v, n))) return true;
-      // The same company under another legal form or '&' for 'and' (_coLegalSame).
-      if(_CORP_RE.test(String(v)) && names.some(n => _coLegalSame(v, n))) return true;
-      // A COMPANY matches by exact name only: "<Group> Star Building Contracting"
-      // is not "<Group> Contracting LLC", however much they share. People may be
-      // written in a different word order by different prints, so they match on
-      // shared name tokens.
-      if(_CORP_RE.test(String(v))) return false;
-      if(keys.some(w => w.indexOf(k) >= 0 || k.indexOf(w) >= 0)) return true;
-      const mine = _nameTokens(v);
-      return mine.length >= 2 && toks.some(t => { const [sh, lo] = mine.length <= t.length ? [mine, t] : [t, mine];
-        return sh.length >= 2 && sh.every(x => lo.some(u => _tokNear(x, u))); });
-    };
+    const known = _rosterKnown(names);
     if(keys.length) arr = arr.filter(el => !(el && typeof el === 'object') || known(_dig(el, tab.rosterOnly)));
     // Near spellings of one party are one row, under the spelling most prints use: a
     // misread name kept the borrower's 6,870 off its own row (7 Nov, LA-9626856-c2).
@@ -18645,6 +18652,21 @@ function _tabRowsRaw(tab, ex){
       const best = kin.reduce((b, s) => count(s) > count(b) ? s : b, spelt(el));
       return best === spelt(el) ? el : Object.assign({}, el, {[tab.rosterOnly]: best});
     });
+  }
+  // guarantorRoster: Notes for CROPS lists the case's guarantors, so a name the structure
+  // sheet or term sheet reads as a guarantor is seated only when the RM declared it as a
+  // personal or corporate guarantor on the Declare step (UAT 12 Nov: a party giving no
+  // guarantee, and not a related party, sat in the CROPS notes; 24 Nov: the guarantors
+  // named in the structure). Both guarantor answers No: no row. Nothing declared and
+  // no answer given: there is no roster to check against, and the read stands.
+  if(tab.guarantorRoster && Array.isArray(arr) && flow){
+    const names = ['guarantorNames', 'corpGuarantorNames']
+      .flatMap(k => _rosterNames(k).concat(_rosterCifs(k).map(_cifName))).filter(Boolean);
+    const q = flow.quiz || {};
+    if(names.length){
+      const known = _rosterKnown(names);
+      arr = arr.filter(el => !(el && typeof el === 'object') || known(_dig(el, tab.guarantorRoster)));
+    }else if(q.guarantors === 'no' && q.corpGuarantors === 'no') arr = [];
   }
   if(tab.pyCovenants) arr = _pyCovenantRows(arr);
   // latestFile: a versioned working document (the structure sheet) seats the rows
