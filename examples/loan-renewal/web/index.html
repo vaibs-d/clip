@@ -23067,6 +23067,20 @@ function _knownFact(sec, cell){
   const m = String(cell.addr || '').match(/^([A-Z]+)(\d+)$/);
   const col = m ? m[1] : '';
   const row = m ? Number(m[2]) : 0;
+  // PY LA Reference No.: the newest approved LA workbook's own reference (UAT 16 Nov, Anith: last
+  // year's reference beside a newer approval), as B25:D25 rank them. Never a reference an approval
+  // email or a noting states (UAT 23 Nov); a campaign approved outside the LA route has no LA in
+  // the pack, so F5 keeps the last LA's reference for the RM to change (UAT 24 Nov). With no LA
+  // workbook stating its own reference, the merged read and the fallbacks below answer.
+  if(key === 'header!F5'){
+    const top = _priorLaFiles(ex).top;
+    if(top){
+      const p = ((state && state.rawExtractions) || {})[top.refChunk] || {};
+      return {v: top.refText, from: 'la_prior', field: 'la_reference_no', raw: top.refText,
+              cite: {chunk: top.refChunk, file: p._file, fileId: p._fileId || null, pages: p._pages || null},
+              note: 'The newest approved LA workbook in the pack, by its own reference.'};
+    }
+  }
   if(sec.k === 'receivables' && cell.addr === 'A167'){
     const dR = _exDoc((state && state.extractions) || {}, 'receivables_ageing');
     if(dR && dR.layout === 'invoice_list' && !(Array.isArray(dR.buckets) && dR.buckets.length) && !_ageInvoices(dR)){
