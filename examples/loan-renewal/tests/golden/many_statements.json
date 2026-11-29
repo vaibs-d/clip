@@ -441,8 +441,8 @@
    "from": "cmr"
   },
   "group!D73": {
-   "v": "7,805,848.43 - ZENITH FOODSTUFF TRADING L.L.C\n1,379,685.33 - DEV LENA DASHEL\n9,721,204.33 - ZENITH FOODSTUFF TRADING L.L.C\n5,763,606.76 - DEV LENA DASHEL",
-   "from": "cmr"
+   "v": "1,379,685.33 - DEV LENA DASHEL\n5,763,606.76 - DEV LENA DASHEL",
+   "from": "bank_exposure"
   },
   "ownership!A77": {
    "v": "HARBOR FREIGHT TRADING L.L.C",
@@ -930,19 +930,11 @@
   },
   "guarantors!A353": {
    "v": "HARBOR FREIGHT TRADING L.L.C",
-   "from": "term_sheet"
+   "from": "structure"
   },
   "guarantors!D353": {
    "v": "8324495",
    "from": "intake"
-  },
-  "guarantors!A354": {
-   "v": "ZENITH FOODSTUFF TRADING L.L.C",
-   "from": "term_sheet"
-  },
-  "guarantors!D354": {
-   "v": "7,805,848.43",
-   "from": "bank_exposure"
   },
   "call_report!B3": {
    "v": "Renewal/Enhancement",
@@ -1569,7 +1561,7 @@
     "L66": "invoice facility customer",
     "A73": "HARBOR FREIGHT TRADING L.L.C",
     "B73": "9,452,739.79",
-    "D73": "7,805,848.43 - ZENITH FOODSTUFF TRADING L.L.C\n1,379,685.33 - DEV LENA DASHEL\n9,721,204.33 - ZENITH FOODSTUFF TRADING L.L.C\n5,763,606.76 - DEV LENA DASHEL",
+    "D73": "1,379,685.33 - DEV LENA DASHEL\n5,763,606.76 - DEV LENA DASHEL",
     "A77": "HARBOR FREIGHT TRADING L.L.C",
     "A78": "HARBOR FREIGHT TRADING L.L.C",
     "D78": "United Arab Emirates (UAE)",
@@ -1692,9 +1684,7 @@
     "G346": "INDIA",
     "I346": "invoice facility balance statement",
     "A353": "HARBOR FREIGHT TRADING L.L.C",
-    "D353": "8324495",
-    "A354": "ZENITH FOODSTUFF TRADING L.L.C",
-    "D354": "7,805,848.43"
+    "D353": "8324495"
    },
    "Call Report": {
     "B3": "Renewal/Enhancement",

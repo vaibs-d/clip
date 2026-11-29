@@ -10453,7 +10453,7 @@ const LA_TABLE_MAP = {
   // read when no offer letter states them. The address falls back to the licence
   // either way.
   guarantors: {srcs: [
-    {doc:'structure', arr:'guarantors', dedupe:{path:'name'}, sort:{path:'name', by:'guarantor_kind'},
+    {doc:'structure', arr:'guarantors', dedupe:{path:'name'}, sort:{path:'name', by:'guarantor_kind'}, guarantorRoster:'name',
       cols:{A:{path:'name', xf:'person_full'},
             D:{doc:'bank_exposure', arr:'related_parties', path:'cif',
                joinOn:{rowPath:'name', elPath:'name'}},
@@ -10461,7 +10461,7 @@ const LA_TABLE_MAP = {
             // the Finacle lookup fills them in phase 2 (UAT calls 10 and 24 Nov, Pradeep: "it
             // has to be blank for phase one").
             }},
-    {doc:'term_sheet', arr:'guarantors', dedupe:{path:'name'}, sort:{path:'name', by:'guarantor_kind'},
+    {doc:'term_sheet', arr:'guarantors', dedupe:{path:'name'}, sort:{path:'name', by:'guarantor_kind'}, guarantorRoster:'name',
       cols:{A:{path:'name', xf:'person_full'},
             // The CIF is a bank-system key: the exposure report lists every related
             // party with its CIF, so a guarantor named there gets its CIF from
@@ -17446,6 +17446,17 @@ function _cellValueRaw(sec, cell){
     if(who && bn && state && state.cif && (_nameKey(who) === _nameKey(bn) || _coNameNear(who, bn)))
       base = {v: state.cif, from: 'intake', field: 'case.cif', note: 'The borrower\'s own CIF.'};
   }
+  // A guarantor's CIF that no report prints: the CIF the RM declared for him on the
+  // Declare step, as _coRowCif does for a co-borrower (UAT 13 Nov: the 2nd personal
+  // guarantor's CIF was blank in the CROPS notes). The customer exposure report and his
+  // own CRM / CMR print answer first (24 Nov). Address and mobile stay blank.
+  if(sec.k === 'guarantors' && cell.it.a === 'D' && cell.row >= 353 && cell.row <= 356
+     && !(base && base.v != null && String(base.v).trim() !== '')){
+    const itA = sec.it.find(i => i.a === 'A');
+    const who = cellValue(sec, {it: itA, addr: 'A' + cell.row, row: cell.row}).v;
+    const f = who ? _declaredGuarantorCif(who) : null;
+    if(f) base = f;
+  }
   // A CBRB screenshot pack prints one page per party. The reader can file a
   // party's "Facility Classification" as the document's own while its row in the
   // entities list stays blank (UAT 26 Oct, Pradeep 18: Joloz's Normal, J185 empty).
@@ -18503,6 +18514,31 @@ function _pyCovenantRows(arr){
   return [Object.assign({}, blank, {covenant: String(blank.covenant).replace(/_{3,}/, pct + '%'),
                                     _file: src._file, _fileId: src._fileId || null, _pages: src._pages || null})];
 }
+// A matcher for names on a Declare-step roster (rosterOnly, guarantorRoster): the
+// declared spelling, one typo apart, another legal form of the same company, or the
+// same person's words in another order.
+function _rosterKnown(names){
+  const keys = names.map(_nameKey).filter(Boolean);
+  const toks = names.map(_nameTokens).filter(t => t.length >= 2);
+  return v => {
+    const k = _nameKey(v); if(!k) return false;
+    if(keys.some(w => w === k)) return true;
+    // The same words one typo apart is the same company (_coNameNear): the RM
+    // declared "Enviromental" and the CBRB prints "ENVIRONMENTAL" (UAT 29 Oct, Brightway).
+    if(names.some(n => _coNameNear(v, n))) return true;
+    // The same company under another legal form or '&' for 'and' (_coLegalSame).
+    if(_CORP_RE.test(String(v)) && names.some(n => _coLegalSame(v, n))) return true;
+    // A COMPANY matches by exact name only: "<Group> Star Building Contracting"
+    // is not "<Group> Contracting LLC", however much they share. People may be
+    // written in a different word order by different prints, so they match on
+    // shared name tokens.
+    if(_CORP_RE.test(String(v))) return false;
+    if(keys.some(w => w.indexOf(k) >= 0 || k.indexOf(w) >= 0)) return true;
+    const mine = _nameTokens(v);
+    return mine.length >= 2 && toks.some(t => { const [sh, lo] = mine.length <= t.length ? [mine, t] : [t, mine];
+      return sh.length >= 2 && sh.every(x => lo.some(u => _tokNear(x, u))); });
+  };
+}
 function _tabRowsRaw(tab, ex){
   if(tab.structCovenants) return _structCovenantRows();
   // unlessAnyRow: a printed statement elsewhere in the pack that says this table
@@ -18639,25 +18675,7 @@ function _tabRowsRaw(tab, ex){
       });
     }
     const keys = names.map(_nameKey).filter(Boolean);
-    const toks = names.map(_nameTokens).filter(t => t.length >= 2);
-    const known = v => {
-      const k = _nameKey(v); if(!k) return false;
-      if(keys.some(w => w === k)) return true;
-      // The same words one typo apart is the same company (_coNameNear): the RM
-      // declared "Enviromental" and the CBRB prints "ENVIRONMENTAL" (UAT 29 Oct, Brightway).
-      if(names.some(n => _coNameNear(v, n))) return true;
-      // The same company under another legal form or '&' for 'and' (_coLegalSame).
-      if(_CORP_RE.test(String(v)) && names.some(n => _coLegalSame(v, n))) return true;
-      // A COMPANY matches by exact name only: "<Group> Star Building Contracting"
-      // is not "<Group> Contracting LLC", however much they share. People may be
-      // written in a different word order by different prints, so they match on
-      // shared name tokens.
-      if(_CORP_RE.test(String(v))) return false;
-      if(keys.some(w => w.indexOf(k) >= 0 || k.indexOf(w) >= 0)) return true;
-      const mine = _nameTokens(v);
-      return mine.length >= 2 && toks.some(t => { const [sh, lo] = mine.length <= t.length ? [mine, t] : [t, mine];
-        return sh.length >= 2 && sh.every(x => lo.some(u => _tokNear(x, u))); });
-    };
+    const known = _rosterKnown(names);
     if(keys.length) arr = arr.filter(el => !(el && typeof el === 'object') || known(_dig(el, tab.rosterOnly)));
     // Near spellings of one party are one row, under the spelling most prints use: a
     // misread name kept the borrower's 6,870 off its own row (7 Nov, LA-9626856-c2).
@@ -18673,6 +18691,23 @@ function _tabRowsRaw(tab, ex){
       const best = kin.reduce((b, s) => count(s) > count(b) ? s : b, spelt(el));
       return best === spelt(el) ? el : Object.assign({}, el, {[tab.rosterOnly]: best});
     });
+  }
+  // guarantorRoster: Notes for CROPS lists the case's guarantors, so a name the structure
+  // sheet or term sheet reads as a guarantor is seated only when the RM declared it as a
+  // personal or corporate guarantor on the Declare step (UAT 12 Nov: a party giving no
+  // guarantee, and not a related party, sat in the CROPS notes; 24 Nov: the guarantors
+  // named in the structure). Both guarantor answers No: no row. Nothing declared and
+  // no answer given: there is no roster to check against, and the read stands.
+  if(tab.guarantorRoster && Array.isArray(arr) && flow){
+    const names = ['guarantorNames', 'corpGuarantorNames']
+      .flatMap(k => _rosterNames(k).concat(_rosterCifs(k).map(_cifName))).filter(Boolean);
+    const q = flow.quiz || {};
+    if(names.length){
+      // The borrower standing as corporate guarantor keeps its row, with its own CIF
+      // (UAT 2 Nov, Lalitha 13).
+      const known = _rosterKnown(names.concat([flow.declaredName, (typeof caseName === 'function' && caseName()) || ''].filter(Boolean)));
+      arr = arr.filter(el => !(el && typeof el === 'object') || known(_dig(el, tab.guarantorRoster)));
+    }else if(q.guarantors === 'no' && q.corpGuarantors === 'no') arr = [];
   }
   if(tab.pyCovenants) arr = _pyCovenantRows(arr);
   // latestFile: a versioned working document (the structure sheet) seats the rows
@@ -20038,6 +20073,15 @@ function _conductGrouped(arr, ex, months){
   const sasLabels = p => new Set(arr.filter(x => x && x._party === p).map(x => String(x.bank_name || '').trim().toUpperCase()).filter(Boolean));
   const sasBorrower = sasMode ? sasLabels('borrower') : new Set();
   const sasClash = sasMode && [...sasLabels('coborrower')].some(x => sasBorrower.has(x));
+  // Without a SAS, the same: the borrower's and a co-borrower's statements or Perfios
+  // reads that name one bank ('RAKBANK' both) keep their party tags, or the co-borrower's
+  // row merged into the borrower's and its average balance was lost (UAT 16 Nov, Anith).
+  const tagClash = !sasMode && (() => {
+    const tags = co => new Set(arr.filter(x => x && (co ? x._party === 'coborrower' : String(x._party || 'borrower') === 'borrower'))
+      .map(x => _bankTag(x.bank_name || x.account_holder || x.entity)).filter(Boolean));
+    const own = tags(false);
+    return [...tags(true)].some(t => own.has(t));
+  })();
   // Account codes that name the party ('RAK-LPS' / 'RAK-OF', 'DU_RAK_AED_7001' / 'DM_...'):
   // on a joint case each block gets its party heading, as the packs that print one do
   // (co-borrower sweep, 10 Nov). A code counts only when its letters spell, in order, the
@@ -20104,6 +20148,7 @@ function _conductGrouped(arr, ex, months){
     let role = _rowRole(r.bank_name || r.account_holder || r.entity);
     if(role === 'other' && codeRole && codeRole.map.get(r)) role = codeRole.map.get(r);
     if(role === 'other' && sasClash) role = String(r._party || '') === 'coborrower' ? 'co' : String(r._party || '') === 'borrower' ? 'borrower' : role;
+    if(role === 'other' && tagClash) role = String(r._party || '') === 'coborrower' ? 'co' : String(r._party || 'borrower') === 'borrower' ? 'borrower' : role;
     if(role === 'other' && sasMode && typeof _sasCompanyRole === 'function') role = _sasCompanyRole(r) || role;
     const bank = _bankTag(r.bank_name || r.account_holder || r.entity);
     if(!bank) continue;
@@ -23039,6 +23084,58 @@ function _coRowCif(sec, row){
   }
   return null;
 }
+// A co-borrower's CL rating off its OWN reads: the rating part tagged to that
+// co-borrower (proposed, else current), or - as row 59 does - its MRA's rating where
+// that read states a credit grade instead, or where no rating was read for it. Two
+// MRAs for one co-borrower: the newer file's.
+function _coRating(nm){
+  const raw = (state && state.rawExtractions) || {};
+  const same = s => !!s && (_nameKey(s) === _nameKey(nm) || _coNameNear(String(s), String(nm))
+    || (_CORP_RE.test(String(s)) && _coLegalSame(String(s), String(nm))));
+  const part = k => +((String(k).match(/#part(\d+)/) || [])[1] || 0);
+  const own = dt => Object.keys(raw).filter(k => k.split('#part')[0] === dt && raw[k] && String(raw[k]._party || '') === 'coborrower'
+    && same(raw[k]._subject || raw[k].customer_name || raw[k].entity_name))
+    .sort((a, b) => String(_fileDateKey(raw[b]._file)).localeCompare(String(_fileDateKey(raw[a]._file))) || part(a) - part(b));
+  const cite = k => ({chunk: k, file: raw[k]._file, fileId: raw[k]._fileId || null, pages: raw[k]._pages || null});
+  const val = x => x == null || String(x).trim() === '' ? null : String(x).trim();
+  const mraK = own('spread').find(k => val(raw[k].mra_rating));
+  const mra = note => mraK ? {v: val(raw[mraK].mra_rating), from: 'spread', field: 'mra_rating', raw: raw[mraK].mra_rating,
+    cite: cite(mraK), note} : null;
+  for(const k of own('rating')){
+    const p = raw[k], cur = val(p.current_rating);
+    if(cur && /^[RS]\s*\d|business|score/i.test(cur)){
+      const m = mra('This co-borrower\'s MRA rating. Its rating read states a credit grade (' + cur + '), which is not a CL rating.');
+      if(m) return m;
+      const alt = val(p.rating_for_approval) || val(p.proposed_rating);
+      if(alt) return {v: alt, from: 'rating', field: val(p.rating_for_approval) ? 'rating_for_approval' : 'proposed_rating', raw: alt, cite: cite(k)};
+      continue;
+    }
+    const r = val(p.proposed_rating) || cur;
+    if(r) return {v: r, from: 'rating', field: val(p.proposed_rating) ? 'proposed_rating' : 'current_rating', raw: r, cite: cite(k),
+                  note: 'This co-borrower\'s own rating.'};
+  }
+  return mra('This co-borrower\'s MRA rating.');
+}
+// The CIF declared on the Declare step for the personal or corporate guarantor a CROPS
+// row names: typed as the entry itself ('CIF 1234567') or recorded beside the name
+// (intake.partyCifs). Not the borrower's own CIF.
+function _declaredGuarantorCif(nm){
+  const nk = _nameKey(nm || '');
+  if(!nk) return null;
+  const caseCif = _cifDigits(state && state.cif);
+  const it = (flow && flow.intake) || {};
+  const pc = it.partyCifs || {};
+  const near = n => !!n && (_nameKey(n) === nk || _coNameNear(n, nm) || _samePerson(n, nm));
+  for(const key of ['guarantorNames', 'corpGuarantorNames'])
+    for(const n of String(it[key] || '').split(/[;\n]/).map(x => x.trim()).filter(Boolean)){
+      const m = n.match(_CIF_DECL_RE);
+      const c = _cifDigits(m ? m[1] : pc[_nameKey(n)]);
+      if(!c || c === caseCif) continue;
+      if((!m && near(n)) || near(_rosterName(n)) || near(_cifName(c)))
+        return {v: c, from: 'intake', field: 'partyCifs', note: 'The CIF declared for this guarantor on the Declare step: no report in the pack prints it.'};
+    }
+  return null;
+}
 // One co-borrower row's fact off that party's own documents (see _knownFact).
 // Prior-LA per-party rows first for the carry-overs (relation dates, activity,
 // LOB), the party's own CMR for industry / sector and as the fallback for the
@@ -23245,6 +23342,16 @@ function _knownFact(sec, cell){
   if(sec.k === 'profile' && col === 'C' && row >= 60 && row <= 63){
     const f = _coRowCif(sec, row);
     if(f) return f;
+  }
+  // CL rating per co-borrower row (J60-J63), each off that co-borrower's own rating
+  // or MRA read and citing it, so its source opens (UAT 19 Nov: the 2nd co-borrower's
+  // MRA rating was not captured; 24 Nov: show the rating's source). A row with no
+  // party, or a party with no rating of its own, stays blank: the second MRA sat in
+  // J60 on its own, as if it were a co-borrower's (UAT 2 Nov, Mustufa 2).
+  if(sec.k === 'profile' && col === 'J' && row >= 60 && row <= 63){
+    const itA = sec.it.find(i => i.a === 'A');
+    const nm = itA ? (_machineValue(sec, {it: itA, addr: 'A' + row, row}) || {}).v : null;
+    return (nm && _coRating(nm)) || {v: null, from: null};
   }
   if(sec.k === 'profile' && cell.addr === 'C59'){
     // The bank's annotated template reads the CIF off the BBG CMR (22 Oct): when a
@@ -23598,14 +23705,7 @@ function _knownFact(sec, cell){
       const psec = LA_SECTIONS.find(s => s.k === 'profile'), itA = psec.it.find(i => i.a === 'A');
       return cellValue(psec, {it: itA, addr: 'A' + row, row}).v ? {v:'Co-borrower', from:'intake', field:'case.party_role'} : null;
     }
-    case 'profile!J60': {
-      // A row with no party has no rating: the second MRA sat here on its own, as if it
-      // were a co-borrower's (UAT 2 Nov, Mustufa 2).
-      const psec = LA_SECTIONS.find(s => s.k === 'profile'), itA = psec.it.find(i => i.a === 'A');
-      if(!cellValue(psec, {it: itA, addr: 'A60', row: 60}).v) return null;
-      const r = _dig(_exDoc(ex, 'rating'), 'proposed_rating') || _dig(_exDoc(ex, 'rating'), 'current_rating');
-      return r ? {v:String(r), from:'rating', field:'proposed_rating'} : null;
-    }
+    // profile!J60-J63 (CL rating per co-borrower): _coRating, above.
     // profile!K60 (Credit Grade) intentionally unmapped - reviewer always types it.
     // ownership!H (Active), exposure_summary!H54/C54/C55 and
     // documents_attached!G329 carried template defaults here until 20 Oct;
@@ -24249,34 +24349,62 @@ function _knownFact(sec, cell){
       const selfK = _nameKey(caseName() || '');
       const isSelf = (cif, nm) => (selfCif && cif && String(cif) === selfCif)
         || (selfK && nm && (_nameKey(nm) === selfK || _nameKey(nm).indexOf(selfK) === 0 || selfK.indexOf(_nameKey(nm)) === 0));
+      // The co-borrowers are not related CIFs: the cell asks for parties outside the
+      // borrower and co-borrowers (template note).
+      const it = (flow && flow.intake) || {};
+      const cobNames = String(it.coBorrowerNames || '').split(/[;\n]/).map(s => s.trim()).filter(Boolean)
+        .concat(_rosterNames('coBorrowerNames')).filter(n => !_CIF_DECL_RE.test(n));
+      const cobCifs = new Set(_rosterCifs('coBorrowerNames'));
+      for(const key of Object.keys(raw)){
+        const p = raw[key] || {};
+        if(!/^(cmr|bank_exposure)(#|$)/.test(key) || String(p._party || '').toLowerCase() !== 'coborrower') continue;
+        if(_cifDigits(p.cif)) cobCifs.add(_cifDigits(p.cif));
+        if(p.customer_name || p._subject) cobNames.push(String(p.customer_name || p._subject));
+      }
+      const isCob = (cif, nm) => (!!_cifDigits(cif) && cobCifs.has(_cifDigits(cif)))
+        || (!!nm && cobNames.some(n => _nameKey(n) === _nameKey(nm) || _coNameNear(String(n), String(nm))));
       const seen = {}, lines = [];
       const add = (cif, nm) => {
         const c = String(cif == null ? '' : cif).trim(), n = String(nm == null ? '' : nm).trim();
-        if(!c && !n) return;
-        if(isSelf(c, n)) return;
+        if(!c && !n) return false;
+        if(isSelf(c, n) || isCob(c, n)) return false;
         const k = c || _nameKey(n);
-        if(seen[k]) return;
+        if(seen[k]) return false;
         seen[k] = 1;
         lines.push(c && n ? c + ' - ' + n : (c || n));
+        return true;
       };
-      let any = false;
-      for(const key of Object.keys(raw)){
-        const dt = key.split('#part')[0];
-        if(dt !== 'bank_exposure' && dt !== 'cmr') continue;
+      // The CMR first, then the customer exposure report, no CIF twice (UAT 23 Nov,
+      // Pradeep): within each, the borrower's own print first. Every print a line comes
+      // from is cited, so the list matches the documents it opens (row 284: five CIFs
+      // under one cite that printed two).
+      const part = k => +((String(k).match(/#part(\d+)/) || [])[1] || 0);
+      const keys = Object.keys(raw).filter(k => /^(cmr|bank_exposure)(#|$)/.test(k) && raw[k]).sort((a, b) =>
+        (/^cmr/.test(a) ? 0 : 1) - (/^cmr/.test(b) ? 0 : 1)
+        || (String(raw[a]._party || 'borrower') === 'borrower' ? 0 : 1) - (String(raw[b]._party || 'borrower') === 'borrower' ? 0 : 1)
+        || part(a) - part(b));
+      const used = [];
+      for(const key of keys){
         const p = raw[key] || {};
-        any = true;
         const party = String(p._party || '').toLowerCase();
-        if(party === 'guarantor' || party === 'corp_guarantor' || party === 'related' || party === 'coborrower'){
-          add(p.cif, p.customer_name || p._subject);
-        }else{
+        let got = false;
+        if(party === 'guarantor' || party === 'corp_guarantor' || party === 'related'){
+          got = add(p.cif, p.customer_name || p._subject);
+        }else if(party !== 'coborrower'){
           for(const rp of (Array.isArray(p.related_parties) ? p.related_parties : []))
-            add(rp && rp.cif, rp && rp.name);
+            if(add(rp && rp.cif, rp && rp.name)) got = true;
         }
+        if(got) used.push(key);
       }
-      if(!any || !lines.length) return null;
-      return {v: lines.join('\n'), from: 'bank_exposure', field: 'related_parties',
-              cite: _cite('bank_exposure', 'related_parties'),
-              note: "Related CIFs: the borrower's exposure report's related parties, plus each guarantor's / related entity's own CIF."};
+      if(!lines.length) return null;
+      const cite = k => ({chunk: k, file: raw[k]._file, fileId: raw[k]._fileId || null, pages: raw[k]._pages || null});
+      const cites = [];
+      for(const k of used) if(raw[k]._file && !cites.some(c => c.file === raw[k]._file))
+        cites.push({label: String(raw[k].customer_name || raw[k]._subject || gateLabel(k.split('#part')[0])), doc: gateLabel(k.split('#part')[0]),
+                    file: raw[k]._file, fileId: raw[k]._fileId || null, pages: raw[k]._pages || null});
+      return {v: lines.join('\n'), from: used[0].split('#part')[0], field: 'related_parties',
+              cite: cite(used[0]), cites: cites.length > 1 ? cites : undefined,
+              note: "Related CIFs: the related parties the borrower's CMR, then its customer exposure report, prints, plus each guarantor's / related entity's own CIF; never the borrower or a co-borrower. Each print a line comes from is cited."};
     }
     // Recurring debits: one blank analysis format reading "false" answered for the whole
     // pack while the statements listed 25 recurring groups (Tecbuild c25). Any statement of
@@ -24425,7 +24553,9 @@ function _knownFact(sec, cell){
       }
       if(!any) return null;
       const sum = o => Object.values(o).reduce((a, x) => a + x.n, 0);
-      const parts = ['Borrower: ' + sum(slots.borrower)];
+      // No MOL / WPS / staff list for the borrower: its count is left out, for the RM -
+      // never 'Borrower: 0' (UAT 16 Nov, Anith; 10 Nov: blank, not a guess).
+      const parts = Object.keys(slots.borrower).length ? ['Borrower: ' + sum(slots.borrower)] : [];
       if(Object.keys(slots.branch).length) parts.push('Branch: ' + sum(slots.branch));
       if(Object.keys(slots.coborrower).length) parts.push('Co-Borrower: ' + sum(slots.coborrower));
       // One source per party's list, so each one opens (UAT 23 Nov, row 315, Arrow: only
