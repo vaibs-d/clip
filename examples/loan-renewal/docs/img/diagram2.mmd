@@ -1,0 +1,57 @@
+flowchart TB
+  subgraph SRC[Extracted data]
+    AE[aecb]
+    CB[cbrb]
+    SP[spread]
+    FI[financials]
+    TSs[term_sheet]
+    BSs[bank_statement]
+    RAs[rating]
+  end
+
+  subgraph BACKEND[Backend deterministic - inside compose_report - gate-safe]
+    AN["compute_aecb_analytics<br/>ratios and counts only"]
+    REC["cross-doc reconciliation<br/>_SHARED map, 0.5% tolerance"]
+  end
+
+  AE --> AN
+  CB --> AN
+  AN --> ANout["Exposure utilization = out / limits<br/>Funded share = funded / limits<br/>Default ratio = defaults / active<br/>Portfolio default ratio<br/>party / facility / cheque counts"]
+
+  AE --> REC
+  CB --> REC
+  SP --> REC
+  FI --> REC
+  REC --> RECout["net_profit, assets, liabilities,<br/>revenue, current/leverage ratio<br/>AECB outstanding vs CBRB outstanding<br/>-> CONFLICT - REVIEW REQUIRED if diverge"]
+
+  ANout --> RPT[[Grounded report<br/>AECB Bureau Analytics section]]
+  RECout --> RPT
+  RPT --> GATE{{check_grounding<br/>currency figures must be sourced}}
+  GATE -->|ok| APPR([Approval -> write-back])
+  GATE -->|unsourced| STOP([HARD STOP])
+
+  subgraph UI[Client-side CLIP calculators - indicative only, not grounded]
+    SC["Initial Score<br/>risk score, band, indicative limit, route"]
+    FN["Financial spread<br/>P&amp;L waterfall, DSCR, ICR, leverage, stress"]
+    CF["Cashflow<br/>AMT, eligible turnover, implied DSCR"]
+    FC["Facility<br/>amortisation, IT%, LTV, RORWA, ROE"]
+    RK["Risk and Policy<br/>group/country/sector headroom, CBUAE"]
+    DL["Approvals DLA<br/>authority band by exposure + stage"]
+  end
+
+  AE -.-> SC
+  CB -.-> SC
+  SP -.-> FN
+  FI -.-> FN
+  BSs -.-> CF
+  TSs -.-> FC
+  RAs -.-> DL
+
+  classDef src fill:#1f2937,stroke:#4b5563,color:#e5e7eb;
+  classDef be fill:#0f766e,stroke:#134e4a,color:#ecfeff;
+  classDef ui fill:#3730a3,stroke:#312e81,color:#eef2ff;
+  classDef gate fill:#7c2d12,stroke:#431407,color:#ffedd5;
+  class AE,CB,SP,FI,TSs,BSs,RAs src;
+  class AN,REC,ANout,RECout be;
+  class SC,FN,CF,FC,RK,DL ui;
+  class GATE,STOP gate;

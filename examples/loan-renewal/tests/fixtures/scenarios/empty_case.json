@@ -1,0 +1,22 @@
+{
+ "cif": "3837535",
+ "caseId": "LA-3837535",
+ "intake": {
+  "borrowerName": "PRAIRIE BUILDING MATERIALS LLC",
+  "structure": "borrower",
+  "coBorrowerNames": "",
+  "guarantorNames": "RAVI ELISE ORREN",
+  "relatedPartyNames": "",
+  "relatedParties": "no",
+  "limitBand": "under4m",
+  "laType": "financial",
+  "priorLa": "yes",
+  "productNature": "conventional",
+  "simplifiedRoute": "no",
+  "partyCifs": {
+   "PRAIRIE BUILDING MATERIALS LLC": "3837535",
+   "RAVI ELISE ORREN": "9342866"
+  }
+ },
+ "extractions": {}
+}

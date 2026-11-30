@@ -1,0 +1,2883 @@
+{
+ "cif": "7735018",
+ "caseId": "LA-7735018",
+ "intake": {
+  "borrowerName": "SILVERLINE ELECTRONICS TRADING L.L.C",
+  "structure": "borrower",
+  "coBorrowerNames": "",
+  "guarantorNames": "SARA MAYA SOLVI; ANIKA ELISE MARIS",
+  "relatedPartyNames": "",
+  "relatedParties": "no",
+  "limitBand": "under4m",
+  "laType": "financial",
+  "priorLa": "yes",
+  "productNature": "conventional",
+  "simplifiedRoute": "no",
+  "partyCifs": {
+   "SILVERLINE ELECTRONICS TRADING L.L.C": "7735018",
+   "SARA MAYA SOLVI": "1533628",
+   "ANIKA ELISE MARIS": "9396570"
+  }
+ },
+ "extractions": {
+  "trade_licence#part0": {
+   "_page0": 2,
+   "_scan_note": "balance balance invoice balance review supply facility limit balance deposit limit supply deposit payment trading repayment",
+   "_subject": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "entities": [
+    {
+     "activity_detail": "General Trading",
+     "address": "invoice balance supply",
+     "date_of_establishment": "16/10/2021",
+     "emirate": "Dubai",
+     "free_zone_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "industry": "Business",
+     "legal_form": "facility trading cheque",
+     "license_expiry_date": "18/06/2026",
+     "license_issue_date": "17/04/2026",
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "po_box": "16,981.05",
+     "registered_authority": "repayment invoice customer",
+     "sector": "Normal",
+     "trade_license_number": "invoice deposit payment"
+    }
+   ],
+   "partners": [
+    {
+     "entity_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "is_signatory": false,
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "name_ar": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "nationality": "India",
+     "relationship_type": "borrower",
+     "shareholding_pct": 4.11
+    },
+    {
+     "entity_name": "SARA MAYA SOLVI",
+     "is_signatory": true,
+     "name": "SARA MAYA SOLVI",
+     "name_ar": "SARA MAYA SOLVI",
+     "nationality": "India",
+     "relationship_type": "partner",
+     "shareholding_pct": 94.47
+    }
+   ],
+   "_file": "TRADE_LICENCE SILVERLINE ELECTRONICS TRADING L.L.C.pdf",
+   "_fileId": "file_trade_licence_0_110",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "id#part0": {
+   "_page0": 0,
+   "_scan_note": "renewal customer deposit goods deposit account renewal deposit supply deposit invoice renewal credit balance trading credit monthly supply credit renewal review repayment cheque facility renewal payment credit facility limit business facility invoice facility trading credit",
+   "_subject": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "authorized_signatories": [
+    "SARA MAYA SOLVI"
+   ],
+   "date_of_establishment": "20/10/2006",
+   "entities": [
+    {
+     "date_of_establishment": "2006-10-20",
+     "license_expiry_date": "05/10/2026",
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "registered_authority": "payment supply business monthly",
+     "trade_license_number": "balance deposit balance customer"
+    }
+   ],
+   "individuals": [
+    {
+     "age": 95,
+     "date_of_birth": "21/10/2000",
+     "expiry_date": "2026-05-04",
+     "id_number": "balance limit review monthly",
+     "id_type": "passport",
+     "issue_date": "2026-07-07",
+     "issuing_authority": "invoice business statement facility",
+     "mobile": "balance transfer",
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "name_ar": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "nationality": "UAE",
+     "place_of_issue": "goods business balance monthly",
+     "role": "borrower",
+     "sex": "customer repayment transfer transfer",
+     "visa_sponsor": "Self Sponsor"
+    },
+    {
+     "age": 50,
+     "date_of_birth": "27/10/1978",
+     "expiry_date": "payment cheque",
+     "id_number": "trading deposit invoice",
+     "id_type": "passport",
+     "issue_date": "2026-01-20",
+     "issuing_authority": "cheque transfer",
+     "mobile": "6,130,803,746.29",
+     "name": "SARA MAYA SOLVI",
+     "name_ar": "SARA MAYA SOLVI",
+     "nationality": "Jordan",
+     "place_of_issue": "goods transfer facility review",
+     "role": "partner",
+     "sex": "repayment supply transfer balance",
+     "visa_sponsor": "Self Sponsor"
+    }
+   ],
+   "legal_entity_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "license_expiry_date": "22/07/2026",
+   "trade_license_number": 972510,
+   "_file": "ID SILVERLINE ELECTRONICS TRADING L.L.C.pdf",
+   "_fileId": "file_id_0_110",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "cbrb#part0": {
+   "_page0": 3,
+   "_scan_note": "facility facility facility cheque account statement transfer invoice limit statement payment business account statement repayment deposit credit",
+   "_subject": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "banks": [
+    "RAKBANK"
+   ],
+   "cbrb_classification": "NA",
+   "entities": [
+    {
+     "bureau_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "classification": "Normal",
+     "funded_limit_aed": 6,
+     "funded_outstanding_aed": 3,
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "non_funded_limit_aed": 0,
+     "non_funded_outstanding_aed": 7,
+     "number_of_banks": 13,
+     "relationship": "borrower"
+    }
+   ],
+   "facilities": [
+    {
+     "amount_aed": 132183,
+     "bank_name": "ADCB",
+     "clean_exposure_aed": null,
+     "emi_aed": null,
+     "entity_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "facility_type": "Contingent",
+     "outstanding_aed": 143210,
+     "security_value_aed": 7,
+     "serviced_from": null,
+     "tenor": null
+    }
+   ],
+   "funded_limits_aed": 3932471,
+   "no_record_found": true,
+   "non_funded_limits_aed": 3,
+   "number_of_other_banks": 8,
+   "ofac_match_details": "payment transfer trading supply statement supply review limit limit review payment credit",
+   "ofac_status_description": "No Hit",
+   "report_date": "01/03/2026",
+   "searches": [
+    {
+     "results": [
+      {
+       "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+       "status": "Deleted Non Customer"
+      }
+     ],
+     "search_by": "name",
+     "term": "repayment facility supply transfer"
+    }
+   ],
+   "security_details": {
+    "Other": 3,
+    "other": 3,
+    "item_1": 7,
+    "item_2": 2
+   },
+   "subject_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "total_limits_aed": 308271,
+   "total_outstanding_aed": 1796019,
+   "values": {},
+   "_file": "CBRB SILVERLINE ELECTRONICS TRADING L.L.C.pdf",
+   "_fileId": "file_cbrb_0_110",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "aecb#part0": {
+   "_page0": 8,
+   "_scan_note": "monthly credit deposit review repayment repayment review business supply goods business supply customer invoice goods supply supply statement trading trading account repayment account review monthly cheque review trading renewal monthly monthly credit repayment deposit review business monthly invoice",
+   "_subject": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "active_facilities": 0,
+   "adverse_indicators": [
+    {
+     "amount_aed": 67363,
+     "details": "limit balance goods account repayment facility review review",
+     "party": "goods supply",
+     "provider": "payment cheque monthly renewal",
+     "status": "Suspended",
+     "type": "trading review"
+    }
+   ],
+   "bounced_cheques": 6,
+   "credit_score": 173,
+   "defaults": 8,
+   "monthly_obligations_aed": 32698,
+   "parties": [
+    {
+     "active_facilities": 5,
+     "adverse_indicators": [
+      "Bounced cheques"
+     ],
+     "bounced_cheque_details": "cheque monthly cheque payment trading goods",
+     "bounced_cheques": 0,
+     "classification": null,
+     "court_case_details": "credit repayment monthly invoice monthly deposit statement goods facility repayment deposit invoice invoice customer goods trading account limit transfer repayment payment repayment customer payment account payment goods payment trading balance invoice account credit repayment monthly repayment",
+     "credit_score": 236,
+     "defaults": 6,
+     "funded_limit_aed": null,
+     "funded_outstanding_aed": 503026,
+     "monthly_obligations_aed": 61076,
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "non_funded_limit_aed": 477488,
+     "non_funded_outstanding_aed": 1,
+     "number_of_banks": 3,
+     "report_date": "4 Feb 2026",
+     "role": "borrower",
+     "total_outstanding_liabilities_aed": 85874,
+     "worst_delinquency_bucket": "Service disconnected"
+    }
+   ],
+   "providers": [
+    {
+     "contract_type": "payment payment deposit invoice",
+     "emi_amount_aed": 98151,
+     "party": "balance goods cheque cheque",
+     "provider": "B10",
+     "remaining_installments": 9,
+     "status": "Service disconnected",
+     "total_approved_limit_aed": 48935,
+     "total_installments": 57,
+     "total_outstanding_aed": 3
+    },
+    {
+     "contract_type": "Auto",
+     "emi_amount_aed": 86732,
+     "party": "credit renewal deposit renewal",
+     "provider": "B10",
+     "remaining_installments": 6,
+     "status": "Service disconnected",
+     "total_approved_limit_aed": 55140,
+     "total_installments": 52,
+     "total_outstanding_aed": 0
+    },
+    {
+     "contract_type": "Loan",
+     "emi_amount_aed": 405785,
+     "party": "customer review trading",
+     "provider": "repayment statement cheque credit",
+     "remaining_installments": 27,
+     "status": "Requested",
+     "total_approved_limit_aed": 849023,
+     "total_installments": 65,
+     "total_outstanding_aed": 9
+    },
+    {
+     "contract_type": "Communication Services",
+     "emi_amount_aed": 964158,
+     "party": "invoice statement statement",
+     "provider": "B10",
+     "remaining_installments": 6,
+     "status": "Requested",
+     "total_approved_limit_aed": 19479,
+     "total_installments": 7,
+     "total_outstanding_aed": 0
+    },
+    {
+     "contract_type": "Loan",
+     "emi_amount_aed": 9087,
+     "party": "repayment statement deposit renewal",
+     "provider": "B10",
+     "remaining_installments": 51,
+     "status": "Service disconnected",
+     "total_approved_limit_aed": 54250,
+     "total_installments": 12,
+     "total_outstanding_aed": 672390
+    },
+    {
+     "contract_type": "facility payment",
+     "emi_amount_aed": 4622,
+     "party": "goods account balance deposit limit customer deposit",
+     "provider": "B10",
+     "remaining_installments": 0,
+     "status": "Active",
+     "total_approved_limit_aed": 17026,
+     "total_installments": 55,
+     "total_outstanding_aed": 2
+    },
+    {
+     "contract_type": "credit trading",
+     "emi_amount_aed": 434647,
+     "party": "cheque facility",
+     "provider": "B10",
+     "remaining_installments": 9,
+     "status": "Active Payments",
+     "total_approved_limit_aed": 9,
+     "total_installments": 8,
+     "total_outstanding_aed": 7
+    },
+    {
+     "contract_type": "Overdraft",
+     "emi_amount_aed": 1214,
+     "party": "statement supply renewal",
+     "provider": "B10",
+     "remaining_installments": 17,
+     "status": "Active Payments",
+     "total_approved_limit_aed": 43397,
+     "total_installments": 8,
+     "total_outstanding_aed": 8
+    },
+    {
+     "contract_type": "Credit Card",
+     "emi_amount_aed": 4156,
+     "party": "cheque invoice",
+     "provider": "B10",
+     "remaining_installments": 3,
+     "status": "supply account",
+     "total_approved_limit_aed": 192473,
+     "total_installments": 55,
+     "total_outstanding_aed": 0
+    },
+    {
+     "contract_type": "invoice business",
+     "emi_amount_aed": 303544,
+     "party": "renewal balance balance",
+     "provider": "B10",
+     "remaining_installments": 8,
+     "status": "Requested",
+     "total_approved_limit_aed": 143070,
+     "total_installments": 5,
+     "total_outstanding_aed": 217023
+    },
+    {
+     "contract_type": "Credit Card",
+     "emi_amount_aed": 985326,
+     "party": "cheque business customer",
+     "provider": "customer review statement customer",
+     "remaining_installments": 13,
+     "status": "statement cheque statement renewal",
+     "total_approved_limit_aed": 771768,
+     "total_installments": 8,
+     "total_outstanding_aed": 906092
+    },
+    {
+     "contract_type": "Communication Services",
+     "emi_amount_aed": 118912,
+     "party": "payment cheque",
+     "provider": "transfer statement cheque statement",
+     "remaining_installments": 1,
+     "status": "Requested",
+     "total_approved_limit_aed": 3,
+     "total_installments": 2,
+     "total_outstanding_aed": 34492
+    }
+   ],
+   "total_outstanding_liabilities_aed": 72715,
+   "worst_delinquency_bucket": "Active Payments",
+   "_file": "AECB SILVERLINE ELECTRONICS TRADING L.L.C.pdf",
+   "_fileId": "file_aecb_0_110",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "bank_statement#part0": {
+   "_account_performance": {
+    "accounts": [
+     {
+      "_cell": "monthly limit",
+      "account_no": "4.00",
+      "avg_balance": 145064.82,
+      "bank": "Mashreq",
+      "company": "SILVERLINE ELECTRONICS TRADING L.L.C",
+      "currency": "invoice balance repayment deposit",
+      "holder": "SILVERLINE ELECTRONICS TRADING L.L.C",
+      "interaccount_sheet": true,
+      "inward_nontech_read": false,
+      "inward_returns": 2,
+      "inward_returns_count": 4,
+      "inward_returns_detail": [
+       {
+        "amount": 24136,
+        "date": "2025-10-28",
+        "reason": "cheque cheque supply facility"
+       },
+       {
+        "amount": 35827,
+        "date": "2026-03-19",
+        "reason": "repayment trading"
+       }
+      ],
+      "inward_returns_listed_amount": 1,
+      "inward_returns_represented_amount": 4,
+      "inward_returns_represented_count": 12,
+      "label": "ADCB AED",
+      "months": [
+       {
+        "avg_balance": 256285.52,
+        "balance_mismatch": "N",
+        "days_overdrawn": 19,
+        "exclusions": 4,
+        "gross": 660269.57,
+        "interaccount": 1,
+        "interaccount_also_related": 23,
+        "inward_amount": 4,
+        "inward_count": 0,
+        "inward_nontech_amount": 404862,
+        "inward_nontech_count": 4,
+        "month": "2026-09",
+        "net_business_credits": 1,
+        "outward_amount": 7,
+        "outward_count": 11,
+        "item_1": 6
+       },
+       {
+        "avg_balance": 92274.95,
+        "balance_mismatch": "statement credit transfer trading",
+        "days_overdrawn": 19,
+        "exclusions": 95621.42,
+        "gross": 2856494.91,
+        "interaccount": 17,
+        "interaccount_also_related": 15,
+        "inward_amount": 0,
+        "inward_count": 17,
+        "inward_nontech_amount": 12359,
+        "inward_nontech_count": 21,
+        "month": "2026-08",
+        "net_business_credits": 2,
+        "outward_amount": 55043,
+        "outward_count": 3,
+        "item_1": 818269,
+        "item_2": 81167,
+        "item_3": 8
+       },
+       {
+        "avg_balance": 988203.58,
+        "balance_mismatch": "business customer",
+        "days_overdrawn": 18,
+        "exclusions": 223330.78,
+        "gross": 2,
+        "interaccount": 20,
+        "interaccount_also_related": 18,
+        "inward_amount": 3,
+        "inward_count": 20,
+        "inward_nontech_amount": 30429,
+        "inward_nontech_count": 14,
+        "month": "2026-07",
+        "net_business_credits": 5,
+        "outward_amount": 1,
+        "outward_count": 8,
+        "item_1": 8
+       },
+       {
+        "avg_balance": 5482.07,
+        "balance_mismatch": "N",
+        "days_overdrawn": 4,
+        "exclusions": 8,
+        "gross": 0,
+        "interaccount": 22,
+        "interaccount_also_related": 17,
+        "inward_amount": 3,
+        "inward_count": 14,
+        "inward_nontech_amount": 69810,
+        "inward_nontech_count": 16,
+        "month": "2026-06",
+        "net_business_credits": 4156723.87,
+        "outward_amount": 6,
+        "outward_count": 20,
+        "item_1": 4,
+        "item_2": 8,
+        "item_3": 2
+       },
+       {
+        "avg_balance": 8172.39,
+        "balance_mismatch": "N",
+        "days_overdrawn": 24,
+        "exclusions": 3,
+        "gross": 5,
+        "interaccount": 17,
+        "interaccount_also_related": 22,
+        "inward_amount": 2,
+        "inward_count": 14,
+        "inward_nontech_amount": 78325,
+        "inward_nontech_count": 12,
+        "month": "2026-05",
+        "net_business_credits": 425691,
+        "outward_amount": 4,
+        "outward_count": 23,
+        "item_1": 7,
+        "item_2": 989076
+       },
+       {
+        "avg_balance": 4667.52,
+        "balance_mismatch": "N",
+        "days_overdrawn": 16,
+        "exclusions": 71620.67,
+        "gross": 1,
+        "interaccount": 21,
+        "interaccount_also_related": 22,
+        "inward_amount": 1,
+        "inward_count": 19,
+        "inward_nontech_amount": 63318,
+        "inward_nontech_count": 14,
+        "month": "2026-04",
+        "net_business_credits": 900361,
+        "outward_amount": 63994.27,
+        "outward_count": 6,
+        "item_1": 534588,
+        "item_2": 0
+       },
+       {
+        "avg_balance": 5587.2,
+        "balance_mismatch": "limit credit",
+        "days_overdrawn": 20,
+        "exclusions": 1,
+        "gross": 3,
+        "interaccount": 14,
+        "interaccount_also_related": 2,
+        "inward_amount": 8,
+        "inward_count": 13,
+        "inward_nontech_amount": 13192,
+        "inward_nontech_count": 3,
+        "month": "2026-03",
+        "net_business_credits": 331404,
+        "outward_amount": 3,
+        "outward_count": 11,
+        "item_1": 2
+       },
+       {
+        "avg_balance": 45975.6,
+        "balance_mismatch": "N",
+        "days_overdrawn": 16,
+        "exclusions": 7,
+        "gross": 1880157.48,
+        "interaccount": 7,
+        "interaccount_also_related": 3,
+        "inward_amount": 6,
+        "inward_count": 16,
+        "inward_nontech_amount": 53612,
+        "inward_nontech_count": 1,
+        "month": "2026-02",
+        "net_business_credits": 884375,
+        "outward_amount": 0,
+        "outward_count": 15,
+        "item_1": 9
+       },
+       {
+        "avg_balance": 535711.04,
+        "balance_mismatch": "N",
+        "days_overdrawn": 16,
+        "exclusions": 3,
+        "gross": 8353588.93,
+        "interaccount": 7,
+        "interaccount_also_related": 10,
+        "inward_amount": 6,
+        "inward_count": 15,
+        "inward_nontech_amount": 110779,
+        "inward_nontech_count": 20,
+        "month": "2026-01",
+        "net_business_credits": 4422814.87,
+        "outward_amount": 3,
+        "outward_count": 23,
+        "item_1": 825147,
+        "item_2": 1
+       },
+       {
+        "avg_balance": 8882.96,
+        "balance_mismatch": "N",
+        "days_overdrawn": 23,
+        "exclusions": 1,
+        "gross": 0,
+        "interaccount": 5,
+        "interaccount_also_related": 17,
+        "inward_amount": 9,
+        "inward_count": 13,
+        "inward_nontech_amount": 19226,
+        "inward_nontech_count": 4,
+        "month": "2025-12",
+        "net_business_credits": 9402071.53,
+        "outward_amount": 5,
+        "outward_count": 13,
+        "item_1": 2,
+        "item_2": 5
+       },
+       {
+        "avg_balance": 633673.93,
+        "balance_mismatch": "N",
+        "days_overdrawn": 16,
+        "exclusions": 68839.77,
+        "gross": 854304.06,
+        "interaccount": 16,
+        "interaccount_also_related": 3,
+        "inward_amount": 2,
+        "inward_count": 6,
+        "inward_nontech_amount": 76516,
+        "inward_nontech_count": 12,
+        "month": "2025-11",
+        "net_business_credits": 4,
+        "outward_amount": 94704,
+        "outward_count": 9,
+        "item_1": 4
+       },
+       {
+        "avg_balance": 629384.86,
+        "balance_mismatch": "N",
+        "days_overdrawn": 19,
+        "exclusions": 776308.8,
+        "gross": 2,
+        "interaccount": 0,
+        "interaccount_also_related": 11,
+        "inward_amount": 8,
+        "inward_count": 3,
+        "inward_nontech_amount": 62468,
+        "inward_nontech_count": 6,
+        "month": "2025-10",
+        "net_business_credits": 7,
+        "outward_amount": 9,
+        "outward_count": 3,
+        "item_1": 5,
+        "item_2": 4,
+        "item_3": 6
+       }
+      ],
+      "months_analysed": 1,
+      "od_limit": 5319619,
+      "od_utilization": 2,
+      "outward_returns_amount": 9,
+      "outward_returns_count": 17,
+      "outward_returns_listed_amount": 1,
+      "outward_returns_represented_amount": 7,
+      "outward_returns_represented_count": 4,
+      "turnover": 4768233.52
+     },
+     {
+      "_cell": "balance business renewal balance",
+      "account_no": "16.00",
+      "avg_balance": 345368.26,
+      "bank": "ADCB",
+      "company": "SARA MAYA SOLVI",
+      "currency": "AED",
+      "holder": "SARA MAYA SOLVI",
+      "interaccount_sheet": true,
+      "inward_nontech_read": true,
+      "inward_returns": 9,
+      "inward_returns_count": 19,
+      "inward_returns_detail": [
+       {
+        "amount": 87190,
+        "date": "2025-09-19",
+        "reason": "customer trading statement"
+       }
+      ],
+      "inward_returns_listed_amount": 9,
+      "inward_returns_represented_amount": 7,
+      "inward_returns_represented_count": 8,
+      "label": "RAK AED",
+      "months": [
+       {
+        "avg_balance": 5381.18,
+        "balance_mismatch": "N",
+        "days_overdrawn": 12,
+        "exclusions": 0,
+        "gross": 5,
+        "interaccount": 0,
+        "interaccount_also_related": 14,
+        "inward_amount": 2,
+        "inward_count": 7,
+        "inward_nontech_amount": 89203,
+        "inward_nontech_count": 14,
+        "month": "2026-09",
+        "net_business_credits": 345937.81,
+        "outward_amount": 9,
+        "outward_count": 19,
+        "item_1": 4
+       },
+       {
+        "avg_balance": 279682.42,
+        "balance_mismatch": "N",
+        "days_overdrawn": 3,
+        "exclusions": 8,
+        "gross": 1,
+        "interaccount": 14,
+        "interaccount_also_related": 21,
+        "inward_amount": 5,
+        "inward_count": 0,
+        "inward_nontech_amount": 293690,
+        "inward_nontech_count": 16,
+        "month": "2026-08",
+        "net_business_credits": 305607.92,
+        "outward_amount": 9,
+        "outward_count": 2,
+        "item_1": 1,
+        "item_2": 7,
+        "item_3": 8
+       },
+       {
+        "avg_balance": 980094.81,
+        "balance_mismatch": "customer credit cheque transfer",
+        "days_overdrawn": 3,
+        "exclusions": 8,
+        "gross": 0,
+        "interaccount": 10,
+        "interaccount_also_related": 10,
+        "inward_amount": 7289,
+        "inward_count": 20,
+        "inward_nontech_amount": 39308,
+        "inward_nontech_count": 21,
+        "month": "2026-07",
+        "net_business_credits": 5,
+        "outward_amount": 5,
+        "outward_count": 4,
+        "item_1": 38168
+       },
+       {
+        "avg_balance": 69959.66,
+        "balance_mismatch": "N",
+        "days_overdrawn": 3,
+        "exclusions": 6,
+        "gross": 5,
+        "interaccount": 21,
+        "interaccount_also_related": 12,
+        "inward_amount": 2,
+        "inward_count": 17,
+        "inward_nontech_amount": 54490,
+        "inward_nontech_count": 11,
+        "month": "2026-06",
+        "net_business_credits": 643640.93,
+        "outward_amount": 9,
+        "outward_count": 6,
+        "item_1": 7,
+        "item_2": 5,
+        "item_3": 2
+       },
+       {
+        "avg_balance": 406419.69,
+        "balance_mismatch": "N",
+        "days_overdrawn": 0,
+        "exclusions": 776033.12,
+        "gross": 8,
+        "interaccount": 15,
+        "interaccount_also_related": 6,
+        "inward_amount": 7,
+        "inward_count": 2,
+        "inward_nontech_amount": 95703,
+        "inward_nontech_count": 13,
+        "month": "2026-05",
+        "net_business_credits": 0,
+        "outward_amount": 0,
+        "outward_count": 1,
+        "item_1": 839214,
+        "item_2": 4,
+        "item_3": 9
+       },
+       {
+        "avg_balance": 7580.11,
+        "balance_mismatch": "N",
+        "days_overdrawn": 20,
+        "exclusions": 4,
+        "gross": 319674.91,
+        "interaccount": 19,
+        "interaccount_also_related": 6,
+        "inward_amount": 9,
+        "inward_count": 16,
+        "inward_nontech_amount": 75441,
+        "inward_nontech_count": 14,
+        "month": "2026-04",
+        "net_business_credits": 9162159.57,
+        "outward_amount": 5,
+        "outward_count": 0,
+        "item_1": 3,
+        "item_2": 4
+       },
+       {
+        "avg_balance": 547285.93,
+        "balance_mismatch": "N",
+        "days_overdrawn": 14,
+        "exclusions": 9,
+        "gross": 3688102.1,
+        "interaccount": 0,
+        "interaccount_also_related": 16,
+        "inward_amount": 7,
+        "inward_count": 4,
+        "inward_nontech_amount": 24952,
+        "inward_nontech_count": 9,
+        "month": "2026-03",
+        "net_business_credits": 6,
+        "outward_amount": 8,
+        "outward_count": 5,
+        "item_1": 9,
+        "item_2": 0
+       },
+       {
+        "avg_balance": 572591.04,
+        "balance_mismatch": "N",
+        "days_overdrawn": 3,
+        "exclusions": 750686.04,
+        "gross": 1117558.23,
+        "interaccount": 12,
+        "interaccount_also_related": 23,
+        "inward_amount": 5,
+        "inward_count": 1,
+        "inward_nontech_amount": 16314,
+        "inward_nontech_count": 22,
+        "month": "2026-02",
+        "net_business_credits": 524576.53,
+        "outward_amount": 9,
+        "outward_count": 15,
+        "item_1": 3,
+        "item_2": 7
+       },
+       {
+        "avg_balance": 286392.46,
+        "balance_mismatch": "N",
+        "days_overdrawn": 9,
+        "exclusions": 5,
+        "gross": 3816224.6,
+        "interaccount": 24,
+        "interaccount_also_related": 5,
+        "inward_amount": 6,
+        "inward_count": 13,
+        "inward_nontech_amount": 14061,
+        "inward_nontech_count": 19,
+        "month": "2026-01",
+        "net_business_credits": 159465.18,
+        "outward_amount": 1,
+        "outward_count": 19,
+        "item_1": 6,
+        "item_2": 6,
+        "item_3": 0
+       },
+       {
+        "avg_balance": 38085.51,
+        "balance_mismatch": "supply credit monthly payment",
+        "days_overdrawn": 21,
+        "exclusions": 8,
+        "gross": 8844678.45,
+        "interaccount": 15,
+        "interaccount_also_related": 6,
+        "inward_amount": 8,
+        "inward_count": 9,
+        "inward_nontech_amount": 19512,
+        "inward_nontech_count": 8,
+        "month": "2025-12",
+        "net_business_credits": 1,
+        "outward_amount": 0,
+        "outward_count": 5,
+        "item_1": 1
+       },
+       {
+        "avg_balance": 698728.97,
+        "balance_mismatch": "cheque customer repayment",
+        "days_overdrawn": 0,
+        "exclusions": 9,
+        "gross": 778334,
+        "interaccount": 16,
+        "interaccount_also_related": 22,
+        "inward_amount": 0,
+        "inward_count": 8,
+        "inward_nontech_amount": 33544,
+        "inward_nontech_count": 16,
+        "month": "2025-11",
+        "net_business_credits": 686591.77,
+        "outward_amount": 9,
+        "outward_count": 1,
+        "item_1": 0,
+        "item_2": 470176
+       },
+       {
+        "avg_balance": 8646.77,
+        "balance_mismatch": "N",
+        "days_overdrawn": 20,
+        "exclusions": 0,
+        "gross": 5050173.82,
+        "interaccount": 6,
+        "interaccount_also_related": 5,
+        "inward_amount": 9,
+        "inward_count": 21,
+        "inward_nontech_amount": 71427,
+        "inward_nontech_count": 15,
+        "month": "2025-10",
+        "net_business_credits": 167344.77,
+        "outward_amount": 6,
+        "outward_count": 13,
+        "item_1": 12668,
+        "item_2": 1,
+        "item_3": 2
+       }
+      ],
+      "months_analysed": 8,
+      "od_limit": 2104831,
+      "od_utilization": 7,
+      "outward_returns_amount": 8,
+      "outward_returns_count": 16,
+      "outward_returns_listed_amount": 9,
+      "outward_returns_represented_amount": 2,
+      "outward_returns_represented_count": 5,
+      "turnover": 10913970.15
+     }
+    ],
+    "company": "SILVERLINE ELECTRONICS TRADING L.L.C",
+    "mom": [
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 89689.32,
+        "turnover": 4954704.5
+       },
+       "RAK AED": {
+        "avg_balance": 968370.16,
+        "turnover": 3
+       },
+       "FAB AED 9925": {
+        "avg_balance": 1024.86,
+        "turnover": 4579884.9
+       },
+       "RAKBANK AED 6415": {
+        "avg_balance": 64272.92,
+        "turnover": 7
+       },
+       "RAKBANK AED 1021": {
+        "avg_balance": 971404.1,
+        "turnover": 7
+       }
+      },
+      "month": "2026-09",
+      "total_avg_balance": 696485.27,
+      "total_turnover": 9
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 69736.62,
+        "turnover": 6982011.68
+       },
+       "RAK AED": {
+        "avg_balance": 549634.3,
+        "turnover": 8
+       },
+       "Dubai Islamic Bank AED 1499": {
+        "avg_balance": 214064.91,
+        "turnover": 8
+       },
+       "FAB AED 1056": {
+        "avg_balance": 749015.32,
+        "turnover": 8832076.63
+       },
+       "Mashreq AED 4472": {
+        "avg_balance": 240985.1,
+        "turnover": 483992.17
+       }
+      },
+      "month": "2026-08",
+      "total_avg_balance": 357135.26,
+      "total_turnover": 3
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 56277.78,
+        "turnover": 1
+       },
+       "RAK AED": {
+        "avg_balance": 873635.52,
+        "turnover": 5673377.67
+       },
+       "Emirates Islamic AED 7443": {
+        "avg_balance": 459173.54,
+        "turnover": 3
+       },
+       "Mashreq AED 9987": {
+        "avg_balance": 651783.24,
+        "turnover": 6
+       }
+      },
+      "month": "2026-07",
+      "total_avg_balance": 618628.49,
+      "total_turnover": 6
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 75410.76,
+        "turnover": 2
+       },
+       "RAK AED": {
+        "avg_balance": 5,
+        "turnover": 2673020.75
+       },
+       "Dubai Islamic Bank AED 5693": {
+        "avg_balance": 360990.44,
+        "turnover": 10992.44
+       },
+       "Dubai Islamic Bank AED 9035": {
+        "avg_balance": 87981.47,
+        "turnover": 566147.31
+       }
+      },
+      "month": "2026-06",
+      "total_avg_balance": 5062452.9,
+      "total_turnover": 7
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 4,
+        "turnover": 205438.88
+       },
+       "RAK AED": {
+        "avg_balance": 3,
+        "turnover": 1570542.08
+       },
+       "Emirates Islamic AED 6841": {
+        "avg_balance": 101771.64,
+        "turnover": 355059.44
+       },
+       "ADCB AED 4240": {
+        "avg_balance": 697934.53,
+        "turnover": 2
+       }
+      },
+      "month": "2026-05",
+      "total_avg_balance": 475338.23,
+      "total_turnover": 7432700.45
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 4,
+        "turnover": 9607994.44
+       },
+       "RAK AED": {
+        "avg_balance": 882433.2,
+        "turnover": 0
+       },
+       "FAB AED 8832": {
+        "avg_balance": 699443.71,
+        "turnover": 5691824.81
+       },
+       "ADCB AED 5364": {
+        "avg_balance": 82995.06,
+        "turnover": 430462.68
+       },
+       "ADCB AED 8213": {
+        "avg_balance": 809718.2,
+        "turnover": 212439.36
+       }
+      },
+      "month": "2026-04",
+      "total_avg_balance": 5,
+      "total_turnover": 7
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 9678314.15,
+        "turnover": 0
+       },
+       "RAK AED": {
+        "avg_balance": 3,
+        "turnover": 1494508.3
+       },
+       "Emirates Islamic AED 4266": {
+        "avg_balance": 73117.68,
+        "turnover": 8
+       },
+       "Dubai Islamic Bank AED 3358": {
+        "avg_balance": 42199.39,
+        "turnover": 8
+       },
+       "FAB AED 8359": {
+        "avg_balance": 3875.6,
+        "turnover": 2295241.14
+       }
+      },
+      "month": "2026-03",
+      "total_avg_balance": 767229.19,
+      "total_turnover": 696927.74
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 4,
+        "turnover": 382166.83
+       },
+       "RAK AED": {
+        "avg_balance": 1469845.82,
+        "turnover": 4879785.98
+       },
+       "FAB AED 6588": {
+        "avg_balance": 325922.09,
+        "turnover": 5
+       },
+       "Mashreq AED 7474": {
+        "avg_balance": 186129.85,
+        "turnover": 6
+       },
+       "ADCB AED 3282": {
+        "avg_balance": 133447.64,
+        "turnover": 989646.24
+       }
+      },
+      "month": "2026-02",
+      "total_avg_balance": 556537.48,
+      "total_turnover": 250726.01
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 86179.17,
+        "turnover": 8
+       },
+       "RAK AED": {
+        "avg_balance": 259500.9,
+        "turnover": 3
+       },
+       "Dubai Islamic Bank AED 2974": {
+        "avg_balance": 80735.66,
+        "turnover": 7
+       },
+       "ADCB AED 7508": {
+        "avg_balance": 973764.31,
+        "turnover": 6
+       },
+       "Dubai Islamic Bank AED 9715": {
+        "avg_balance": 864595.77,
+        "turnover": 6
+       }
+      },
+      "month": "2026-01",
+      "total_avg_balance": 364147.98,
+      "total_turnover": 6
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 66161.13,
+        "turnover": 1131237.86
+       },
+       "RAK AED": {
+        "avg_balance": 5058997.41,
+        "turnover": 9052420.89
+       },
+       "Mashreq AED 2936": {
+        "avg_balance": 5037.08,
+        "turnover": 8359366.2
+       }
+      },
+      "month": "2025-12",
+      "total_avg_balance": 232930.39,
+      "total_turnover": 4869064.1
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 5868492.12,
+        "turnover": 7
+       },
+       "RAK AED": {
+        "avg_balance": 126724.03,
+        "turnover": 4347600.42
+       },
+       "FAB AED 2163": {
+        "avg_balance": 2438.49,
+        "turnover": 9
+       },
+       "Emirates Islamic AED 1438": {
+        "avg_balance": 174266.27,
+        "turnover": 331499.38
+       },
+       "FAB AED 9730": {
+        "avg_balance": 4772.52,
+        "turnover": 8
+       }
+      },
+      "month": "2025-11",
+      "total_avg_balance": 848194.57,
+      "total_turnover": 3
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 7,
+        "turnover": 1
+       },
+       "RAK AED": {
+        "avg_balance": 729607.63,
+        "turnover": 729600.4
+       },
+       "Dubai Islamic Bank AED 4675": {
+        "avg_balance": 960736.09,
+        "turnover": 521452.56
+       },
+       "ADCB AED 7202": {
+        "avg_balance": 280184.98,
+        "turnover": 8889331.53
+       },
+       "Emirates Islamic AED 7431": {
+        "avg_balance": 9734.63,
+        "turnover": 5758148.19
+       }
+      },
+      "month": "2025-10",
+      "total_avg_balance": 5423806.37,
+      "total_turnover": 3
+     }
+    ],
+    "outward_return_ratio": 10.33,
+    "policy_breach": "No",
+    "source": "perfios",
+    "total_avg_balance": 515512.11,
+    "total_inward_returns": 2,
+    "total_outward_returns_amount": 1,
+    "total_turnover": 6472283.67,
+    "window": 7
+   },
+   "_page0": 72,
+   "_scan_note": "invoice credit renewal balance cheque cheque balance credit payment facility facility cheque cheque deposit review customer payment account review cheque",
+   "_subject": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "account_holder": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "average_cash_margin_aed": 6.53,
+   "average_closing_balance_aed": 610447,
+   "average_monthly_credits_aed": 8754036.79,
+   "average_monthly_debits_aed": 1155324.41,
+   "average_utilization_aed": 5,
+   "banks": [
+    "Emirates Islamic"
+   ],
+   "conduct_by_bank": [
+    {
+     "_mom_basis": "limit business credit deposit repayment review review credit supply deposit balance review payment balance transfer limit cheque credit statement monthly review monthly customer invoice invoice cheque supply transfer invoice invoice",
+     "_months_note": "monthly business limit deposit supply",
+     "account_holders": [
+      "SILVERLINE ELECTRONICS TRADING L.L.C"
+     ],
+     "average_balance_aed": 106191,
+     "bank_name": "RAKBANK",
+     "credit_turnover_aed": 4861223.06,
+     "inward_returns_amount_aed": 8,
+     "inward_returns_count": 14,
+     "inward_returns_represented_amount_aed": 1,
+     "inward_returns_represented_count": 2,
+     "joint_account": true,
+     "months_covered": 10,
+     "outward_returns_amount_aed": 5,
+     "outward_returns_count": 0,
+     "outward_returns_represented_amount_aed": 14240.49,
+     "outward_returns_represented_count": 10,
+     "period_from": "2025-10-05",
+     "period_to": "2026-06-21"
+    }
+   ],
+   "emi_debits": [
+    {
+     "beneficiary": "supply transfer",
+     "monthly_amount_aed": 88261,
+     "serviced_from": "Dec 2025"
+    }
+   ],
+   "fcu_indicators": {
+    "item_1": {
+     "FAB AED 1540": {
+      "count": 13,
+      "identified": "review statement cheque invoice",
+      "remarks": "goods trading customer"
+     },
+     "ADCB AED 9970": {
+      "count": 9,
+      "identified": "invoice goods",
+      "remarks": "monthly repayment customer payment"
+     }
+    }
+   },
+   "inward_return_detail": [
+    {
+     "amount_aed": 83463.23,
+     "cheque_number": "204,073.19",
+     "clearance_date": "2026-05-18",
+     "eod_available_balance_aed": 970583.13,
+     "instrument_type": "CHEQUE",
+     "reason": "supply monthly renewal balance",
+     "return_date": "2025-09-27"
+    }
+   ],
+   "monthly_activity": [
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 66778.24,
+     "month": "Sep 2026",
+     "returned_cheques": 0,
+     "total_credits_aed": 978410.85,
+     "total_debits_aed": 793864.18
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 12578.84,
+     "month": "Aug 2026",
+     "returned_cheques": 1,
+     "total_credits_aed": 6058,
+     "total_debits_aed": 2954619.48
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 613316.1,
+     "month": "Jul 2026",
+     "returned_cheques": 0,
+     "total_credits_aed": 3199806.49,
+     "total_debits_aed": 668181.17
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 531879.48,
+     "month": "Jun 2026",
+     "returned_cheques": 1,
+     "total_credits_aed": 3528508.5,
+     "total_debits_aed": 892003.31
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 401544.01,
+     "month": "May 2026",
+     "returned_cheques": 6,
+     "total_credits_aed": 747534.78,
+     "total_debits_aed": 325840.55
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 14370.51,
+     "month": "Apr 2026",
+     "returned_cheques": 3,
+     "total_credits_aed": 386414.71,
+     "total_debits_aed": 132811.6
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 42984.23,
+     "month": "Mar 2026",
+     "returned_cheques": 7,
+     "total_credits_aed": 404235.4,
+     "total_debits_aed": 6576525.62
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 912685.55,
+     "month": "Feb 2026",
+     "returned_cheques": 4,
+     "total_credits_aed": 9460500.28,
+     "total_debits_aed": 2454424.74
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 196909.08,
+     "month": "Jan 2026",
+     "returned_cheques": 7,
+     "total_credits_aed": 553881.56,
+     "total_debits_aed": 4465785.72
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 559037.05,
+     "month": "Dec 2025",
+     "returned_cheques": 9,
+     "total_credits_aed": 7086617.38,
+     "total_debits_aed": 548570.72
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 909615,
+     "month": "Nov-25",
+     "returned_cheques": 2,
+     "total_credits_aed": 2050881.05,
+     "total_debits_aed": 452392.57
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 613734.1,
+     "month": "Oct 2025",
+     "returned_cheques": 4,
+     "total_credits_aed": 2092,
+     "total_debits_aed": 135.31
+    }
+   ],
+   "monthly_by_account": [
+    {
+     "account": "ADCB AED",
+     "average_balance_aed": 943531,
+     "credit_turnover_aed": 1091023.49,
+     "inward_returns_amount_aed": 6,
+     "inward_returns_count": 0,
+     "month": "Sep 2026",
+     "outward_returns_amount_aed": 9,
+     "outward_returns_count": 24
+    }
+   ],
+   "number_of_months": 18,
+   "od_limit_aed": 1,
+   "period_from": "2026-07-18",
+   "period_to": "2026-04-30",
+   "recurring_debits_details": "supply account deposit invoice goods business business invoice goods statement repayment balance transfer transfer invoice review statement credit supply balance customer goods balance facility balance",
+   "recurring_debits_present": true,
+   "total_credits_aed": 8381294.77,
+   "total_returned_cheques": 4,
+   "wps_exchange_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "wps_sighted": true,
+   "_file": "BANK_STATEMENT SILVERLINE ELECTRONICS TRADING L.L.C.pdf",
+   "_fileId": "file_bank_statement_0_110",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "financials#part0": {
+   "_page0": 81,
+   "_scan_note": "customer review goods business credit account renewal repayment statement customer customer payment credit balance trading facility balance business statement supply facility limit",
+   "_subject": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "asset_conversion_cycle_days": null,
+   "audit_opinion": "deposit balance",
+   "auditor_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "balance_sheet_date": "2026-03-30",
+   "business_history": "payment deposit supply customer credit account monthly statement repayment trading statement deposit customer monthly",
+   "business_model": "customer trading transfer renewal balance supply customer transfer balance monthly business cheque renewal statement supply trading payment credit account",
+   "cash_and_bank_aed": 51111949,
+   "competitors": "review business balance cheque goods payment monthly credit limit renewal renewal review renewal credit trading limit",
+   "cost_of_sales_aed": 37069638,
+   "current_ratio": 3.85,
+   "date_of_establishment": "2024-10-15",
+   "debt_service_coverage_ratio": null,
+   "debt_to_ebitda": 5,
+   "ebitda_aed": 818365,
+   "ebitda_margin_pct": 11.73,
+   "existing_limits_other_banks_aed": null,
+   "financial_highlights": [
+    {
+     "audited": true,
+     "current_ratio": 10.77,
+     "debt_service_coverage_ratio": null,
+     "ebitda_aed": 14817210,
+     "interest_coverage_ratio": 24.42,
+     "leverage_ratio": 15.24,
+     "net_profit_aed": 3739451,
+     "net_profit_margin_pct": 2.42,
+     "period": "trading customer supply account",
+     "revenues_aed": 44367383,
+     "tangible_net_worth_aed": 3764768,
+     "total_assets": 2070350,
+     "total_assets_aed": 6913205
+    }
+   ],
+   "funded_wc_requirement_aed": null,
+   "funding_gap_aed": null,
+   "geographic_presence": "supply limit facility",
+   "interest_coverage_ratio": 17.72,
+   "leverage_ratio": 17.74,
+   "long_term_debt_aed": 22668,
+   "market_position": null,
+   "net_cash_from_operations_aed": 13.45,
+   "net_profit_aed": 567294,
+   "net_profit_margin_pct": 15.55,
+   "number_of_branches": 20,
+   "number_of_employees": null,
+   "owners_contribution_aed": null,
+   "receivables_ageing": [
+    {
+     "amount_aed": 4626649,
+     "bucket": "limit goods cheque"
+    }
+   ],
+   "receivables_ageing_total_aed": 32015116,
+   "related_parties": [
+    {
+     "activity": "invoice account goods limit",
+     "cbrb_limit_aed": null,
+     "cbrb_status": null,
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C"
+    },
+    {
+     "activity": "supply monthly goods account renewal repayment customer",
+     "cbrb_limit_aed": null,
+     "cbrb_status": null,
+     "name": "SARA MAYA SOLVI"
+    }
+   ],
+   "revenue_growth_pct": 24.6,
+   "revenues_aed": 11838556,
+   "secured_debt_aed": 3593343,
+   "shareholders": [
+    {
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "nationality": "goods repayment monthly monthly",
+     "position": "Shareholder",
+     "shareholding_pct": 82.41,
+     "since_date": "2006-10-20"
+    }
+   ],
+   "short_term_debt_aed": 1151437,
+   "tangible_net_worth_aed": 27826426,
+   "top_customers": [],
+   "top_suppliers": [],
+   "total_assets_aed": 84020312,
+   "total_bank_borrowings_aed": 3007722,
+   "total_equity_aed": 9557232,
+   "ubos_promoters": "deposit credit deposit trading limit balance repayment renewal cheque",
+   "unsecured_debt_aed": 6954434,
+   "_file": "FINANCIALS SILVERLINE ELECTRONICS TRADING L.L.C.pdf",
+   "_fileId": "file_financials_0_110",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "spread#part0": {
+   "_page0": 4,
+   "_scan_note": "payment balance facility invoice repayment customer review transfer business credit trading supply account goods statement business statement review review transfer statement invoice supply monthly",
+   "_subject": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "annual_revenue_aed": 73118635,
+   "borrower_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "cash_aed": 9440736,
+   "cost_of_sales_aed": 53636142,
+   "current_ratio": 17.88,
+   "depreciation_aed": 689701,
+   "ebit_aed": 1895101,
+   "ebitda_aed": 52330746,
+   "finance_cost_aed": 4272251,
+   "financial_highlights": [
+    {
+     "current_ratio": 17.74,
+     "ebitda_aed": 2587710,
+     "leverage_ratio": 10.02,
+     "net_profit_aed": 1119987,
+     "net_profit_margin_pct": 15.76,
+     "period": "01/09/2026",
+     "revenues_aed": 75139244,
+     "total_assets_aed": 83380690
+    }
+   ],
+   "gross_profit_aed": 65157083,
+   "inventory_aed": 5844293,
+   "leverage_ratio": 15.8,
+   "mra_rating": "customer limit deposit",
+   "net_profit_aed": 1925048,
+   "operating_expenses_aed": 91118920,
+   "other_current_assets_aed": 98853609,
+   "other_current_liabilities_aed": 48411892,
+   "pbt_aed": 4199717,
+   "tax_aed": 67128,
+   "total_assets_aed": 72459574,
+   "total_current_assets_aed": 47513519,
+   "total_current_liabilities_aed": 12549277,
+   "total_liabilities_aed": 18904667,
+   "trade_receivables_aed": 17547796,
+   "_file": "SPREAD SILVERLINE ELECTRONICS TRADING L.L.C.pdf",
+   "_fileId": "file_spread_0_110",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "vat_returns#part0": {
+   "_page0": 6,
+   "_scan_note": "supply review deposit trading account invoice facility renewal repayment supply statement supply review goods invoice facility",
+   "_subject": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "quarters": [
+    {
+     "_sales_basis": "limit statement supply review deposit repayment statement",
+     "exempt_supplies_aed": 2,
+     "paid_on": "05/10/2025",
+     "payable_tax_aed": 41834.02,
+     "period": "balance trading business",
+     "sales_aed": 8,
+     "standard_rated_lines": [
+      {
+       "amount_aed": 5,
+       "box": "1b",
+       "emirate": "account invoice renewal customer"
+      },
+      {
+       "amount_aed": 669300.65,
+       "box": "1b",
+       "emirate": "Umm Al Quwain"
+      },
+      {
+       "amount_aed": 8,
+       "box": "1b",
+       "emirate": "Ras Al Khaimah"
+      },
+      {
+       "amount_aed": 4,
+       "box": "1g",
+       "emirate": "Dubai"
+      },
+      {
+       "amount_aed": 113141.69,
+       "box": "1g",
+       "emirate": "Ras Al Khaimah"
+      },
+      {
+       "amount_aed": 6,
+       "box": "1g",
+       "emirate": "Sharjah"
+      },
+      {
+       "amount_aed": 7,
+       "box": "1a",
+       "emirate": "Ras Al Khaimah"
+      }
+     ],
+     "standard_rated_sales_aed": 21.71,
+     "total_outputs_aed": 6830626.66,
+     "zero_rated_supplies_aed": 26.32
+    }
+   ],
+   "trn": 350024011814967,
+   "_file": "VAT_RETURNS SILVERLINE ELECTRONICS TRADING L.L.C.pdf",
+   "_fileId": "file_vat_returns_0_110",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "structure#part0": {
+   "_page0": 2,
+   "_scan_note": "repayment deposit balance renewal repayment account repayment monthly payment trading review credit monthly",
+   "_subject": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "cif": 6510325,
+   "covenants": [
+    {
+     "covenant": "statement renewal renewal",
+     "internal_or_external": "External"
+    },
+    {
+     "covenant": "account statement account limit goods renewal renewal business business credit monthly balance business facility credit renewal payment deposit supply invoice transfer transfer limit renewal limit account limit cheque supply account",
+     "internal_or_external": "Internal"
+    },
+    {
+     "covenant": "monthly payment review review credit facility credit business statement deposit trading limit goods statement cheque customer cheque deposit business supply balance payment invoice review account payment",
+     "internal_or_external": "balance transfer repayment trading"
+    },
+    {
+     "covenant": "limit customer limit customer goods limit",
+     "internal_or_external": "renewal monthly review review"
+    },
+    {
+     "covenant": "goods business business balance credit limit account transfer credit",
+     "internal_or_external": "External"
+    },
+    {
+     "covenant": "transfer supply account transfer customer deposit cheque transfer renewal deposit transfer renewal repayment renewal monthly monthly facility deposit goods balance payment limit credit monthly goods cheque supply customer renewal facility account monthly deposit invoice monthly cheque account goods review trading",
+     "internal_or_external": "monthly goods account cheque"
+    },
+    {
+     "covenant": "limit deposit renewal cheque invoice transfer deposit review statement business",
+     "internal_or_external": "External"
+    },
+    {
+     "covenant": "business monthly customer review",
+     "internal_or_external": "Internal"
+    },
+    {
+     "covenant": "balance facility supply facility deposit balance deposit statement transfer goods repayment goods invoice facility supply account cheque facility renewal deposit",
+     "internal_or_external": "External"
+    },
+    {
+     "covenant": "account cheque monthly business deposit goods balance",
+     "internal_or_external": "External"
+    }
+   ],
+   "crops_limits": [
+    {
+     "limit_aed": 7393276,
+     "processing_fee_aed": 7700,
+     "product_type": "trading business limit cheque"
+    }
+   ],
+   "customer_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "facilities": [
+    {
+     "below_standard_grid": "No",
+     "cash_margin_pct": 19.3,
+     "commission": "renewal payment credit",
+     "conditions": "supply trading goods repayment supply statement facility deposit facility repayment goods balance payment review invoice payment cheque credit limit supply facility deposit review renewal limit balance review renewal review deposit trading repayment monthly repayment credit deposit account statement facility",
+     "existing_limit_aed": 7779868,
+     "limit_no": "9.00",
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "pricing": "deposit account trading goods review review review renewal facility",
+     "proposed_limit_aed": 1521314,
+     "purpose": "payment monthly account business",
+     "tenor": 1,
+     "tenor_unit": "cheque trading repayment limit",
+     "usage": "goods balance cheque"
+    }
+   ],
+   "fee_debit_account": "5.00",
+   "general_conditions": [
+    "business limit payment customer balance supply credit trading limit supply account customer customer payment business",
+    "payment balance renewal monthly account limit renewal invoice repayment renewal account invoice review deposit limit payment goods trading balance statement renewal facility monthly limit facility goods repayment account supply account cheque review deposit payment",
+    "monthly statement facility payment monthly transfer credit deposit cheque",
+    "review balance business deposit invoice",
+    "deposit payment repayment invoice invoice repayment payment"
+   ],
+   "guarantors": [
+    {
+     "guarantee_amount_aed": "supply deposit",
+     "guarantor_type": "SARA MAYA SOLVI",
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C"
+    }
+   ],
+   "laf_no": "limit customer",
+   "processing_fees_aed": 17236,
+   "proposed_clean_exposure_aed": 516627,
+   "proposed_security_aed": 882140,
+   "security_items": [
+    {
+     "already_held": "No",
+     "conditions": "goods business deposit",
+     "fsv_aed": "NA",
+     "limits_covered": "ALL",
+     "security_type": "credit review goods limit",
+     "tangible_or_intangible": "T",
+     "value_aed": "all monies"
+    },
+    {
+     "already_held": "No",
+     "conditions": "goods review transfer",
+     "fsv_aed": "na",
+     "limits_covered": "ALL",
+     "security_type": "transfer transfer balance supply repayment renewal customer cheque customer limit credit",
+     "tangible_or_intangible": "I",
+     "value_aed": "pari passu"
+    },
+    {
+     "already_held": "No",
+     "conditions": "customer cheque credit facility",
+     "fsv_aed": 5303099,
+     "limits_covered": "All",
+     "security_type": "payment supply",
+     "tangible_or_intangible": "T",
+     "value_aed": "All Monies"
+    },
+    {
+     "already_held": "Yes",
+     "conditions": "trading monthly supply",
+     "fsv_aed": "na",
+     "limits_covered": "ALL",
+     "security_type": "supply credit credit balance facility renewal",
+     "tangible_or_intangible": "I",
+     "value_aed": "PARI PASSU"
+    },
+    {
+     "already_held": "No",
+     "conditions": "balance payment",
+     "fsv_aed": "na",
+     "limits_covered": "cheque goods",
+     "security_type": "limit limit statement business limit payment customer review renewal facility customer credit",
+     "tangible_or_intangible": "I",
+     "value_aed": 1425138
+    },
+    {
+     "already_held": "Yes",
+     "conditions": "customer credit limit limit",
+     "fsv_aed": "na",
+     "limits_covered": "1.00",
+     "security_type": "balance renewal invoice facility payment cheque goods trading repayment account transfer invoice deposit payment supply transfer customer trading goods",
+     "tangible_or_intangible": "payment balance deposit",
+     "value_aed": 8033163
+    },
+    {
+     "already_held": "No",
+     "conditions": "transfer customer review",
+     "fsv_aed": "NA",
+     "limits_covered": "invoice trading transfer repayment",
+     "security_type": "supply repayment customer balance deposit statement repayment supply invoice payment invoice payment supply balance renewal facility cheque customer credit limit invoice credit credit monthly",
+     "tangible_or_intangible": "limit account account",
+     "value_aed": "deposit review customer review"
+    },
+    {
+     "already_held": "Yes",
+     "conditions": "account monthly goods cheque",
+     "fsv_aed": "NA",
+     "limits_covered": "ALL",
+     "security_type": "transfer goods transfer trading account",
+     "tangible_or_intangible": "T",
+     "value_aed": "supply payment"
+    },
+    {
+     "already_held": "business account monthly",
+     "conditions": "repayment review trading",
+     "fsv_aed": "na",
+     "limits_covered": "supply deposit",
+     "security_type": "repayment renewal statement account payment limit balance payment trading customer invoice deposit invoice supply",
+     "tangible_or_intangible": "payment repayment customer renewal",
+     "value_aed": "Pari Passu"
+    }
+   ],
+   "security_total_value_aed": 1306249,
+   "structure_date": "04-Mar-2026",
+   "total_existing_limit_aed": 4996092.63,
+   "total_proposed_limit_aed": 4613455,
+   "_file": "STRUCTURE SILVERLINE ELECTRONICS TRADING L.L.C.pdf",
+   "_fileId": "file_structure_0_110",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "call_report#part0": {
+   "_page0": 0,
+   "_subject": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "abf_required": "No",
+   "account_strategy": "renewal account payment supply payment statement review trading deposit account limit deposit deposit business cheque deposit trading goods trading deposit business deposit repayment account account monthly review transfer review goods goods statement customer account customer cheque goods",
+   "average_stock_aed": 1806886,
+   "average_stock_days_to_sales": 4,
+   "avp_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "bank_representatives": [
+    "deposit account payment limit",
+    {
+     "designation": "trading limit",
+     "name": "SARA MAYA SOLVI"
+    }
+   ],
+   "business_model": "supply supply monthly monthly",
+   "change_in_location": "customer review transfer",
+   "change_in_ownership_or_signatory": "SARA MAYA SOLVI",
+   "change_in_product_line": "deposit deposit facility",
+   "comfort_factors": "deposit account review",
+   "company_rep_and_designation": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "corporate_tax_certificate_attached": "Yes",
+   "corporate_tax_not_attached_comment": "customer balance account trading",
+   "counterparties": [
+    {
+     "concentration_remark": "goods payment payment payment account repayment credit supply deposit cheque credit repayment repayment invoice deposit",
+     "country": "China",
+     "locality": "International",
+     "location": null,
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "products": "customer statement facility",
+     "relationship_since": "2003",
+     "share_pct": 96.29,
+     "side": "Supplier",
+     "terms_of_trade": "statement statement"
+    }
+   ],
+   "crops_terms_change_comment": null,
+   "crops_terms_changed": "No",
+   "ddr_pending_over_60_days": "No",
+   "emcr_attached": "Yes",
+   "emirate": "Dubai",
+   "employees_seen_at_visit": 12,
+   "export_countries": [
+    "Oman",
+    "Oman"
+   ],
+   "exports_pct": 2.64,
+   "first_corporate_tax_due_date": "25/11/2026",
+   "forex_required": "No",
+   "grievances": [
+    {
+     "action_point": "goods business review customer",
+     "grievance": "review repayment"
+    }
+   ],
+   "head_sme_name": null,
+   "illegal_activity_involvement": "No",
+   "impact_current_geopolitical": "deposit goods supply deposit invoice invoice transfer customer statement payment deposit limit payment customer cheque trading statement account credit business customer review",
+   "impact_israel_palestine": "No",
+   "impact_red_sea": "credit cheque repayment",
+   "impact_russia_ukraine": "No Impact",
+   "impact_us_tariffs": "account monthly limit",
+   "import_countries": [
+    "Taiwan",
+    "credit balance monthly",
+    "cheque renewal monthly facility"
+   ],
+   "imports_pct": 18.48,
+   "increase_in_bank_borrowings": "repayment review transfer",
+   "legal_case": "No",
+   "local_purchase_pct": 29.18,
+   "local_sales_pct": 27.82,
+   "local_sponsor_reputation": null,
+   "location_pin": "customer goods credit trading statement",
+   "mol_list_provided": "supply repayment balance",
+   "mol_non_private_comment": "deposit goods payment balance",
+   "mol_status": "Private",
+   "nearest_landmark": "credit monthly facility statement",
+   "negative_feedback_from_expat_partner": "SARA MAYA SOLVI",
+   "obsolescence_risk": "invoice renewal invoice balance",
+   "office_setup_description": "supply statement account trading credit facility trading facility customer balance customer facility renewal customer trading monthly customer",
+   "one_offs_last_6_months": "Nil",
+   "operation_seen": "Satisfactory",
+   "other_cross_sell": "No",
+   "other_locations": "credit limit goods account credit transfer payment renewal transfer customer repayment limit payment renewal invoice account statement repayment facility business cheque limit renewal statement renewal transfer customer facility limit goods",
+   "owners_background": "SARA MAYA SOLVI",
+   "person_met": "SARA MAYA SOLVI",
+   "person_met_designation": "SARA MAYA SOLVI",
+   "pg_networth_statement_provided": "Yes",
+   "place_of_visit": "balance credit business balance transfer repayment deposit",
+   "po_box": 235674,
+   "purpose_of_visit": "Renewal/Enhancement",
+   "rak_insurance_required": "Yes",
+   "receivables_comment": "invoice monthly balance cheque credit renewal limit cheque deposit facility supply balance goods cheque credit renewal supply cheque statement balance transfer deposit deposit balance payment",
+   "referees": [
+    {
+     "cif": "2,938,401.97",
+     "is_rakbank_customer": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "negative_reference": "statement review",
+     "opinion": "facility renewal limit",
+     "relationship": "borrower",
+     "remarks": "cheque renewal account"
+    }
+   ],
+   "rm_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "salaries_paid_on_time": "business renewal",
+   "salary_payment_date": "limit invoice",
+   "salary_payment_mode": "monthly trading trading",
+   "shareholding_change_anticipated": "facility deposit transfer deposit",
+   "stock_insurance_availed": "No",
+   "stock_insurance_details": "balance account customer balance renewal facility supply review invoice renewal credit business goods business review repayment customer statement credit account supply transfer",
+   "stock_noted_aed": 4676361,
+   "stock_return_rejection": "Nil",
+   "succession_risk": "transfer account trading trading review facility review repayment account transfer monthly renewal cheque transfer customer balance deposit renewal balance balance repayment",
+   "successor_designation": "statement statement balance",
+   "successor_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "total_employees": 5,
+   "vat_returns_attached": "Yes",
+   "vat_returns_not_attached_reason": "renewal credit",
+   "visit_address": "account invoice account transfer credit repayment goods",
+   "visit_date": "13/08/2026",
+   "vp_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "projected_sales_aed": null,
+   "projected_sales_period": null,
+   "_file": "CALL_REPORT SILVERLINE ELECTRONICS TRADING L.L.C.pdf",
+   "_fileId": "file_call_report_0_110",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "cmr#part0": {
+   "_page0": 2,
+   "_subject": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "accounts": [
+    {
+     "account_number": "1.00",
+     "account_type": "Credit Card",
+     "balance_aed": null,
+     "currency": "AED",
+     "expiry_date": null,
+     "facility_type": "account monthly",
+     "holder_cif": "6,493,333.70",
+     "intangible_aed": null,
+     "limit_aed": 9679,
+     "outstanding_aed": 18739.35,
+     "status": "renewal renewal",
+     "tangible_aed": null
+    }
+   ],
+   "branch": "credit invoice",
+   "cif": 1733983,
+   "cif_opened_date": "14-02-2026",
+   "cmr_cash_margin_aed": 21.62,
+   "credit_grade": "trading deposit facility",
+   "current_position": "balance renewal payment",
+   "customer_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "direct_debit_returns": [
+    {
+     "amount_aed": 5363,
+     "clearance_date": null,
+     "instrument_type": "deposit payment renewal trading",
+     "reference_no": null,
+     "return_date": null
+    }
+   ],
+   "dpd": 7,
+   "group_code": 6936859,
+   "group_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "industry": "TRADE - TRADE",
+   "intangible_security_aed": 3,
+   "la_reference_no": "repayment customer transfer",
+   "la_sanction_limit_aed": 9,
+   "limit_expiry_date": "05-02-2028",
+   "limit_utilization_aed": 8,
+   "limit_utilization_pct": 7.74,
+   "loans": [
+    {
+     "agreement_number": "64,326,483.80",
+     "amount_aed": 39716,
+     "availed_on": null,
+     "emi_aed": 7002,
+     "emis_serviced": 40,
+     "outstanding_aed": 62163.41,
+     "product": "AUTO CREDIT APPROVED",
+     "remarks": "REGULAR",
+     "tenor_months": 17
+    }
+   ],
+   "parent_limit_aed": 0,
+   "past_due_instances": [
+    {
+     "ageing": "7.00",
+     "amount_aed": 311090.57,
+     "due_on": "20-04-2027",
+     "facility_type": "business supply review repayment",
+     "instances_count": 5,
+     "party": "business account monthly",
+     "reference_no": "balance business balance cheque",
+     "settled_on": "23-08-2026"
+    }
+   ],
+   "past_dues": "invoice deposit limit trading statement",
+   "related_parties": [
+    {
+     "cif": "8,467,898.51",
+     "limit_aed": 749115,
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "outstanding_aed": 211791.09,
+     "relationship": "borrower"
+    }
+   ],
+   "relationship_manager": "borrower",
+   "report_date": "30/10/2025",
+   "sector": "RT-AUTOMOTIVE",
+   "segment": "SME",
+   "shareholders": [
+    {
+     "auth_signatory": true,
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "share_pct": 75.49
+    }
+   ],
+   "tangible_security_aed": 6,
+   "total_direct_exposure_aed": null,
+   "total_indirect_exposure_aed": null,
+   "total_limit_aed": null,
+   "total_outstanding_aed": null,
+   "utilization": [],
+   "consolidated_avg_utilization_12m_pct": null,
+   "consolidated_avg_utilization_6m_pct": null,
+   "consolidated_current_utilization_pct": null,
+   "consolidated_peak_utilization_pct": null,
+   "_file": "CMR SILVERLINE ELECTRONICS TRADING L.L.C.pdf",
+   "_fileId": "file_cmr_0_110",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "la_prior#part0": {
+   "_page0": 3,
+   "_scan_note": "renewal trading account transfer supply account goods cheque renewal invoice repayment monthly statement facility cheque balance business invoice facility credit monthly supply monthly review limit business repayment transfer monthly account cheque credit cheque facility review trading",
+   "_subject": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "activity_in_detail": "transfer transfer limit cheque deposit cheque business transfer trading repayment transfer monthly facility supply balance customer customer cheque business renewal trading review monthly",
+   "approved_clean_exposure_aed": 888257,
+   "approved_security_aed": 799971,
+   "approved_total_aed": 7734902,
+   "banking_relation_since": "renewal balance invoice",
+   "borrowing_relation_since": "facility monthly facility business",
+   "cbrb_prior": [
+    {
+     "_summary_basis": "statement deposit goods business supply statement invoice goods limit facility review",
+     "classification": "Normal",
+     "entity_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "funded_limit": "271.19",
+     "funded_outstanding": "3,253.03",
+     "non_funded_limit": "5,311.38",
+     "non_funded_outstanding": "trading renewal invoice",
+     "number_of_banks": "13.00",
+     "summary": "review renewal facility renewal"
+    }
+   ],
+   "conduct_12m_avg_balance_aed": 4239172,
+   "conduct_12m_cto_aed": 67893984,
+   "conduct_6m_avg_balance_aed": 489700,
+   "conduct_6m_cto_aed": 97510679,
+   "covenants": [
+    {
+     "covenant": "balance deposit review monthly transfer balance facility cheque repayment monthly limit repayment deposit business",
+     "internal_or_external": "External",
+     "section": "deposit deposit"
+    }
+   ],
+   "current_expiry_date": "2027-08-21",
+   "effective_lob_since": "repayment business",
+   "expat_risk": "Yes",
+   "financial_highlights": [
+    {
+     "net_profit_margin_pct": "97%",
+     "period": "Sep 2026",
+     "revenues_aed": 57823609
+    }
+   ],
+   "group_code": "NA",
+   "group_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "islamic_or_conventional": "Conventional",
+   "keyman": [
+    {
+     "cif": "4,128,327.26",
+     "dob": "payment invoice trading",
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "nationality": "India"
+    }
+   ],
+   "la_reference_no": "payment repayment customer limit",
+   "name_lending": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "other_bank_facilities": [
+    {
+     "bank_name": "Mashreq",
+     "clean_aed": 5723429,
+     "total_aed": 7
+    }
+   ],
+   "other_bank_term_loans": [
+    {
+     "amount_aed": 848755,
+     "bank_name": "ADCB",
+     "clean_aed": 8
+    }
+   ],
+   "overseas_risk": "No",
+   "party_profiles": [
+    {
+     "activity_in_detail": "balance review credit customer review review credit goods balance monthly renewal renewal review facility statement supply facility business repayment repayment cheque renewal monthly business trading facility limit account customer monthly",
+     "banking_relation_since": "payment limit",
+     "borrowing_relation_since": "Oct-13",
+     "cif": "1,091,967.45",
+     "constitution": "LLC",
+     "effective_lob_since": "statement balance account",
+     "industry": "TRADE - TRADE",
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "role": "borrower",
+     "sector": "monthly facility renewal"
+    }
+   ],
+   "po_box": 381474,
+   "previous_la_reference_no": "supply trading",
+   "pricing_current": "business statement",
+   "related_party_details": [
+    {
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "shareholders": "SARA MAYA SOLVI",
+     "shareholding_pct": "52%"
+    }
+   ],
+   "snapshot_approved_clean_exposure_aed": 9224753,
+   "snapshot_approved_security_aed": 949051,
+   "snapshot_current_expiry_date": "transfer balance balance",
+   "snapshot_pricing_current": "9%",
+   "_file": "LA_PRIOR SILVERLINE ELECTRONICS TRADING L.L.C.pdf",
+   "_fileId": "file_la_prior_0_110",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "facility_request#part0": {
+   "_page0": 6,
+   "_subject": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "authorized_signatory_name": "SARA MAYA SOLVI",
+   "company_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "company_stamp": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "email": "transfer goods review",
+   "facilities_requested": [
+    "limit cheque repayment renewal",
+    "supply cheque credit goods"
+   ],
+   "form_date": "15/09/2025",
+   "language_preference": "account business customer",
+   "mobile": "invoice review deposit",
+   "product_nature": null,
+   "purpose": "deposit trading deposit",
+   "remarks": "invoice renewal credit business deposit monthly limit renewal renewal",
+   "request_type": "account review account trading",
+   "requested_amount_aed": 6072109,
+   "requested_tenor": "payment business",
+   "signed": "deposit balance limit",
+   "signed_date": "27/02/2026",
+   "_file": "FACILITY_REQUEST SILVERLINE ELECTRONICS TRADING L.L.C.pdf",
+   "_fileId": "file_facility_request_0_110",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "screening#part0": {
+   "_page0": 1,
+   "_scan_note": "customer renewal deposit repayment goods deposit balance credit facility",
+   "_subject": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "adverse_media_status": "account deposit cheque statement statement trading transfer review monthly payment payment statement business monthly monthly review",
+   "aecb_score": 689,
+   "aloc_status": "goods review",
+   "blacklist_status": "N",
+   "cbrb_classification": "customer invoice",
+   "dedupe_status": "No Records Found",
+   "emcr_status": "business account account",
+   "firco_status": "No Hit",
+   "google_web_check": "goods transfer transfer customer customer balance payment review repayment",
+   "legal_cases_status": "statement repayment credit business",
+   "overall_screening_result": "business credit cheque",
+   "parties": [
+    {
+     "aecb": "repayment cheque",
+     "aloc": "customer limit deposit",
+     "bbg_monitoring": "business review renewal",
+     "blacklist": "repayment account trading",
+     "blacklist_reason": "goods business facility cheque trading monthly goods business deposit customer supply supply statement goods statement deposit facility supply review",
+     "finacle_crm": "review limit business",
+     "firco": "No Hit",
+     "google_check": "cheque trading renewal supply limit goods renewal monthly trading",
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "negation_reason": "goods limit",
+     "outstanding_report": "repayment cheque",
+     "party_type": "borrower",
+     "raknet_reject": "No record found",
+     "rb5_exp": "trading goods customer",
+     "rfl_case_history": "OK",
+     "rls_collection": "No Records Found",
+     "sas_aml": "business limit",
+     "turnover_report": "statement account",
+     "uid_clearance": "monthly payment limit cheque"
+    }
+   ],
+   "probe_status": "transfer monthly cheque",
+   "rb5_checks_status": "facility business deposit invoice trading repayment goods cheque balance payment goods account limit renewal cheque supply transfer",
+   "sanctions_status": "facility monthly business customer",
+   "screened_by": "deposit supply",
+   "screening_date": "06/05/2026",
+   "world_check_status": "invoice goods goods facility statement customer business payment renewal monthly renewal cheque payment repayment deposit customer balance",
+   "_file": "SCREENING SILVERLINE ELECTRONICS TRADING L.L.C.pdf",
+   "_fileId": "file_screening_0_110",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "bank_exposure#part0": {
+   "_page0": 0,
+   "_subject": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "accounts": [
+    {
+     "account_number": "10.00",
+     "account_type": "Guarantee",
+     "balance_aed": 4,
+     "currency": "AED",
+     "expiry_date": "business goods transfer",
+     "facility_type": "Credit Card",
+     "holder_cif": "1,551,251.71",
+     "limit_aed": 913444,
+     "outstanding_aed": 2,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "15.00",
+     "account_type": "Credit Card",
+     "balance_aed": 4,
+     "currency": "AED",
+     "expiry_date": "20-Aug-2027",
+     "facility_type": "statement customer cheque",
+     "holder_cif": "2,883,987.07",
+     "limit_aed": 93513,
+     "outstanding_aed": 5,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "0.00",
+     "account_type": "Guarantee",
+     "balance_aed": 921664.47,
+     "currency": "deposit cheque account invoice",
+     "expiry_date": "29-Jun-2027",
+     "facility_type": "Primary",
+     "holder_cif": "3,155,468.74",
+     "limit_aed": 0,
+     "outstanding_aed": 9,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "14.00",
+     "account_type": "Credit Card",
+     "balance_aed": 23741.97,
+     "currency": "AED",
+     "expiry_date": "04-Feb-2028",
+     "facility_type": "Primary",
+     "holder_cif": "7,138,853.40",
+     "limit_aed": 160060,
+     "outstanding_aed": 45862.23,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "12.00",
+     "account_type": "Guarantee",
+     "balance_aed": 6,
+     "currency": "AED",
+     "expiry_date": "21-Mar-2027",
+     "facility_type": "supply account business renewal",
+     "holder_cif": "1,262,432.10",
+     "limit_aed": 46148,
+     "outstanding_aed": 0,
+     "status": "payment deposit"
+    },
+    {
+     "account_number": "22.00",
+     "account_type": "Credit Card",
+     "balance_aed": 86304.33,
+     "currency": "AED",
+     "expiry_date": "24-Jul-2028",
+     "facility_type": "Primary",
+     "holder_cif": "4,867,329.32",
+     "limit_aed": 7,
+     "outstanding_aed": 333567.53,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "0.00",
+     "account_type": "Credit Card",
+     "balance_aed": 27619.49,
+     "currency": "statement repayment",
+     "expiry_date": "statement monthly",
+     "facility_type": "Credit Card",
+     "holder_cif": "4,355,394.33",
+     "limit_aed": 5,
+     "outstanding_aed": 6,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "11.00",
+     "account_type": "Credit Card",
+     "balance_aed": 6,
+     "currency": "AED",
+     "expiry_date": "17-Feb-2027",
+     "facility_type": "PERF",
+     "holder_cif": "6,315,877.47",
+     "limit_aed": 1,
+     "outstanding_aed": 6,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "24.00",
+     "account_type": "Credit Card",
+     "balance_aed": 98729.97,
+     "currency": "AED",
+     "expiry_date": "13-May-2028",
+     "facility_type": "PERF",
+     "holder_cif": "3,876,218.69",
+     "limit_aed": 2,
+     "outstanding_aed": 5,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "0.00",
+     "account_type": "supply transfer payment",
+     "balance_aed": 6,
+     "currency": "AED",
+     "expiry_date": "invoice transfer renewal balance",
+     "facility_type": "PERF",
+     "holder_cif": "9,255,639.19",
+     "limit_aed": 5,
+     "outstanding_aed": 48368.79,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "6.00",
+     "account_type": "Guarantee",
+     "balance_aed": 7,
+     "currency": "AED",
+     "expiry_date": "12-May-2027",
+     "facility_type": "PERF",
+     "holder_cif": "5,004,650.78",
+     "limit_aed": 9,
+     "outstanding_aed": 4,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "statement business statement",
+     "account_type": "deposit review goods repayment",
+     "balance_aed": 3,
+     "currency": "AED",
+     "expiry_date": "02-Jan-2027",
+     "facility_type": "Credit Card",
+     "holder_cif": "2,885,246.85",
+     "limit_aed": 6,
+     "outstanding_aed": 3,
+     "status": "PAST DUE"
+    }
+   ],
+   "branch": "464.39",
+   "cif": "9,269,804.44",
+   "cif_opened_date": "28/07/2026",
+   "credit_grade": "cheque goods facility review",
+   "current_position": "review invoice review",
+   "customer_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "direct_debit_returns": [],
+   "dpd": 9,
+   "group_code": "repayment renewal transfer monthly",
+   "group_name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "loans": [
+    {
+     "agreement_number": "26,138,781.65",
+     "amount_aed": 935310,
+     "availed_on": "18/06/2026",
+     "emi_aed": 9188,
+     "emis_serviced": 61,
+     "outstanding_aed": 4,
+     "product": "monthly deposit",
+     "remarks": "balance transfer deposit",
+     "tenor_months": 11
+    }
+   ],
+   "past_due_instances": [
+    {
+     "ageing": "credit trading trading credit",
+     "amount_aed": 5,
+     "due_on": null,
+     "facility_type": "facility payment",
+     "instances_count": 7,
+     "party": "transfer account",
+     "reference_no": null,
+     "settled_on": null
+    }
+   ],
+   "past_dues": "payment facility review goods customer business",
+   "related_parties": [
+    {
+     "cif": "4,809,888.77",
+     "limit_aed": 6036338,
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "outstanding_aed": 678623,
+     "relationship": "borrower"
+    },
+    {
+     "cif": "5,143,317.03",
+     "limit_aed": 7131101,
+     "name": "SARA MAYA SOLVI",
+     "outstanding_aed": 6834285.04,
+     "relationship": "partner"
+    }
+   ],
+   "relationship_manager": "borrower",
+   "report_date": "04-Aug-2026",
+   "segment": "SME",
+   "shareholders": [],
+   "total_direct_exposure_aed": 3,
+   "total_indirect_exposure_aed": null,
+   "total_limit_aed": null,
+   "total_outstanding_aed": 7,
+   "utilization": [],
+   "consolidated_avg_utilization_12m_pct": null,
+   "consolidated_avg_utilization_6m_pct": null,
+   "consolidated_current_utilization_pct": null,
+   "consolidated_peak_utilization_pct": null,
+   "industry": null,
+   "intangible_security_aed": null,
+   "la_reference_no": null,
+   "la_sanction_limit_aed": null,
+   "limit_expiry_date": null,
+   "limit_utilization_aed": null,
+   "limit_utilization_pct": null,
+   "parent_limit_aed": null,
+   "sector": null,
+   "tangible_security_aed": null,
+   "_file": "BANK_EXPOSURE SILVERLINE ELECTRONICS TRADING L.L.C.pdf",
+   "_fileId": "file_bank_exposure_0_110",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "term_sheet#part0": {
+   "_page0": 5,
+   "_scan_note": "cheque monthly trading deposit supply facility cheque renewal trading monthly trading invoice transfer renewal payment transfer cheque limit",
+   "_subject": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "borrowers": [
+    {
+     "cif": "7,223,277.10",
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C"
+    }
+   ],
+   "conditions_precedent": [
+    {
+     "condition": "deposit statement facility deposit cheque monthly goods limit supply renewal renewal review limit monthly supply limit payment trading statement goods payment customer credit customer supply deposit monthly account account trading",
+     "status": "pending"
+    }
+   ],
+   "conditions_subsequent": [
+    {
+     "condition": "balance goods payment cheque business monthly payment",
+     "status": "pending"
+    }
+   ],
+   "covenants": "renewal transfer",
+   "enhancement_amount_aed": 4913971,
+   "enhancement_breakdown": "goods cheque facility account transfer renewal monthly trading deposit monthly supply repayment balance goods payment repayment account credit renewal review business",
+   "facilities": [
+    {
+     "commission": "renewal transfer payment payment review transfer payment payment payment trading trading review",
+     "committed": false,
+     "existing_limit_aed": 9063127,
+     "margin": "5.87",
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "outstanding_aed": 461811.33,
+     "pricing": "business account renewal statement repayment deposit deposit business payment invoice transfer invoice",
+     "proposed_limit_aed": 234350,
+     "purpose": "deposit balance goods",
+     "revolving": false,
+     "tenor": "12 Months"
+    },
+    {
+     "commission": "credit repayment review supply deposit",
+     "committed": true,
+     "existing_limit_aed": 2807589,
+     "margin": "25% Cash Margin",
+     "name": "SARA MAYA SOLVI",
+     "outstanding_aed": 893650.29,
+     "pricing": "trading statement account payment account facility review statement business",
+     "proposed_limit_aed": 1394722,
+     "purpose": "renewal repayment limit trading invoice limit payment account renewal facility monthly monthly customer business renewal statement",
+     "revolving": false,
+     "tenor": "150 Days"
+    },
+    {
+     "commission": "goods payment trading invoice balance limit invoice monthly",
+     "committed": false,
+     "existing_limit_aed": 342847,
+     "margin": "25% Cash Margin",
+     "name": "ANIKA ELISE MARIS",
+     "outstanding_aed": 664613.81,
+     "pricing": "transfer repayment repayment deposit payment balance renewal renewal transfer",
+     "proposed_limit_aed": 304103,
+     "purpose": "limit limit supply",
+     "revolving": false,
+     "tenor": "150 days"
+    }
+   ],
+   "guarantors": [
+    {
+     "address": "facility invoice monthly transfer",
+     "cif": "9,750,092.37",
+     "guarantee_amount_aed": 5355861,
+     "guarantor_type": "SARA MAYA SOLVI",
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C"
+    },
+    {
+     "address": "payment balance payment",
+     "cif": "9,503,157.39",
+     "guarantee_amount_aed": 6776808,
+     "guarantor_type": "ANIKA ELISE MARIS",
+     "name": "SARA MAYA SOLVI"
+    }
+   ],
+   "parent_group": "NA",
+   "processing_fees_aed": 36653,
+   "proposed_clean_exposure_aed": 4128965.55,
+   "proposed_security_aed": 972830,
+   "security": [
+    "balance deposit balance",
+    {
+     "accounts": [
+      "credit supply payment renewal",
+      "renewal deposit repayment deposit goods transfer goods repayment"
+     ],
+     "amount": "review customer transfer",
+     "amount_aed": 976040,
+     "basis": "balance credit",
+     "borrower": "SARA MAYA SOLVI",
+     "condition": "monthly monthly trading invoice",
+     "conditions": "goods account trading customer",
+     "coverage": "invoice statement",
+     "description": "review facility account statement customer invoice credit deposit facility payment customer payment balance credit invoice customer balance review business",
+     "detail": "customer invoice",
+     "details": "limit credit statement supply renewal credit transfer monthly limit cheque renewal account trading limit balance monthly goods",
+     "fsv": "NA",
+     "fsv_aed": 1800349,
+     "held": false,
+     "holder": "SARA MAYA SOLVI",
+     "item": "cheque monthly payment repayment invoice monthly review facility balance deposit transfer invoice balance invoice limit customer customer payment credit",
+     "limits_covered": "trading trading invoice business",
+     "name": "SARA MAYA SOLVI",
+     "note": "transfer limit",
+     "party": "account trading monthly goods limit business balance",
+     "type": "T",
+     "value": "All Monies",
+     "value_aed": 9221901
+    },
+    {
+     "accounts": [
+      "renewal limit goods limit review",
+      "balance facility deposit limit statement"
+     ],
+     "amount": "review repayment facility",
+     "amount_aed": 192248,
+     "basis": "goods customer monthly customer",
+     "borrower": "ANIKA ELISE MARIS",
+     "condition": "transfer customer",
+     "conditions": "statement payment customer",
+     "coverage": "review account",
+     "description": "customer supply limit account balance account deposit",
+     "detail": "cheque limit limit cheque",
+     "details": "supply trading invoice statement renewal review review transfer customer cheque balance facility review renewal invoice monthly cheque repayment cheque payment credit repayment monthly",
+     "fsv": "NA",
+     "fsv_aed": 784564,
+     "held": "Yes",
+     "holder": "ANIKA ELISE MARIS",
+     "item": "facility account supply statement balance review",
+     "limits_covered": "All",
+     "name": "ANIKA ELISE MARIS",
+     "note": "renewal account",
+     "party": "statement balance goods account",
+     "type": "I",
+     "value": "trading trading invoice facility",
+     "value_aed": 4312116
+    },
+    "business cheque cheque trading facility review goods renewal deposit supply trading invoice account balance renewal statement supply deposit invoice trading supply cheque cheque invoice payment deposit balance monthly invoice balance trading balance goods account facility limit deposit customer renewal",
+    {
+     "accounts": [
+      "credit goods trading transfer monthly",
+      "limit business"
+     ],
+     "amount": "statement review",
+     "amount_aed": 849011,
+     "basis": "business credit",
+     "borrower": "SARA MAYA SOLVI",
+     "condition": "customer renewal credit review",
+     "conditions": "cheque balance customer business",
+     "coverage": "deposit cheque business",
+     "description": "repayment transfer",
+     "detail": "repayment limit credit repayment transfer business repayment review statement transfer transfer",
+     "details": "balance limit renewal trading review invoice account transfer renewal payment renewal limit credit customer invoice transfer facility supply deposit facility balance goods balance cheque statement customer business payment business review account limit",
+     "fsv": "NA",
+     "fsv_aed": 1117185,
+     "held": "Yes",
+     "holder": "SARA MAYA SOLVI",
+     "item": "statement account review repayment monthly credit monthly balance monthly cheque transfer cheque account account payment trading credit statement deposit review credit cheque credit trading deposit deposit deposit credit trading goods renewal review customer cheque invoice renewal limit",
+     "limits_covered": "All",
+     "name": "SARA MAYA SOLVI",
+     "note": "supply statement credit deposit",
+     "party": "monthly account repayment",
+     "type": "I",
+     "value": "All Monies",
+     "value_aed": 397489
+    },
+    {
+     "accounts": [
+      "cheque deposit balance deposit",
+      "transfer monthly statement"
+     ],
+     "amount": "limit transfer",
+     "amount_aed": 843481,
+     "basis": "invoice credit",
+     "borrower": "ANIKA ELISE MARIS",
+     "condition": "payment invoice",
+     "conditions": "renewal cheque statement",
+     "coverage": "balance account payment",
+     "description": "payment trading facility limit monthly",
+     "detail": "credit business monthly account transfer limit account review facility payment review renewal transfer repayment balance cheque limit supply review statement deposit customer cheque review renewal business transfer limit trading repayment limit review trading",
+     "details": "credit limit transfer invoice",
+     "fsv": 715825.16,
+     "fsv_aed": 121007,
+     "held": "Yes",
+     "holder": "ANIKA ELISE MARIS",
+     "item": "trading account statement supply balance invoice invoice cheque review",
+     "limits_covered": "All",
+     "name": "ANIKA ELISE MARIS",
+     "note": "balance monthly trading",
+     "party": "transfer review monthly invoice renewal account limit credit",
+     "type": "trading payment invoice repayment",
+     "value": "Pari Passu",
+     "value_aed": 1078104
+    },
+    "customer monthly monthly cheque",
+    "business account transfer facility business monthly renewal renewal customer credit transfer review supply limit trading transfer review monthly renewal review review deposit trading customer balance statement customer credit review",
+    {
+     "accounts": [
+      "deposit credit transfer transfer",
+      "statement supply payment customer supply deposit cheque"
+     ],
+     "amount": "monthly trading",
+     "amount_aed": 334323,
+     "basis": "statement balance",
+     "borrower": "ANIKA ELISE MARIS",
+     "condition": "goods statement",
+     "conditions": "review payment balance",
+     "coverage": "credit renewal",
+     "description": "account account monthly supply",
+     "detail": "monthly credit customer transfer limit business invoice account invoice facility goods supply goods cheque statement limit invoice balance facility review monthly business balance",
+     "details": "customer facility transfer balance customer trading business cheque supply credit business facility business review monthly monthly customer trading account",
+     "fsv": "NA",
+     "fsv_aed": 603506,
+     "held": "Yes",
+     "holder": "ANIKA ELISE MARIS",
+     "item": "transfer payment invoice transfer supply limit balance transfer facility balance invoice trading transfer account statement repayment business customer limit goods limit goods payment goods cheque limit trading account invoice statement trading repayment payment business credit limit renewal cheque facility",
+     "limits_covered": "All",
+     "name": "ANIKA ELISE MARIS",
+     "note": "facility monthly limit repayment",
+     "party": "balance limit limit invoice",
+     "type": "I",
+     "value": 772483.65,
+     "value_aed": 4700831
+    },
+    {
+     "accounts": [
+      "cheque balance monthly customer renewal account",
+      "cheque facility monthly supply trading cheque transfer"
+     ],
+     "amount": "goods trading balance",
+     "amount_aed": 816413,
+     "basis": "limit credit balance statement",
+     "borrower": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "condition": "statement trading repayment",
+     "conditions": "repayment deposit account",
+     "coverage": "cheque transfer",
+     "description": "transfer customer supply trading renewal renewal business limit account trading limit",
+     "detail": "credit monthly",
+     "details": "monthly balance deposit customer invoice repayment payment deposit repayment monthly credit monthly business account",
+     "fsv": "trading transfer customer facility",
+     "fsv_aed": 632057,
+     "held": "Yes",
+     "holder": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "item": "balance renewal supply repayment business deposit cheque customer invoice deposit business deposit review balance payment",
+     "limits_covered": "All",
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "note": "repayment goods customer monthly",
+     "party": "monthly balance review supply",
+     "type": "T",
+     "value": "Pari Passu",
+     "value_aed": 6887829
+    },
+    {
+     "accounts": [
+      "monthly trading customer deposit supply supply facility customer",
+      "cheque credit customer limit"
+     ],
+     "amount": "credit monthly trading",
+     "amount_aed": 872163,
+     "basis": "balance renewal",
+     "borrower": "SARA MAYA SOLVI",
+     "condition": "deposit supply supply",
+     "conditions": "monthly deposit",
+     "coverage": "statement customer payment",
+     "description": "credit statement goods repayment limit",
+     "detail": "goods customer invoice payment limit repayment renewal deposit",
+     "details": "renewal cheque invoice account customer limit renewal trading supply account limit account facility",
+     "fsv": "NA",
+     "fsv_aed": 161035,
+     "held": "No",
+     "holder": "SARA MAYA SOLVI",
+     "item": "business statement business",
+     "limits_covered": "All",
+     "name": "SARA MAYA SOLVI",
+     "note": "invoice business customer",
+     "party": "monthly balance trading repayment",
+     "type": "I",
+     "value": 40487.96,
+     "value_aed": 7453051
+    },
+    "invoice renewal customer monthly repayment customer repayment credit trading business credit facility account payment facility repayment statement monthly statement trading limit"
+   ],
+   "total_existing_limit_aed": 3369047.76,
+   "total_group_exposure_aed": 57525918,
+   "total_proposed_limit_aed": 7597453,
+   "type_of_proposal": "goods renewal credit trading balance balance",
+   "_file": "TERM_SHEET SILVERLINE ELECTRONICS TRADING L.L.C.pdf",
+   "_fileId": "file_term_sheet_0_110",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "rating#part0": {
+   "_page0": 8,
+   "_scan_note": "trading invoice supply goods supply repayment deposit invoice trading supply cheque credit review cheque monthly renewal statement renewal invoice invoice goods business invoice",
+   "_subject": "SILVERLINE ELECTRONICS TRADING L.L.C",
+   "current_rating": "6 (1)",
+   "group_credit_rating": null,
+   "ifrs9_provision_aed": null,
+   "ifrs9_stage": 0,
+   "override": "payment payment cheque",
+   "proposed_rating": "6 (1)",
+   "rating_for_approval": "6 (2)",
+   "rating_model": "facility trading",
+   "_file": "RATING SILVERLINE ELECTRONICS TRADING L.L.C.pdf",
+   "_fileId": "file_rating_0_110",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "id#part1": {
+   "_page0": 3,
+   "_scan_note": "review credit business account invoice credit cheque limit supply statement credit",
+   "_subject": "SARA MAYA SOLVI",
+   "authorized_signatories": [
+    "SARA MAYA SOLVI"
+   ],
+   "date_of_establishment": "18/10/2012",
+   "entities": [
+    {
+     "date_of_establishment": "2007-10-20",
+     "license_expiry_date": "07-10-2026",
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "registered_authority": "renewal statement",
+     "trade_license_number": "1,104,269.16"
+    }
+   ],
+   "individuals": [
+    {
+     "age": 85,
+     "date_of_birth": "22/10/1996",
+     "expiry_date": "2026-04-28",
+     "id_number": "596,801,032,938,528.90",
+     "id_type": "passport",
+     "issue_date": "2025-09-28",
+     "issuing_authority": "renewal transfer statement statement",
+     "mobile": "cheque deposit",
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "name_ar": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "nationality": "Jordan",
+     "place_of_issue": "monthly supply",
+     "role": "borrower",
+     "sex": "renewal payment",
+     "visa_sponsor": "Self Sponsor"
+    },
+    {
+     "age": 47,
+     "date_of_birth": "24/10/1991",
+     "expiry_date": "review repayment repayment business",
+     "id_number": "486,272,157,873,027.06",
+     "id_type": "passport",
+     "issue_date": "renewal business facility",
+     "issuing_authority": "deposit payment",
+     "mobile": "815,245,104,830.25",
+     "name": "SARA MAYA SOLVI",
+     "name_ar": "SARA MAYA SOLVI",
+     "nationality": "Jordan",
+     "place_of_issue": "facility goods review",
+     "role": "partner",
+     "sex": "customer deposit",
+     "visa_sponsor": "Self Sponsor"
+    }
+   ],
+   "legal_entity_name": "SARA MAYA SOLVI",
+   "license_expiry_date": "16/04/2026",
+   "trade_license_number": 771968,
+   "_file": "ID SARA MAYA SOLVI.pdf",
+   "_fileId": "file_id_1_110",
+   "_pages": "p1-2",
+   "_party": "guarantor"
+  },
+  "id#part2": {
+   "_page0": 42,
+   "_scan_note": "invoice monthly review supply business",
+   "_subject": "SARA MAYA SOLVI",
+   "authorized_signatories": [
+    "SARA MAYA SOLVI"
+   ],
+   "date_of_establishment": "21/10/2002",
+   "entities": [
+    {
+     "date_of_establishment": "2015-10-18",
+     "license_expiry_date": "03/05/2026",
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "registered_authority": "cheque monthly limit business credit supply balance",
+     "trade_license_number": "457,581.72"
+    }
+   ],
+   "individuals": [
+    {
+     "age": 55,
+     "date_of_birth": "24/10/1990",
+     "expiry_date": "balance trading business",
+     "id_number": "renewal payment monthly",
+     "id_type": "passport",
+     "issue_date": "repayment credit supply",
+     "issuing_authority": "account customer facility",
+     "mobile": "8,675,621,036.04",
+     "name": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "name_ar": "SILVERLINE ELECTRONICS TRADING L.L.C",
+     "nationality": "Jordan",
+     "place_of_issue": "balance supply invoice",
+     "role": "borrower",
+     "sex": "customer facility review",
+     "visa_sponsor": "Self Sponsor"
+    }
+   ],
+   "legal_entity_name": "SARA MAYA SOLVI",
+   "license_expiry_date": "06/07/2026",
+   "trade_license_number": "statement credit renewal",
+   "_file": "ID SARA MAYA SOLVI.pdf",
+   "_fileId": "file_id_2_110",
+   "_pages": "p1-2",
+   "_party": "guarantor"
+  }
+ }
+}

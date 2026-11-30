@@ -1,0 +1,331 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Self-hosted open-source Langfuse (v3) for the loan-renewal agent, deployed as
+  a SEPARATE stack in the same VPC as the app so its lifecycle never rolls back
+  the production runtime. One EC2 instance runs the official Langfuse compose
+  stack (web + worker + Postgres + ClickHouse + Redis + MinIO). Project keys are
+  seeded via LANGFUSE_INIT_* so the app and Langfuse agree up front - no manual
+  UI provisioning, no chicken-and-egg on the API keys. The RWAP runtime already
+  ships the exporter (src/rya/observability/export.py); this stack just gives it
+  a target. Deploy: aws cloudformation deploy --template-file deploy/langfuse.yaml ...
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: The same VPC the loan-renewal app stack runs in.
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Description: >
+      A subnet with outbound internet (NAT or public) so the instance can pull
+      the Langfuse container images. Port 3000 is locked to the app SG only.
+  AppServiceSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+    Description: The app runtime task security group - the only source allowed to reach Langfuse on 3000.
+  AssignPublicIp:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: Give the instance a public IP for image pulls (use false when the subnet has a NAT).
+  InstanceType:
+    Type: String
+    Default: t3.large
+    Description: Langfuse v3 runs 6 containers incl. ClickHouse - 8GB min.
+  AmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+  DataVolumeSizeGb:
+    Type: Number
+    Default: 50
+  LangfusePublicKey:
+    Type: String
+    NoEcho: true
+    Description: Seeded project public key (pk-lf-...). Must match the app's LANGFUSE_PUBLIC_KEY.
+  LangfuseSecretKey:
+    Type: String
+    NoEcho: true
+    Description: Seeded project secret key (sk-lf-...). Must match the app's LANGFUSE_SECRET_KEY.
+  LangfuseSalt:
+    Type: String
+    NoEcho: true
+  LangfuseEncryptionKey:
+    Type: String
+    NoEcho: true
+    Description: 64 hex chars (32 bytes) for Langfuse ENCRYPTION_KEY.
+  NextAuthSecret:
+    Type: String
+    NoEcho: true
+  MinioPassword:
+    Type: String
+    NoEcho: true
+  ClickhousePassword:
+    Type: String
+    NoEcho: true
+  PostgresPassword:
+    Type: String
+    NoEcho: true
+  AdminEmail:
+    Type: String
+    Default: observability@bbg-credit.local
+  AdminPassword:
+    Type: String
+    NoEcho: true
+  PublicUrl:
+    Type: String
+    Default: "http://localhost:3000"
+    Description: >
+      Browser-facing URL for the Langfuse UI (NEXTAUTH_URL). Left as localhost
+      for SSM port-forward access; set to an internal ALB/DNS if you front it.
+
+Conditions:
+  WantPublicIp: !Equals [!Ref AssignPublicIp, "true"]
+
+Resources:
+
+  LangfuseSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Langfuse - only the app runtime may reach the ingestion API.
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 3000
+          ToPort: 3000
+          SourceSecurityGroupId: !Ref AppServiceSecurityGroupId
+      SecurityGroupEgress:
+        - IpProtocol: -1
+          CidrIp: 0.0.0.0/0
+
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ec2.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        # SSM Session Manager - no SSH key, no inbound 22.
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref InstanceRole]
+
+  Instance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref InstanceProfile
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: !Ref DataVolumeSizeGb
+            VolumeType: gp3
+            Encrypted: true
+            DeleteOnTermination: true
+      NetworkInterfaces:
+        - DeviceIndex: 0
+          AssociatePublicIpAddress: !If [WantPublicIp, true, false]
+          DeleteOnTermination: true
+          SubnetId: !Ref SubnetId
+          GroupSet: [!Ref LangfuseSecurityGroup]
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-langfuse"
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          dnf install -y docker
+          systemctl enable --now docker
+          mkdir -p /usr/libexec/docker/cli-plugins
+          curl -fsSL https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-x86_64 \
+            -o /usr/libexec/docker/cli-plugins/docker-compose
+          chmod +x /usr/libexec/docker/cli-plugins/docker-compose
+
+          mkdir -p /opt/langfuse
+          # Langfuse v3's ClickHouse migrations use ReplicatedMergeTree ON CLUSTER
+          # default, which needs a coordinator even on one node. Give ClickHouse an
+          # embedded keeper + a single-node 'default' cluster + macros. Without this
+          # langfuse-web crash-loops on "There is no Zookeeper configuration".
+          cat >/opt/langfuse/clickhouse-keeper.xml <<'XML'
+          <clickhouse>
+              <keeper_server>
+                  <tcp_port>9181</tcp_port>
+                  <server_id>1</server_id>
+                  <log_storage_path>/var/lib/clickhouse/coordination/log</log_storage_path>
+                  <snapshot_storage_path>/var/lib/clickhouse/coordination/snapshots</snapshot_storage_path>
+                  <coordination_settings>
+                      <operation_timeout_ms>10000</operation_timeout_ms>
+                      <session_timeout_ms>30000</session_timeout_ms>
+                      <raft_logs_level>warning</raft_logs_level>
+                  </coordination_settings>
+                  <raft_configuration>
+                      <server><id>1</id><hostname>localhost</hostname><port>9234</port></server>
+                  </raft_configuration>
+              </keeper_server>
+              <zookeeper>
+                  <node><host>localhost</host><port>9181</port></node>
+              </zookeeper>
+              <macros>
+                  <shard>01</shard>
+                  <replica>replica-01</replica>
+              </macros>
+              <distributed_ddl>
+                  <path>/clickhouse/task_queue/ddl</path>
+              </distributed_ddl>
+              <remote_servers>
+                  <default>
+                      <shard>
+                          <internal_replication>true</internal_replication>
+                          <replica><host>localhost</host><port>9000</port></replica>
+                      </shard>
+                  </default>
+              </remote_servers>
+          </clickhouse>
+          XML
+
+          cat >/opt/langfuse/docker-compose.yml <<'YAML'
+          services:
+            postgres:
+              image: postgres:16
+              restart: always
+              environment:
+                POSTGRES_USER: postgres
+                POSTGRES_PASSWORD: ${PostgresPassword}
+                POSTGRES_DB: langfuse
+              volumes:
+                - pgdata:/var/lib/postgresql/data
+              healthcheck:
+                test: ["CMD-SHELL", "pg_isready -U postgres"]
+                interval: 10s
+                timeout: 5s
+                retries: 10
+
+            clickhouse:
+              image: clickhouse/clickhouse-server:24.3
+              restart: always
+              user: "101:101"
+              environment:
+                CLICKHOUSE_DB: default
+                CLICKHOUSE_USER: default
+                CLICKHOUSE_PASSWORD: ${ClickhousePassword}
+              volumes:
+                - chdata:/var/lib/clickhouse
+                - chlogs:/var/log/clickhouse-server
+                - /opt/langfuse/clickhouse-keeper.xml:/etc/clickhouse-server/config.d/keeper.xml:ro
+              ulimits:
+                nofile: { soft: 262144, hard: 262144 }
+              healthcheck:
+                test: ["CMD", "wget", "--spider", "-q", "http://localhost:8123/ping"]
+                interval: 10s
+                timeout: 5s
+                retries: 10
+
+            redis:
+              image: redis:7
+              restart: always
+              command: ["redis-server", "--maxmemory-policy", "noeviction"]
+              healthcheck:
+                test: ["CMD", "redis-cli", "ping"]
+                interval: 10s
+                timeout: 5s
+                retries: 10
+
+            minio:
+              image: minio/minio:latest
+              restart: always
+              command: server /data --console-address ":9001"
+              environment:
+                MINIO_ROOT_USER: minio
+                MINIO_ROOT_PASSWORD: ${MinioPassword}
+              volumes:
+                - miniodata:/data
+              healthcheck:
+                test: ["CMD", "mc", "ready", "local"]
+                interval: 10s
+                timeout: 5s
+                retries: 10
+
+            minio-init:
+              image: minio/mc:latest
+              depends_on:
+                minio:
+                  condition: service_healthy
+              entrypoint: >
+                /bin/sh -c "
+                mc alias set local http://minio:9000 minio ${MinioPassword} &&
+                mc mb --ignore-existing local/langfuse &&
+                exit 0"
+
+            langfuse-worker:
+              image: langfuse/langfuse-worker:3
+              restart: always
+              depends_on:
+                postgres: { condition: service_healthy }
+                clickhouse: { condition: service_healthy }
+                redis: { condition: service_healthy }
+                minio: { condition: service_healthy }
+              environment: &lf_env
+                DATABASE_URL: postgresql://postgres:${PostgresPassword}@postgres:5432/langfuse
+                SALT: ${LangfuseSalt}
+                ENCRYPTION_KEY: ${LangfuseEncryptionKey}
+                NEXTAUTH_SECRET: ${NextAuthSecret}
+                NEXTAUTH_URL: ${PublicUrl}
+                CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+                CLICKHOUSE_URL: http://clickhouse:8123
+                CLICKHOUSE_USER: default
+                CLICKHOUSE_PASSWORD: ${ClickhousePassword}
+                REDIS_HOST: redis
+                REDIS_PORT: "6379"
+                LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+                LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+                LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: minio
+                LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${MinioPassword}
+                LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
+                LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+                LANGFUSE_INIT_ORG_ID: rakbank
+                LANGFUSE_INIT_ORG_NAME: RAKBank
+                LANGFUSE_INIT_PROJECT_ID: loan-renewal
+                LANGFUSE_INIT_PROJECT_NAME: clip
+                LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LangfusePublicKey}
+                LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LangfuseSecretKey}
+                LANGFUSE_INIT_USER_EMAIL: ${AdminEmail}
+                LANGFUSE_INIT_USER_NAME: Observability
+                LANGFUSE_INIT_USER_PASSWORD: ${AdminPassword}
+
+            langfuse-web:
+              image: langfuse/langfuse:3
+              restart: always
+              depends_on:
+                langfuse-worker: { condition: service_started }
+              ports:
+                - "3000:3000"
+              environment:
+                <<: *lf_env
+
+          volumes:
+            pgdata:
+            chdata:
+            chlogs:
+            miniodata:
+          YAML
+
+          cd /opt/langfuse
+          docker compose up -d
+
+Outputs:
+  LangfuseHost:
+    Description: Set the app's LANGFUSE_HOST to this (in-VPC ingestion endpoint).
+    Value: !Sub
+      - "http://${Addr}:3000"
+      - Addr: !GetAtt Instance.PrivateIp
+  LangfuseSecurityGroupId:
+    Value: !Ref LangfuseSecurityGroup
+  InstanceId:
+    Value: !Ref Instance
+  UiAccessHint:
+    Value: !Sub "aws ssm start-session --target ${Instance} --document-name AWS-StartPortForwardingSession --parameters portNumber=3000,localPortNumber=3000"

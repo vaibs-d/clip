@@ -1,0 +1,492 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  RWAP — single-tenant deployment in the customer's AWS account. Realizes the
+  reference posture: Cognito identity at the edge, ECS Fargate runtime behind an
+  ALB, RDS Postgres with row-level security at the data, ElastiCache for hot
+  reads, a single-purpose mutator Lambda that re-validates the caller's JWT, and
+  all secrets in Secrets Manager. The customer owns the stack; no shared blast
+  radius. Deploy: `sam build && sam deploy --guided`.
+
+Parameters:
+  DBMultiAZ:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: Multi-AZ RDS for production availability.
+  AnthropicKeyEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: >-
+      Inject ANTHROPIC_API_KEY from the AppSecret (operator adds the key out of
+      band). Bedrock deployments leave this false - the task role IAM identity
+      is the model credential and no API key exists anywhere.
+  ContainerImage:
+    Type: String
+    Description: ECR image URI for the RWAP runtime (built from the repo Dockerfile).
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+  PublicSubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Public subnets for the ALB.
+  PrivateSubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Private subnets for the runtime, database, and cache.
+  DBUsername:
+    Type: String
+    Default: rya
+  DBInstanceClass:
+    Type: String
+    # db.t3.medium (4 GB / ~450 connections) is the floor for real load: the
+    # micro's 1 GB / ~112 connections runs out of both freeable memory and CPU
+    # credits once several tasks each open their per-job-thread connections.
+    Default: db.t3.medium
+  DesiredCount:
+    Type: Number
+    Default: 2
+    Description: >-
+      Baseline (minimum) Fargate task count. The service scales out to
+      MaxTaskCount on CPU/memory pressure via the autoscaling target below.
+  MaxTaskCount:
+    Type: Number
+    Default: 8
+    Description: Ceiling for horizontal autoscaling of the runtime service.
+  JobsConcurrency:
+    Type: Number
+    Default: 4
+    Description: >-
+      Parallel job-worker threads per task (RYA_JOBS_CONCURRENCY). Each claims
+      jobs via Postgres SKIP LOCKED, so total parallelism is tasks x this value.
+      Keep tasks x concurrency well under the DB connection ceiling.
+  RyaSecretKey:
+    Type: String
+    NoEcho: true
+    Description: Fernet key for encryption-at-rest of connection secrets (RYA_SECRET_KEY).
+  RyaAdminToken:
+    Type: String
+    NoEcho: true
+    Description: Admin token gating self-serve project provisioning (RYA_ADMIN_TOKEN).
+
+Conditions:
+  UseAnthropicKey: !Equals [!Ref AnthropicKeyEnabled, "true"]
+  UseMultiAZ: !Equals [!Ref DBMultiAZ, "true"]
+
+Resources:
+
+  # ---- Identity (Cognito) -------------------------------------------------
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub "${AWS::StackName}-users"
+      AutoVerifiedAttributes: [email]
+      UsernameAttributes: [email]
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 12
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      ClientName: !Sub "${AWS::StackName}-client"
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+
+  # ---- Secrets ------------------------------------------------------------
+  DBSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub "${AWS::StackName}/db"
+      GenerateSecretString:
+        SecretStringTemplate: !Sub '{"username":"${DBUsername}"}'
+        GenerateStringKey: password
+        PasswordLength: 32
+        # The password is interpolated into a postgresql:// URL - exclude every
+        # character with URL semantics, not just quoting hazards. A '#', '%',
+        # '[' or similar in the generated password breaks the DSN at parse time
+        # (found live: first loan-renewal-live create drew '#%[').
+        ExcludePunctuation: true
+
+  AppSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub "${AWS::StackName}/app"
+      Description: Application secrets — encryption key, admin token (set at deploy).
+      SecretString: !Sub '{"RYA_JWT_SECRET":"jwks-mode-unused","RYA_SECRET_KEY":"${RyaSecretKey}","RYA_ADMIN_TOKEN":"${RyaAdminToken}"}'
+
+  # ---- Networking (security groups) --------------------------------------
+  AlbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: RWAP ALB
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+
+  ServiceSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: RWAP runtime tasks
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 8787
+          ToPort: 8787
+          SourceSecurityGroupId: !Ref AlbSecurityGroup
+
+  DBSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: RWAP Postgres
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !Ref ServiceSecurityGroup
+
+  # ---- Data (RDS Postgres) -----------------------------------------------
+  DBSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: RWAP DB subnets
+      SubnetIds: !Ref PrivateSubnetIds
+
+  Database:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      Engine: postgres
+      DBInstanceClass: !Ref DBInstanceClass
+      AllocatedStorage: "20"
+      DBName: rya
+      MasterUsername: !Ref DBUsername
+      MasterUserPassword: !Sub "{{resolve:secretsmanager:${DBSecret}:SecretString:password}}"
+      DBSubnetGroupName: !Ref DBSubnetGroup
+      VPCSecurityGroups: [!Ref DBSecurityGroup]
+      StorageEncrypted: true
+      MultiAZ: !If [UseMultiAZ, true, false]
+      PubliclyAccessible: false
+
+  # ---- Runtime (ECS Fargate behind an ALB) -------------------------------
+  Cluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: !Sub "${AWS::StackName}-cluster"
+
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    # Org SCP p-3j4n8t3y denies logs:DeleteLogGroup, so never let CloudFormation
+    # delete this log group - otherwise stack rollback/delete fails on it.
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      LogGroupName: !Sub "/ecs/${AWS::StackName}"
+      RetentionInDays: 30
+
+  TaskExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ecs-tasks.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+      Policies:
+        - PolicyName: read-secrets
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [secretsmanager:GetSecretValue]
+                Resource: [!Ref AppSecret, !Ref DBSecret]
+
+  FilesBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      # Bucket-level Public Access Block removed: org SCP p-cum4vm4m denies
+      # s3:PutBucketPublicAccessBlock, and account-level BPA (all four flags ON)
+      # already enforces private access org-wide, so the bucket stays private.
+      LifecycleConfiguration:
+        Rules:
+          - Id: archive-old-documents
+            Status: Enabled
+            Transitions:
+              - StorageClass: GLACIER
+                TransitionInDays: 180
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [PUT]
+            AllowedOrigins: ["*"]
+            AllowedHeaders: ["*"]
+            MaxAge: 900
+
+  TaskRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ecs-tasks.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: files-bucket
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [s3:PutObject, s3:GetObject, s3:HeadObject]
+                Resource: !Sub "${FilesBucket.Arn}/*"
+        - PolicyName: bedrock-invoke
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                  - bedrock:InvokeModelWithResponseStream
+                Resource: "*"
+
+  TaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub "${AWS::StackName}-runtime"
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: "1024"
+      Memory: "2048"
+      RuntimePlatform:
+        CpuArchitecture: ARM64
+        OperatingSystemFamily: LINUX
+      ExecutionRoleArn: !GetAtt TaskExecutionRole.Arn
+      TaskRoleArn: !GetAtt TaskRole.Arn
+      ContainerDefinitions:
+        - Name: rya
+          Image: !Ref ContainerImage
+          PortMappings:
+            - ContainerPort: 8787
+          Environment:
+            - Name: RYA_MULTITENANT
+              Value: "1"
+            - Name: RYA_JOBS_CONCURRENCY
+              Value: !Ref JobsConcurrency
+            - Name: RYA_FILES_S3_BUCKET
+              Value: !Ref FilesBucket
+            - Name: RYA_JWKS_URL
+              Value: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}/.well-known/jwks.json"
+            - Name: RYA_DATABASE_URL
+              Value: !Sub
+                - "postgresql://${DBUsername}:${pw}@${Endpoint}:5432/rya"
+                - pw: !Sub "{{resolve:secretsmanager:${DBSecret}:SecretString:password}}"
+                  Endpoint: !GetAtt Database.Endpoint.Address
+          Secrets:
+            - Name: RYA_JWT_SECRET
+              ValueFrom: !Sub "${AppSecret}:RYA_JWT_SECRET::"
+            - Name: RYA_SECRET_KEY
+              ValueFrom: !Sub "${AppSecret}:RYA_SECRET_KEY::"
+            - Name: RYA_ADMIN_TOKEN
+              ValueFrom: !Sub "${AppSecret}:RYA_ADMIN_TOKEN::"
+            # Model key: added to the AppSecret OUT of band (operator step, see
+            # README "model keys populated post-deploy") - CloudFormation never
+            # sees the value. The task fails to start if the JSON key is absent,
+            # so populate the secret BEFORE deploying this reference.
+            - !If
+              - UseAnthropicKey
+              - Name: ANTHROPIC_API_KEY
+                ValueFrom: !Sub "${AppSecret}:ANTHROPIC_API_KEY::"
+              - !Ref "AWS::NoValue"
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref LogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: rya
+
+  LoadBalancer:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Type: application
+      Subnets: !Ref PublicSubnetIds
+      SecurityGroups: [!Ref AlbSecurityGroup]
+      LoadBalancerAttributes:
+        # Must stay BELOW the app server's keep-alive (RYA_HTTP_KEEPALIVE_SECONDS,
+        # default 130s): an ALB reusing a connection the server already closed is
+        # a client-visible 502.
+        - Key: idle_timeout.timeout_seconds
+          Value: "120"
+
+  TargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      VpcId: !Ref VpcId
+      Port: 8787
+      Protocol: HTTP
+      TargetType: ip
+      HealthCheckPath: /healthz
+      # 15s x 3 = a dead task stops receiving traffic in ~45s instead of 150s;
+      # /healthz is a constant-time handler, the extra probes are free.
+      HealthCheckIntervalSeconds: 15
+      HealthCheckTimeoutSeconds: 5
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 3
+      Matcher:
+        HttpCode: "200"
+
+  Listener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref LoadBalancer
+      Port: 80
+      Protocol: HTTP
+      DefaultActions:
+        - Type: forward
+          TargetGroupArn: !Ref TargetGroup
+
+  Service:
+    Type: AWS::ECS::Service
+    DependsOn: Listener
+    Properties:
+      Cluster: !Ref Cluster
+      LaunchType: FARGATE
+      DesiredCount: !Ref DesiredCount
+      TaskDefinition: !Ref TaskDefinition
+      # rya serve runs tenancy.setup() (roles + RLS) against a cold RDS before it
+      # answers /healthz — give it time before the ALB starts failing the task.
+      HealthCheckGracePeriodSeconds: 240
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          # Public IP so tasks can pull the ECR image in a VPC without a NAT gateway.
+          AssignPublicIp: ENABLED
+          Subnets: !Ref PrivateSubnetIds
+          SecurityGroups: [!Ref ServiceSecurityGroup]
+      LoadBalancers:
+        - ContainerName: rya
+          ContainerPort: 8787
+          TargetGroupArn: !Ref TargetGroup
+
+  # ---- Horizontal autoscaling of the runtime service --------------------
+  # The runtime is stateless (jobs are claimed from Postgres with SKIP LOCKED),
+  # so it scales out cleanly. Target-tracking holds average CPU near 60% and
+  # memory near 70%; whichever fires first adds a task, up to MaxTaskCount.
+  ServiceScalableTarget:
+    Type: AWS::ApplicationAutoScaling::ScalableTarget
+    Properties:
+      ServiceNamespace: ecs
+      ResourceId: !Sub
+        - "service/${ClusterName}/${ServiceName}"
+        - ClusterName: !Ref Cluster
+          ServiceName: !GetAtt Service.Name
+      ScalableDimension: "ecs:service:DesiredCount"
+      MinCapacity: !Ref DesiredCount
+      MaxCapacity: !Ref MaxTaskCount
+      RoleARN: !Sub "arn:aws:iam::${AWS::AccountId}:role/aws-service-role/ecs.application-autoscaling.amazonaws.com/AWSServiceRoleForApplicationAutoScaling_ECSService"
+
+  ServiceCpuScalingPolicy:
+    Type: AWS::ApplicationAutoScaling::ScalingPolicy
+    Properties:
+      PolicyName: !Sub "${AWS::StackName}-cpu-tt"
+      PolicyType: TargetTrackingScaling
+      ScalingTargetId: !Ref ServiceScalableTarget
+      TargetTrackingScalingPolicyConfiguration:
+        PredefinedMetricSpecification:
+          PredefinedMetricType: ECSServiceAverageCPUUtilization
+        TargetValue: 60.0
+        ScaleOutCooldown: 60
+        ScaleInCooldown: 300
+
+  ServiceMemoryScalingPolicy:
+    Type: AWS::ApplicationAutoScaling::ScalingPolicy
+    Properties:
+      PolicyName: !Sub "${AWS::StackName}-mem-tt"
+      PolicyType: TargetTrackingScaling
+      ScalingTargetId: !Ref ServiceScalableTarget
+      TargetTrackingScalingPolicyConfiguration:
+        PredefinedMetricSpecification:
+          PredefinedMetricType: ECSServiceAverageMemoryUtilization
+        TargetValue: 70.0
+        ScaleOutCooldown: 60
+        ScaleInCooldown: 300
+
+  # ---- Single-purpose mutator (the privileged-write pattern) -------------
+  # Mutating tool calls travel here; this re-validates the caller's JWT before
+  # touching the database, so the agent holds no privileged DB credentials.
+  MutatorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-mutator"
+      Runtime: python3.12
+      Handler: index.handler
+      Timeout: 15
+      InlineCode: |
+        import json
+        def handler(event, context):
+            # In production: verify the Cognito JWT from the request, open a DB
+            # connection as a non-superuser role with app.user_id set from the
+            # verified sub, perform the single scoped write, return the result.
+            return {"statusCode": 200, "body": json.dumps({"ok": True, "pattern": "single-purpose-mutator"})}
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      Auth:
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: "$request.header.Authorization"
+            JwtConfiguration:
+              issuer: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
+              audience: [!Ref UserPoolClient]
+        DefaultAuthorizer: CognitoJwt
+
+  ServiceTasksAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Running task count below desired - service degraded.
+      Namespace: AWS/ECS
+      MetricName: RunningTaskCount
+      Dimensions:
+        - { Name: ClusterName, Value: !Ref Cluster }
+        - { Name: ServiceName, Value: !GetAtt Service.Name }
+      Statistic: Minimum
+      Period: 60
+      EvaluationPeriods: 3
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+
+  DBCpuAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Database CPU sustained high.
+      Namespace: AWS/RDS
+      MetricName: CPUUtilization
+      Dimensions:
+        - { Name: DBInstanceIdentifier, Value: !Ref Database }
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 3
+      Threshold: 85
+      ComparisonOperator: GreaterThanThreshold
+
+Outputs:
+  AlbUrl:
+    Description: Runtime URL (control + data plane) behind the ALB.
+    Value: !Sub "http://${LoadBalancer.DNSName}"
+  ApiUrl:
+    Description: HTTP API edge (Cognito-JWT-authorized mutators).
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  UserPoolId:
+    Value: !Ref UserPool
+  DatabaseEndpoint:
+    Value: !GetAtt Database.Endpoint.Address

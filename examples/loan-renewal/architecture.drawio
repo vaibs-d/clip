@@ -1,0 +1,166 @@
+<mxfile host="app.diagrams.net" agent="la-renewal-agent" version="24.0.0">
+  <diagram id="overview" name="1 - System Overview">
+    <mxGraphModel dx="1000" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="o-title" value="LA Renewal Agent - System Overview" style="text;html=1;fontSize=20;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="600" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="o-rm" value="Relationship Manager" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8eefc;strokeColor=#4064c0;fontColor=#1a2b56;" vertex="1" parent="1">
+          <mxGeometry x="40" y="300" width="150" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="o-ui" value="Demo UI (single index.html)&#10;Cases / Approvals / Report viewer&#10;citations rendered as source pills" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f7fb;strokeColor=#8895b0;" vertex="1" parent="1">
+          <mxGeometry x="230" y="290" width="200" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="o-rya" value="RWAP runtime (ECS Fargate)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fillColor=#ffffff;strokeColor=#333333;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="480" y="120" width="360" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="o-api" value="HTTP API&#10;events / files / approvals" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef1f6;strokeColor=#8895b0;" vertex="1" parent="1">
+          <mxGeometry x="510" y="160" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="o-eng" value="Durable engine&#10;journaled + replayable" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef1f6;strokeColor=#8895b0;" vertex="1" parent="1">
+          <mxGeometry x="510" y="250" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="o-queue" value="Postgres job queue&#10;SKIP LOCKED, leases,&#10;retries, dead-letter" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef1f6;strokeColor=#8895b0;" vertex="1" parent="1">
+          <mxGeometry x="680" y="250" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="o-gate" value="Grounding gate&#10;blocks unsourced figures" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#c0392b;fontColor=#7a1f16;" vertex="1" parent="1">
+          <mxGeometry x="510" y="340" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="o-appr" value="Approval pause&#10;durable, survives restart" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdf0e3;strokeColor=#c07a30;fontColor=#5a3410;" vertex="1" parent="1">
+          <mxGeometry x="680" y="340" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="o-br" value="Amazon Bedrock&#10;Claude Haiku 4.5" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdf0e3;strokeColor=#c07a30;fontColor=#5a3410;" vertex="1" parent="1">
+          <mxGeometry x="910" y="150" width="150" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="o-db" value="Postgres / RDS&#10;cases, extractions, journal&#10;RLS per workspace" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#eaf6ec;strokeColor=#3a8a4a;fontColor=#1d4426;" vertex="1" parent="1">
+          <mxGeometry x="910" y="270" width="150" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="o-s3" value="S3 files bucket&#10;uploads + PDF chunks" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#eaf6ec;strokeColor=#3a8a4a;fontColor=#1d4426;" vertex="1" parent="1">
+          <mxGeometry x="910" y="380" width="150" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" style="endArrow=block;html=1;" edge="1" parent="1" source="o-rm" target="o-ui"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" style="endArrow=block;html=1;" edge="1" parent="1" source="o-ui" target="o-api"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" style="endArrow=block;html=1;" edge="1" parent="1" source="o-api" target="o-eng"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" style="endArrow=block;startArrow=block;html=1;" edge="1" parent="1" source="o-eng" target="o-queue"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" style="endArrow=block;html=1;" edge="1" parent="1" source="o-eng" target="o-gate"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" value="extract / compose" style="endArrow=block;startArrow=block;html=1;fontSize=10;" edge="1" parent="1" source="o-eng" target="o-br"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" style="endArrow=block;startArrow=block;html=1;" edge="1" parent="1" source="o-eng" target="o-db"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" style="endArrow=block;startArrow=block;html=1;" edge="1" parent="1" source="o-eng" target="o-s3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" value="approval" style="endArrow=block;html=1;dashed=1;fontSize=10;" edge="1" parent="1" source="o-appr" target="o-ui"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="pipeline" name="2 - Pipeline &amp; Chunking">
+    <mxGraphModel dx="1000" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p-title" value="Pipeline - intent to gated write (chunking &amp; fan-out)" style="text;html=1;fontSize=18;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="700" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="p1" value="1. message.received&#10;route: intent (Haiku, temp 0)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8eefc;strokeColor=#4064c0;" vertex="1" parent="1"><mxGeometry x="320" y="70" width="240" height="50" as="geometry" /></mxCell>
+        <mxCell id="p2" value="2. resolve CIF + open case&#10;archive.lookup_cif / la.create_renewal" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="320" y="150" width="240" height="50" as="geometry" /></mxCell>
+        <mxCell id="p3" value="3. collect 9 docs&#10;each upload ticks the checklist" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="320" y="230" width="240" height="50" as="geometry" /></mxCell>
+        <mxCell id="p4" value="4. plan_extraction (job)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef1f6;strokeColor=#8895b0;" vertex="1" parent="1"><mxGeometry x="320" y="310" width="240" height="40" as="geometry" /></mxCell>
+        <mxCell id="p-ch" value="CHUNKING - split_pdf()" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fillColor=#fbfaf3;strokeColor=#b0a860;" vertex="1" parent="1"><mxGeometry x="120" y="370" width="640" height="180" as="geometry" /></mxCell>
+        <mxCell id="p-sp" value="PDF &gt; 3 MB or &gt; 25 pages?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff8e1;strokeColor=#b0a860;" vertex="1" parent="1"><mxGeometry x="350" y="400" width="180" height="70" as="geometry" /></mxCell>
+        <mxCell id="p-one" value="1 unit = whole doc" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="150" y="490" width="180" height="40" as="geometry" /></mxCell>
+        <mxCell id="p-many" value="N page-range chunks&#10;&#8804;25 pages / &#8804;3 MB each&#10;1-page overlap at boundaries" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="540" y="480" width="200" height="60" as="geometry" /></mxCell>
+        <mxCell id="p5" value="5. schedule_group - fan out&#10;one extract_unit job per unit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef1f6;strokeColor=#8895b0;" vertex="1" parent="1"><mxGeometry x="320" y="580" width="240" height="50" as="geometry" /></mxCell>
+        <mxCell id="p-ex" value="extract_unit (parallel, per unit)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fillColor=#f3f6fb;strokeColor=#8895b0;" vertex="1" parent="1"><mxGeometry x="120" y="650" width="640" height="200" as="geometry" /></mxCell>
+        <mxCell id="p-g" value="chunk or &gt; 20 pages?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#eef1f6;strokeColor=#8895b0;" vertex="1" parent="1"><mxGeometry x="150" y="690" width="160" height="70" as="geometry" /></mxCell>
+        <mxCell id="p-rel" value="relevance gate&#10;route: intent (cheap)" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="360" y="680" width="160" height="50" as="geometry" /></mxCell>
+        <mxCell id="p-deep" value="deep extract&#10;route: extract (Haiku, temp 0)&#10;fixed schema + _evidence locators" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8eefc;strokeColor=#4064c0;" vertex="1" parent="1"><mxGeometry x="360" y="770" width="240" height="60" as="geometry" /></mxCell>
+        <mxCell id="p6" value="6. compose_report&#10;fires once when every unit succeeds" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef1f6;strokeColor=#8895b0;" vertex="1" parent="1"><mxGeometry x="300" y="880" width="280" height="50" as="geometry" /></mxCell>
+        <mxCell id="p-merge" value="merge_extractions&#10;per-page provenance&#10;conflicts FLAGGED not averaged (0.5% tol)" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="300" y="950" width="280" height="60" as="geometry" /></mxCell>
+        <mxCell id="p-comp" value="compose - route: compose (Haiku, 8k)&#10;every figure gets&#10;[source: doc(file).field @ pages - locator]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8eefc;strokeColor=#4064c0;" vertex="1" parent="1"><mxGeometry x="300" y="1030" width="280" height="60" as="geometry" /></mxCell>
+        <mxCell id="p-gg" value="Grounding gate&#10;every money figure traceable?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#c0392b;fontColor=#7a1f16;" vertex="1" parent="1"><mxGeometry x="620" y="1030" width="200" height="90" as="geometry" /></mxCell>
+        <mxCell id="p-stop" value="HARD STOP&#10;report contains&#10;unsourced figures" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdecec;strokeColor=#c0392b;fontColor=#7a1f16;" vertex="1" parent="1"><mxGeometry x="640" y="1150" width="160" height="50" as="geometry" /></mxCell>
+        <mxCell id="p-apr" value="7. human approval (durable pause)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdf0e3;strokeColor=#c07a30;fontColor=#5a3410;" vertex="1" parent="1"><mxGeometry x="40" y="1040" width="220" height="50" as="geometry" /></mxCell>
+        <mxCell id="p-wr" value="8. la.update_record&#10;single gated write - CIF-guarded" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf6ec;strokeColor=#3a8a4a;fontColor=#1d4426;" vertex="1" parent="1"><mxGeometry x="40" y="1130" width="220" height="60" as="geometry" /></mxCell>
+        <mxCell id="pe1" style="endArrow=block;html=1;" edge="1" parent="1" source="p1" target="p2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="pe2" style="endArrow=block;html=1;" edge="1" parent="1" source="p2" target="p3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="pe3" value="checklist complete" style="endArrow=block;html=1;fontSize=10;" edge="1" parent="1" source="p3" target="p4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="pe4" style="endArrow=block;html=1;" edge="1" parent="1" source="p4" target="p-sp"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="pe5" value="no" style="endArrow=block;html=1;fontSize=10;" edge="1" parent="1" source="p-sp" target="p-one"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="pe6" value="yes" style="endArrow=block;html=1;fontSize=10;" edge="1" parent="1" source="p-sp" target="p-many"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="pe7" style="endArrow=block;html=1;" edge="1" parent="1" source="p-one" target="p5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="pe8" style="endArrow=block;html=1;" edge="1" parent="1" source="p-many" target="p5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="pe9" style="endArrow=block;html=1;" edge="1" parent="1" source="p5" target="p-g"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="pe10" value="yes" style="endArrow=block;html=1;fontSize=10;" edge="1" parent="1" source="p-g" target="p-rel"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="pe11" value="relevant" style="endArrow=block;html=1;fontSize=10;" edge="1" parent="1" source="p-rel" target="p-deep"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="pe12" value="no" style="endArrow=block;html=1;fontSize=10;" edge="1" parent="1" source="p-g" target="p-deep"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="pe13" style="endArrow=block;html=1;" edge="1" parent="1" source="p-deep" target="p6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="pe14" style="endArrow=block;html=1;" edge="1" parent="1" source="p6" target="p-merge"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="pe15" style="endArrow=block;html=1;" edge="1" parent="1" source="p-merge" target="p-comp"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="pe16" style="endArrow=block;html=1;" edge="1" parent="1" source="p-comp" target="p-gg"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="pe17" value="no - derived number" style="endArrow=block;html=1;fontSize=10;strokeColor=#c0392b;" edge="1" parent="1" source="p-gg" target="p-stop"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="pe18" value="yes" style="endArrow=block;html=1;fontSize=10;" edge="1" parent="1" source="p-gg" target="p-apr"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="pe19" value="approve" style="endArrow=block;html=1;fontSize=10;" edge="1" parent="1" source="p-apr" target="p-wr"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="aws" name="3 - AWS Deployment">
+    <mxGraphModel dx="1000" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="760" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="a-title" value="AWS Deployment - single CloudFormation stack (rya deploy aws)" style="text;html=1;fontSize=18;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="800" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="a-user" value="Browser / RM" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8eefc;strokeColor=#4064c0;" vertex="1" parent="1"><mxGeometry x="40" y="330" width="120" height="60" as="geometry" /></mxCell>
+        <mxCell id="a-aws" value="AWS account - one region" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fillColor=#ffffff;strokeColor=#232f3e;" vertex="1" parent="1"><mxGeometry x="200" y="70" width="860" height="640" as="geometry" /></mxCell>
+        <mxCell id="a-alb" value="Application Load Balancer&#10;(HTTP today; CloudFront + ACM next)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdf0e3;strokeColor=#c07a30;fontColor=#5a3410;" vertex="1" parent="1"><mxGeometry x="230" y="330" width="200" height="70" as="geometry" /></mxCell>
+        <mxCell id="a-vpc" value="VPC" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fillColor=#f3f8f3;strokeColor=#3a8a4a;" vertex="1" parent="1"><mxGeometry x="470" y="120" width="360" height="400" as="geometry" /></mxCell>
+        <mxCell id="a-ecs" value="ECS Fargate - arm64, 2 tasks" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fillColor=#eef1f6;strokeColor=#8895b0;" vertex="1" parent="1"><mxGeometry x="490" y="160" width="320" height="140" as="geometry" /></mxCell>
+        <mxCell id="a-t1" value="RWAP runtime task 1&#10;API + engine + workers" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#8895b0;" vertex="1" parent="1"><mxGeometry x="505" y="200" width="140" height="80" as="geometry" /></mxCell>
+        <mxCell id="a-t2" value="RWAP runtime task 2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#8895b0;" vertex="1" parent="1"><mxGeometry x="655" y="200" width="140" height="80" as="geometry" /></mxCell>
+        <mxCell id="a-rds" value="RDS Postgres - Multi-AZ&#10;cases, extractions, journal, jobs&#10;RLS per workspace" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#eaf6ec;strokeColor=#3a8a4a;fontColor=#1d4426;" vertex="1" parent="1"><mxGeometry x="560" y="360" width="180" height="100" as="geometry" /></mxCell>
+        <mxCell id="a-s3" value="S3 files bucket&#10;uploads + PDF chunks&#10;Glacier lifecycle" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;fillColor=#eaf6ec;strokeColor=#3a8a4a;fontColor=#1d4426;" vertex="1" parent="1"><mxGeometry x="880" y="140" width="150" height="90" as="geometry" /></mxCell>
+        <mxCell id="a-sec" value="Secrets Manager&#10;app secret, admin token, DB creds" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdf0e3;strokeColor=#c07a30;fontColor=#5a3410;" vertex="1" parent="1"><mxGeometry x="880" y="260" width="150" height="70" as="geometry" /></mxCell>
+        <mxCell id="a-cw" value="CloudWatch&#10;logs + alarms" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdf0e3;strokeColor=#c07a30;fontColor=#5a3410;" vertex="1" parent="1"><mxGeometry x="880" y="360" width="150" height="60" as="geometry" /></mxCell>
+        <mxCell id="a-iam" value="Task-role IAM&#10;Bedrock invoke + S3 + Secrets" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdf0e3;strokeColor=#c07a30;fontColor=#5a3410;" vertex="1" parent="1"><mxGeometry x="880" y="450" width="150" height="70" as="geometry" /></mxCell>
+        <mxCell id="a-br" value="Amazon Bedrock&#10;Claude Haiku 4.5 inference profile" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdf0e3;strokeColor=#c07a30;fontColor=#5a3410;" vertex="1" parent="1"><mxGeometry x="620" y="560" width="220" height="70" as="geometry" /></mxCell>
+        <mxCell id="ae1" style="endArrow=block;html=1;" edge="1" parent="1" source="a-user" target="a-alb"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae2" style="endArrow=block;html=1;" edge="1" parent="1" source="a-alb" target="a-t1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae3" style="endArrow=block;html=1;" edge="1" parent="1" source="a-alb" target="a-t2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae4" style="endArrow=block;html=1;" edge="1" parent="1" source="a-t1" target="a-rds"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae5" style="endArrow=block;html=1;" edge="1" parent="1" source="a-t2" target="a-rds"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae6" style="endArrow=block;html=1;" edge="1" parent="1" source="a-t1" target="a-s3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae7" value="invoke_model" style="endArrow=block;html=1;fontSize=10;" edge="1" parent="1" source="a-t1" target="a-br"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae8" style="endArrow=block;html=1;" edge="1" parent="1" source="a-t1" target="a-sec"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae9" style="endArrow=block;html=1;" edge="1" parent="1" source="a-t1" target="a-cw"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae10" value="grants" style="endArrow=block;html=1;dashed=1;fontSize=10;" edge="1" parent="1" source="a-iam" target="a-t2"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="models" name="4 - Models &amp; Agents">
+    <mxGraphModel dx="1000" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="m-title" value="Models &amp; Agent Tools - one model family, four routes" style="text;html=1;fontSize=18;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="800" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="m-model" value="Amazon Bedrock - Anthropic Claude Haiku 4.5&#10;us.anthropic.claude-haiku-4-5-20251001-v1:0" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdf0e3;strokeColor=#c07a30;fontColor=#5a3410;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="360" y="70" width="380" height="60" as="geometry" /></mxCell>
+        <mxCell id="m-intent" value="route: intent&#10;temp 0.0 / 500 tok&#10;classify request + relevance gate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8eefc;strokeColor=#4064c0;" vertex="1" parent="1"><mxGeometry x="60" y="180" width="220" height="80" as="geometry" /></mxCell>
+        <mxCell id="m-extract" value="route: extract&#10;temp 0.0 / 4000 tok&#10;fixed-schema fields + _evidence" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8eefc;strokeColor=#4064c0;" vertex="1" parent="1"><mxGeometry x="300" y="180" width="220" height="80" as="geometry" /></mxCell>
+        <mxCell id="m-schema" value="route: schema&#10;temp 0.0 / 2000 tok&#10;derive required-field list" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8eefc;strokeColor=#4064c0;" vertex="1" parent="1"><mxGeometry x="540" y="180" width="220" height="80" as="geometry" /></mxCell>
+        <mxCell id="m-compose" value="route: compose&#10;temp 0.1 / 8192 tok&#10;full cited report (~150 fields)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8eefc;strokeColor=#4064c0;" vertex="1" parent="1"><mxGeometry x="780" y="180" width="220" height="80" as="geometry" /></mxCell>
+        <mxCell id="m-tools-title" value="Agent tools (leaf actions) - swap data/bank_db.json for url: HTTP tools with no pipeline change" style="text;html=1;fontSize=13;fontStyle=2;align=left;" vertex="1" parent="1"><mxGeometry x="40" y="320" width="1000" height="24" as="geometry" /></mxCell>
+        <mxCell id="m-read" value="READ (allowed)&#10;archive.lookup_cif&#10;case.load" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#eaf6ec;strokeColor=#3a8a4a;fontColor=#1d4426;" vertex="1" parent="1"><mxGeometry x="60" y="360" width="280" height="120" as="geometry" /></mxCell>
+        <mxCell id="m-write" value="CASE WORKING FILE (allowed)&#10;la.create_file&#10;la.create_renewal&#10;case.save_extraction" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#eef1f6;strokeColor=#8895b0;" vertex="1" parent="1"><mxGeometry x="380" y="360" width="280" height="120" as="geometry" /></mxCell>
+        <mxCell id="m-gated" value="GATED (approval_required)&#10;la.update_record&#10;the single side-effectful write" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fdf0e3;strokeColor=#c07a30;fontColor=#5a3410;" vertex="1" parent="1"><mxGeometry x="700" y="360" width="280" height="120" as="geometry" /></mxCell>
+        <mxCell id="me1" style="endArrow=block;html=1;" edge="1" parent="1" source="m-model" target="m-intent"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="me2" style="endArrow=block;html=1;" edge="1" parent="1" source="m-model" target="m-extract"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="me3" style="endArrow=block;html=1;" edge="1" parent="1" source="m-model" target="m-schema"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="me4" style="endArrow=block;html=1;" edge="1" parent="1" source="m-model" target="m-compose"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

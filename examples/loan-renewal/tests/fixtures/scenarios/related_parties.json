@@ -1,0 +1,2520 @@
+{
+ "cif": "7723530",
+ "caseId": "LA-7723530",
+ "intake": {
+  "borrowerName": "SILVERLINE TEXTILE INDUSTRIES LLC",
+  "structure": "borrower",
+  "coBorrowerNames": "",
+  "guarantorNames": "DEV TARIQ PELLAR",
+  "relatedPartyNames": "COBALT STEEL INDUSTRIES LLC; ZENITH TEXTILE INDUSTRIES LLC; MARLOW MARINE INDUSTRIES LLC",
+  "relatedParties": "yes",
+  "limitBand": "under4m",
+  "laType": "financial",
+  "priorLa": "yes",
+  "productNature": "conventional",
+  "simplifiedRoute": "no",
+  "partyCifs": {
+   "SILVERLINE TEXTILE INDUSTRIES LLC": "7723530",
+   "DEV TARIQ PELLAR": "9149957",
+   "COBALT STEEL INDUSTRIES LLC": "5075119",
+   "ZENITH TEXTILE INDUSTRIES LLC": "9396853",
+   "MARLOW MARINE INDUSTRIES LLC": "9683984"
+  }
+ },
+ "extractions": {
+  "trade_licence#part0": {
+   "_page0": 7,
+   "_scan_note": "cheque transfer statement statement limit account invoice trading business limit deposit credit trading repayment trading",
+   "_subject": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "entities": [
+    {
+     "activity_detail": "General Trading",
+     "address": "review facility cheque goods trading invoice",
+     "date_of_establishment": "20/10/2007",
+     "emirate": "Umm Al Quwain",
+     "free_zone_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "industry": "Business",
+     "legal_form": "monthly invoice trading facility",
+     "license_expiry_date": "2027-05-07",
+     "license_issue_date": "28/06/2026",
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "po_box": "10,006.23",
+     "registered_authority": "account account facility goods",
+     "sector": "Branch",
+     "trade_license_number": "190,076.49"
+    }
+   ],
+   "partners": [
+    {
+     "entity_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "is_signatory": false,
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "name_ar": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "nationality": "United Arab Emirates",
+     "relationship_type": "borrower",
+     "shareholding_pct": 3.21
+    }
+   ],
+   "_file": "TRADE_LICENCE SILVERLINE TEXTILE INDUSTRIES LLC.pdf",
+   "_fileId": "file_trade_licence_0_105",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "id#part0": {
+   "_page0": 4,
+   "_scan_note": "invoice customer cheque payment facility transfer account cheque invoice repayment renewal monthly payment statement supply limit customer monthly statement statement limit limit customer business repayment goods balance goods customer payment facility business deposit cheque invoice trading facility",
+   "_subject": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "authorized_signatories": [
+    "DEV TARIQ PELLAR"
+   ],
+   "date_of_establishment": "16/10/2022",
+   "entities": [
+    {
+     "date_of_establishment": "20/10/2006",
+     "license_expiry_date": "26-04-2028",
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "registered_authority": "facility goods monthly",
+     "trade_license_number": "limit statement balance"
+    }
+   ],
+   "individuals": [
+    {
+     "age": 12,
+     "date_of_birth": "1995-10-23",
+     "expiry_date": "2027-06-19",
+     "id_number": "530,875.30",
+     "id_type": "passport",
+     "issue_date": "review balance transfer cheque",
+     "issuing_authority": "invoice deposit credit",
+     "mobile": "2,132,296,939.82",
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "name_ar": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "nationality": "India",
+     "place_of_issue": "goods customer customer transfer",
+     "role": "borrower",
+     "sex": "payment business",
+     "visa_sponsor": "Self Sponsor"
+    }
+   ],
+   "legal_entity_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "license_expiry_date": "08/10/2027",
+   "trade_license_number": "monthly customer deposit",
+   "_file": "ID SILVERLINE TEXTILE INDUSTRIES LLC.pdf",
+   "_fileId": "file_id_0_105",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "cbrb#part0": {
+   "_page0": 9,
+   "_scan_note": "deposit limit statement facility renewal review renewal statement payment monthly account invoice monthly cheque review",
+   "_subject": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "banks": [
+    "Emirates Islamic"
+   ],
+   "cbrb_classification": "Normal",
+   "entities": [
+    {
+     "bureau_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "classification": "NA",
+     "funded_limit_aed": 2,
+     "funded_outstanding_aed": 7,
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "non_funded_limit_aed": 5,
+     "non_funded_outstanding_aed": 4,
+     "number_of_banks": 24,
+     "relationship": "borrower"
+    }
+   ],
+   "facilities": [
+    {
+     "amount_aed": 644723,
+     "bank_name": "Dubai Islamic Bank",
+     "clean_exposure_aed": null,
+     "emi_aed": null,
+     "entity_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "facility_type": "Contingent",
+     "outstanding_aed": 3068824,
+     "security_value_aed": 31295,
+     "serviced_from": null,
+     "tenor": null
+    }
+   ],
+   "funded_limits_aed": 928810,
+   "no_record_found": false,
+   "non_funded_limits_aed": 2,
+   "number_of_other_banks": 15,
+   "ofac_match_details": "goods trading payment account invoice supply facility credit supply invoice monthly invoice review cheque trading trading repayment business trading supply invoice facility monthly business goods review",
+   "ofac_status_description": "No Hit",
+   "report_date": "2025-11-06",
+   "searches": [
+    {
+     "results": [
+      {
+       "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+       "status": "Deleted Non Customer"
+      }
+     ],
+     "search_by": "licence",
+     "term": "2,154,590.40"
+    }
+   ],
+   "security_details": {
+    "Other": 5,
+    "other": 1,
+    "ADCB AED 5375": 433,
+    "Dubai Islamic Bank AED 6059": 1,
+    "FAB AED 7983": 8
+   },
+   "subject_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "total_limits_aed": 8538496,
+   "total_outstanding_aed": 8,
+   "values": {},
+   "_file": "CBRB SILVERLINE TEXTILE INDUSTRIES LLC.pdf",
+   "_fileId": "file_cbrb_0_105",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "aecb#part0": {
+   "_page0": 2,
+   "_scan_note": "supply statement goods statement monthly goods facility business customer business statement payment balance credit credit review statement deposit statement credit repayment",
+   "_subject": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "active_facilities": 43,
+   "adverse_indicators": [
+    {
+     "amount_aed": 6311,
+     "details": "repayment business payment review limit monthly goods invoice transfer",
+     "party": "customer account account trading",
+     "provider": "statement invoice supply business",
+     "status": "Suspended",
+     "type": "goods supply"
+    }
+   ],
+   "bounced_cheques": 4,
+   "credit_score": 926,
+   "defaults": 6,
+   "monthly_obligations_aed": 51834,
+   "parties": [
+    {
+     "active_facilities": 91,
+     "adverse_indicators": [
+      "monthly review account"
+     ],
+     "bounced_cheque_details": "trading statement transfer statement deposit deposit review account renewal facility credit monthly business deposit statement limit",
+     "bounced_cheques": 0,
+     "classification": null,
+     "court_case_details": "credit transfer trading renewal trading invoice repayment supply invoice account balance facility credit account supply balance invoice limit trading credit balance account customer renewal balance limit credit account invoice repayment statement supply supply limit monthly cheque goods",
+     "credit_score": 269,
+     "defaults": 7,
+     "funded_limit_aed": null,
+     "funded_outstanding_aed": 8129018,
+     "monthly_obligations_aed": 9,
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "non_funded_limit_aed": 386422,
+     "non_funded_outstanding_aed": 3,
+     "number_of_banks": 12,
+     "report_date": "03.01.2026",
+     "role": "borrower",
+     "total_outstanding_liabilities_aed": 7,
+     "worst_delinquency_bucket": "Service disconnected"
+    }
+   ],
+   "providers": [
+    {
+     "contract_type": "invoice repayment",
+     "emi_amount_aed": 3667,
+     "party": "customer monthly",
+     "provider": "B10",
+     "remaining_installments": 7,
+     "status": "monthly cheque",
+     "total_approved_limit_aed": 520303,
+     "total_installments": 90,
+     "total_outstanding_aed": 2
+    },
+    {
+     "contract_type": "Credit Card",
+     "emi_amount_aed": 2567,
+     "party": "deposit deposit statement trading renewal monthly facility",
+     "provider": "deposit business",
+     "remaining_installments": 4,
+     "status": "Requested",
+     "total_approved_limit_aed": 944769,
+     "total_installments": 7,
+     "total_outstanding_aed": 4
+    },
+    {
+     "contract_type": "Credit Card",
+     "emi_amount_aed": 576255,
+     "party": "payment limit account repayment",
+     "provider": "B10",
+     "remaining_installments": 4,
+     "status": "Active",
+     "total_approved_limit_aed": 6,
+     "total_installments": 49,
+     "total_outstanding_aed": 0
+    },
+    {
+     "contract_type": "Communication Services",
+     "emi_amount_aed": 1732,
+     "party": "limit trading deposit review",
+     "provider": "B10",
+     "remaining_installments": 4,
+     "status": "Active Payments",
+     "total_approved_limit_aed": 38284,
+     "total_installments": 6,
+     "total_outstanding_aed": 2
+    },
+    {
+     "contract_type": "Auto",
+     "emi_amount_aed": 5791,
+     "party": "account supply",
+     "provider": "B10",
+     "remaining_installments": 9,
+     "status": "Service disconnected",
+     "total_approved_limit_aed": 247170,
+     "total_installments": 7,
+     "total_outstanding_aed": 2
+    },
+    {
+     "contract_type": "Loan",
+     "emi_amount_aed": 6327,
+     "party": "repayment renewal deposit",
+     "provider": "B10",
+     "remaining_installments": 97,
+     "status": "Requested",
+     "total_approved_limit_aed": 6,
+     "total_installments": 85,
+     "total_outstanding_aed": 7
+    },
+    {
+     "contract_type": "deposit facility cheque trading",
+     "emi_amount_aed": 5882,
+     "party": "facility account monthly customer",
+     "provider": "B10",
+     "remaining_installments": 22,
+     "status": "Active Payments",
+     "total_approved_limit_aed": 409333,
+     "total_installments": 7,
+     "total_outstanding_aed": 3046
+    },
+    {
+     "contract_type": "Loan",
+     "emi_amount_aed": 72800,
+     "party": "deposit balance",
+     "provider": "B10",
+     "remaining_installments": 8,
+     "status": "Active Payments",
+     "total_approved_limit_aed": 448689,
+     "total_installments": 2,
+     "total_outstanding_aed": 71675
+    },
+    {
+     "contract_type": "Auto",
+     "emi_amount_aed": 311051,
+     "party": "review customer cheque",
+     "provider": "B10",
+     "remaining_installments": 22,
+     "status": "Active Payments",
+     "total_approved_limit_aed": 7,
+     "total_installments": 5,
+     "total_outstanding_aed": 5
+    },
+    {
+     "contract_type": "Communication Services",
+     "emi_amount_aed": 90496,
+     "party": "limit review cheque invoice",
+     "provider": "B10",
+     "remaining_installments": 6,
+     "status": "Requested",
+     "total_approved_limit_aed": 388692,
+     "total_installments": 0,
+     "total_outstanding_aed": 3
+    },
+    {
+     "contract_type": "statement cheque monthly goods",
+     "emi_amount_aed": 50537,
+     "party": "trading goods",
+     "provider": "B10",
+     "remaining_installments": 1,
+     "status": "Requested",
+     "total_approved_limit_aed": 128183,
+     "total_installments": 5,
+     "total_outstanding_aed": 3691
+    },
+    {
+     "contract_type": "Overdraft",
+     "emi_amount_aed": 130429,
+     "party": "invoice facility trading balance",
+     "provider": "B10",
+     "remaining_installments": 6,
+     "status": "Active Payments",
+     "total_approved_limit_aed": 3,
+     "total_installments": 5,
+     "total_outstanding_aed": 831208
+    }
+   ],
+   "total_outstanding_liabilities_aed": 8826267,
+   "worst_delinquency_bucket": "Active Payments",
+   "_file": "AECB SILVERLINE TEXTILE INDUSTRIES LLC.pdf",
+   "_fileId": "file_aecb_0_105",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "bank_statement#part0": {
+   "_account_performance": {
+    "accounts": [
+     {
+      "_cell": "payment transfer monthly",
+      "account_no": "18.00",
+      "avg_balance": 780056.03,
+      "bank": "FAB",
+      "company": "SILVERLINE TEXTILE INDUSTRIES LLC",
+      "currency": "AED",
+      "holder": "SILVERLINE TEXTILE INDUSTRIES LLC",
+      "interaccount_sheet": false,
+      "inward_nontech_read": false,
+      "inward_returns": 6,
+      "inward_returns_count": 6,
+      "inward_returns_detail": [
+       {
+        "amount": 80065,
+        "date": "2025-12-22",
+        "reason": "business invoice review"
+       }
+      ],
+      "inward_returns_listed_amount": 5,
+      "inward_returns_represented_amount": 9,
+      "inward_returns_represented_count": 17,
+      "label": "transfer supply",
+      "months": [
+       {
+        "avg_balance": 9620.05,
+        "balance_mismatch": "N",
+        "days_overdrawn": 12,
+        "exclusions": 44916.91,
+        "gross": 7559657.75,
+        "interaccount": 10,
+        "interaccount_also_related": 0,
+        "inward_amount": 0,
+        "inward_count": 13,
+        "inward_nontech_amount": 87684,
+        "inward_nontech_count": 23,
+        "month": "2026-09",
+        "net_business_credits": 261727.12,
+        "outward_amount": 9,
+        "outward_count": 3,
+        "item_1": 0,
+        "item_2": 6,
+        "item_3": 4
+       },
+       {
+        "avg_balance": 632839.73,
+        "balance_mismatch": "N",
+        "days_overdrawn": 3,
+        "exclusions": 323904.28,
+        "gross": 387540.69,
+        "interaccount": 1,
+        "interaccount_also_related": 4,
+        "inward_amount": 2,
+        "inward_count": 13,
+        "inward_nontech_amount": 165249,
+        "inward_nontech_count": 11,
+        "month": "2026-08",
+        "net_business_credits": 292285.28,
+        "outward_amount": 2,
+        "outward_count": 3,
+        "item_1": 4
+       },
+       {
+        "avg_balance": 686349.01,
+        "balance_mismatch": "balance renewal facility",
+        "days_overdrawn": 13,
+        "exclusions": 7,
+        "gross": 7,
+        "interaccount": 21,
+        "interaccount_also_related": 1,
+        "inward_amount": 9,
+        "inward_count": 20,
+        "inward_nontech_amount": 33024,
+        "inward_nontech_count": 12,
+        "month": "2026-07",
+        "net_business_credits": 6959213.59,
+        "outward_amount": 8,
+        "outward_count": 19,
+        "item_1": 0
+       },
+       {
+        "avg_balance": 19444.33,
+        "balance_mismatch": "N",
+        "days_overdrawn": 21,
+        "exclusions": 6,
+        "gross": 668415.88,
+        "interaccount": 9,
+        "interaccount_also_related": 7,
+        "inward_amount": 4,
+        "inward_count": 17,
+        "inward_nontech_amount": 36129,
+        "inward_nontech_count": 1,
+        "month": "2026-06",
+        "net_business_credits": 7,
+        "outward_amount": 3,
+        "outward_count": 20,
+        "item_1": 5,
+        "item_2": 8
+       },
+       {
+        "avg_balance": 451916.11,
+        "balance_mismatch": "N",
+        "days_overdrawn": 14,
+        "exclusions": 9,
+        "gross": 5790992.69,
+        "interaccount": 2,
+        "interaccount_also_related": 2,
+        "inward_amount": 6,
+        "inward_count": 16,
+        "inward_nontech_amount": 18997,
+        "inward_nontech_count": 22,
+        "month": "2026-05",
+        "net_business_credits": 220159,
+        "outward_amount": 1,
+        "outward_count": 15,
+        "item_1": 5,
+        "item_2": 6
+       },
+       {
+        "avg_balance": 8353.6,
+        "balance_mismatch": "N",
+        "days_overdrawn": 0,
+        "exclusions": 9,
+        "gross": 765796.2,
+        "interaccount": 8,
+        "interaccount_also_related": 24,
+        "inward_amount": 3,
+        "inward_count": 20,
+        "inward_nontech_amount": 47137,
+        "inward_nontech_count": 1,
+        "month": "2026-04",
+        "net_business_credits": 8248867.6,
+        "outward_amount": 2,
+        "outward_count": 15,
+        "item_1": 3,
+        "item_2": 9,
+        "item_3": 2
+       },
+       {
+        "avg_balance": 695914.44,
+        "balance_mismatch": "N",
+        "days_overdrawn": 0,
+        "exclusions": 0,
+        "gross": 678203.82,
+        "interaccount": 23,
+        "interaccount_also_related": 18,
+        "inward_amount": 4,
+        "inward_count": 21,
+        "inward_nontech_amount": 19324,
+        "inward_nontech_count": 23,
+        "month": "2026-03",
+        "net_business_credits": 927360.88,
+        "outward_amount": 7,
+        "outward_count": 17,
+        "item_1": 1
+       },
+       {
+        "avg_balance": 619086.52,
+        "balance_mismatch": "N",
+        "days_overdrawn": 16,
+        "exclusions": 3,
+        "gross": 3732000.9,
+        "interaccount": 11,
+        "interaccount_also_related": 0,
+        "inward_amount": 8,
+        "inward_count": 16,
+        "inward_nontech_amount": 13640,
+        "inward_nontech_count": 2,
+        "month": "2026-02",
+        "net_business_credits": 157223,
+        "outward_amount": 2,
+        "outward_count": 23,
+        "item_1": 2
+       },
+       {
+        "avg_balance": 586437.97,
+        "balance_mismatch": "N",
+        "days_overdrawn": 11,
+        "exclusions": 854469.7,
+        "gross": 7543999.57,
+        "interaccount": 20,
+        "interaccount_also_related": 18,
+        "inward_amount": 6,
+        "inward_count": 21,
+        "inward_nontech_amount": 58998,
+        "inward_nontech_count": 19,
+        "month": "2026-01",
+        "net_business_credits": 811495,
+        "outward_amount": 9,
+        "outward_count": 18,
+        "item_1": 5
+       },
+       {
+        "avg_balance": 614982.1,
+        "balance_mismatch": "facility trading",
+        "days_overdrawn": 5,
+        "exclusions": 0,
+        "gross": 0,
+        "interaccount": 2,
+        "interaccount_also_related": 18,
+        "inward_amount": 7,
+        "inward_count": 18,
+        "inward_nontech_amount": 31152,
+        "inward_nontech_count": 24,
+        "month": "2025-12",
+        "net_business_credits": 9,
+        "outward_amount": 7,
+        "outward_count": 11,
+        "item_1": 1,
+        "item_2": 5
+       },
+       {
+        "avg_balance": 946724.7,
+        "balance_mismatch": "N",
+        "days_overdrawn": 3,
+        "exclusions": 20471,
+        "gross": 9053923.81,
+        "interaccount": 19,
+        "interaccount_also_related": 1,
+        "inward_amount": 3,
+        "inward_count": 16,
+        "inward_nontech_amount": 18372,
+        "inward_nontech_count": 18,
+        "month": "2025-11",
+        "net_business_credits": 3890949.29,
+        "outward_amount": 4,
+        "outward_count": 17,
+        "item_1": 3
+       },
+       {
+        "avg_balance": 958090.41,
+        "balance_mismatch": "review customer goods",
+        "days_overdrawn": 9,
+        "exclusions": 3,
+        "gross": 2,
+        "interaccount": 14,
+        "interaccount_also_related": 0,
+        "inward_amount": 7,
+        "inward_count": 22,
+        "inward_nontech_amount": 95874,
+        "inward_nontech_count": 24,
+        "month": "2025-10",
+        "net_business_credits": 283967.28,
+        "outward_amount": 0,
+        "outward_count": 24,
+        "item_1": 8
+       }
+      ],
+      "months_analysed": 20,
+      "od_limit": 2699910,
+      "od_utilization": 9,
+      "outward_returns_amount": 1,
+      "outward_returns_count": 7,
+      "outward_returns_listed_amount": 9,
+      "outward_returns_represented_amount": 7,
+      "outward_returns_represented_count": 14,
+      "turnover": 932337.68
+     }
+    ],
+    "company": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "mom": [
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 1737707.63,
+        "turnover": 1466011.88
+       },
+       "RAK AED": {
+        "avg_balance": 24253.14,
+        "turnover": 6
+       },
+       "Mashreq AED 6888": {
+        "avg_balance": 712186.45,
+        "turnover": 3
+       }
+      },
+      "month": "2026-09",
+      "total_avg_balance": 2187750.69,
+      "total_turnover": 4
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 1,
+        "turnover": 7
+       },
+       "RAK AED": {
+        "avg_balance": 8392127.07,
+        "turnover": 1
+       },
+       "Mashreq AED 2899": {
+        "avg_balance": 306838.13,
+        "turnover": 508762.4
+       },
+       "RAKBANK AED 4557": {
+        "avg_balance": 6480.2,
+        "turnover": 790358.57
+       },
+       "FAB AED 4957": {
+        "avg_balance": 137468.68,
+        "turnover": 253373.04
+       }
+      },
+      "month": "2026-08",
+      "total_avg_balance": 7,
+      "total_turnover": 7759437.29
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 7,
+        "turnover": 4815495.99
+       },
+       "RAK AED": {
+        "avg_balance": 96737.52,
+        "turnover": 8
+       },
+       "ADCB AED 2314": {
+        "avg_balance": 3770.87,
+        "turnover": 4
+       },
+       "Mashreq AED 6494": {
+        "avg_balance": 4441.77,
+        "turnover": 287723.13
+       }
+      },
+      "month": "2026-07",
+      "total_avg_balance": 161689.39,
+      "total_turnover": 8965776.15
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 52149.32,
+        "turnover": 0
+       },
+       "RAK AED": {
+        "avg_balance": 191406.01,
+        "turnover": 561924.76
+       },
+       "FAB AED 3909": {
+        "avg_balance": 896223.67,
+        "turnover": 3
+       }
+      },
+      "month": "2026-06",
+      "total_avg_balance": 916699.05,
+      "total_turnover": 9867164.95
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 7,
+        "turnover": 0
+       },
+       "RAK AED": {
+        "avg_balance": 5644025.42,
+        "turnover": 1109360.22
+       },
+       "ADCB AED 7962": {
+        "avg_balance": 396914.81,
+        "turnover": 896999.6
+       },
+       "Dubai Islamic Bank AED 8315": {
+        "avg_balance": 708521.84,
+        "turnover": 2
+       },
+       "Dubai Islamic Bank AED 8064": {
+        "avg_balance": 191387.56,
+        "turnover": 51464
+       }
+      },
+      "month": "2026-05",
+      "total_avg_balance": 9833522.8,
+      "total_turnover": 5
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 7,
+        "turnover": 5
+       },
+       "RAK AED": {
+        "avg_balance": 11512.79,
+        "turnover": 7
+       },
+       "Mashreq AED 1218": {
+        "avg_balance": 293696.61,
+        "turnover": 6826222.13
+       }
+      },
+      "month": "2026-04",
+      "total_avg_balance": 436652.37,
+      "total_turnover": 476751.17
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 8,
+        "turnover": 7
+       },
+       "RAK AED": {
+        "avg_balance": 4249738.84,
+        "turnover": 1449222.95
+       },
+       "Emirates Islamic AED 1728": {
+        "avg_balance": 3191.76,
+        "turnover": 4
+       }
+      },
+      "month": "2026-03",
+      "total_avg_balance": 5119228.3,
+      "total_turnover": 5452314.16
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 7,
+        "turnover": 8
+       },
+       "RAK AED": {
+        "avg_balance": 871768.14,
+        "turnover": 8
+       },
+       "Mashreq AED 1377": {
+        "avg_balance": 75739.45,
+        "turnover": 471786.26
+       },
+       "RAKBANK AED 4544": {
+        "avg_balance": 51086.43,
+        "turnover": 6
+       }
+      },
+      "month": "2026-02",
+      "total_avg_balance": 3342681.74,
+      "total_turnover": 3
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 7,
+        "turnover": 4862265.96
+       },
+       "RAK AED": {
+        "avg_balance": 8000079.75,
+        "turnover": 475668.37
+       },
+       "Mashreq AED 1143": {
+        "avg_balance": 55385.58,
+        "turnover": 5
+       },
+       "Mashreq AED 1421": {
+        "avg_balance": 43478.57,
+        "turnover": 3
+       },
+       "FAB AED 9278": {
+        "avg_balance": 119741.32,
+        "turnover": 9
+       }
+      },
+      "month": "2026-01",
+      "total_avg_balance": 345747.76,
+      "total_turnover": 337077.06
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 2,
+        "turnover": 2974265.09
+       },
+       "RAK AED": {
+        "avg_balance": 20243.62,
+        "turnover": 0
+       },
+       "Dubai Islamic Bank AED 2596": {
+        "avg_balance": 23130.89,
+        "turnover": 662022.11
+       }
+      },
+      "month": "2025-12",
+      "total_avg_balance": 401633.49,
+      "total_turnover": 1574938.42
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 1198147.52,
+        "turnover": 34637.15
+       },
+       "RAK AED": {
+        "avg_balance": 3,
+        "turnover": 5364212.04
+       },
+       "Mashreq AED 2546": {
+        "avg_balance": 3260.36,
+        "turnover": 3
+       }
+      },
+      "month": "2025-11",
+      "total_avg_balance": 465063.37,
+      "total_turnover": 9820743.5
+     },
+     {
+      "by_account": {
+       "ADCB AED": {
+        "avg_balance": 8246975.96,
+        "turnover": 0
+       },
+       "RAK AED": {
+        "avg_balance": 26577.71,
+        "turnover": 5627532.52
+       },
+       "Emirates Islamic AED 2883": {
+        "avg_balance": 190693.61,
+        "turnover": 444857.46
+       },
+       "RAKBANK AED 8327": {
+        "avg_balance": 606111.26,
+        "turnover": 2594293.35
+       },
+       "RAKBANK AED 3054": {
+        "avg_balance": 53638.91,
+        "turnover": 526553.68
+       }
+      },
+      "month": "2025-10",
+      "total_avg_balance": 643939.68,
+      "total_turnover": 1
+     }
+    ],
+    "outward_return_ratio": 3.3,
+    "policy_breach": "No",
+    "source": "sas",
+    "total_avg_balance": 823006.2,
+    "total_inward_returns": 4,
+    "total_outward_returns_amount": 98950,
+    "total_turnover": 16274007.06,
+    "window": 0
+   },
+   "_page0": 5,
+   "_scan_note": "credit repayment customer payment customer review account transfer cheque",
+   "_subject": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "account_holder": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "average_cash_margin_aed": 21.06,
+   "average_closing_balance_aed": 821580.12,
+   "average_monthly_credits_aed": 681052.83,
+   "average_monthly_debits_aed": 7262064.08,
+   "average_utilization_aed": 3,
+   "banks": [
+    "Dubai Islamic Bank",
+    "Dubai Islamic Bank"
+   ],
+   "conduct_by_bank": [
+    {
+     "_mom_basis": "review review payment statement business statement statement account deposit review business review invoice account invoice credit renewal balance deposit facility renewal",
+     "_months_note": "repayment business limit review statement deposit invoice review trading supply deposit deposit monthly deposit invoice business",
+     "account_holders": [
+      "SILVERLINE TEXTILE INDUSTRIES LLC"
+     ],
+     "average_balance_aed": 884626,
+     "bank_name": "FAB",
+     "credit_turnover_aed": 1432071.24,
+     "inward_returns_amount_aed": 9,
+     "inward_returns_count": 0,
+     "inward_returns_represented_amount_aed": 63019,
+     "inward_returns_represented_count": 21,
+     "joint_account": true,
+     "months_covered": 12,
+     "outward_returns_amount_aed": 5,
+     "outward_returns_count": 15,
+     "outward_returns_represented_amount_aed": 1,
+     "outward_returns_represented_count": 23,
+     "period_from": "2026-04-30",
+     "period_to": "2026-08-01"
+    }
+   ],
+   "emi_debits": [
+    {
+     "beneficiary": "repayment statement business transfer business",
+     "monthly_amount_aed": 9016,
+     "serviced_from": "Jun 2026"
+    }
+   ],
+   "fcu_indicators": "payment transfer goods account balance statement cheque repayment business payment account invoice goods goods customer monthly credit payment review limit limit invoice customer payment credit balance credit account balance account cheque business invoice facility review monthly account business business",
+   "inward_return_detail": [
+    {
+     "amount_aed": 1386,
+     "cheque_number": "201,624.60",
+     "clearance_date": "2025-12-31",
+     "eod_available_balance_aed": 763726.67,
+     "instrument_type": "CHEQUE",
+     "reason": "limit business credit",
+     "return_date": "2025-12-14"
+    }
+   ],
+   "monthly_activity": [
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 118564.02,
+     "month": "Sep 2026",
+     "returned_cheques": 5,
+     "total_credits_aed": 3921180.32,
+     "total_debits_aed": 841513.51
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 531397.59,
+     "month": "Aug 2026",
+     "returned_cheques": 7,
+     "total_credits_aed": 2312,
+     "total_debits_aed": 7497366.38
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 464749.79,
+     "month": "Jul 2026",
+     "returned_cheques": 3,
+     "total_credits_aed": 3242,
+     "total_debits_aed": 371567.4
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 257553.6,
+     "month": "Jun 2026",
+     "returned_cheques": 5,
+     "total_credits_aed": 6839519.61,
+     "total_debits_aed": 155.39
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 81630.47,
+     "month": "May 2026",
+     "returned_cheques": 5,
+     "total_credits_aed": 4851025.85,
+     "total_debits_aed": 722485.01
+    },
+    {
+     "closing_balance": null,
+     "closing_balance_aed": 34128.8,
+     "month": "Apr 2026",
+     "returned_cheques": 6,
+     "total_credits_aed": 4890847.96,
+     "total_debits_aed": 2803871.3
+    }
+   ],
+   "monthly_by_account": [
+    {
+     "account": "ADCB AED",
+     "average_balance_aed": 79140,
+     "credit_turnover_aed": 409439,
+     "inward_returns_amount_aed": 8,
+     "inward_returns_count": 21,
+     "month": "Sep 2026",
+     "outward_returns_amount_aed": 2,
+     "outward_returns_count": 5
+    }
+   ],
+   "number_of_months": 14,
+   "od_limit_aed": 5,
+   "period_from": "2026-05-24",
+   "period_to": "2025-11-10",
+   "recurring_debits_details": "invoice monthly monthly deposit facility review transfer invoice transfer business facility payment credit credit credit deposit",
+   "recurring_debits_present": true,
+   "total_credits_aed": 6990673.88,
+   "total_returned_cheques": 6,
+   "wps_exchange_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "wps_sighted": false,
+   "_file": "BANK_STATEMENT SILVERLINE TEXTILE INDUSTRIES LLC.pdf",
+   "_fileId": "file_bank_statement_0_105",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "financials#part0": {
+   "_page0": 6,
+   "_scan_note": "transfer goods cheque customer account cheque business account repayment payment payment statement payment supply trading balance",
+   "_subject": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "asset_conversion_cycle_days": null,
+   "audit_opinion": "account trading statement deposit cheque goods",
+   "auditor_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "balance_sheet_date": "2026-02-15",
+   "business_history": "facility statement supply transfer",
+   "business_model": "balance review repayment customer renewal goods deposit customer balance payment facility facility review facility balance facility business deposit",
+   "cash_and_bank_aed": 892256,
+   "competitors": "business trading business facility invoice balance",
+   "cost_of_sales_aed": 48685448,
+   "current_ratio": 5.85,
+   "date_of_establishment": "2015-10-18",
+   "debt_service_coverage_ratio": null,
+   "debt_to_ebitda": 9,
+   "ebitda_aed": 3354245,
+   "ebitda_margin_pct": 3.42,
+   "existing_limits_other_banks_aed": null,
+   "financial_highlights": [
+    {
+     "audited": false,
+     "current_ratio": 18.72,
+     "debt_service_coverage_ratio": null,
+     "ebitda_aed": 4093937,
+     "interest_coverage_ratio": 24.15,
+     "leverage_ratio": 12.27,
+     "net_profit_aed": 7384392,
+     "net_profit_margin_pct": 23.09,
+     "period": "business trading repayment supply",
+     "revenues_aed": 94700012,
+     "tangible_net_worth_aed": 88475385,
+     "total_assets": 6836127,
+     "total_assets_aed": 51895511
+    }
+   ],
+   "funded_wc_requirement_aed": null,
+   "funding_gap_aed": null,
+   "geographic_presence": "deposit limit review balance",
+   "interest_coverage_ratio": 24.98,
+   "leverage_ratio": 25.75,
+   "long_term_debt_aed": 5,
+   "market_position": null,
+   "net_cash_from_operations_aed": 13.22,
+   "net_profit_aed": 6996488,
+   "net_profit_margin_pct": 22.07,
+   "number_of_branches": 24,
+   "number_of_employees": null,
+   "owners_contribution_aed": null,
+   "receivables_ageing": [
+    {
+     "amount_aed": 1032572,
+     "bucket": "balance repayment invoice"
+    }
+   ],
+   "receivables_ageing_total_aed": 4528563,
+   "related_parties": [
+    {
+     "activity": "account limit repayment credit",
+     "cbrb_limit_aed": null,
+     "cbrb_status": null,
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC"
+    }
+   ],
+   "revenue_growth_pct": 14.97,
+   "revenues_aed": 34838304,
+   "secured_debt_aed": 2457987,
+   "shareholders": [
+    {
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "nationality": "renewal balance customer renewal",
+     "position": "Shareholder",
+     "shareholding_pct": 78.3,
+     "since_date": "2002-10-21"
+    }
+   ],
+   "short_term_debt_aed": 8,
+   "tangible_net_worth_aed": 62094472,
+   "top_customers": [],
+   "top_suppliers": [],
+   "total_assets_aed": 44440642,
+   "total_bank_borrowings_aed": 7505877,
+   "total_equity_aed": 29412869,
+   "ubos_promoters": "cheque monthly limit monthly trading transfer deposit renewal goods facility",
+   "unsecured_debt_aed": 272393,
+   "_file": "FINANCIALS SILVERLINE TEXTILE INDUSTRIES LLC.pdf",
+   "_fileId": "file_financials_0_105",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "spread#part0": {
+   "_page0": 19,
+   "_scan_note": "deposit account cheque business renewal account credit limit account limit review business supply renewal credit payment facility trading repayment business payment limit cheque",
+   "_subject": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "annual_revenue_aed": 599754012,
+   "borrower_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "cash_aed": 4483041,
+   "cost_of_sales_aed": 72601402,
+   "current_ratio": 2.33,
+   "depreciation_aed": 109753,
+   "ebit_aed": 703508,
+   "ebitda_aed": 1128109,
+   "finance_cost_aed": 511919,
+   "financial_highlights": [
+    {
+     "current_ratio": 9.95,
+     "ebitda_aed": 2812839,
+     "leverage_ratio": 15.14,
+     "net_profit_aed": 9579026,
+     "net_profit_margin_pct": 17.02,
+     "period": "Projected FYE'26",
+     "revenues_aed": 313166747,
+     "total_assets_aed": 80671910
+    }
+   ],
+   "gross_profit_aed": 96381988,
+   "inventory_aed": 1756454,
+   "leverage_ratio": 3.81,
+   "mra_rating": "6 (1)",
+   "net_profit_aed": 763197,
+   "operating_expenses_aed": 526872,
+   "other_current_assets_aed": 4832243,
+   "other_current_liabilities_aed": 5284567,
+   "pbt_aed": 274826,
+   "tax_aed": 662893,
+   "total_assets_aed": 83483007,
+   "total_current_assets_aed": 272497924,
+   "total_current_liabilities_aed": 9688327,
+   "total_liabilities_aed": 25981301,
+   "trade_receivables_aed": 1372059,
+   "_file": "SPREAD SILVERLINE TEXTILE INDUSTRIES LLC.pdf",
+   "_fileId": "file_spread_0_105",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "vat_returns#part0": {
+   "_page0": 7,
+   "_scan_note": "facility credit repayment monthly transfer limit transfer review cheque supply cheque facility invoice credit facility statement",
+   "_subject": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "quarters": [
+    {
+     "_sales_basis": "statement invoice limit trading trading supply",
+     "exempt_supplies_aed": 8,
+     "paid_on": "01/02/2026",
+     "payable_tax_aed": 21648.63,
+     "period": "facility renewal",
+     "sales_aed": 83961975.13,
+     "standard_rated_lines": [
+      {
+       "amount_aed": 4895679.74,
+       "box": "1b",
+       "emirate": "Abu Dhabi"
+      }
+     ],
+     "standard_rated_sales_aed": 14.39,
+     "total_outputs_aed": 2675444.79,
+     "zero_rated_supplies_aed": 4.78
+    }
+   ],
+   "trn": 122145301343407,
+   "_file": "VAT_RETURNS SILVERLINE TEXTILE INDUSTRIES LLC.pdf",
+   "_fileId": "file_vat_returns_0_105",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "structure#part0": {
+   "_page0": 5,
+   "_scan_note": "invoice transfer business monthly payment deposit limit repayment supply",
+   "_subject": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "cif": 2617576,
+   "covenants": [
+    {
+     "covenant": "balance limit credit business customer invoice renewal balance payment credit monthly monthly monthly trading repayment",
+     "internal_or_external": "External"
+    }
+   ],
+   "crops_limits": [
+    {
+     "limit_aed": 1767600.95,
+     "processing_fee_aed": 37202,
+     "product_type": "supply cheque repayment"
+    }
+   ],
+   "customer_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "facilities": [
+    {
+     "below_standard_grid": "No",
+     "cash_margin_pct": 5.52,
+     "commission": "transfer customer",
+     "conditions": "invoice goods renewal",
+     "existing_limit_aed": 1,
+     "limit_no": "0.00",
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "pricing": "supply trading repayment cheque transfer limit supply balance customer facility monthly review business cheque review payment repayment account balance deposit statement payment renewal renewal review cheque",
+     "proposed_limit_aed": 4921513,
+     "purpose": "supply goods renewal review cheque business invoice repayment credit goods cheque supply credit repayment customer goods",
+     "tenor": 21,
+     "tenor_unit": "goods cheque trading",
+     "usage": "goods monthly balance"
+    }
+   ],
+   "fee_debit_account": "6.00",
+   "general_conditions": [
+    "invoice customer",
+    "transfer balance trading statement trading deposit",
+    "customer account business repayment limit customer statement payment account facility renewal customer cheque renewal repayment review goods trading cheque cheque limit facility cheque",
+    "supply deposit review customer account business goods facility customer statement statement cheque invoice balance cheque goods credit payment limit account trading balance statement limit invoice trading invoice renewal trading business balance"
+   ],
+   "guarantors": [
+    {
+     "guarantee_amount_aed": "payment account",
+     "guarantor_type": "DEV TARIQ PELLAR",
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC"
+    },
+    {
+     "guarantee_amount_aed": "facility monthly monthly statement",
+     "guarantor_type": "DEV TARIQ PELLAR",
+     "name": "DEV TARIQ PELLAR"
+    }
+   ],
+   "laf_no": "trading account facility",
+   "processing_fees_aed": 12480,
+   "proposed_clean_exposure_aed": 8271360.25,
+   "proposed_security_aed": 2850405,
+   "security_items": [
+    {
+     "already_held": "No",
+     "conditions": "credit monthly deposit goods",
+     "fsv_aed": 567126,
+     "limits_covered": "trading repayment",
+     "security_type": "facility repayment statement",
+     "tangible_or_intangible": "T",
+     "value_aed": "All monies"
+    },
+    {
+     "already_held": "No",
+     "conditions": "review cheque deposit renewal",
+     "fsv_aed": 483242,
+     "limits_covered": "All",
+     "security_type": "statement balance renewal customer business balance payment",
+     "tangible_or_intangible": "T",
+     "value_aed": "PARI PASSU"
+    },
+    {
+     "already_held": "No",
+     "conditions": "cheque trading facility",
+     "fsv_aed": "business renewal",
+     "limits_covered": "All",
+     "security_type": "trading transfer transfer review",
+     "tangible_or_intangible": "I",
+     "value_aed": "All monies"
+    },
+    {
+     "already_held": "No",
+     "conditions": "trading balance invoice",
+     "fsv_aed": "NA",
+     "limits_covered": "ALL",
+     "security_type": "transfer limit",
+     "tangible_or_intangible": "T",
+     "value_aed": "monthly transfer invoice invoice"
+    },
+    {
+     "already_held": "No",
+     "conditions": "supply goods monthly",
+     "fsv_aed": "NA",
+     "limits_covered": "All",
+     "security_type": "deposit review statement supply repayment cheque statement balance",
+     "tangible_or_intangible": "I",
+     "value_aed": 2928759
+    },
+    {
+     "already_held": "No",
+     "conditions": "goods transfer account",
+     "fsv_aed": "na",
+     "limits_covered": "All",
+     "security_type": "transfer invoice account deposit monthly supply",
+     "tangible_or_intangible": "T",
+     "value_aed": "PARI PASSU"
+    },
+    {
+     "already_held": "No",
+     "conditions": "renewal limit",
+     "fsv_aed": "NA",
+     "limits_covered": "ALL",
+     "security_type": "facility credit trading credit renewal monthly statement",
+     "tangible_or_intangible": "goods limit invoice trading",
+     "value_aed": "ALL MONIES"
+    },
+    {
+     "already_held": "statement credit transfer",
+     "conditions": "repayment payment supply facility",
+     "fsv_aed": "na",
+     "limits_covered": "ALL",
+     "security_type": "invoice trading",
+     "tangible_or_intangible": "credit deposit account",
+     "value_aed": "all monies"
+    }
+   ],
+   "security_total_value_aed": 362013,
+   "structure_date": "18-Apr-2026",
+   "total_existing_limit_aed": 7501284.09,
+   "total_proposed_limit_aed": 5850911.37,
+   "_file": "STRUCTURE SILVERLINE TEXTILE INDUSTRIES LLC.pdf",
+   "_fileId": "file_structure_0_105",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "call_report#part0": {
+   "_page0": 1,
+   "_subject": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "abf_required": "No",
+   "account_strategy": "invoice customer goods review review customer renewal transfer limit",
+   "average_stock_aed": 5789994,
+   "average_stock_days_to_sales": 16,
+   "avp_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "bank_representatives": "balance customer renewal",
+   "business_model": "facility customer supply credit statement limit",
+   "change_in_location": "No",
+   "change_in_ownership_or_signatory": "DEV TARIQ PELLAR",
+   "change_in_product_line": "No",
+   "comfort_factors": "limit business balance supply transfer deposit business statement business statement supply supply statement monthly renewal limit cheque monthly transfer transfer balance deposit payment supply limit repayment supply balance supply customer limit goods credit",
+   "company_rep_and_designation": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "corporate_tax_certificate_attached": "Yes",
+   "corporate_tax_not_attached_comment": "balance payment goods",
+   "counterparties": [
+    {
+     "concentration_remark": "transfer account business balance",
+     "country": "UAE",
+     "locality": "Local",
+     "location": null,
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "products": "statement supply invoice",
+     "relationship_since": "2010",
+     "share_pct": 65.27,
+     "side": "Customer",
+     "terms_of_trade": "credit account supply"
+    }
+   ],
+   "crops_terms_change_comment": null,
+   "crops_terms_changed": "No",
+   "ddr_pending_over_60_days": "No",
+   "emcr_attached": "Yes",
+   "emirate": "renewal credit transfer business",
+   "employees_seen_at_visit": 14,
+   "export_countries": [
+    "transfer deposit credit renewal"
+   ],
+   "exports_pct": 20.48,
+   "first_corporate_tax_due_date": "21/04/2027",
+   "forex_required": "No",
+   "grievances": [
+    {
+     "action_point": "goods balance limit review",
+     "grievance": "monthly limit"
+    }
+   ],
+   "head_sme_name": null,
+   "illegal_activity_involvement": "No",
+   "impact_current_geopolitical": "deposit monthly",
+   "impact_israel_palestine": "No Impact",
+   "impact_red_sea": "supply trading",
+   "impact_russia_ukraine": "No Impact",
+   "impact_us_tariffs": "No",
+   "import_countries": [
+    "India"
+   ],
+   "imports_pct": 21.91,
+   "increase_in_bank_borrowings": "customer account statement",
+   "legal_case": "No",
+   "local_purchase_pct": 24.07,
+   "local_sales_pct": 25.8,
+   "local_sponsor_reputation": null,
+   "location_pin": "supply credit deposit",
+   "mol_list_provided": "customer goods account",
+   "mol_non_private_comment": "repayment renewal supply balance cheque balance supply trading invoice balance",
+   "mol_status": "Private",
+   "nearest_landmark": "goods transfer credit",
+   "negative_feedback_from_expat_partner": "DEV TARIQ PELLAR",
+   "obsolescence_risk": "transfer supply balance statement",
+   "office_setup_description": "cheque customer customer business credit credit trading cheque goods goods credit trading",
+   "one_offs_last_6_months": "Nil",
+   "operation_seen": "Satisfactory",
+   "other_cross_sell": "Yes",
+   "other_locations": "credit renewal customer",
+   "owners_background": "DEV TARIQ PELLAR",
+   "person_met": "DEV TARIQ PELLAR",
+   "person_met_designation": "DEV TARIQ PELLAR",
+   "pg_networth_statement_provided": "Yes",
+   "place_of_visit": "customer limit account",
+   "po_box": 431669,
+   "purpose_of_visit": "Renewal/Enhancement",
+   "rak_insurance_required": "No",
+   "receivables_comment": "account monthly limit repayment customer review review balance",
+   "referees": [
+    {
+     "cif": "1,978,409.91",
+     "is_rakbank_customer": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "negative_reference": "renewal facility trading invoice",
+     "opinion": "customer repayment trading transfer",
+     "relationship": "borrower",
+     "remarks": "goods deposit credit customer"
+    }
+   ],
+   "rm_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "salaries_paid_on_time": "Yes",
+   "salary_payment_date": "account invoice customer customer",
+   "salary_payment_mode": "balance credit",
+   "shareholding_change_anticipated": "No",
+   "stock_insurance_availed": "No",
+   "stock_insurance_details": "deposit cheque renewal cheque deposit account account goods balance limit goods transfer trading monthly limit trading renewal limit payment trading",
+   "stock_noted_aed": 6,
+   "stock_return_rejection": "NA",
+   "succession_risk": "business invoice goods trading invoice transfer balance statement business invoice statement transfer statement monthly facility balance cheque supply invoice transfer business cheque deposit renewal payment balance deposit payment repayment limit renewal renewal transfer payment repayment limit limit limit",
+   "successor_designation": "account goods facility",
+   "successor_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "total_employees": 18,
+   "vat_returns_attached": "Yes",
+   "vat_returns_not_attached_reason": "goods credit supply",
+   "visit_address": "cheque transfer account facility deposit deposit",
+   "visit_date": "13/02/2026",
+   "vp_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "projected_sales_aed": null,
+   "projected_sales_period": null,
+   "_file": "CALL_REPORT SILVERLINE TEXTILE INDUSTRIES LLC.pdf",
+   "_fileId": "file_call_report_0_105",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "cmr#part0": {
+   "_page0": 1,
+   "_subject": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "accounts": [
+    {
+     "account_number": "24.00",
+     "account_type": "Credit Card",
+     "balance_aed": null,
+     "currency": "AED",
+     "expiry_date": null,
+     "facility_type": "Primary",
+     "holder_cif": "4,722,998.38",
+     "intangible_aed": null,
+     "limit_aed": 35772,
+     "outstanding_aed": 15963.81,
+     "status": "renewal trading account",
+     "tangible_aed": null
+    }
+   ],
+   "branch": "review facility customer supply",
+   "cif": 5690021,
+   "cif_opened_date": "31-08-2026",
+   "cmr_cash_margin_aed": 20.13,
+   "credit_grade": "statement account",
+   "current_position": "business goods statement renewal",
+   "customer_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "direct_debit_returns": [
+    {
+     "amount_aed": 7504,
+     "clearance_date": null,
+     "instrument_type": "transfer review",
+     "reference_no": null,
+     "return_date": null
+    }
+   ],
+   "dpd": 7,
+   "group_code": "1,557,379.63",
+   "group_name": 8416251,
+   "industry": "TRADE - TRADE",
+   "intangible_security_aed": 8,
+   "la_reference_no": "repayment facility",
+   "la_sanction_limit_aed": 7,
+   "limit_expiry_date": "13-01-2027",
+   "limit_utilization_aed": 4,
+   "limit_utilization_pct": 29.75,
+   "loans": [
+    {
+     "agreement_number": "12,796,749.53",
+     "amount_aed": 86388,
+     "availed_on": null,
+     "emi_aed": 67094,
+     "emis_serviced": 5,
+     "outstanding_aed": 48792.44,
+     "product": "renewal limit limit",
+     "remarks": "REGULAR",
+     "tenor_months": 5
+    }
+   ],
+   "parent_limit_aed": 2,
+   "past_due_instances": [
+    {
+     "ageing": "2.00",
+     "amount_aed": 928642.3,
+     "due_on": "24-01-2028",
+     "facility_type": "balance transfer statement invoice",
+     "instances_count": 23,
+     "party": "invoice goods statement",
+     "reference_no": "payment facility",
+     "settled_on": "20-02-2026"
+    }
+   ],
+   "past_dues": "credit balance transfer customer",
+   "related_parties": [
+    {
+     "cif": "8,818,798.64",
+     "limit_aed": 78174,
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "outstanding_aed": 158076.46,
+     "relationship": "borrower"
+    }
+   ],
+   "relationship_manager": "borrower",
+   "report_date": "03/11/2025",
+   "sector": "RT-AUTOMOTIVE",
+   "segment": "SME",
+   "shareholders": [
+    {
+     "auth_signatory": false,
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "share_pct": 85.25
+    },
+    {
+     "auth_signatory": false,
+     "name": "DEV TARIQ PELLAR",
+     "share_pct": 19.53
+    },
+    {
+     "auth_signatory": false,
+     "name": "COBALT STEEL INDUSTRIES LLC",
+     "share_pct": 92.47
+    }
+   ],
+   "tangible_security_aed": 229914,
+   "total_direct_exposure_aed": null,
+   "total_indirect_exposure_aed": null,
+   "total_limit_aed": null,
+   "total_outstanding_aed": null,
+   "utilization": [],
+   "consolidated_avg_utilization_12m_pct": null,
+   "consolidated_avg_utilization_6m_pct": null,
+   "consolidated_current_utilization_pct": null,
+   "consolidated_peak_utilization_pct": null,
+   "_file": "CMR SILVERLINE TEXTILE INDUSTRIES LLC.pdf",
+   "_fileId": "file_cmr_0_105",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "la_prior#part0": {
+   "_page0": 5,
+   "_scan_note": "cheque transfer invoice repayment deposit facility repayment balance repayment renewal balance monthly monthly deposit invoice monthly deposit review balance renewal balance invoice supply cheque",
+   "_subject": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "activity_in_detail": "business payment invoice deposit transfer trading balance",
+   "approved_clean_exposure_aed": 5194222,
+   "approved_security_aed": 575883,
+   "approved_total_aed": 6427873,
+   "banking_relation_since": "business credit",
+   "borrowing_relation_since": "payment monthly",
+   "cbrb_prior": [
+    {
+     "_summary_basis": "renewal customer supply customer business account",
+     "classification": "NA",
+     "entity_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "funded_limit": "credit statement",
+     "funded_outstanding": "3,900.69",
+     "non_funded_limit": "trading limit",
+     "non_funded_outstanding": "383.50",
+     "number_of_banks": "24.00",
+     "summary": "balance transfer trading renewal invoice"
+    }
+   ],
+   "conduct_12m_avg_balance_aed": 325507,
+   "conduct_12m_cto_aed": 3951534,
+   "conduct_6m_avg_balance_aed": 809968,
+   "conduct_6m_cto_aed": 8100699,
+   "covenants": [
+    {
+     "covenant": "transfer invoice renewal renewal monthly account supply supply account deposit monthly",
+     "internal_or_external": "External",
+     "section": "renewal account"
+    }
+   ],
+   "current_expiry_date": "payment facility review review",
+   "effective_lob_since": "18/10/2012",
+   "expat_risk": "Yes",
+   "financial_highlights": [
+    {
+     "net_profit_margin_pct": "50%",
+     "period": "FYE'25",
+     "revenues_aed": 80136601
+    }
+   ],
+   "group_code": "NA",
+   "group_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "islamic_or_conventional": "Conventional",
+   "keyman": [
+    {
+     "cif": "8,125,124.21",
+     "dob": "account business trading",
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "nationality": "INDIA"
+    }
+   ],
+   "la_reference_no": "account facility repayment",
+   "name_lending": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "other_bank_facilities": [
+    {
+     "bank_name": "Dubai Islamic Bank",
+     "clean_aed": 3110179,
+     "total_aed": 1
+    }
+   ],
+   "other_bank_term_loans": [
+    {
+     "amount_aed": 8504191,
+     "bank_name": "FAB",
+     "clean_aed": 5769420
+    }
+   ],
+   "overseas_risk": "No",
+   "party_profiles": [
+    {
+     "activity_in_detail": "facility supply trading review limit cheque cheque supply balance supply monthly credit customer repayment balance customer goods account review invoice deposit supply repayment cheque repayment repayment balance supply goods facility review supply",
+     "banking_relation_since": "facility cheque",
+     "borrowing_relation_since": "payment invoice limit",
+     "cif": "5,894,294.86",
+     "constitution": "LLC",
+     "effective_lob_since": "monthly payment",
+     "industry": "payment cheque",
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "role": "borrower",
+     "sector": "balance statement review balance"
+    }
+   ],
+   "po_box": 85257,
+   "previous_la_reference_no": "monthly repayment credit",
+   "pricing_current": "83%",
+   "related_party_details": [
+    {
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "shareholders": "DEV TARIQ PELLAR",
+     "shareholding_pct": "6%"
+    }
+   ],
+   "snapshot_approved_clean_exposure_aed": 7992215,
+   "snapshot_approved_security_aed": 576175,
+   "snapshot_current_expiry_date": "2026-11-06",
+   "snapshot_pricing_current": "limit payment credit trading",
+   "_file": "LA_PRIOR SILVERLINE TEXTILE INDUSTRIES LLC.pdf",
+   "_fileId": "file_la_prior_0_105",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "facility_request#part0": {
+   "_page0": 0,
+   "_subject": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "authorized_signatory_name": "DEV TARIQ PELLAR",
+   "company_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "company_stamp": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "email": "cheque renewal",
+   "facilities_requested": [
+    "account payment balance",
+    "facility monthly transfer"
+   ],
+   "form_date": "13/09/2025",
+   "language_preference": "trading deposit",
+   "mobile": "limit payment supply",
+   "product_nature": null,
+   "purpose": "cheque customer limit deposit",
+   "remarks": "customer business trading repayment trading statement statement cheque credit facility trading supply supply payment repayment balance deposit supply invoice monthly supply business limit review payment invoice account cheque",
+   "request_type": "goods credit account",
+   "requested_amount_aed": 3487033,
+   "requested_tenor": "deposit trading facility",
+   "signed": "credit credit supply",
+   "signed_date": "17/09/2025",
+   "_file": "FACILITY_REQUEST SILVERLINE TEXTILE INDUSTRIES LLC.pdf",
+   "_fileId": "file_facility_request_0_105",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "screening#part0": {
+   "_page0": 5,
+   "_scan_note": "customer balance customer business statement renewal transfer transfer statement",
+   "_subject": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "adverse_media_status": "review transfer business credit repayment",
+   "aecb_score": 322,
+   "aloc_status": "review balance monthly",
+   "blacklist_status": "N",
+   "cbrb_classification": "balance customer review transfer",
+   "dedupe_status": "No Records Found",
+   "emcr_status": "deposit review statement payment cheque payment",
+   "firco_status": "No Hit",
+   "google_web_check": "goods invoice repayment transfer",
+   "legal_cases_status": "transfer customer balance",
+   "overall_screening_result": "payment account",
+   "parties": [
+    {
+     "aecb": "goods invoice transfer",
+     "aloc": "facility trading",
+     "bbg_monitoring": "goods deposit",
+     "blacklist": "N",
+     "blacklist_reason": "limit monthly deposit payment facility credit repayment credit",
+     "finacle_crm": "statement goods repayment review",
+     "firco": "No Hit",
+     "google_check": "supply invoice credit balance supply invoice business",
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "negation_reason": "monthly goods",
+     "outstanding_report": "monthly customer deposit invoice",
+     "party_type": "borrower",
+     "raknet_reject": "No record found",
+     "rb5_exp": "cheque cheque goods balance",
+     "rfl_case_history": "invoice trading renewal review",
+     "rls_collection": "No Records Found",
+     "sas_aml": "payment trading transfer credit transfer cheque facility account renewal cheque limit",
+     "turnover_report": "deposit statement",
+     "uid_clearance": "review invoice"
+    },
+    {
+     "aecb": "trading balance monthly balance",
+     "aloc": "credit cheque review review balance goods invoice",
+     "bbg_monitoring": "balance trading transfer balance",
+     "blacklist": "N",
+     "blacklist_reason": "repayment trading facility trading deposit limit review goods credit facility account supply statement invoice business deposit balance invoice invoice goods credit payment supply account business goods",
+     "finacle_crm": "renewal balance statement invoice facility trading limit repayment supply statement business goods review invoice monthly renewal repayment invoice facility renewal",
+     "firco": "No Hit",
+     "google_check": "supply trading trading goods review supply statement repayment transfer supply goods credit limit balance renewal invoice transfer repayment cheque goods customer statement statement invoice statement monthly",
+     "name": "DEV TARIQ PELLAR",
+     "negation_reason": "transfer transfer facility",
+     "outstanding_report": "transfer trading monthly",
+     "party_type": "partner",
+     "raknet_reject": "No record found",
+     "rb5_exp": "credit goods",
+     "rfl_case_history": "OK",
+     "rls_collection": "review statement trading",
+     "sas_aml": "invoice invoice",
+     "turnover_report": "balance invoice review cheque",
+     "uid_clearance": "cheque repayment supply"
+    },
+    {
+     "aecb": "invoice credit balance renewal",
+     "aloc": "trading balance trading credit",
+     "bbg_monitoring": "customer deposit credit repayment",
+     "blacklist": "N",
+     "blacklist_reason": "monthly statement payment",
+     "finacle_crm": "deposit limit goods",
+     "firco": "No Hit",
+     "google_check": "supply payment renewal customer account",
+     "name": "COBALT STEEL INDUSTRIES LLC",
+     "negation_reason": "payment goods",
+     "outstanding_report": "customer credit",
+     "party_type": "related entity",
+     "raknet_reject": "No record found",
+     "rb5_exp": "account business monthly trading",
+     "rfl_case_history": "OK",
+     "rls_collection": "No Records Found",
+     "sas_aml": "cheque balance",
+     "turnover_report": "review credit",
+     "uid_clearance": "review credit review"
+    },
+    {
+     "aecb": "account balance repayment balance",
+     "aloc": "account balance",
+     "bbg_monitoring": "business transfer",
+     "blacklist": "N",
+     "blacklist_reason": "repayment repayment business deposit goods repayment transfer trading credit balance renewal deposit limit transfer limit repayment statement account",
+     "finacle_crm": "renewal statement supply",
+     "firco": "No Hit",
+     "google_check": "goods payment monthly",
+     "name": "ZENITH TEXTILE INDUSTRIES LLC",
+     "negation_reason": "facility business trading",
+     "outstanding_report": "monthly balance statement",
+     "party_type": "related entity",
+     "raknet_reject": "facility renewal",
+     "rb5_exp": "credit monthly balance account",
+     "rfl_case_history": "OK",
+     "rls_collection": "No Records Found",
+     "sas_aml": "goods balance invoice balance",
+     "turnover_report": "renewal renewal monthly trading",
+     "uid_clearance": "limit limit goods credit"
+    }
+   ],
+   "probe_status": "limit statement repayment trading",
+   "rb5_checks_status": "review statement repayment transfer payment invoice deposit review credit customer goods trading payment payment cheque facility payment payment monthly transfer business review",
+   "sanctions_status": "balance credit account repayment supply customer renewal customer business transfer goods business deposit deposit deposit repayment account review repayment trading",
+   "screened_by": "limit deposit repayment account",
+   "screening_date": "22/03/2026",
+   "world_check_status": "goods account balance monthly payment business monthly renewal statement limit trading credit invoice statement customer cheque supply cheque goods account",
+   "_file": "SCREENING SILVERLINE TEXTILE INDUSTRIES LLC.pdf",
+   "_fileId": "file_screening_0_105",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "bank_exposure#part0": {
+   "_page0": 0,
+   "_subject": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "accounts": [
+    {
+     "account_number": "6.00",
+     "account_type": "Guarantee",
+     "balance_aed": 3,
+     "currency": "AED",
+     "expiry_date": "26-Jul-2027",
+     "facility_type": "PERF",
+     "holder_cif": "6,122,842.12",
+     "limit_aed": 4,
+     "outstanding_aed": 2,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "21.00",
+     "account_type": "Credit Card",
+     "balance_aed": 6,
+     "currency": "AED",
+     "expiry_date": "05-Aug-2027",
+     "facility_type": "Credit Card",
+     "holder_cif": "6,212,563.19",
+     "limit_aed": 60777,
+     "outstanding_aed": 7,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "23.00",
+     "account_type": "Credit Card",
+     "balance_aed": 3,
+     "currency": "goods repayment",
+     "expiry_date": "18/04/2027",
+     "facility_type": "invoice renewal limit balance",
+     "holder_cif": "6,558,170.53",
+     "limit_aed": 4,
+     "outstanding_aed": 6,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "6.00",
+     "account_type": "Guarantee",
+     "balance_aed": 57209.11,
+     "currency": "AED",
+     "expiry_date": "22-Apr-2027",
+     "facility_type": "Primary",
+     "holder_cif": "5,156,477.21",
+     "limit_aed": 8,
+     "outstanding_aed": 7,
+     "status": "statement transfer balance cheque"
+    },
+    {
+     "account_number": "17.00",
+     "account_type": "Guarantee",
+     "balance_aed": 691169.57,
+     "currency": "AED",
+     "expiry_date": "18-Nov-2026",
+     "facility_type": "PERF",
+     "holder_cif": "9,117,332.40",
+     "limit_aed": 1,
+     "outstanding_aed": 5,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "20.00",
+     "account_type": "Credit Card",
+     "balance_aed": 4,
+     "currency": "AED",
+     "expiry_date": "deposit facility",
+     "facility_type": "Credit Card",
+     "holder_cif": "8,231,069.46",
+     "limit_aed": 51054,
+     "outstanding_aed": 1,
+     "status": "deposit statement renewal business"
+    },
+    {
+     "account_number": "22.00",
+     "account_type": "Credit Card",
+     "balance_aed": 24502.32,
+     "currency": "AED",
+     "expiry_date": "19-Apr-2027",
+     "facility_type": "Primary",
+     "holder_cif": "5,454,675.18",
+     "limit_aed": 7,
+     "outstanding_aed": 9,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "15.00",
+     "account_type": "Credit Card",
+     "balance_aed": 435968.65,
+     "currency": "AED",
+     "expiry_date": "limit facility",
+     "facility_type": "renewal balance",
+     "holder_cif": "2,586,870.23",
+     "limit_aed": 1,
+     "outstanding_aed": 8,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "10.00",
+     "account_type": "Guarantee",
+     "balance_aed": 981338.5,
+     "currency": "AED",
+     "expiry_date": "09-Dec-2027",
+     "facility_type": "PERF",
+     "holder_cif": "2,383,525.62",
+     "limit_aed": 1,
+     "outstanding_aed": 1,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "21.00",
+     "account_type": "Guarantee",
+     "balance_aed": 0,
+     "currency": "AED",
+     "expiry_date": "16-Dec-2027",
+     "facility_type": "Primary",
+     "holder_cif": "7,189,109.66",
+     "limit_aed": 79057,
+     "outstanding_aed": 7,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "19.00",
+     "account_type": "Guarantee",
+     "balance_aed": 3,
+     "currency": "AED",
+     "expiry_date": "06-Mar-2027",
+     "facility_type": "Credit Card",
+     "holder_cif": "4,050,243.41",
+     "limit_aed": 937511,
+     "outstanding_aed": 6,
+     "status": "PAST DUE"
+    },
+    {
+     "account_number": "5.00",
+     "account_type": "Credit Card",
+     "balance_aed": 13403.78,
+     "currency": "AED",
+     "expiry_date": "payment deposit invoice trading",
+     "facility_type": "PERF",
+     "holder_cif": "9,077,752.94",
+     "limit_aed": 73612,
+     "outstanding_aed": 1,
+     "status": "PAST DUE"
+    }
+   ],
+   "branch": "535.23",
+   "cif": "6,523,887.18",
+   "cif_opened_date": "02/06/2026",
+   "credit_grade": "balance deposit trading customer",
+   "current_position": "business account balance invoice",
+   "customer_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "direct_debit_returns": [],
+   "dpd": 3,
+   "group_code": "payment account goods",
+   "group_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "loans": [
+    {
+     "agreement_number": "98,386,928.52",
+     "amount_aed": 77163,
+     "availed_on": "13/06/2026",
+     "emi_aed": 8487,
+     "emis_serviced": 81,
+     "outstanding_aed": 0,
+     "product": "AUTO CREDIT APPROVED",
+     "remarks": "credit review invoice",
+     "tenor_months": 20
+    },
+    {
+     "agreement_number": "11,073,226.78",
+     "amount_aed": 90848,
+     "availed_on": "11/10/2026",
+     "emi_aed": 3308,
+     "emis_serviced": 64,
+     "outstanding_aed": 0,
+     "product": "AUTO CREDIT APPROVED",
+     "remarks": "renewal account account cheque cheque monthly",
+     "tenor_months": 21
+    }
+   ],
+   "past_due_instances": [
+    {
+     "ageing": "supply business",
+     "amount_aed": 3,
+     "due_on": null,
+     "facility_type": "credit credit deposit monthly repayment trading goods supply",
+     "instances_count": 24,
+     "party": "renewal monthly facility customer",
+     "reference_no": null,
+     "settled_on": null
+    }
+   ],
+   "past_dues": "cheque statement business limit trading trading account repayment",
+   "related_parties": [
+    {
+     "cif": "6,083,560.92",
+     "limit_aed": 153514,
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "outstanding_aed": 7642221.45,
+     "relationship": "borrower"
+    },
+    {
+     "cif": "8,041,816.80",
+     "limit_aed": 823195,
+     "name": "DEV TARIQ PELLAR",
+     "outstanding_aed": 600418.32,
+     "relationship": "partner"
+    }
+   ],
+   "relationship_manager": "borrower",
+   "report_date": "25-Aug-2026",
+   "segment": "SME",
+   "shareholders": [],
+   "total_direct_exposure_aed": 9,
+   "total_indirect_exposure_aed": null,
+   "total_limit_aed": null,
+   "total_outstanding_aed": 4,
+   "utilization": [],
+   "consolidated_avg_utilization_12m_pct": null,
+   "consolidated_avg_utilization_6m_pct": null,
+   "consolidated_current_utilization_pct": null,
+   "consolidated_peak_utilization_pct": null,
+   "industry": null,
+   "intangible_security_aed": null,
+   "la_reference_no": null,
+   "la_sanction_limit_aed": null,
+   "limit_expiry_date": null,
+   "limit_utilization_aed": null,
+   "limit_utilization_pct": null,
+   "parent_limit_aed": null,
+   "sector": null,
+   "tangible_security_aed": null,
+   "_file": "BANK_EXPOSURE SILVERLINE TEXTILE INDUSTRIES LLC.pdf",
+   "_fileId": "file_bank_exposure_0_105",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "term_sheet#part0": {
+   "_page0": 7,
+   "_scan_note": "business renewal balance account monthly goods review deposit facility cheque statement customer repayment goods trading credit transfer repayment account business",
+   "_subject": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "borrowers": [
+    {
+     "cif": "4,953,842.85",
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC"
+    },
+    {
+     "cif": "7,803,486.52",
+     "name": "DEV TARIQ PELLAR"
+    }
+   ],
+   "conditions_precedent": [
+    {
+     "condition": "invoice repayment business statement statement limit business payment repayment business credit limit review limit invoice credit credit trading review supply review account goods balance",
+     "status": "pending"
+    }
+   ],
+   "conditions_subsequent": [
+    {
+     "condition": "balance balance transfer statement trading transfer cheque business supply balance repayment account renewal review renewal invoice goods cheque monthly monthly facility supply supply invoice cheque",
+     "status": "pending"
+    }
+   ],
+   "covenants": [
+    "business cheque statement statement facility trading repayment monthly goods",
+    "trading cheque supply cheque credit renewal limit customer credit account deposit goods renewal payment review monthly invoice goods",
+    "limit review payment repayment renewal limit supply trading",
+    "account cheque account trading customer deposit credit goods invoice customer",
+    "statement goods limit business monthly trading payment invoice monthly statement cheque transfer statement credit balance transfer invoice statement repayment goods",
+    "supply goods cheque limit supply customer invoice",
+    "deposit business deposit customer customer supply goods invoice",
+    "facility deposit limit trading facility payment account",
+    "business review supply account repayment invoice credit business statement review account",
+    "business statement monthly limit business statement goods statement deposit business invoice goods balance account payment renewal credit transfer account supply",
+    "customer renewal credit customer statement",
+    "balance invoice review statement invoice facility deposit customer trading goods review customer cheque account supply payment"
+   ],
+   "enhancement_amount_aed": 4386712,
+   "enhancement_breakdown": "renewal review trading transfer business balance statement business trading business goods balance balance account review business statement limit facility review statement payment customer facility credit account monthly goods account limit statement renewal invoice goods cheque",
+   "facilities": [
+    {
+     "commission": "transfer balance",
+     "committed": false,
+     "existing_limit_aed": 8149785,
+     "margin": "9.39",
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "outstanding_aed": 299428.82,
+     "pricing": "review transfer monthly",
+     "proposed_limit_aed": 176015,
+     "purpose": "business cheque trading trading",
+     "revolving": true,
+     "tenor": "150 Days"
+    },
+    {
+     "commission": "facility limit",
+     "committed": false,
+     "existing_limit_aed": 390952,
+     "margin": "25% Cash Margin",
+     "name": "DEV TARIQ PELLAR",
+     "outstanding_aed": 673150.36,
+     "pricing": "payment cheque account deposit business facility trading review renewal",
+     "proposed_limit_aed": 3854288,
+     "purpose": "deposit statement",
+     "revolving": true,
+     "tenor": "12 Months"
+    },
+    {
+     "commission": "facility facility",
+     "committed": false,
+     "existing_limit_aed": 153949,
+     "margin": "1.93",
+     "name": "COBALT STEEL INDUSTRIES LLC",
+     "outstanding_aed": 431579.82,
+     "pricing": "renewal repayment trading account cheque goods goods credit supply invoice goods business invoice repayment",
+     "proposed_limit_aed": 3953426,
+     "purpose": "balance deposit transfer supply invoice renewal business",
+     "revolving": false,
+     "tenor": "limit supply limit facility"
+    },
+    {
+     "commission": "trading supply repayment trading customer facility goods",
+     "committed": false,
+     "existing_limit_aed": 7153391,
+     "margin": "review balance cheque statement",
+     "name": "ZENITH TEXTILE INDUSTRIES LLC",
+     "outstanding_aed": 297334.72,
+     "pricing": "supply repayment deposit payment goods monthly renewal cheque credit invoice supply business balance limit monthly",
+     "proposed_limit_aed": 3820099,
+     "purpose": "monthly monthly payment trading",
+     "revolving": false,
+     "tenor": "150 days"
+    },
+    {
+     "commission": "balance goods payment renewal statement trading review balance transfer invoice transfer cheque repayment",
+     "committed": false,
+     "existing_limit_aed": 9665679,
+     "margin": "monthly facility account",
+     "name": "MARLOW MARINE INDUSTRIES LLC",
+     "outstanding_aed": 900593.27,
+     "pricing": "balance monthly invoice invoice cheque statement payment invoice transfer credit review review monthly cheque limit invoice transfer",
+     "proposed_limit_aed": 2239011,
+     "purpose": "customer deposit invoice",
+     "revolving": true,
+     "tenor": "150 Days"
+    },
+    {
+     "commission": "business customer trading limit monthly monthly statement customer review transfer credit invoice payment",
+     "committed": true,
+     "existing_limit_aed": 5,
+     "margin": "24.42",
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "outstanding_aed": 405289,
+     "pricing": "trading customer limit cheque trading monthly statement monthly statement statement facility business credit deposit limit customer goods",
+     "proposed_limit_aed": 6001798,
+     "purpose": "goods account",
+     "revolving": true,
+     "tenor": "150 days"
+    }
+   ],
+   "guarantors": [
+    {
+     "address": "review balance",
+     "cif": "5,308,643.66",
+     "guarantee_amount_aed": 8134660,
+     "guarantor_type": "DEV TARIQ PELLAR",
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC"
+    }
+   ],
+   "parent_group": "NA",
+   "processing_fees_aed": 21165,
+   "proposed_clean_exposure_aed": 2142622.68,
+   "proposed_security_aed": 314908,
+   "security": [
+    "transfer transfer deposit statement business balance credit repayment repayment invoice transfer goods credit supply customer limit payment supply",
+    "repayment deposit limit limit limit balance trading credit invoice credit monthly renewal goods goods facility supply review deposit supply business monthly business customer facility account facility cheque",
+    "deposit cheque trading account account monthly facility cheque review limit review balance limit deposit balance deposit review",
+    "balance account",
+    {
+     "accounts": [
+      "customer trading credit account renewal",
+      "supply balance facility review invoice"
+     ],
+     "amount": "review account",
+     "amount_aed": 219902,
+     "basis": "facility review",
+     "borrower": "MARLOW MARINE INDUSTRIES LLC",
+     "condition": "payment payment limit invoice",
+     "conditions": "account supply",
+     "coverage": "deposit transfer",
+     "description": "statement repayment business",
+     "detail": "statement facility renewal invoice balance business customer deposit renewal review facility statement",
+     "details": "facility cheque deposit transfer account deposit invoice account account payment renewal statement invoice deposit business balance deposit supply account business customer monthly balance supply statement invoice payment monthly review monthly balance cheque business deposit business cheque deposit payment customer",
+     "fsv": "customer balance statement",
+     "fsv_aed": 219863,
+     "held": "Yes",
+     "holder": "MARLOW MARINE INDUSTRIES LLC",
+     "item": "statement cheque review invoice credit credit facility customer review payment facility statement business facility trading",
+     "limits_covered": "All",
+     "name": "MARLOW MARINE INDUSTRIES LLC",
+     "note": "payment review limit business",
+     "party": "limit repayment",
+     "type": "I",
+     "value": "business trading",
+     "value_aed": 1849781
+    },
+    {
+     "accounts": [
+      "balance limit statement credit limit payment transfer",
+      "repayment goods renewal review account business goods"
+     ],
+     "amount": "limit business facility",
+     "amount_aed": 710056,
+     "basis": "deposit deposit",
+     "borrower": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "condition": "statement renewal invoice",
+     "conditions": "renewal trading transfer",
+     "coverage": "invoice renewal",
+     "description": "repayment balance repayment statement limit goods payment repayment balance balance",
+     "detail": "deposit cheque supply balance payment renewal balance facility monthly",
+     "details": "credit deposit facility transfer monthly facility supply cheque payment customer credit customer limit payment invoice facility limit repayment statement invoice repayment review account transfer",
+     "fsv": "NA",
+     "fsv_aed": 3548217,
+     "held": true,
+     "holder": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "item": "repayment cheque account deposit transfer deposit renewal invoice cheque deposit repayment transfer account supply deposit review payment",
+     "limits_covered": "3.00",
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "note": "payment business limit",
+     "party": "invoice transfer goods monthly payment monthly monthly business",
+     "type": "I",
+     "value": "Pari Passu",
+     "value_aed": 4533956
+    },
+    {
+     "accounts": [
+      "monthly review cheque customer",
+      "statement business monthly"
+     ],
+     "amount": "facility invoice customer",
+     "amount_aed": 223513,
+     "basis": "transfer credit deposit",
+     "borrower": "DEV TARIQ PELLAR",
+     "condition": "business deposit monthly facility",
+     "conditions": "facility repayment payment goods",
+     "coverage": "account deposit facility balance",
+     "description": "invoice limit payment facility business balance balance deposit",
+     "detail": "limit payment payment invoice statement invoice limit statement invoice renewal payment facility review transfer statement business transfer statement",
+     "details": "credit credit renewal credit transfer review review trading review statement trading monthly invoice statement facility account transfer limit facility repayment payment",
+     "fsv": "NA",
+     "fsv_aed": 776410,
+     "held": "Yes",
+     "holder": "DEV TARIQ PELLAR",
+     "item": "monthly account repayment cheque review invoice statement repayment monthly goods balance invoice monthly limit supply balance repayment invoice account payment renewal goods supply invoice balance deposit payment review credit limit invoice renewal review customer review renewal",
+     "limits_covered": "9.00",
+     "name": "DEV TARIQ PELLAR",
+     "note": "supply credit monthly",
+     "party": "balance supply invoice repayment",
+     "type": "invoice payment invoice",
+     "value": "Pari Passu",
+     "value_aed": 3348939
+    },
+    {
+     "accounts": [
+      "review renewal account payment",
+      "customer repayment"
+     ],
+     "amount": "trading account",
+     "amount_aed": 639366,
+     "basis": "statement statement",
+     "borrower": "COBALT STEEL INDUSTRIES LLC",
+     "condition": "trading facility transfer payment",
+     "conditions": "goods invoice",
+     "coverage": "credit renewal supply",
+     "description": "repayment business supply",
+     "detail": "monthly limit review payment facility credit statement invoice repayment transfer goods customer account cheque deposit monthly customer supply customer review renewal",
+     "details": "repayment monthly account facility invoice transfer cheque goods payment cheque transfer review review supply review facility business transfer invoice facility payment payment monthly supply",
+     "fsv": "NA",
+     "fsv_aed": 625367,
+     "held": "Yes",
+     "holder": "COBALT STEEL INDUSTRIES LLC",
+     "item": "limit invoice customer payment",
+     "limits_covered": "facility statement account transfer",
+     "name": "COBALT STEEL INDUSTRIES LLC",
+     "note": "facility repayment review",
+     "party": "customer trading",
+     "type": "T",
+     "value": "All Monies",
+     "value_aed": 450638
+    },
+    "renewal statement cheque repayment facility goods business account customer business facility supply business invoice monthly goods goods facility trading",
+    "business statement account business transfer facility review invoice",
+    {
+     "accounts": [
+      "customer trading customer supply payment",
+      "review goods credit"
+     ],
+     "amount": "supply invoice deposit",
+     "amount_aed": 762729,
+     "basis": "deposit transfer",
+     "borrower": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "condition": "limit repayment trading",
+     "conditions": "statement renewal payment",
+     "coverage": "supply trading",
+     "description": "cheque facility balance credit customer supply renewal statement business repayment invoice",
+     "detail": "monthly goods cheque credit supply business credit payment repayment balance cheque business credit trading payment renewal review renewal payment supply limit renewal",
+     "details": "trading business customer transfer customer invoice facility business customer goods monthly balance deposit payment account statement repayment customer renewal",
+     "fsv": "NA",
+     "fsv_aed": 6743862,
+     "held": false,
+     "holder": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "item": "deposit balance trading account facility repayment payment payment renewal cheque invoice repayment deposit renewal account statement statement trading customer",
+     "limits_covered": "All",
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "note": "transfer payment monthly",
+     "party": "customer repayment credit",
+     "type": "I",
+     "value": "All Monies",
+     "value_aed": 722401
+    },
+    {
+     "accounts": [
+      "limit invoice account renewal",
+      "cheque invoice limit supply transfer review goods"
+     ],
+     "amount": "trading trading renewal payment",
+     "amount_aed": 113394,
+     "basis": "balance facility payment",
+     "borrower": "DEV TARIQ PELLAR",
+     "condition": "payment trading limit",
+     "conditions": "deposit cheque transfer monthly business business statement goods customer deposit trading renewal payment balance deposit",
+     "coverage": "business monthly invoice account",
+     "description": "statement renewal business supply transfer review business transfer repayment customer invoice transfer trading trading",
+     "detail": "goods business cheque transfer payment deposit balance deposit repayment renewal limit transfer transfer renewal review limit business balance goods repayment cheque deposit monthly statement account goods deposit deposit statement credit cheque repayment",
+     "details": "cheque balance customer trading review review trading trading account review payment review repayment credit statement business renewal supply",
+     "fsv": "NA",
+     "fsv_aed": 573891,
+     "held": "Yes",
+     "holder": "DEV TARIQ PELLAR",
+     "item": "trading statement limit business deposit cheque supply statement goods supply deposit supply facility goods cheque review credit payment trading facility payment statement payment business invoice monthly balance cheque statement supply goods supply customer account trading review",
+     "limits_covered": "invoice deposit transfer",
+     "name": "DEV TARIQ PELLAR",
+     "note": "facility limit trading account",
+     "party": "transfer transfer payment",
+     "type": "T",
+     "value": "Pari Passu",
+     "value_aed": 2063591
+    }
+   ],
+   "total_existing_limit_aed": 1095196,
+   "total_group_exposure_aed": 58842278,
+   "total_proposed_limit_aed": 871312,
+   "type_of_proposal": "transfer monthly deposit supply cheque credit business transfer statement goods repayment invoice statement goods",
+   "_file": "TERM_SHEET SILVERLINE TEXTILE INDUSTRIES LLC.pdf",
+   "_fileId": "file_term_sheet_0_105",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "rating#part0": {
+   "_page0": 0,
+   "_scan_note": "deposit invoice renewal monthly statement trading supply renewal repayment limit goods customer credit monthly credit account credit statement payment trading payment cheque trading goods invoice",
+   "_subject": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "current_rating": "6 (2)",
+   "group_credit_rating": null,
+   "ifrs9_provision_aed": null,
+   "ifrs9_stage": 1,
+   "override": "limit limit",
+   "proposed_rating": "5-",
+   "rating_for_approval": "6 (2)",
+   "rating_model": "customer monthly",
+   "_file": "RATING SILVERLINE TEXTILE INDUSTRIES LLC.pdf",
+   "_fileId": "file_rating_0_105",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  },
+  "trade_licence#part1": {
+   "_page0": 1,
+   "_scan_note": "review payment business",
+   "_subject": "COBALT STEEL INDUSTRIES LLC",
+   "entities": [
+    {
+     "activity_detail": "General Trading",
+     "address": "account deposit credit facility",
+     "date_of_establishment": "18/10/2015",
+     "emirate": "Dubai",
+     "free_zone_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "industry": "Business",
+     "legal_form": "cheque facility",
+     "license_expiry_date": "04/11/2027",
+     "license_issue_date": "29/09/2026",
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "po_box": "988,392.33",
+     "registered_authority": "account customer review",
+     "sector": "trading review account",
+     "trade_license_number": "252,183.57"
+    }
+   ],
+   "partners": [
+    {
+     "entity_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "is_signatory": false,
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "name_ar": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "nationality": "India",
+     "relationship_type": "borrower",
+     "shareholding_pct": 71.34
+    }
+   ],
+   "_file": "TRADE_LICENCE COBALT STEEL INDUSTRIES LLC.pdf",
+   "_fileId": "file_trade_licence_1_105",
+   "_pages": "p1-2",
+   "_party": "related"
+  },
+  "trade_licence#part2": {
+   "_page0": 6,
+   "_scan_note": "renewal limit supply transfer facility statement credit goods invoice transfer customer balance business transfer transfer facility limit repayment payment customer facility monthly review review",
+   "_subject": "COBALT STEEL INDUSTRIES LLC",
+   "entities": [
+    {
+     "activity_detail": "General Trading",
+     "address": "payment deposit invoice statement payment",
+     "date_of_establishment": "2002-10-21",
+     "emirate": "Umm Al Quwain",
+     "free_zone_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "industry": "credit customer supply",
+     "legal_form": "business review account",
+     "license_expiry_date": "2026-12-12",
+     "license_issue_date": "04/02/2026",
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "po_box": "80,732.77",
+     "registered_authority": "account limit business renewal balance",
+     "sector": "Branch",
+     "trade_license_number": "942,887.45"
+    }
+   ],
+   "partners": [
+    {
+     "entity_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "is_signatory": true,
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "name_ar": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "nationality": "India",
+     "relationship_type": "borrower",
+     "shareholding_pct": 57.82
+    }
+   ],
+   "_file": "TRADE_LICENCE COBALT STEEL INDUSTRIES LLC.pdf",
+   "_fileId": "file_trade_licence_2_105",
+   "_pages": "p1-2",
+   "_party": "related"
+  },
+  "trade_licence#part3": {
+   "_page0": 0,
+   "_scan_note": "credit facility facility statement monthly renewal limit deposit limit invoice payment goods business monthly review repayment facility deposit statement monthly account supply customer",
+   "_subject": "COBALT STEEL INDUSTRIES LLC",
+   "entities": [
+    {
+     "activity_detail": "General Trading",
+     "address": "facility invoice renewal transfer",
+     "date_of_establishment": "20/10/2006",
+     "emirate": "Ajman",
+     "free_zone_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "industry": "Business",
+     "legal_form": "goods trading invoice monthly",
+     "license_expiry_date": "16-09-2027",
+     "license_issue_date": "06/12/2025",
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "po_box": "655,294.85",
+     "registered_authority": "invoice invoice statement",
+     "sector": "Normal",
+     "trade_license_number": "972,185.36"
+    }
+   ],
+   "partners": [
+    {
+     "entity_name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "is_signatory": false,
+     "name": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "name_ar": "SILVERLINE TEXTILE INDUSTRIES LLC",
+     "nationality": "invoice goods monthly",
+     "relationship_type": "borrower",
+     "shareholding_pct": 39.55
+    }
+   ],
+   "_file": "TRADE_LICENCE COBALT STEEL INDUSTRIES LLC.pdf",
+   "_fileId": "file_trade_licence_3_105",
+   "_pages": "p1-2",
+   "_party": "related"
+  }
+ }
+}

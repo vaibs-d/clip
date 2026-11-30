@@ -1,0 +1,2563 @@
+{
+ "aecb": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "active_facilities": {},
+   "adverse_indicators": {
+    "items": {
+     "properties": {
+      "amount_aed": {},
+      "details": {},
+      "party": {},
+      "provider": {},
+      "status": {},
+      "type": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "bounced_cheques": {},
+   "credit_score": {},
+   "defaults": {},
+   "monthly_obligations_aed": {},
+   "parties": {
+    "items": {
+     "properties": {
+      "active_facilities": {},
+      "adverse_indicators": {
+       "items": {},
+       "type": "array"
+      },
+      "bounced_cheque_details": {},
+      "bounced_cheques": {},
+      "classification": {},
+      "court_case_details": {},
+      "credit_score": {},
+      "defaults": {},
+      "funded_limit_aed": {},
+      "funded_outstanding_aed": {},
+      "monthly_obligations_aed": {},
+      "name": {},
+      "non_funded_limit_aed": {},
+      "non_funded_outstanding_aed": {},
+      "number_of_banks": {},
+      "overdue_amount_aed": {},
+      "report_date": {},
+      "role": {},
+      "telecom_outstanding_aed": {},
+      "total_outstanding_liabilities_aed": {},
+      "worst_delinquency_bucket": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "providers": {
+    "items": {
+     "properties": {
+      "contract_type": {},
+      "emi_amount_aed": {},
+      "overdue_amount_aed": {},
+      "party": {},
+      "provider": {},
+      "remaining_installments": {},
+      "status": {},
+      "total_approved_limit_aed": {},
+      "total_installments": {},
+      "total_outstanding_aed": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "total_outstanding_liabilities_aed": {},
+   "worst_delinquency_bucket": {}
+  },
+  "type": "object"
+ },
+ "aloc": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "aloc_status": {},
+   "cleared_by": {},
+   "cleared_on": {},
+   "parties": {
+    "items": {
+     "properties": {
+      "aloc": {},
+      "name": {},
+      "remarks": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "remarks": {}
+  },
+  "type": "object"
+ },
+ "avg_balance_report": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "accounts": {
+    "items": {
+     "properties": {
+      "account_number": {},
+      "average_balance_12m_aed": {},
+      "average_balance_6m_aed": {},
+      "avg_utilization_12m_pct": {},
+      "avg_utilization_6m_pct": {},
+      "limit_aed": {},
+      "months_covered": {},
+      "peak_utilization_pct": {},
+      "product": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "cif": {},
+   "consolidated_avg_utilization_12m_pct": {},
+   "consolidated_avg_utilization_6m_pct": {},
+   "consolidated_peak_utilization_pct": {},
+   "customer_name": {},
+   "period_from": {},
+   "period_to": {}
+  },
+  "type": "object"
+ },
+ "bank_exposure": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "accounts": {
+    "items": {
+     "properties": {
+      "account_number": {},
+      "account_type": {},
+      "balance_aed": {},
+      "currency": {},
+      "expiry_date": {},
+      "facility_type": {},
+      "holder_cif": {},
+      "intangible_aed": {},
+      "limit_aed": {},
+      "outstanding_aed": {},
+      "status": {},
+      "tangible_aed": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "branch": {},
+   "cif": {},
+   "cif_opened_date": {},
+   "consolidated_avg_utilization_12m_pct": {},
+   "consolidated_avg_utilization_6m_pct": {},
+   "consolidated_current_utilization_pct": {},
+   "consolidated_peak_utilization_pct": {},
+   "credit_grade": {},
+   "current_position": {},
+   "customer_name": {},
+   "direct_debit_returns": {
+    "items": {
+     "properties": {
+      "amount_aed": {},
+      "clearance_date": {},
+      "instrument_type": {},
+      "reference_no": {},
+      "return_date": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "dpd": {},
+   "group_code": {},
+   "group_name": {},
+   "industry": {},
+   "intangible_security_aed": {},
+   "la_reference_no": {},
+   "la_sanction_limit_aed": {},
+   "limit_expiry_date": {},
+   "limit_utilization_aed": {},
+   "limit_utilization_pct": {},
+   "loans": {
+    "items": {
+     "properties": {
+      "agreement_number": {},
+      "amount_aed": {},
+      "availed_on": {},
+      "emi_aed": {},
+      "emis_serviced": {},
+      "outstanding_aed": {},
+      "product": {},
+      "remarks": {},
+      "tenor_months": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "parent_limit_aed": {},
+   "past_due_instances": {
+    "items": {
+     "properties": {
+      "ageing": {},
+      "amount_aed": {},
+      "due_on": {},
+      "facility_type": {},
+      "instances_count": {},
+      "party": {},
+      "reference_no": {},
+      "settled_on": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "past_dues": {},
+   "related_parties": {
+    "items": {
+     "properties": {
+      "cif": {},
+      "limit_aed": {},
+      "name": {},
+      "outstanding_aed": {},
+      "relationship": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "relationship_manager": {},
+   "report_date": {},
+   "sector": {},
+   "segment": {},
+   "shareholders": {
+    "items": {
+     "properties": {
+      "auth_signatory": {},
+      "name": {},
+      "share_pct": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "tangible_security_aed": {},
+   "total_direct_exposure_aed": {},
+   "total_indirect_exposure_aed": {},
+   "total_limit_aed": {},
+   "total_outstanding_aed": {},
+   "utilization": {
+    "items": {
+     "properties": {
+      "account_number": {},
+      "avg_utilization_12m_pct": {},
+      "avg_utilization_6m_pct": {},
+      "beneficiary": {},
+      "current_utilization_pct": {},
+      "limit_aed": {},
+      "peak_utilization_pct": {},
+      "period_from": {},
+      "period_to": {},
+      "product": {},
+      "remarks": {},
+      "total_turnover_aed": {},
+      "transaction_count": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   }
+  },
+  "type": "object"
+ },
+ "bank_statement": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "account_holder": {},
+   "average_cash_margin_aed": {},
+   "average_closing_balance_aed": {},
+   "average_monthly_credits_aed": {},
+   "average_monthly_debits_aed": {},
+   "average_utilization_aed": {},
+   "banks": {},
+   "conduct_by_bank": {
+    "items": {
+     "properties": {
+      "account_holders": {},
+      "average_balance_aed": {},
+      "bank_name": {},
+      "credit_turnover_aed": {},
+      "inward_returns_amount_aed": {},
+      "inward_returns_count": {},
+      "inward_returns_represented_amount_aed": {},
+      "inward_returns_represented_count": {},
+      "joint_account": {},
+      "months_covered": {},
+      "outward_returns_amount_aed": {},
+      "outward_returns_count": {},
+      "outward_returns_represented_amount_aed": {},
+      "outward_returns_represented_count": {},
+      "period_from": {},
+      "period_to": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "emi_debits": {
+    "items": {
+     "properties": {
+      "beneficiary": {},
+      "monthly_amount_aed": {},
+      "serviced_from": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "fcu_indicators": {},
+   "inward_return_detail": {
+    "items": {
+     "properties": {
+      "amount_aed": {},
+      "cheque_number": {},
+      "clearance_date": {},
+      "eod_available_balance_aed": {},
+      "instrument_type": {},
+      "reason": {},
+      "return_date": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "monthly_activity": {
+    "items": {
+     "properties": {
+      "closing_balance_aed": {},
+      "month": {},
+      "returned_cheques": {},
+      "total_credits_aed": {},
+      "total_debits_aed": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "monthly_by_account": {
+    "items": {
+     "properties": {
+      "account": {},
+      "average_balance_aed": {},
+      "credit_turnover_aed": {},
+      "inward_returns_amount_aed": {},
+      "inward_returns_count": {},
+      "month": {},
+      "outward_returns_amount_aed": {},
+      "outward_returns_count": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "number_of_months": {},
+   "od_limit_aed": {},
+   "period_from": {},
+   "period_to": {},
+   "recurring_debits_details": {},
+   "recurring_debits_present": {},
+   "total_credits_aed": {},
+   "total_returned_cheques": {},
+   "wps_exchange_name": {},
+   "wps_sighted": {}
+  },
+  "type": "object"
+ },
+ "buyer_supplier": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "export_countries": {
+    "items": {
+     "type": "string"
+    },
+    "type": "array"
+   },
+   "exports_pct": {},
+   "import_countries": {
+    "items": {
+     "type": "string"
+    },
+    "type": "array"
+   },
+   "imports_pct": {},
+   "local_purchase_pct": {},
+   "local_sales_pct": {},
+   "top_customers": {
+    "items": {
+     "properties": {
+      "country": {},
+      "name": {},
+      "share_pct": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "top_suppliers": {
+    "items": {
+     "properties": {
+      "country": {},
+      "name": {},
+      "share_pct": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   }
+  },
+  "type": "object"
+ },
+ "call_report": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "abf_required": {},
+   "account_strategy": {},
+   "average_stock_aed": {},
+   "average_stock_days_to_sales": {},
+   "avp_name": {},
+   "bank_representatives": {},
+   "business_model": {},
+   "change_in_location": {},
+   "change_in_ownership_or_signatory": {},
+   "change_in_product_line": {},
+   "comfort_factors": {},
+   "company_rep_and_designation": {},
+   "corporate_tax_certificate_attached": {},
+   "corporate_tax_not_attached_comment": {},
+   "counterparties": {
+    "items": {
+     "properties": {
+      "concentration_remark": {},
+      "country": {},
+      "locality": {},
+      "name": {},
+      "products": {},
+      "relationship_since": {},
+      "share_pct": {},
+      "side": {},
+      "terms_of_trade": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "crops_terms_change_comment": {},
+   "crops_terms_changed": {},
+   "ddr_pending_over_60_days": {},
+   "emcr_attached": {},
+   "emirate": {},
+   "employees_seen_at_visit": {},
+   "export_countries": {
+    "items": {
+     "type": "string"
+    },
+    "type": "array"
+   },
+   "exports_pct": {},
+   "first_corporate_tax_due_date": {},
+   "forex_required": {},
+   "grievances": {
+    "items": {
+     "properties": {
+      "action_point": {},
+      "grievance": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "head_sme_name": {},
+   "illegal_activity_involvement": {},
+   "impact_current_geopolitical": {},
+   "impact_israel_palestine": {},
+   "impact_red_sea": {},
+   "impact_russia_ukraine": {},
+   "impact_us_tariffs": {},
+   "import_countries": {
+    "items": {
+     "type": "string"
+    },
+    "type": "array"
+   },
+   "imports_pct": {},
+   "increase_in_bank_borrowings": {},
+   "legal_case": {},
+   "local_purchase_pct": {},
+   "local_sales_pct": {},
+   "local_sponsor_reputation": {},
+   "location_pin": {},
+   "mol_list_provided": {},
+   "mol_non_private_comment": {},
+   "mol_status": {},
+   "nearest_landmark": {},
+   "negative_feedback_from_expat_partner": {},
+   "obsolescence_risk": {},
+   "office_setup_description": {},
+   "one_offs_last_6_months": {},
+   "operation_seen": {},
+   "other_cross_sell": {},
+   "other_locations": {},
+   "owners_background": {},
+   "person_met": {},
+   "person_met_designation": {},
+   "pg_networth_statement_provided": {},
+   "place_of_visit": {},
+   "po_box": {},
+   "projected_sales_aed": {
+    "description": "The projected / expected / estimated sales or turnover the RM or customer states for the current or next financial year, in AED as printed (convert 'Mn' / 'M' / 'K' to the full number). Null when the report states none - never derived from past figures.",
+    "type": "number"
+   },
+   "projected_sales_period": {
+    "description": "The year that projection is for, as printed (e.g. 'FY 2026', '2027'). Empty when not stated.",
+    "type": "string"
+   },
+   "purpose_of_visit": {},
+   "rak_insurance_required": {},
+   "receivables_comment": {},
+   "referees": {
+    "items": {
+     "properties": {
+      "cif": {},
+      "is_rakbank_customer": {},
+      "name": {},
+      "negative_reference": {},
+      "opinion": {},
+      "relationship": {},
+      "remarks": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "rm_name": {},
+   "salaries_paid_on_time": {},
+   "salary_payment_date": {},
+   "salary_payment_mode": {},
+   "shareholding_change_anticipated": {},
+   "stock_insurance_availed": {},
+   "stock_insurance_details": {},
+   "stock_noted_aed": {},
+   "stock_return_rejection": {},
+   "succession_risk": {},
+   "successor_designation": {},
+   "successor_name": {},
+   "total_employees": {},
+   "vat_returns_attached": {},
+   "vat_returns_not_attached_reason": {},
+   "visit_address": {},
+   "visit_date": {},
+   "vp_name": {}
+  },
+  "type": "object"
+ },
+ "cbrb": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "banks": {},
+   "cbrb_classification": {},
+   "entities": {
+    "items": {
+     "properties": {
+      "blacklist_match": {},
+      "bureau_name": {},
+      "classification": {},
+      "firco_match": {},
+      "funded_limit_aed": {},
+      "funded_outstanding_aed": {},
+      "name": {},
+      "non_funded_limit_aed": {},
+      "non_funded_outstanding_aed": {},
+      "number_of_banks": {},
+      "rb5_exp_found": {},
+      "relationship": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "facilities": {
+    "items": {
+     "properties": {
+      "amount_aed": {},
+      "bank_name": {},
+      "clean_exposure_aed": {},
+      "emi_aed": {},
+      "entity_name": {},
+      "facility_type": {},
+      "outstanding_aed": {},
+      "security_value_aed": {},
+      "serviced_from": {},
+      "tenor": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "funded_limits_aed": {},
+   "no_record_found": {},
+   "non_funded_limits_aed": {},
+   "number_of_other_banks": {},
+   "ofac_match_details": {},
+   "ofac_status_description": {},
+   "report_date": {},
+   "searches": {
+    "items": {
+     "properties": {
+      "results": {
+       "items": {
+        "properties": {
+         "name": {},
+         "status": {}
+        },
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "search_by": {},
+      "term": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "security_details": {},
+   "subject_name": {},
+   "total_limits_aed": {},
+   "total_outstanding_aed": {}
+  },
+  "required": [
+   "banks",
+   "funded_limits_aed",
+   "non_funded_limits_aed",
+   "total_limits_aed",
+   "total_outstanding_aed",
+   "cbrb_classification",
+   "security_details"
+  ],
+  "type": "object"
+ },
+ "cmr": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "accounts": {
+    "items": {
+     "properties": {
+      "account_number": {},
+      "account_type": {},
+      "balance_aed": {},
+      "currency": {},
+      "expiry_date": {},
+      "facility_type": {},
+      "holder_cif": {},
+      "intangible_aed": {},
+      "limit_aed": {},
+      "outstanding_aed": {},
+      "status": {},
+      "tangible_aed": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "branch": {},
+   "cif": {},
+   "cif_opened_date": {},
+   "consolidated_avg_utilization_12m_pct": {},
+   "consolidated_avg_utilization_6m_pct": {},
+   "consolidated_current_utilization_pct": {},
+   "consolidated_peak_utilization_pct": {},
+   "credit_grade": {},
+   "current_position": {},
+   "customer_name": {},
+   "direct_debit_returns": {
+    "items": {
+     "properties": {
+      "amount_aed": {},
+      "clearance_date": {},
+      "instrument_type": {},
+      "reference_no": {},
+      "return_date": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "dpd": {},
+   "group_code": {},
+   "group_name": {},
+   "industry": {},
+   "intangible_security_aed": {},
+   "la_reference_no": {},
+   "la_sanction_limit_aed": {},
+   "limit_expiry_date": {},
+   "limit_utilization_aed": {},
+   "limit_utilization_pct": {},
+   "loans": {
+    "items": {
+     "properties": {
+      "agreement_number": {},
+      "amount_aed": {},
+      "availed_on": {},
+      "emi_aed": {},
+      "emis_serviced": {},
+      "outstanding_aed": {},
+      "product": {},
+      "remarks": {},
+      "tenor_months": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "parent_limit_aed": {},
+   "past_due_instances": {
+    "items": {
+     "properties": {
+      "ageing": {},
+      "amount_aed": {},
+      "due_on": {},
+      "facility_type": {},
+      "instances_count": {},
+      "party": {},
+      "reference_no": {},
+      "settled_on": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "past_dues": {},
+   "related_parties": {
+    "items": {
+     "properties": {
+      "cif": {},
+      "limit_aed": {},
+      "name": {},
+      "outstanding_aed": {},
+      "relationship": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "relationship_manager": {},
+   "report_date": {},
+   "sector": {},
+   "segment": {},
+   "shareholders": {
+    "items": {
+     "properties": {
+      "auth_signatory": {},
+      "name": {},
+      "share_pct": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "tangible_security_aed": {},
+   "total_direct_exposure_aed": {},
+   "total_indirect_exposure_aed": {},
+   "total_limit_aed": {},
+   "total_outstanding_aed": {},
+   "utilization": {
+    "items": {
+     "properties": {
+      "account_number": {},
+      "avg_utilization_12m_pct": {},
+      "avg_utilization_6m_pct": {},
+      "beneficiary": {},
+      "current_utilization_pct": {},
+      "limit_aed": {},
+      "peak_utilization_pct": {},
+      "period_from": {},
+      "period_to": {},
+      "product": {},
+      "remarks": {},
+      "total_turnover_aed": {},
+      "transaction_count": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   }
+  },
+  "type": "object"
+ },
+ "corporate_tax": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "audit_opinion": {},
+   "ebitda_aed": {},
+   "equity_aed": {},
+   "net_profit_aed": {},
+   "sales_aed": {},
+   "tax_paid_aed": {},
+   "tax_period": {},
+   "taxable_income_aed": {},
+   "trn": {}
+  },
+  "type": "object"
+ },
+ "corporate_tax_coborrower": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "audit_opinion": {},
+   "ebitda_aed": {},
+   "equity_aed": {},
+   "net_profit_aed": {},
+   "sales_aed": {},
+   "tax_paid_aed": {},
+   "tax_period": {},
+   "taxable_income_aed": {},
+   "trn": {}
+  },
+  "type": "object"
+ },
+ "correspondence": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "amounts_mentioned": {
+    "items": {
+     "type": "string"
+    },
+    "type": "array"
+   },
+   "approvals": {
+    "items": {
+     "properties": {
+      "approver": {},
+      "conditions": {},
+      "date": {},
+      "decision": {},
+      "role": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "conditions": {
+    "items": {
+     "type": "string"
+    },
+    "type": "array"
+   },
+   "messages": {
+    "items": {
+     "properties": {
+      "date": {},
+      "decision": {},
+      "recipients": {},
+      "sender": {},
+      "summary": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "parties_mentioned": {
+    "items": {
+     "type": "string"
+    },
+    "type": "array"
+   },
+   "subject": {}
+  },
+  "type": "object"
+ },
+ "credit_memo": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "business_analysis": {},
+   "business_location": {},
+   "discussion_points": {
+    "items": {},
+    "type": "array"
+   },
+   "management_assessment": {},
+   "management_team": {
+    "items": {
+     "properties": {
+      "background": {},
+      "name": {},
+      "role": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "meeting_date": {},
+   "recommendation_narrative": {},
+   "relationship_background": {},
+   "repayment_source": {},
+   "risk_drivers": {
+    "items": {
+     "properties": {
+      "mitigant": {},
+      "risk": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "transaction_rationale": {}
+  },
+  "type": "object"
+ },
+ "emcr": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "attached": {},
+   "emcr_status": {},
+   "registration_count": {},
+   "registrations": {
+    "items": {
+     "properties": {
+      "collateral": {},
+      "debtor": {},
+      "expiry_date": {},
+      "registration_date": {},
+      "registration_no": {},
+      "secured_party": {},
+      "status": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "remarks": {},
+   "search_criteria": {},
+   "search_date": {},
+   "searched_name": {}
+  },
+  "type": "object"
+ },
+ "facility_request": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "authorized_signatory_name": {},
+   "company_name": {},
+   "company_stamp": {},
+   "email": {},
+   "facilities_requested": {
+    "items": {},
+    "type": "array"
+   },
+   "form_date": {},
+   "language_preference": {},
+   "mobile": {},
+   "product_nature": {},
+   "purpose": {},
+   "remarks": {},
+   "request_type": {},
+   "requested_amount_aed": {},
+   "requested_tenor": {},
+   "signed": {},
+   "signed_date": {}
+  },
+  "type": "object"
+ },
+ "financials": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "asset_conversion_cycle_days": {},
+   "audit_opinion": {},
+   "auditor_name": {},
+   "balance_sheet_date": {},
+   "business_history": {},
+   "business_model": {},
+   "cash_and_bank_aed": {},
+   "competitors": {},
+   "cost_of_sales_aed": {},
+   "current_ratio": {},
+   "date_of_establishment": {},
+   "debt_service_coverage_ratio": {},
+   "debt_to_ebitda": {},
+   "ebitda_aed": {},
+   "ebitda_margin_pct": {},
+   "existing_limits_other_banks_aed": {},
+   "financial_highlights": {
+    "items": {
+     "properties": {
+      "audited": {},
+      "current_ratio": {},
+      "debt_service_coverage_ratio": {},
+      "ebitda_aed": {},
+      "interest_coverage_ratio": {},
+      "leverage_ratio": {},
+      "net_profit_aed": {},
+      "net_profit_margin_pct": {},
+      "period": {},
+      "revenues_aed": {},
+      "tangible_net_worth_aed": {},
+      "total_assets_aed": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "funded_wc_requirement_aed": {},
+   "funding_gap_aed": {},
+   "geographic_presence": {},
+   "interest_coverage_ratio": {},
+   "leverage_ratio": {},
+   "long_term_debt_aed": {},
+   "market_position": {},
+   "net_cash_from_operations_aed": {},
+   "net_profit_aed": {},
+   "net_profit_margin_pct": {},
+   "number_of_branches": {},
+   "number_of_employees": {},
+   "owners_contribution_aed": {},
+   "receivables_ageing": {
+    "items": {
+     "properties": {
+      "amount_aed": {},
+      "bucket": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "receivables_ageing_total_aed": {},
+   "related_parties": {
+    "items": {
+     "properties": {
+      "activity": {},
+      "cbrb_limit_aed": {},
+      "cbrb_status": {},
+      "name": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "revenue_growth_pct": {},
+   "revenues_aed": {},
+   "secured_debt_aed": {},
+   "shareholders": {
+    "items": {
+     "properties": {
+      "name": {},
+      "nationality": {},
+      "position": {},
+      "shareholding_pct": {},
+      "since_date": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "short_term_debt_aed": {},
+   "tangible_net_worth_aed": {},
+   "top_customers": {
+    "items": {
+     "properties": {
+      "name": {},
+      "pct_of_revenue": {},
+      "product": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "top_suppliers": {
+    "items": {
+     "properties": {
+      "name": {},
+      "pct_of_purchases": {},
+      "product": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "total_assets_aed": {},
+   "total_bank_borrowings_aed": {},
+   "total_equity_aed": {},
+   "ubos_promoters": {},
+   "unsecured_debt_aed": {}
+  },
+  "type": "object"
+ },
+ "financials_coborrower": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "asset_conversion_cycle_days": {},
+   "audit_opinion": {},
+   "auditor_name": {},
+   "balance_sheet_date": {},
+   "business_history": {},
+   "business_model": {},
+   "cash_and_bank_aed": {},
+   "competitors": {},
+   "cost_of_sales_aed": {},
+   "current_ratio": {},
+   "date_of_establishment": {},
+   "debt_service_coverage_ratio": {},
+   "debt_to_ebitda": {},
+   "ebitda_aed": {},
+   "ebitda_margin_pct": {},
+   "existing_limits_other_banks_aed": {},
+   "financial_highlights": {
+    "items": {
+     "properties": {
+      "audited": {},
+      "current_ratio": {},
+      "debt_service_coverage_ratio": {},
+      "ebitda_aed": {},
+      "interest_coverage_ratio": {},
+      "leverage_ratio": {},
+      "net_profit_aed": {},
+      "net_profit_margin_pct": {},
+      "period": {},
+      "revenues_aed": {},
+      "tangible_net_worth_aed": {},
+      "total_assets_aed": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "funded_wc_requirement_aed": {},
+   "funding_gap_aed": {},
+   "geographic_presence": {},
+   "interest_coverage_ratio": {},
+   "leverage_ratio": {},
+   "long_term_debt_aed": {},
+   "market_position": {},
+   "net_cash_from_operations_aed": {},
+   "net_profit_aed": {},
+   "net_profit_margin_pct": {},
+   "number_of_branches": {},
+   "number_of_employees": {},
+   "owners_contribution_aed": {},
+   "receivables_ageing": {
+    "items": {
+     "properties": {
+      "amount_aed": {},
+      "bucket": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "receivables_ageing_total_aed": {},
+   "related_parties": {
+    "items": {
+     "properties": {
+      "activity": {},
+      "cbrb_limit_aed": {},
+      "cbrb_status": {},
+      "name": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "revenue_growth_pct": {},
+   "revenues_aed": {},
+   "secured_debt_aed": {},
+   "shareholders": {
+    "items": {
+     "properties": {
+      "name": {},
+      "nationality": {},
+      "position": {},
+      "shareholding_pct": {},
+      "since_date": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "short_term_debt_aed": {},
+   "tangible_net_worth_aed": {},
+   "top_customers": {
+    "items": {
+     "properties": {
+      "name": {},
+      "pct_of_revenue": {},
+      "product": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "top_suppliers": {
+    "items": {
+     "properties": {
+      "name": {},
+      "pct_of_purchases": {},
+      "product": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "total_assets_aed": {},
+   "total_bank_borrowings_aed": {},
+   "total_equity_aed": {},
+   "ubos_promoters": {},
+   "unsecured_debt_aed": {}
+  },
+  "type": "object"
+ },
+ "id": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "authorized_signatories": {},
+   "date_of_establishment": {},
+   "entities": {
+    "items": {
+     "properties": {
+      "date_of_establishment": {},
+      "license_expiry_date": {},
+      "name": {},
+      "registered_authority": {},
+      "trade_license_number": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "individuals": {
+    "items": {
+     "properties": {
+      "age": {},
+      "date_of_birth": {},
+      "id_number": {},
+      "id_type": {},
+      "mobile": {},
+      "name": {},
+      "nationality": {},
+      "role": {},
+      "visa_sponsor": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "legal_entity_name": {},
+   "license_expiry_date": {},
+   "trade_license_number": {}
+  },
+  "type": "object"
+ },
+ "insurance": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "cover_type": {},
+   "insurance_details": {},
+   "insured_name": {},
+   "insurer": {},
+   "policy_number": {},
+   "sum_insured_aed": {},
+   "valid_from": {},
+   "valid_to": {}
+  },
+  "type": "object"
+ },
+ "invoice": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "direction": {},
+   "invoices": {
+    "items": {
+     "properties": {
+      "amount": {},
+      "amount_aed": {},
+      "buyer": {},
+      "buyer_country": {},
+      "currency": {},
+      "description": {},
+      "due_date": {},
+      "invoice_date": {},
+      "invoice_number": {},
+      "payment_terms": {},
+      "seller": {},
+      "vat_amount": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "total_amount_aed": {}
+  },
+  "type": "object"
+ },
+ "la_prior": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "activity_in_detail": {},
+   "approved_clean_exposure_aed": {},
+   "approved_security_aed": {},
+   "banking_relation_since": {},
+   "borrowing_relation_since": {},
+   "cbrb_prior": {
+    "items": {
+     "properties": {
+      "classification": {},
+      "entity_name": {},
+      "funded_limit": {},
+      "funded_outstanding": {},
+      "non_funded_limit": {},
+      "non_funded_outstanding": {},
+      "number_of_banks": {},
+      "summary": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "conduct_12m_avg_balance_aed": {},
+   "conduct_12m_cto_aed": {},
+   "conduct_6m_avg_balance_aed": {},
+   "conduct_6m_cto_aed": {},
+   "covenants": {
+    "items": {
+     "properties": {
+      "covenant": {},
+      "internal_or_external": {},
+      "section": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "current_expiry_date": {},
+   "effective_lob_since": {},
+   "expat_risk": {},
+   "financial_highlights": {
+    "items": {
+     "properties": {
+      "net_profit_margin_pct": {},
+      "period": {},
+      "revenues_aed": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "group_code": {},
+   "group_name": {},
+   "islamic_or_conventional": {},
+   "keyman": {
+    "items": {
+     "properties": {
+      "cif": {},
+      "dob": {},
+      "name": {},
+      "nationality": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "la_reference_no": {},
+   "name_lending": {},
+   "other_bank_facilities": {
+    "items": {
+     "properties": {
+      "bank_name": {},
+      "clean_aed": {},
+      "total_aed": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "other_bank_term_loans": {
+    "items": {
+     "properties": {
+      "amount_aed": {},
+      "bank_name": {},
+      "clean_aed": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "overseas_risk": {},
+   "party_profiles": {
+    "items": {
+     "properties": {
+      "activity_in_detail": {},
+      "banking_relation_since": {},
+      "borrowing_relation_since": {},
+      "cif": {},
+      "constitution": {},
+      "effective_lob_since": {},
+      "industry": {},
+      "name": {},
+      "role": {},
+      "sector": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "po_box": {},
+   "pricing_current": {},
+   "related_party_details": {
+    "items": {
+     "properties": {
+      "name": {},
+      "shareholders": {},
+      "shareholding_pct": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "snapshot_approved_clean_exposure_aed": {},
+   "snapshot_approved_security_aed": {},
+   "snapshot_current_expiry_date": {},
+   "snapshot_pricing_current": {}
+  },
+  "type": "object"
+ },
+ "mol": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "as_at_date": {},
+   "document_kind": {},
+   "employee_count": {},
+   "employer_name": {},
+   "establishments": {
+    "items": {
+     "properties": {
+      "employee_count": {},
+      "establishment_no": {},
+      "name": {},
+      "relation": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   }
+  },
+  "type": "object"
+ },
+ "networth": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "estimated_net_worth_aed": {},
+   "guarantor_name": {},
+   "guarantors": {
+    "items": {
+     "properties": {
+      "estimated_net_worth_aed": {},
+      "name": {},
+      "statement_date": {},
+      "total_assets_aed": {},
+      "total_liabilities_aed": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "statement_date": {},
+   "total_assets_aed": {},
+   "total_liabilities_aed": {}
+  },
+  "required": [
+   "guarantor_name",
+   "estimated_net_worth_aed",
+   "total_assets_aed",
+   "total_liabilities_aed",
+   "statement_date"
+  ],
+  "type": "object"
+ },
+ "order_book": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "as_at_date": {},
+   "completed_projects": {
+    "items": {
+     "properties": {
+      "client": {},
+      "completion_date": {},
+      "contract_value_aed": {},
+      "name": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "pipeline_projects": {
+    "items": {
+     "properties": {
+      "client": {},
+      "estimated_value_aed": {},
+      "name": {},
+      "stage": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "running_projects": {
+    "items": {
+     "properties": {
+      "balance_to_execute_aed": {},
+      "client": {},
+      "contract_value_aed": {},
+      "expected_completion": {},
+      "name": {},
+      "percent_complete": {},
+      "value_completed_aed": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "total_balance_to_execute_aed": {},
+   "total_completed_aed": {},
+   "total_order_book_aed": {},
+   "total_pipeline_aed": {},
+   "total_work_in_hand_aed": {}
+  },
+  "type": "object"
+ },
+ "other_bank_fol": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "bank_summaries": {
+    "items": {
+     "properties": {
+      "bank_name": {},
+      "facility_types": {},
+      "main_pricing": {},
+      "overall_limit_aed": {},
+      "security_description": {},
+      "security_pct": {},
+      "security_value_aed": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "borrower_name": {},
+   "facilities": {
+    "items": {
+     "properties": {
+      "bank_name": {},
+      "facility_type": {},
+      "interest_rate": {},
+      "limit_aed": {},
+      "security_description": {},
+      "security_value_aed": {},
+      "tenor": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "letter_date": {},
+   "term_loans": {
+    "items": {
+     "properties": {
+      "bank_name": {},
+      "clean_exposure_aed": {},
+      "emi_aed": {},
+      "emis_serviced_of_tenor": {},
+      "loan_type": {},
+      "outstanding_aed": {},
+      "sanctioned_amount_aed": {},
+      "security_value_aed": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "validity_date": {}
+  },
+  "type": "object"
+ },
+ "proof_of_staff": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "as_at_date": {},
+   "document_kind": {},
+   "employee_count": {},
+   "employer_name": {},
+   "establishments": {
+    "items": {
+     "properties": {
+      "employee_count": {},
+      "establishment_no": {},
+      "name": {},
+      "relation": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   }
+  },
+  "type": "object"
+ },
+ "rating": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "current_rating": {},
+   "group_credit_rating": {},
+   "ifrs9_provision_aed": {},
+   "ifrs9_stage": {},
+   "override": {},
+   "proposed_rating": {},
+   "rating_for_approval": {},
+   "rating_model": {}
+  },
+  "required": [
+   "rating_model",
+   "current_rating",
+   "proposed_rating",
+   "override",
+   "rating_for_approval",
+   "ifrs9_stage",
+   "ifrs9_provision_aed",
+   "group_credit_rating"
+  ],
+  "type": "object"
+ },
+ "receivables_ageing": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "amount_note": {},
+   "as_at_date": {},
+   "bucket_0_30_aed": {},
+   "bucket_31_60_aed": {},
+   "bucket_61_90_aed": {},
+   "bucket_over_90_aed": {},
+   "buckets": {
+    "items": {
+     "properties": {
+      "amount_aed": {},
+      "label": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "currency": {},
+   "current_receivables_aed": {},
+   "invoices": {
+    "items": {
+     "properties": {
+      "age_days": {},
+      "amount_aed": {},
+      "date": {},
+      "due_date": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "layout": {},
+   "other_schedules": {
+    "items": {
+     "properties": {
+      "as_at_date": {},
+      "buckets": {
+       "items": {
+        "properties": {
+         "amount_aed": {},
+         "label": {}
+        },
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "currency": {},
+      "entity": {},
+      "total_aed": {},
+      "total_label": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "total_aed": {},
+   "total_computed": {},
+   "total_label": {}
+  },
+  "type": "object"
+ },
+ "screening": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "adverse_media_status": {},
+   "aecb_score": {},
+   "aloc_status": {},
+   "blacklist_status": {},
+   "cbrb_classification": {},
+   "dedupe_status": {},
+   "emcr_status": {},
+   "firco_status": {},
+   "google_web_check": {},
+   "legal_cases_status": {},
+   "overall_screening_result": {},
+   "parties": {
+    "items": {
+     "properties": {
+      "aecb": {},
+      "aloc": {},
+      "bbg_monitoring": {},
+      "blacklist": {},
+      "blacklist_reason": {},
+      "finacle_crm": {},
+      "firco": {},
+      "google_check": {},
+      "name": {},
+      "negation_reason": {},
+      "outstanding_report": {},
+      "party_type": {},
+      "raknet_reject": {},
+      "rb5_exp": {},
+      "rfl_case_history": {},
+      "rls_collection": {},
+      "sas_aml": {},
+      "turnover_report": {},
+      "uid_clearance": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "probe_status": {},
+   "rb5_checks_status": {},
+   "sanctions_status": {},
+   "screened_by": {},
+   "screening_date": {},
+   "world_check_status": {}
+  },
+  "type": "object"
+ },
+ "spread": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "annual_revenue_aed": {},
+   "borrower_name": {},
+   "cash_aed": {},
+   "cost_of_sales_aed": {},
+   "current_ratio": {},
+   "depreciation_aed": {},
+   "ebit_aed": {},
+   "ebitda_aed": {},
+   "finance_cost_aed": {},
+   "financial_highlights": {
+    "items": {
+     "properties": {
+      "current_ratio": {},
+      "ebitda_aed": {},
+      "leverage_ratio": {},
+      "net_profit_aed": {},
+      "net_profit_margin_pct": {},
+      "period": {},
+      "revenues_aed": {},
+      "total_assets_aed": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "gross_profit_aed": {},
+   "inventory_aed": {},
+   "leverage_ratio": {},
+   "mra_rating": {},
+   "net_profit_aed": {},
+   "operating_expenses_aed": {},
+   "other_current_assets_aed": {},
+   "other_current_liabilities_aed": {},
+   "pbt_aed": {},
+   "tax_aed": {},
+   "total_assets_aed": {},
+   "total_current_assets_aed": {},
+   "total_current_liabilities_aed": {},
+   "total_liabilities_aed": {},
+   "trade_receivables_aed": {}
+  },
+  "type": "object"
+ },
+ "stock_statement": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "as_at_date": {},
+   "average_stock_value_aed": {},
+   "closing_stock_value_aed": {},
+   "insurance_details": {}
+  },
+  "type": "object"
+ },
+ "structure": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "cif": {},
+   "covenants": {
+    "items": {
+     "properties": {
+      "covenant": {},
+      "internal_or_external": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "crops_limits": {
+    "items": {
+     "properties": {
+      "limit_aed": {},
+      "processing_fee_aed": {},
+      "product_type": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "customer_name": {},
+   "facilities": {
+    "items": {
+     "properties": {
+      "below_standard_grid": {},
+      "cash_margin_pct": {},
+      "commission": {},
+      "conditions": {},
+      "existing_limit_aed": {},
+      "limit_no": {},
+      "name": {},
+      "pricing": {},
+      "proposed_limit_aed": {},
+      "purpose": {},
+      "tenor": {},
+      "tenor_unit": {},
+      "usage": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "fee_debit_account": {},
+   "general_conditions": {
+    "items": {},
+    "type": "array"
+   },
+   "guarantors": {
+    "items": {
+     "properties": {
+      "guarantee_amount_aed": {},
+      "guarantor_type": {},
+      "name": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "laf_no": {},
+   "processing_fees_aed": {},
+   "proposed_clean_exposure_aed": {},
+   "proposed_security_aed": {},
+   "security_items": {
+    "items": {
+     "properties": {
+      "already_held": {},
+      "conditions": {},
+      "fsv_aed": {},
+      "limits_covered": {},
+      "security_type": {},
+      "tangible_or_intangible": {},
+      "value_aed": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "security_total_value_aed": {},
+   "structure_date": {},
+   "total_existing_limit_aed": {},
+   "total_proposed_limit_aed": {}
+  },
+  "type": "object"
+ },
+ "system_snapshot": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "as_of_date": {},
+   "avg_cash_margin_aed": {},
+   "avg_credit_balance_aed": {},
+   "avg_usable_balance_aed": {},
+   "avg_utilization_aed": {},
+   "current_position": {},
+   "facility_utilization": {
+    "items": {
+     "properties": {
+      "limit_aed": {},
+      "outstanding_aed": {},
+      "product": {},
+      "utilization_pct": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "limit_utilization_pct": {},
+   "od_limit_aed": {},
+   "total_outstanding_aed": {},
+   "total_usable_balance_aed": {}
+  },
+  "type": "object"
+ },
+ "term_sheet": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "borrowers": {
+    "items": {
+     "properties": {
+      "cif": {},
+      "name": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "conditions_precedent": {
+    "items": {
+     "properties": {
+      "condition": {},
+      "status": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "conditions_subsequent": {
+    "items": {
+     "properties": {
+      "condition": {},
+      "status": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "covenants": {},
+   "enhancement_amount_aed": {},
+   "enhancement_breakdown": {},
+   "facilities": {
+    "items": {
+     "properties": {
+      "commission": {},
+      "committed": {},
+      "existing_limit_aed": {},
+      "margin": {},
+      "name": {},
+      "outstanding_aed": {},
+      "pricing": {},
+      "proposed_limit_aed": {},
+      "purpose": {},
+      "revolving": {},
+      "tenor": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "guarantors": {
+    "items": {
+     "properties": {
+      "address": {},
+      "cif": {},
+      "guarantee_amount_aed": {},
+      "guarantor_type": {},
+      "name": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "parent_group": {},
+   "processing_fees_aed": {},
+   "proposed_clean_exposure_aed": {},
+   "proposed_security_aed": {},
+   "security": {},
+   "total_existing_limit_aed": {},
+   "total_group_exposure_aed": {},
+   "total_proposed_limit_aed": {},
+   "type_of_proposal": {}
+  },
+  "required": [
+   "facilities"
+  ],
+  "type": "object"
+ },
+ "trade_licence": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "entities": {
+    "items": {
+     "properties": {
+      "activity_detail": {},
+      "address": {},
+      "date_of_establishment": {},
+      "emirate": {},
+      "free_zone_name": {},
+      "industry": {},
+      "legal_form": {},
+      "license_expiry_date": {},
+      "license_issue_date": {},
+      "name": {},
+      "po_box": {},
+      "registered_authority": {},
+      "sector": {},
+      "trade_license_number": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "partners": {
+    "items": {
+     "properties": {
+      "entity_name": {},
+      "is_signatory": {},
+      "name": {},
+      "nationality": {},
+      "relationship_type": {},
+      "shareholding_pct": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   }
+  },
+  "type": "object"
+ },
+ "turnover_report": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "cif": {},
+   "customer_name": {},
+   "period_from": {},
+   "period_to": {},
+   "printed_on": {},
+   "products": {
+    "items": {
+     "properties": {
+      "beneficiaries_text": {},
+      "beneficiaries_top10": {
+       "type": "array"
+      },
+      "product": {},
+      "total_amount_aed": {},
+      "transaction_count": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "report_kind": {},
+   "total_turnover_aed": {},
+   "transactions": {
+    "items": {
+     "properties": {
+      "amount_aed": {},
+      "balance_aed": {},
+      "beneficiary": {},
+      "beneficiary_country": {},
+      "currency": {},
+      "loan_type": {},
+      "maturity_date": {},
+      "original_amount": {},
+      "product": {},
+      "reference": {},
+      "start_date": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   }
+  },
+  "type": "object"
+ },
+ "vat_returns": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "quarters": {
+    "items": {
+     "properties": {
+      "exempt_supplies_aed": {},
+      "paid_on": {},
+      "payable_tax_aed": {},
+      "period": {},
+      "sales_aed": {},
+      "standard_rated_lines": {
+       "items": {
+        "properties": {
+         "amount_aed": {},
+         "box": {},
+         "emirate": {}
+        },
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "standard_rated_sales_aed": {},
+      "total_outputs_aed": {},
+      "zero_rated_supplies_aed": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "trn": {}
+  },
+  "type": "object"
+ },
+ "wps": {
+  "properties": {
+   "_conf": {
+    "type": "object"
+   },
+   "_evidence": {
+    "type": "object"
+   },
+   "_quotes": {
+    "type": "object"
+   },
+   "_scale_note": {
+    "type": "string"
+   },
+   "as_at_date": {},
+   "document_kind": {},
+   "employee_count": {},
+   "employer_name": {},
+   "establishments": {
+    "items": {
+     "properties": {
+      "employee_count": {},
+      "establishment_no": {},
+      "name": {},
+      "relation": {}
+     },
+     "type": "object"
+    },
+    "type": "array"
+   }
+  },
+  "type": "object"
+ }
+}

@@ -1,0 +1,1667 @@
+{
+ "cells": {
+  "header!L2": {
+   "v": "V.03_Jun_2026",
+   "from": "formula"
+  },
+  "header!A2": {
+   "v": "COVER SUMMARY - MARLOW PACKAGING LLC , CIF#5457167",
+   "from": "formula"
+  },
+  "header!F5": {
+   "v": "credit balance",
+   "from": "la_prior"
+  },
+  "header!E8": {
+   "v": 1,
+   "from": "cmr"
+  },
+  "header!H8": {
+   "v": "Conventional",
+   "from": "intake"
+  },
+  "header!B10": {
+   "v": "kindly fill the SICR checklist",
+   "from": "formula"
+  },
+  "header!E10": {
+   "v": "kindly fill the UTP checklist",
+   "from": "formula"
+  },
+  "header!B11": {
+   "v": "NA",
+   "from": "formula"
+  },
+  "header!L13": {
+   "v": 6082873,
+   "from": "formula"
+  },
+  "header!L14": {
+   "v": 345593,
+   "from": "formula"
+  },
+  "header!L15": {
+   "v": 5737280,
+   "from": "formula"
+  },
+  "header!L16": {
+   "v": "renewal customer deposit",
+   "from": "formula"
+  },
+  "facility_snapshot!A25": {
+   "v": 8988940,
+   "from": "formula"
+  },
+  "facility_snapshot!B25": {
+   "v": 383275,
+   "from": "la_prior"
+  },
+  "facility_snapshot!C25": {
+   "v": 8605665,
+   "from": "la_prior"
+  },
+  "facility_snapshot!D25": {
+   "v": "6-Jun-28",
+   "from": "la_prior"
+  },
+  "facility_snapshot!E25": {
+   "v": 6082873,
+   "from": "formula"
+  },
+  "facility_snapshot!F25": {
+   "v": 345593,
+   "from": "structure"
+  },
+  "facility_snapshot!G25": {
+   "v": 5737280,
+   "from": "structure"
+  },
+  "facility_snapshot!K25": {
+   "v": "renewal facility statement goods statement credit invoice credit cheque business payment monthly statement account supply renewal renewal",
+   "from": "structure"
+  },
+  "facility_snapshot!B26": {
+   "v": 0.042639,
+   "from": "formula"
+  },
+  "facility_snapshot!F26": {
+   "v": 0.056814,
+   "from": "formula"
+  },
+  "facility_snapshot!A29": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "facility_snapshot!B29": {
+   "v": 5341668,
+   "from": "bank_statement"
+  },
+  "facility_snapshot!C29": {
+   "v": -5341668,
+   "from": "formula"
+  },
+  "facility_snapshot!F29": {
+   "v": -5341668,
+   "from": "formula"
+  },
+  "facility_snapshot!G29": {
+   "v": 5,
+   "from": "cmr"
+  },
+  "facility_snapshot!H29": {
+   "v": 0.000001,
+   "from": "formula"
+  },
+  "facility_snapshot!J29": {
+   "v": "29-May-26",
+   "from": "call_report"
+  },
+  "group_exposure!A34": {
+   "v": "SME",
+   "from": "formula"
+  },
+  "group_exposure!B34": {
+   "v": 307,
+   "from": "structure"
+  },
+  "group_exposure!C34": {
+   "v": 346,
+   "from": "structure"
+  },
+  "group_exposure!D34": {
+   "v": 653,
+   "from": "formula"
+  },
+  "group_exposure!J34": {
+   "v": 307,
+   "from": "formula"
+  },
+  "group_exposure!K34": {
+   "v": 346,
+   "from": "formula"
+  },
+  "group_exposure!L34": {
+   "v": 653,
+   "from": "formula"
+  },
+  "group_exposure!A35": {
+   "v": "CREL",
+   "from": "formula"
+  },
+  "group_exposure!A36": {
+   "v": "ABF",
+   "from": "formula"
+  },
+  "group_exposure!D36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A37": {
+   "v": "Term Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A38": {
+   "v": "RBL/RIF",
+   "from": "formula"
+  },
+  "group_exposure!D38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A39": {
+   "v": "Mortgage/Home Finance",
+   "from": "formula"
+  },
+  "group_exposure!D39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A40": {
+   "v": "Auto Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!F40": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "group_exposure!G40": {
+   "v": 154,
+   "from": "cmr"
+  },
+  "group_exposure!H40": {
+   "v": 154,
+   "from": "formula"
+  },
+  "group_exposure!J40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K40": {
+   "v": 154,
+   "from": "formula"
+  },
+  "group_exposure!L40": {
+   "v": 154,
+   "from": "formula"
+  },
+  "group_exposure!A41": {
+   "v": "Credit card",
+   "from": "formula"
+  },
+  "group_exposure!D41": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!F41": {
+   "v": 781,
+   "from": "cmr"
+  },
+  "group_exposure!G41": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "group_exposure!H41": {
+   "v": 781,
+   "from": "formula"
+  },
+  "group_exposure!J41": {
+   "v": 781,
+   "from": "formula"
+  },
+  "group_exposure!K41": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L41": {
+   "v": 781,
+   "from": "formula"
+  },
+  "group_exposure!A42": {
+   "v": "Leverage Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A43": {
+   "v": "FIGP",
+   "from": "formula"
+  },
+  "group_exposure!D43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "exposure_summary!C45": {
+   "v": "MARLOW PACKAGING LLC - SME working capital (proposed structure): AED 653k (clean 307k, security 346k)\nMARLOW PACKAGING LLC - Auto Loan/Finance: AED 153,694 (3 lines) [related]\nCIF 878147671 - Credit card limit: AED 387,516 [related]\nCIF 589644835 - Credit card limit: AED 82,766 [related]\nCIF 927369862 - Credit card limit: AED 2 [related]\nCIF 723798150 - Credit card limit: AED 137,413 [related]\nCIF 232677573 - Credit card limit: AED 7 [related]\nCIF 621663049 - Credit card limit: AED 87,856 [related]\nCIF 471078966 - Credit card limit: AED 8 [related]\nCIF 425872356 - Credit card limit: AED 42,729 [related]\nCIF 514557109 - Credit card limit: AED 42,485 [related]",
+   "from": "bank_exposure"
+  },
+  "exposure_summary!B48": {
+   "v": 1588,
+   "from": "formula"
+  },
+  "exposure_summary!B49": {
+   "v": 1088,
+   "from": "formula"
+  },
+  "profile!A59": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "trade_licence"
+  },
+  "profile!C59": {
+   "v": 5457167,
+   "from": "cmr"
+  },
+  "profile!E59": {
+   "v": "Sharjah",
+   "from": "trade_licence"
+  },
+  "profile!F59": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "trade_licence"
+  },
+  "profile!G59": {
+   "v": "20-Oct-05",
+   "from": "id"
+  },
+  "profile!H59": {
+   "v": "5-Aug-26",
+   "from": "cmr"
+  },
+  "profile!I59": {
+   "v": "monthly statement statement invoice",
+   "from": "la_prior"
+  },
+  "profile!J59": {
+   "v": "renewal customer deposit",
+   "from": "rating"
+  },
+  "profile!L59": {
+   "v": "Borrower",
+   "from": "intake"
+  },
+  "industry!A66": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "formula"
+  },
+  "industry!C66": {
+   "v": "SERVICES - SERVICES",
+   "from": "cmr"
+  },
+  "industry!E66": {
+   "v": "business monthly invoice payment",
+   "from": "cmr"
+  },
+  "industry!I66": {
+   "v": "credit business",
+   "from": "la_prior"
+  },
+  "industry!L66": {
+   "v": "payment repayment renewal account",
+   "from": "la_prior"
+  },
+  "group!A73": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "cmr"
+  },
+  "group!B73": {
+   "v": "2747985",
+   "from": "cmr"
+  },
+  "group!D73": {
+   "v": "7,813,844.30 - TARIQ NOOR QUILL\n1,781,736.31 - TARIQ NOOR QUILL\n6,163,062.12 - TARIQ NOOR QUILL",
+   "from": "bank_exposure"
+  },
+  "ownership!A77": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "id"
+  },
+  "ownership!D77": {
+   "v": "Jordan",
+   "from": "trade_licence"
+  },
+  "ownership!E77": {
+   "v": 0.8851,
+   "from": "trade_licence"
+  },
+  "ownership!G77": {
+   "v": 34,
+   "from": "id"
+  },
+  "ownership!J77": {
+   "v": "Self Sponsor",
+   "from": "id"
+  },
+  "financial_highlights!A87": {
+   "v": "FYE'23 (3rd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A88": {
+   "v": "FYE'24 (2nd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A89": {
+   "v": "FYE'25 (Last year)",
+   "from": "formula"
+  },
+  "financial_highlights!B89": {
+   "v": 75111,
+   "from": "spread"
+  },
+  "financial_highlights!C89": {
+   "v": 0.0216,
+   "from": "spread"
+  },
+  "financial_highlights!D89": {
+   "v": 0.019656,
+   "from": "formula"
+  },
+  "financial_highlights!A90": {
+   "v": "YTD",
+   "from": "formula"
+  },
+  "financial_highlights!A91": {
+   "v": "Projected Sales FYE'27",
+   "from": "formula"
+  },
+  "banking_conduct_periods!E109": {
+   "v": "1-Apr-26",
+   "from": "bank_statement"
+  },
+  "banking_conduct_periods!G109": {
+   "v": "12-May-26",
+   "from": "bank_statement"
+  },
+  "py_conduct!A108": {
+   "v": "PY figures",
+   "from": "la_prior"
+  },
+  "py_conduct!B108": {
+   "v": 11818,
+   "from": "la_prior"
+  },
+  "py_conduct!C108": {
+   "v": 565,
+   "from": "la_prior"
+  },
+  "banking_conduct_comments!A128": {
+   "v": "Comment - Perfios related_FCU Indicators: customer business business monthly review transfer payment balance transfer credit limit payment",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!B132": {
+   "v": "4-Feb-26",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!C132": {
+   "v": "480,717.85",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!D132": {
+   "v": 26555,
+   "from": "bank_statement"
+  },
+  "inward_return_detail!F132": {
+   "v": "14-Sep-25",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!H132": {
+   "v": 33469.48,
+   "from": "bank_statement"
+  },
+  "corporate_tax!B150": {
+   "v": 5071136,
+   "from": "financials"
+  },
+  "corporate_tax!B151": {
+   "v": "limit facility invoice",
+   "from": "financials"
+  },
+  "vat!D146": {
+   "v": "1st Quarter",
+   "from": "formula"
+  },
+  "vat!E146": {
+   "v": "business account account credit",
+   "from": "vat_returns"
+  },
+  "vat!F146": {
+   "v": 4479470.92,
+   "from": "vat_returns"
+  },
+  "vat!G146": {
+   "v": 313878.58,
+   "from": "vat_returns"
+  },
+  "vat!H146": {
+   "v": "goods invoice",
+   "from": "vat_returns"
+  },
+  "vat!D147": {
+   "v": "02nd Quarter",
+   "from": "formula"
+  },
+  "vat!D148": {
+   "v": "03rd Quarter",
+   "from": "formula"
+  },
+  "vat!D149": {
+   "v": "04th Quarter",
+   "from": "formula"
+  },
+  "vat_variance!F150": {
+   "v": 4479470.92,
+   "from": "formula"
+  },
+  "vat_variance!I151": {
+   "v": -1,
+   "from": "formula"
+  },
+  "vat_variance!I152": {
+   "v": -1,
+   "from": "formula"
+  },
+  "projects_orders!A179": {
+   "v": "PROJECTS / ORDERS IN HAND (if any, mention the value) :",
+   "from": "formula"
+  },
+  "external_borrowings_heading!D181": {
+   "v": "CBRB EXPOSURE AS PER CBRB REPORT DATED 06-Nov-2025",
+   "from": "cbrb"
+  },
+  "external_borrowings!A183": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "cbrb"
+  },
+  "external_borrowings!C183": {
+   "v": "Borrower",
+   "from": "cbrb"
+  },
+  "external_borrowings!D183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!E183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!F183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!G183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!H183": {
+   "v": 0,
+   "from": "formula"
+  },
+  "external_borrowings!I183": {
+   "v": 0,
+   "from": "formula"
+  },
+  "external_borrowings!J183": {
+   "v": "account business credit",
+   "from": "cbrb"
+  },
+  "external_borrowings!K183": {
+   "v": 20,
+   "from": "cbrb"
+  },
+  "external_borrowings!L183": {
+   "v": "review payment customer",
+   "from": "la_prior"
+  },
+  "pre_screening!C236": {
+   "v": "MARLOW PACKAGING LLC; RB5 exposure: repayment credit",
+   "from": "screening"
+  },
+  "pre_screening!C237": {
+   "v": "MARLOW PACKAGING LLC; Role: borrower; AECB score: 656; Total outstanding (AED): 357615; Monthly obligations (AED): 7403; Active facilities: 5; Defaults: 3; Bounced cheques: 6; Worst delinquency: Service disconnected; Adverse indicators: supply account; Bounced cheques detail: transfer credit goods invoice payment monthly trading statement credit; Court case detail: supply repayment account goods repayment invoice repayment business cheque transfer review statement deposit repayment payment trading repayment; Report dated: 16 Jul 2026",
+   "from": "aecb"
+  },
+  "pre_screening!C238": {
+   "v": "MARLOW PACKAGING LLC; Blacklist: N; Blacklist reason: statement trading invoice account renewal credit monthly cheque monthly cheque credit balance goods review limit trading deposit balance review repayment payment statement account supply business facility; Negation reason: review balance credit; Firco: No Hit; Finacle (CRM): customer limit; Raknet reject: No record found; RFL case history: OK; RLS collection: No Records Found",
+   "from": "screening"
+  },
+  "pre_screening!C239": {
+   "v": "MARLOW PACKAGING LLC; ALOC: payment credit deposit",
+   "from": "screening"
+  },
+  "pre_screening!C240": {
+   "v": "Yes",
+   "from": "cmr"
+  },
+  "pre_screening!D240": {
+   "v": "Comment on the reason for past dues transaction captured in Customer Monitoring Report",
+   "from": "formula"
+  },
+  "past_dues!A245": {
+   "v": "invoice limit trading",
+   "from": "cmr"
+  },
+  "past_dues!B245": {
+   "v": 11,
+   "from": "cmr"
+  },
+  "past_dues!C245": {
+   "v": 926702,
+   "from": "cmr"
+  },
+  "past_dues!D245": {
+   "v": "15-Jan-28",
+   "from": "cmr"
+  },
+  "past_dues!E245": {
+   "v": "10-Jul-26",
+   "from": "cmr"
+  },
+  "past_dues!F245": {
+   "v": "48.43",
+   "from": "cmr"
+  },
+  "past_dues!A246": {
+   "v": "renewal customer",
+   "from": "bank_exposure"
+  },
+  "past_dues!B246": {
+   "v": 14,
+   "from": "bank_exposure"
+  },
+  "past_dues!C246": {
+   "v": 0,
+   "from": "bank_exposure"
+  },
+  "past_dues!F246": {
+   "v": "goods account",
+   "from": "bank_exposure"
+  },
+  "existing_covenants!A255": {
+   "v": "facility goods business account trading facility statement review statement",
+   "from": "la_prior"
+  },
+  "existing_covenants!H255": {
+   "v": "External",
+   "from": "la_prior"
+  },
+  "existing_covenants!A256": {
+   "v": "balance cheque renewal limit cheque goods supply monthly limit customer invoice account account credit credit cheque limit supply balance statement facility invoice account renewal trading supply",
+   "from": "la_prior"
+  },
+  "existing_covenants!H256": {
+   "v": "Internal",
+   "from": "la_prior"
+  },
+  "existing_covenants!A257": {
+   "v": "facility limit invoice account transfer goods credit payment statement supply payment credit goods invoice balance trading cheque repayment repayment account",
+   "from": "la_prior"
+  },
+  "existing_covenants!H257": {
+   "v": "External",
+   "from": "la_prior"
+  },
+  "top_counterparties!A268": {
+   "v": "MARLOW PACKAGING LLC - China",
+   "from": "call_report"
+  },
+  "top_counterparties!B273": {
+   "v": 0.27390000000000003,
+   "from": "call_report"
+  },
+  "top_counterparties!D273": {
+   "v": 0.2051,
+   "from": "call_report"
+  },
+  "top_counterparties!F273": {
+   "v": 0.1869,
+   "from": "call_report"
+  },
+  "top_counterparties!H273": {
+   "v": 0.0662,
+   "from": "call_report"
+  },
+  "top_counterparties!B274": {
+   "v": "Qatar",
+   "from": "call_report"
+  },
+  "top_counterparties!F274": {
+   "v": "Taiwan",
+   "from": "call_report"
+  },
+  "additional_info_ntb!B280": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "call_report"
+  },
+  "structure_proposed!A284": {
+   "v": "0.00",
+   "from": "structure"
+  },
+  "structure_proposed!B284": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "structure"
+  },
+  "structure_proposed!C284": {
+   "v": 8903,
+   "from": "structure"
+  },
+  "structure_proposed!D284": {
+   "v": 653,
+   "from": "structure"
+  },
+  "related_party_details!A298": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "financials"
+  },
+  "related_party_details!F298": {
+   "v": "General Trading",
+   "from": "trade_licence"
+  },
+  "account_conduct!A305": {
+   "v": "Account conduct is conformity with business model :",
+   "from": "formula"
+  },
+  "account_conduct!K306": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "bank_statement"
+  },
+  "account_conduct!H307": {
+   "v": "No",
+   "from": "bank_statement"
+  },
+  "utilization_summary!A322": {
+   "v": "Borrowing/Financing Entity",
+   "from": "formula"
+  },
+  "utilization_summary!G322": {
+   "v": "renewal deposit deposit transfer",
+   "from": "cmr"
+  },
+  "utilization_summary!A323": {
+   "v": "Related entity",
+   "from": "formula"
+  },
+  "local_sponsor!A327": {
+   "v": "Auto Loan/Finance",
+   "from": "formula"
+  },
+  "local_sponsor!A328": {
+   "v": "Credit Card",
+   "from": "formula"
+  },
+  "local_sponsor!A329": {
+   "v": "Personal Loan/Finance",
+   "from": "formula"
+  },
+  "local_sponsor!A330": {
+   "v": "Mortgage Loan/Home Finance",
+   "from": "formula"
+  },
+  "documents_attached!C333": {
+   "v": "MARLOW PACKAGING LLC - monthly balance limit supply",
+   "from": "call_report"
+  },
+  "crops!A337": {
+   "v": "TWC",
+   "from": "formula"
+  },
+  "crops!D337": {
+   "v": 652600.73,
+   "from": "structure"
+  },
+  "crops!F337": {
+   "v": 74858.1,
+   "from": "structure"
+  },
+  "crops!G337": {
+   "v": 0.05,
+   "from": "formula"
+  },
+  "crops!H337": {
+   "v": 3742.905,
+   "from": "formula"
+  },
+  "crops!I337": {
+   "v": 78601.005,
+   "from": "formula"
+  },
+  "crops!A338": {
+   "v": "CREL (New/Enhancement)",
+   "from": "formula"
+  },
+  "crops!A339": {
+   "v": "FIGP (New/Enhancement)",
+   "from": "formula"
+  },
+  "keyman!A346": {
+   "v": "7,360,850.10",
+   "from": "la_prior"
+  },
+  "keyman!C346": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "la_prior"
+  },
+  "keyman!G346": {
+   "v": "India",
+   "from": "la_prior"
+  },
+  "keyman!I346": {
+   "v": "supply monthly",
+   "from": "la_prior"
+  },
+  "guarantors!A353": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "structure"
+  },
+  "guarantors!D353": {
+   "v": "2358590",
+   "from": "intake"
+  },
+  "call_report!B3": {
+   "v": "Renewal",
+   "from": "call_report"
+  },
+  "call_report!D3": {
+   "v": "29-May-26",
+   "from": "call_report"
+  },
+  "call_report!F3": {
+   "v": "review repayment customer facility supply renewal",
+   "from": "call_report"
+  },
+  "call_report!B4": {
+   "v": "goods statement repayment",
+   "from": "call_report"
+  },
+  "call_report!D4": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "call_report"
+  },
+  "call_report!B5": {
+   "v": "monthly supply repayment",
+   "from": "call_report"
+  },
+  "call_report!D5": {
+   "v": "TARIQ NOOR QUILL",
+   "from": "call_report"
+  },
+  "call_report!F5": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B6": {
+   "v": 48793,
+   "from": "call_report"
+  },
+  "call_report!D6": {
+   "v": "renewal repayment repayment",
+   "from": "call_report"
+  },
+  "call_report!F6": {
+   "v": "repayment repayment account review",
+   "from": "call_report"
+  },
+  "call_report!B7": {
+   "v": "review cheque goods supply deposit trading repayment business trading",
+   "from": "call_report"
+  },
+  "call_report!B8": {
+   "v": "cheque limit goods review review facility credit",
+   "from": "call_report"
+  },
+  "call_report!B9": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!A11": {
+   "v": "cheque trading account monthly credit cheque facility business credit limit invoice",
+   "from": "call_report"
+  },
+  "call_report!A13": {
+   "v": "account monthly repayment credit trading invoice trading limit goods business facility",
+   "from": "call_report"
+  },
+  "call_report!B15": {
+   "v": "Nil",
+   "from": "call_report"
+  },
+  "call_report!B16": {
+   "v": 0,
+   "from": "call_report"
+  },
+  "call_report!B17": {
+   "v": "NA",
+   "from": "call_report"
+  },
+  "call_report!B18": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B19": {
+   "v": "Private",
+   "from": "call_report"
+  },
+  "call_report!D19": {
+   "v": "review goods facility",
+   "from": "call_report"
+  },
+  "call_report!B20": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!D20": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!A21": {
+   "v": "trading trading account review review customer trading facility supply credit",
+   "from": "call_report"
+  },
+  "call_report!B23": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B24": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B25": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B26": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!B27": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B28": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B30": {
+   "v": "No Impact",
+   "from": "call_report"
+  },
+  "call_report!B31": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B32": {
+   "v": "No Impact",
+   "from": "call_report"
+  },
+  "call_report!B33": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B34": {
+   "v": "supply invoice transfer customer balance monthly trading limit supply",
+   "from": "call_report"
+  },
+  "call_report!B36": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "call_report"
+  },
+  "call_report!B38": {
+   "v": "payment payment repayment",
+   "from": "call_report"
+  },
+  "call_report!D38": {
+   "v": "transfer trading",
+   "from": "call_report"
+  },
+  "call_report_visit!B42": {
+   "v": "TARIQ NOOR QUILL",
+   "from": "call_report"
+  },
+  "call_report_visit!D42": {
+   "v": "TARIQ NOOR QUILL",
+   "from": "call_report"
+  },
+  "call_report_visit!F42": {
+   "v": "Satisfactory",
+   "from": "call_report"
+  },
+  "call_report_visit!B43": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "call_report"
+  },
+  "call_report_visit!D43": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "call_report"
+  },
+  "call_report_visit!F43": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "call_report"
+  },
+  "call_report_visit!B45": {
+   "v": "account deposit statement",
+   "from": "call_report"
+  },
+  "call_report_visit!B46": {
+   "v": "deposit statement facility monthly credit renewal deposit credit facility balance facility account customer transfer facility deposit monthly monthly business renewal business monthly goods statement credit facility credit repayment facility business goods repayment account balance review supply invoice",
+   "from": "call_report"
+  },
+  "call_report_visit!B47": {
+   "v": 24,
+   "from": "call_report"
+  },
+  "call_report_visit!D47": {
+   "v": 4,
+   "from": "call_report"
+  },
+  "call_report_visit!F47": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!B48": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D48": {
+   "v": "trading supply statement customer",
+   "from": "call_report"
+  },
+  "call_report_visit!F48": {
+   "v": "business statement business balance",
+   "from": "call_report"
+  },
+  "call_report_visit!B50": {
+   "v": 8389,
+   "from": "call_report"
+  },
+  "call_report_visit!D50": {
+   "v": 9,
+   "from": "call_report"
+  },
+  "call_report_visit!F50": {
+   "v": "payment renewal",
+   "from": "call_report"
+  },
+  "call_report_visit!B51": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_visit!D51": {
+   "v": "business transfer business deposit repayment monthly deposit customer review goods facility renewal",
+   "from": "call_report"
+  },
+  "call_report_visit!B53": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_visit!B55": {
+   "v": "statement balance renewal",
+   "from": "call_report"
+  },
+  "call_report_visit!D55": {
+   "v": "business deposit",
+   "from": "call_report"
+  },
+  "call_report_visit!B56": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D56": {
+   "v": "20-Nov-26",
+   "from": "call_report"
+  },
+  "call_report_visit!B57": {
+   "v": "trading business supply limit",
+   "from": "call_report"
+  },
+  "call_report_ownership!A62": {
+   "v": "TARIQ NOOR QUILL",
+   "from": "call_report"
+  },
+  "call_report_ownership!B64": {
+   "v": "TARIQ NOOR QUILL",
+   "from": "call_report"
+  },
+  "call_report_ownership!B65": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_ownership!A66": {
+   "v": "customer cheque review account statement renewal credit account business credit",
+   "from": "call_report"
+  },
+  "call_report_ownership!B67": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "call_report"
+  },
+  "call_report_ownership!D67": {
+   "v": "monthly customer trading",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A72": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B72": {
+   "v": "China",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C72": {
+   "v": "Customer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D72": {
+   "v": "International",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E72": {
+   "v": 0.42,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F72": {
+   "v": "balance goods deposit statement",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G72": {
+   "v": "2017",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H72": {
+   "v": "invoice limit facility",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J72": {
+   "v": "payment deposit",
+   "from": "call_report"
+  },
+  "call_report_referees!A84": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "call_report"
+  },
+  "call_report_referees!B84": {
+   "v": "borrower",
+   "from": "call_report"
+  },
+  "call_report_referees!C84": {
+   "v": "monthly balance limit supply",
+   "from": "call_report"
+  },
+  "call_report_referees!D84": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "call_report"
+  },
+  "call_report_referees!E84": {
+   "v": "2,778,932.64",
+   "from": "call_report"
+  },
+  "call_report_referees!F84": {
+   "v": "credit trading invoice business",
+   "from": "call_report"
+  },
+  "call_report_referees!G84": {
+   "v": "supply renewal",
+   "from": "call_report"
+  },
+  "system_checklist!B12": {
+   "v": "MARLOW PACKAGING LLC",
+   "from": "screening"
+  },
+  "system_checklist!C12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!D12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!E12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!F12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!G12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!H12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!I12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!J12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!K12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!L12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!M12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!N12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!O12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!P12": {
+   "v": "transfer repayment repayment balance limit",
+   "from": "screening"
+  }
+ },
+ "download": {
+  "values": {
+   "LA": {
+    "L2": "V.03_Jun_2026",
+    "A2": "COVER SUMMARY - MARLOW PACKAGING LLC , CIF#5457167",
+    "F5": "credit balance",
+    "H8": "Conventional",
+    "B10": "kindly fill the SICR checklist",
+    "E10": "kindly fill the UTP checklist",
+    "B11": "NA",
+    "L13": 6082873,
+    "L14": 345593,
+    "L15": 5737280,
+    "L16": "renewal customer deposit",
+    "A25": 8988940,
+    "B25": 383275,
+    "C25": 8605665,
+    "D25": "6-Jun-28",
+    "E25": 6082873,
+    "F25": 345593,
+    "G25": 5737280,
+    "K25": "renewal facility statement goods statement credit invoice credit cheque business payment monthly statement account supply renewal renewal",
+    "B26": 0.042639,
+    "F26": 0.056814,
+    "A29": 0,
+    "B29": 5341668,
+    "C29": -5341668,
+    "F29": -5341668,
+    "G29": 5,
+    "H29": 0.000001,
+    "J29": "29-May-26",
+    "A34": "SME",
+    "B34": 307,
+    "C34": 346,
+    "D34": 653,
+    "J34": 307,
+    "K34": 346,
+    "L34": 653,
+    "A35": "CREL",
+    "A36": "ABF",
+    "D36": 0,
+    "H36": 0,
+    "J36": 0,
+    "K36": 0,
+    "L36": 0,
+    "A37": "Term Loan/Finance",
+    "D37": 0,
+    "H37": 0,
+    "J37": 0,
+    "K37": 0,
+    "L37": 0,
+    "A38": "RBL/RIF",
+    "D38": 0,
+    "H38": 0,
+    "J38": 0,
+    "K38": 0,
+    "L38": 0,
+    "A39": "Mortgage/Home Finance",
+    "D39": 0,
+    "H39": 0,
+    "J39": 0,
+    "K39": 0,
+    "L39": 0,
+    "A40": "Auto Loan/Finance",
+    "D40": 0,
+    "F40": 0,
+    "G40": 154,
+    "H40": 154,
+    "J40": 0,
+    "K40": 154,
+    "L40": 154,
+    "A41": "Credit card",
+    "D41": 0,
+    "F41": 781,
+    "G41": 0,
+    "H41": 781,
+    "J41": 781,
+    "K41": 0,
+    "L41": 781,
+    "A42": "Leverage Loan/Finance",
+    "D42": 0,
+    "H42": 0,
+    "J42": 0,
+    "K42": 0,
+    "L42": 0,
+    "A43": "FIGP",
+    "D43": 0,
+    "H43": 0,
+    "J43": 0,
+    "K43": 0,
+    "L43": 0,
+    "C45": "MARLOW PACKAGING LLC - SME working capital (proposed structure): AED 653k (clean 307k, security 346k)\nMARLOW PACKAGING LLC - Auto Loan/Finance: AED 153,694 (3 lines) [related]\nCIF 878147671 - Credit card limit: AED 387,516 [related]\nCIF 589644835 - Credit card limit: AED 82,766 [related]\nCIF 927369862 - Credit card limit: AED 2 [related]\nCIF 723798150 - Credit card limit: AED 137,413 [related]\nCIF 232677573 - Credit card limit: AED 7 [related]\nCIF 621663049 - Credit card limit: AED 87,856 [related]\nCIF 471078966 - Credit card limit: AED 8 [related]\nCIF 425872356 - Credit card limit: AED 42,729 [related]\nCIF 514557109 - Credit card limit: AED 42,485 [related]",
+    "B48": 1588,
+    "B49": 1088,
+    "A59": "MARLOW PACKAGING LLC",
+    "C59": 5457167,
+    "E59": "Sharjah",
+    "F59": "MARLOW PACKAGING LLC",
+    "G59": "20-Oct-05",
+    "H59": "5-Aug-26",
+    "I59": "monthly statement statement invoice",
+    "J59": "renewal customer deposit",
+    "L59": "Borrower",
+    "A66": "MARLOW PACKAGING LLC",
+    "C66": "SERVICES - SERVICES",
+    "E66": "business monthly invoice payment",
+    "I66": "credit business",
+    "L66": "payment repayment renewal account",
+    "A73": "MARLOW PACKAGING LLC",
+    "B73": "2747985",
+    "D73": "7,813,844.30 - TARIQ NOOR QUILL\n1,781,736.31 - TARIQ NOOR QUILL\n6,163,062.12 - TARIQ NOOR QUILL",
+    "A77": "MARLOW PACKAGING LLC",
+    "D77": "Jordan",
+    "E77": 0.8851,
+    "G77": 34,
+    "J77": "Self Sponsor",
+    "A87": "FYE'23 (3rd Last Year)",
+    "A88": "FYE'24 (2nd Last Year)",
+    "A89": "FYE'25 (Last year)",
+    "B89": 75111,
+    "C89": 0.0216,
+    "D89": 0.019656,
+    "A90": "YTD",
+    "A91": "Projected Sales FYE'27",
+    "E109": "1-Apr-26",
+    "G109": "12-May-26",
+    "A108": "PY figures",
+    "B108": 11818,
+    "C108": 565,
+    "A128": "Comment - Perfios related_FCU Indicators: customer business business monthly review transfer payment balance transfer credit limit payment",
+    "B132": "4-Feb-26",
+    "C132": "480,717.85",
+    "D132": 26555,
+    "F132": "14-Sep-25",
+    "H132": 33469.48,
+    "B150": 5071136,
+    "B151": "limit facility invoice",
+    "D146": "1st Quarter",
+    "E146": "business account account credit",
+    "F146": 4479470.92,
+    "G146": 313878.58,
+    "H146": "goods invoice",
+    "D147": "02nd Quarter",
+    "D148": "03rd Quarter",
+    "D149": "04th Quarter",
+    "F150": 4479470.92,
+    "I151": -1,
+    "I152": -1,
+    "A179": "PROJECTS / ORDERS IN HAND (if any, mention the value) :",
+    "D181": "CBRB EXPOSURE AS PER CBRB REPORT DATED 06-Nov-2025",
+    "A183": "MARLOW PACKAGING LLC",
+    "C183": "Borrower",
+    "D183": 0,
+    "E183": 0,
+    "F183": 0,
+    "G183": 0,
+    "H183": 0,
+    "I183": 0,
+    "J183": "account business credit",
+    "K183": 20,
+    "L183": "review payment customer",
+    "C236": "MARLOW PACKAGING LLC; RB5 exposure: repayment credit",
+    "C237": "MARLOW PACKAGING LLC; Role: borrower; AECB score: 656; Total outstanding (AED): 357615; Monthly obligations (AED): 7403; Active facilities: 5; Defaults: 3; Bounced cheques: 6; Worst delinquency: Service disconnected; Adverse indicators: supply account; Bounced cheques detail: transfer credit goods invoice payment monthly trading statement credit; Court case detail: supply repayment account goods repayment invoice repayment business cheque transfer review statement deposit repayment payment trading repayment; Report dated: 16 Jul 2026",
+    "C238": "MARLOW PACKAGING LLC; Blacklist: N; Blacklist reason: statement trading invoice account renewal credit monthly cheque monthly cheque credit balance goods review limit trading deposit balance review repayment payment statement account supply business facility; Negation reason: review balance credit; Firco: No Hit; Finacle (CRM): customer limit; Raknet reject: No record found; RFL case history: OK; RLS collection: No Records Found",
+    "C239": "MARLOW PACKAGING LLC; ALOC: payment credit deposit",
+    "C240": "Yes",
+    "D240": "Comment on the reason for past dues transaction captured in Customer Monitoring Report",
+    "A245": "invoice limit trading",
+    "B245": 11,
+    "C245": 926702,
+    "D245": "15-Jan-28",
+    "E245": "10-Jul-26",
+    "F245": "48.43",
+    "A246": "renewal customer",
+    "B246": 14,
+    "C246": 0,
+    "F246": "goods account",
+    "A255": "facility goods business account trading facility statement review statement",
+    "H255": "External",
+    "A256": "balance cheque renewal limit cheque goods supply monthly limit customer invoice account account credit credit cheque limit supply balance statement facility invoice account renewal trading supply",
+    "H256": "Internal",
+    "A257": "facility limit invoice account transfer goods credit payment statement supply payment credit goods invoice balance trading cheque repayment repayment account",
+    "H257": "External",
+    "A268": "MARLOW PACKAGING LLC - China",
+    "B273": 0.27390000000000003,
+    "D273": 0.2051,
+    "F273": 0.1869,
+    "H273": 0.0662,
+    "B274": "Qatar",
+    "F274": "Taiwan",
+    "B280": "MARLOW PACKAGING LLC",
+    "A284": "0.00",
+    "B284": "MARLOW PACKAGING LLC",
+    "C284": 8903,
+    "D284": 653,
+    "A298": "MARLOW PACKAGING LLC",
+    "F298": "General Trading",
+    "A305": "Account conduct is conformity with business model :",
+    "K306": "MARLOW PACKAGING LLC",
+    "H307": "No",
+    "A322": "Borrowing/Financing Entity",
+    "G322": "renewal deposit deposit transfer",
+    "A323": "Related entity",
+    "A327": "Auto Loan/Finance",
+    "A328": "Credit Card",
+    "A329": "Personal Loan/Finance",
+    "A330": "Mortgage Loan/Home Finance",
+    "C333": "MARLOW PACKAGING LLC - monthly balance limit supply",
+    "A337": "TWC",
+    "D337": 652600.73,
+    "F337": 74858.1,
+    "G337": 0.05,
+    "H337": 3742.905,
+    "I337": 78601.005,
+    "A338": "CREL (New/Enhancement)",
+    "A339": "FIGP (New/Enhancement)",
+    "A346": "7,360,850.10",
+    "C346": "MARLOW PACKAGING LLC",
+    "G346": "India",
+    "I346": "supply monthly",
+    "A353": "MARLOW PACKAGING LLC",
+    "D353": "2358590"
+   },
+   "Call Report": {
+    "B3": "Renewal",
+    "D3": "29-May-26",
+    "F3": "review repayment customer facility supply renewal",
+    "B4": "goods statement repayment",
+    "D4": "MARLOW PACKAGING LLC",
+    "B5": "monthly supply repayment",
+    "D5": "TARIQ NOOR QUILL",
+    "F5": "No",
+    "B6": 48793,
+    "D6": "renewal repayment repayment",
+    "F6": "repayment repayment account review",
+    "B7": "review cheque goods supply deposit trading repayment business trading",
+    "B8": "cheque limit goods review review facility credit",
+    "B9": "No",
+    "A11": "cheque trading account monthly credit cheque facility business credit limit invoice",
+    "A13": "account monthly repayment credit trading invoice trading limit goods business facility",
+    "B15": "Nil",
+    "B16": 0,
+    "B17": "NA",
+    "B18": "No",
+    "B19": "Private",
+    "D19": "review goods facility",
+    "B20": "Yes",
+    "D20": "Yes",
+    "A21": "trading trading account review review customer trading facility supply credit",
+    "B23": "No",
+    "B24": "No",
+    "B25": "No",
+    "B26": "Yes",
+    "B27": "No",
+    "B28": "No",
+    "B30": "No Impact",
+    "B31": "No",
+    "B32": "No Impact",
+    "B33": "No",
+    "B34": "supply invoice transfer customer balance monthly trading limit supply",
+    "B36": "MARLOW PACKAGING LLC",
+    "B38": "payment payment repayment",
+    "D38": "transfer trading",
+    "B42": "TARIQ NOOR QUILL",
+    "D42": "TARIQ NOOR QUILL",
+    "F42": "Satisfactory",
+    "B43": "MARLOW PACKAGING LLC",
+    "D43": "MARLOW PACKAGING LLC",
+    "F43": "MARLOW PACKAGING LLC",
+    "B45": "account deposit statement",
+    "B46": "deposit statement facility monthly credit renewal deposit credit facility balance facility account customer transfer facility deposit monthly monthly business renewal business monthly goods statement credit facility credit repayment facility business goods repayment account balance review supply invoice",
+    "B47": 24,
+    "D47": 4,
+    "F47": "Yes",
+    "B48": "Yes",
+    "D48": "trading supply statement customer",
+    "F48": "business statement business balance",
+    "B50": 8389,
+    "D50": 9,
+    "F50": "payment renewal",
+    "B51": "No",
+    "D51": "business transfer business deposit repayment monthly deposit customer review goods facility renewal",
+    "B53": "No",
+    "B55": "statement balance renewal",
+    "D55": "business deposit",
+    "B56": "Yes",
+    "D56": "20-Nov-26",
+    "B57": "trading business supply limit",
+    "A62": "TARIQ NOOR QUILL",
+    "B64": "TARIQ NOOR QUILL",
+    "B65": "No",
+    "A66": "customer cheque review account statement renewal credit account business credit",
+    "B67": "MARLOW PACKAGING LLC",
+    "D67": "monthly customer trading",
+    "A72": "MARLOW PACKAGING LLC",
+    "B72": "China",
+    "C72": "Customer",
+    "D72": "International",
+    "E72": 0.42,
+    "F72": "balance goods deposit statement",
+    "G72": "2017",
+    "H72": "invoice limit facility",
+    "J72": "payment deposit",
+    "A84": "MARLOW PACKAGING LLC",
+    "B84": "borrower",
+    "C84": "monthly balance limit supply",
+    "D84": "MARLOW PACKAGING LLC",
+    "E84": "2,778,932.64",
+    "F84": "credit trading invoice business",
+    "G84": "supply renewal"
+   },
+   "System checklist_BU": {
+    "B12": "MARLOW PACKAGING LLC",
+    "C12": "YES",
+    "D12": "YES",
+    "E12": "YES",
+    "F12": "YES",
+    "G12": "YES",
+    "H12": "YES",
+    "I12": "YES",
+    "J12": "YES",
+    "K12": "YES",
+    "L12": "YES",
+    "M12": "YES",
+    "N12": "YES",
+    "O12": "YES",
+    "P12": "transfer repayment repayment balance limit"
+   }
+  },
+  "overflow": [
+   {
+    "sheet": "LA",
+    "r1": 126,
+    "below": true,
+    "plain": true,
+    "rows": {
+     "127": {
+      "A": "PY figures",
+      "B": 6125,
+      "C": 759
+     }
+    }
+   }
+  ],
+  "confidence": {
+   "LA": {
+    "B34": "low",
+    "C34": "low",
+    "D34": "low",
+    "J34": "low",
+    "K34": "low",
+    "L34": "low",
+    "F40": "low",
+    "G40": "low",
+    "H40": "low",
+    "J40": "low",
+    "K40": "low",
+    "L40": "low",
+    "F41": "low",
+    "G41": "low",
+    "H41": "low",
+    "J41": "low",
+    "K41": "low",
+    "L41": "low",
+    "C45": "low",
+    "A77": "low"
+   }
+  },
+  "overwrite": {},
+  "formulas": {},
+  "boldLead": {
+   "LA": [
+    "C236",
+    "C237",
+    "C238",
+    "C239"
+   ]
+  }
+ }
+}

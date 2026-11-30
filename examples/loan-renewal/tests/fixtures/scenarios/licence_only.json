@@ -1,0 +1,61 @@
+{
+ "cif": "5261678",
+ "caseId": "LA-5261678",
+ "intake": {
+  "borrowerName": "OASIS PACKAGING TRADING LLC",
+  "structure": "borrower",
+  "coBorrowerNames": "",
+  "guarantorNames": "FARAH KAREEM ORREN",
+  "relatedPartyNames": "",
+  "relatedParties": "no",
+  "limitBand": "under4m",
+  "laType": "financial",
+  "priorLa": "yes",
+  "productNature": "conventional",
+  "simplifiedRoute": "no",
+  "partyCifs": {
+   "OASIS PACKAGING TRADING LLC": "5261678",
+   "FARAH KAREEM ORREN": "4877623"
+  }
+ },
+ "extractions": {
+  "trade_licence#part0": {
+   "_page0": 8,
+   "_scan_note": "balance renewal cheque transfer monthly facility supply account review facility",
+   "_subject": "OASIS PACKAGING TRADING LLC",
+   "entities": [
+    {
+     "activity_detail": "General Trading",
+     "address": "customer goods limit customer business facility customer",
+     "date_of_establishment": "20/10/2007",
+     "emirate": "Umm Al Quwain",
+     "free_zone_name": "OASIS PACKAGING TRADING LLC",
+     "industry": "Business",
+     "legal_form": "repayment supply balance trading",
+     "license_expiry_date": "13/02/2028",
+     "license_issue_date": "21/08/2026",
+     "name": "OASIS PACKAGING TRADING LLC",
+     "po_box": "89,239.88",
+     "registered_authority": "credit facility cheque balance",
+     "sector": "Branch",
+     "trade_license_number": "200,212.18"
+    }
+   ],
+   "partners": [
+    {
+     "entity_name": "OASIS PACKAGING TRADING LLC",
+     "is_signatory": true,
+     "name": "OASIS PACKAGING TRADING LLC",
+     "name_ar": "OASIS PACKAGING TRADING LLC",
+     "nationality": "Jordan",
+     "relationship_type": "borrower",
+     "shareholding_pct": 54.12
+    }
+   ],
+   "_file": "TRADE_LICENCE OASIS PACKAGING TRADING LLC.pdf",
+   "_fileId": "file_trade_licence_0_111",
+   "_pages": "p1-2",
+   "_party": "borrower"
+  }
+ }
+}

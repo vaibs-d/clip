@@ -1,0 +1,35 @@
+
+CLR
+
+Create customer in Moooody
+Trade license
+Nia report
+3 year aduited financial
+
+Audited financial
+Every customer has their own way of doing this 9in house) that needs to be put into audited financial 
+We need to use last 3 year audited financials - last year can be in draft
+2025, 2024, 2023 audited + in house 2026 -> CLR rating uses this in the finding the rating
+if customer is asking for >25Million AED - need to do Rorwa otherwise not needed
+RORWA - gives understanding of income
+CLR - rating of risk (probability of default)
+
+
+Header
+Date of Establishment, Trade License number - Issue data - Trade finance
+Last approval report for renewal (for new to bank - NA)
+Date of Establishment, Trade License number - Issue data - Trade finance
+Last approval report for renewal (for new to bank - NA)
+Memorandum of Association (MoA) + Power of Attorney docs
+
+Tear sheet - commercial
+Financial CLR
+
+Financial:
+
+Adjusted leverage input in financial highlights - users need to be able to input this when generating report
+Allow modifications
+
+Multiple borrowers - co-borrowers - each will have their own CBRB, license etc
+give option for brrower and co-borrowers
+personal AECBs (section P in AECB) - check how many stakeholders and correspdoning docs uploaded

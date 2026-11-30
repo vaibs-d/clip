@@ -1,0 +1,2761 @@
+{
+ "cells": {
+  "header!L2": {
+   "v": "V.03_Jun_2026",
+   "from": "formula"
+  },
+  "header!A2": {
+   "v": "COVER SUMMARY - MERIDIAN MARINE TRADING LLC , CIF#9595773",
+   "from": "formula"
+  },
+  "header!F5": {
+   "v": "renewal invoice renewal",
+   "from": "la_prior"
+  },
+  "header!E8": {
+   "v": 1,
+   "from": "cmr"
+  },
+  "header!H8": {
+   "v": "Conventional",
+   "from": "intake"
+  },
+  "header!B10": {
+   "v": "kindly fill the SICR checklist",
+   "from": "formula"
+  },
+  "header!E10": {
+   "v": "kindly fill the UTP checklist",
+   "from": "formula"
+  },
+  "header!B11": {
+   "v": "NA",
+   "from": "formula"
+  },
+  "header!L13": {
+   "v": 6051130,
+   "from": "formula"
+  },
+  "header!L14": {
+   "v": 854146,
+   "from": "formula"
+  },
+  "header!L15": {
+   "v": 5196984,
+   "from": "formula"
+  },
+  "header!L16": {
+   "v": 6,
+   "from": "formula"
+  },
+  "facility_snapshot!A25": {
+   "v": 11256766,
+   "from": "formula"
+  },
+  "facility_snapshot!B25": {
+   "v": 8263341,
+   "from": "la_prior"
+  },
+  "facility_snapshot!C25": {
+   "v": 2993425,
+   "from": "la_prior"
+  },
+  "facility_snapshot!D25": {
+   "v": "18-Sep-27",
+   "from": "la_prior"
+  },
+  "facility_snapshot!E25": {
+   "v": 6051130,
+   "from": "formula"
+  },
+  "facility_snapshot!F25": {
+   "v": 854146,
+   "from": "structure"
+  },
+  "facility_snapshot!G25": {
+   "v": 5196984,
+   "from": "structure"
+  },
+  "facility_snapshot!I25": {
+   "v": "monthly deposit credit",
+   "from": "la_prior"
+  },
+  "facility_snapshot!K25": {
+   "v": "supply cheque",
+   "from": "structure"
+  },
+  "facility_snapshot!B26": {
+   "v": 0.734078,
+   "from": "formula"
+  },
+  "facility_snapshot!F26": {
+   "v": 0.141155,
+   "from": "formula"
+  },
+  "facility_snapshot!A29": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "facility_snapshot!B29": {
+   "v": 1,
+   "from": "bank_statement"
+  },
+  "facility_snapshot!C29": {
+   "v": -1,
+   "from": "formula"
+  },
+  "facility_snapshot!F29": {
+   "v": -1,
+   "from": "formula"
+  },
+  "facility_snapshot!G29": {
+   "v": 2,
+   "from": "cmr"
+  },
+  "facility_snapshot!H29": {
+   "v": 0,
+   "from": "formula"
+  },
+  "facility_snapshot!J29": {
+   "v": "24-Sep-26",
+   "from": "call_report"
+  },
+  "group_exposure!A34": {
+   "v": "SME",
+   "from": "formula"
+  },
+  "group_exposure!B34": {
+   "v": 0,
+   "from": "structure"
+  },
+  "group_exposure!C34": {
+   "v": 149,
+   "from": "structure"
+  },
+  "group_exposure!D34": {
+   "v": 149,
+   "from": "formula"
+  },
+  "group_exposure!J34": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K34": {
+   "v": 149,
+   "from": "formula"
+  },
+  "group_exposure!L34": {
+   "v": 149,
+   "from": "formula"
+  },
+  "group_exposure!A35": {
+   "v": "CREL",
+   "from": "formula"
+  },
+  "group_exposure!A36": {
+   "v": "ABF",
+   "from": "formula"
+  },
+  "group_exposure!D36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A37": {
+   "v": "Term Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A38": {
+   "v": "RBL/RIF",
+   "from": "formula"
+  },
+  "group_exposure!D38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A39": {
+   "v": "Mortgage/Home Finance",
+   "from": "formula"
+  },
+  "group_exposure!D39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A40": {
+   "v": "Auto Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!F40": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "group_exposure!G40": {
+   "v": 4396,
+   "from": "cmr"
+  },
+  "group_exposure!H40": {
+   "v": 4396,
+   "from": "formula"
+  },
+  "group_exposure!J40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K40": {
+   "v": 4396,
+   "from": "formula"
+  },
+  "group_exposure!L40": {
+   "v": 4396,
+   "from": "formula"
+  },
+  "group_exposure!A41": {
+   "v": "Credit card",
+   "from": "formula"
+  },
+  "group_exposure!D41": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!F41": {
+   "v": 205,
+   "from": "bank_exposure"
+  },
+  "group_exposure!G41": {
+   "v": 0,
+   "from": "bank_exposure"
+  },
+  "group_exposure!H41": {
+   "v": 205,
+   "from": "formula"
+  },
+  "group_exposure!J41": {
+   "v": 205,
+   "from": "formula"
+  },
+  "group_exposure!K41": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L41": {
+   "v": 205,
+   "from": "formula"
+  },
+  "group_exposure!A42": {
+   "v": "Leverage Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A43": {
+   "v": "FIGP",
+   "from": "formula"
+  },
+  "group_exposure!D43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "exposure_summary!C45": {
+   "v": "MERIDIAN MARINE TRADING LLC - SME working capital (proposed structure): AED 149k (clean 0k, security 149k)\nMERIDIAN MARINE TRADING LLC - Auto Loan/Finance: AED 4,396,196 (4 lines) [related]\nCIF 337731170 - Credit card limit: AED 98,542 [related]\nCIF 841628875 - Credit card limit: AED 9 [related]\nCIF 686030374 - Credit card limit: AED 7 [related]\nCIF 944441111 - Credit card limit: AED 3 [related]\nCIF 854910128 - Credit card limit: AED 106,254 [related]\nCIF 533468316 - Credit card limit: AED 8 [related]",
+   "from": "bank_exposure"
+  },
+  "exposure_summary!B48": {
+   "v": 4750,
+   "from": "formula"
+  },
+  "exposure_summary!B49": {
+   "v": 205,
+   "from": "formula"
+  },
+  "exposure_summary!E48": {
+   "v": 5653,
+   "from": "formula"
+  },
+  "exposure_summary!C53": {
+   "v": "Borrower: 10",
+   "from": "mol"
+  },
+  "profile!A59": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "trade_licence"
+  },
+  "profile!C59": {
+   "v": 9595773,
+   "from": "cmr"
+  },
+  "profile!E59": {
+   "v": "Sharjah",
+   "from": "trade_licence"
+  },
+  "profile!F59": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "trade_licence"
+  },
+  "profile!G59": {
+   "v": "21-Oct-01",
+   "from": "trade_licence"
+  },
+  "profile!H59": {
+   "v": "2-Oct-26",
+   "from": "cmr"
+  },
+  "profile!I59": {
+   "v": "facility cheque customer transfer",
+   "from": "la_prior"
+  },
+  "profile!J59": {
+   "v": 6,
+   "from": "rating"
+  },
+  "profile!L59": {
+   "v": "Borrower",
+   "from": "intake"
+  },
+  "profile!L60": {
+   "v": "Co-borrower",
+   "from": "intake"
+  },
+  "industry!A66": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "formula"
+  },
+  "industry!C66": {
+   "v": "SERVICES - SERVICES",
+   "from": "cmr"
+  },
+  "industry!E66": {
+   "v": "RT-AUTOMOTIVE",
+   "from": "cmr"
+  },
+  "industry!G66": {
+   "v": "AUTOMOTIVE",
+   "from": "formula"
+  },
+  "industry!I66": {
+   "v": "balance renewal supply balance renewal payment account supply deposit balance payment limit credit payment transfer repayment customer invoice balance statement trading",
+   "from": "la_prior"
+  },
+  "industry!L66": {
+   "v": "review balance payment supply",
+   "from": "la_prior"
+  },
+  "group!A73": {
+   "v": "4,873,411.88",
+   "from": "cmr"
+  },
+  "group!B73": {
+   "v": "6967629",
+   "from": "cmr"
+  },
+  "group!D73": {
+   "v": "4,059,302.89 - SARA NOOR ORREN\n6,981,963.92 - MAYA ELISE HADRIN",
+   "from": "bank_exposure"
+  },
+  "ownership!A77": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "intake"
+  },
+  "ownership!A78": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "id"
+  },
+  "ownership!D78": {
+   "v": "Jordan",
+   "from": "trade_licence"
+  },
+  "ownership!E78": {
+   "v": 0.5379,
+   "from": "trade_licence"
+  },
+  "ownership!G78": {
+   "v": 92,
+   "from": "id"
+  },
+  "ownership!J78": {
+   "v": "Self Sponsor",
+   "from": "id"
+  },
+  "ownership!A79": {
+   "v": "TALLAN STEEL FZCO",
+   "from": "intake"
+  },
+  "ownership!A80": {
+   "v": "TALLAN STEEL FZCO",
+   "from": "trade_licence"
+  },
+  "ownership!D80": {
+   "v": "United Arab Emirates (UAE)",
+   "from": "trade_licence"
+  },
+  "ownership!E80": {
+   "v": 0.6918000000000001,
+   "from": "trade_licence"
+  },
+  "ownership!J80": {
+   "v": "NA",
+   "from": "trade_licence"
+  },
+  "ownership!A81": {
+   "v": "VERTEX CRATE TRADING LLC",
+   "from": "intake"
+  },
+  "ownership!A82": {
+   "v": "VERTEX CRATE TRADING LLC",
+   "from": "trade_licence"
+  },
+  "ownership!D82": {
+   "v": "United Arab Emirates (UAE)",
+   "from": "trade_licence"
+  },
+  "ownership!E82": {
+   "v": 0.4073,
+   "from": "trade_licence"
+  },
+  "ownership!J82": {
+   "v": "NA",
+   "from": "trade_licence"
+  },
+  "financial_highlights!A87": {
+   "v": "FYE'23 (3rd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A88": {
+   "v": "FYE'24 (2nd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A89": {
+   "v": "FYE'25 (Last year)",
+   "from": "formula"
+  },
+  "financial_highlights!B89": {
+   "v": 48203,
+   "from": "la_prior"
+  },
+  "financial_highlights!C89": {
+   "v": 0.2548,
+   "from": "la_prior"
+  },
+  "financial_highlights!D89": {
+   "v": 0.231868,
+   "from": "formula"
+  },
+  "financial_highlights!A90": {
+   "v": "YTD",
+   "from": "formula"
+  },
+  "financial_highlights!A91": {
+   "v": "Projected Sales FYE'27",
+   "from": "formula"
+  },
+  "financial_highlights!A92": {
+   "v": "Co-borrower: TALLAN STEEL FZCO (TRN 271024867857341)",
+   "from": "formula"
+  },
+  "financial_highlights!A93": {
+   "v": "FYE'23 (3rd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A94": {
+   "v": "FYE'24 (2nd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A95": {
+   "v": "FYE'25 (Last year)",
+   "from": "formula"
+  },
+  "financial_highlights!A96": {
+   "v": "YTD",
+   "from": "formula"
+  },
+  "financial_highlights!A97": {
+   "v": "Projected Sales FYE'27",
+   "from": "formula"
+  },
+  "financial_highlights!A98": {
+   "v": "Co-borrower: TALLAN STEEL FZCO (TRN 168881189879030)",
+   "from": "formula"
+  },
+  "financial_highlights!A99": {
+   "v": "FYE'23 (3rd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A100": {
+   "v": "FYE'24 (2nd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A101": {
+   "v": "FYE'25 (Last year)",
+   "from": "formula"
+  },
+  "financial_highlights!A102": {
+   "v": "YTD",
+   "from": "formula"
+  },
+  "financial_highlights!A103": {
+   "v": "Projected Sales FYE'27",
+   "from": "formula"
+  },
+  "financial_highlights!A104": {
+   "v": "Co-borrower: MERIDIAN MARINE TRADING LLC (TRN 638926046683919)",
+   "from": "formula"
+  },
+  "financial_highlights!A105": {
+   "v": "FYE'23 (3rd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A106": {
+   "v": "FYE'24 (2nd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A107": {
+   "v": "FYE'25 (Last year)",
+   "from": "formula"
+  },
+  "financial_highlights!A108": {
+   "v": "YTD",
+   "from": "formula"
+  },
+  "financial_highlights!A109": {
+   "v": "Projected Sales FYE'27",
+   "from": "formula"
+  },
+  "financial_highlights!A110": {
+   "v": "Group total (Borrower + Co-borrower)",
+   "from": "formula"
+  },
+  "financial_highlights!A111": {
+   "v": "FYE'23 (3rd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A112": {
+   "v": "FYE'24 (2nd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A113": {
+   "v": "FYE'25 (Last year)",
+   "from": "formula"
+  },
+  "financial_highlights!A114": {
+   "v": "YTD",
+   "from": "formula"
+  },
+  "financial_highlights!A115": {
+   "v": "Projected Sales FYE'27",
+   "from": "formula"
+  },
+  "banking_conduct_periods!E109": {
+   "v": "17-Oct-25",
+   "from": "bank_statement"
+  },
+  "banking_conduct_periods!G109": {
+   "v": "26-Feb-26",
+   "from": "bank_statement"
+  },
+  "py_conduct!A108": {
+   "v": "PY figures",
+   "from": "la_prior"
+  },
+  "py_conduct!B108": {
+   "v": 17884,
+   "from": "la_prior"
+  },
+  "py_conduct!C108": {
+   "v": 253,
+   "from": "la_prior"
+  },
+  "banking_conduct_comments!A128": {
+   "v": "Comment - Perfios related_FCU Indicators: statement goods transfer credit cheque; trading customer customer transfer supply repayment review balance review supply account trading review balance supply repayment statement statement statement supply balance deposit monthly payment repayment renewal statement credit facility facility repayment renewal customer goods account transfer limit review; invoice invoice monthly customer cheque supply facility payment invoice transfer statement cheque goods business limit statement statement",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!B132": {
+   "v": "14-Oct-25",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!C132": {
+   "v": "901,889.27",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!D132": {
+   "v": 2415,
+   "from": "bank_statement"
+  },
+  "inward_return_detail!F132": {
+   "v": "30-Nov-25",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!H132": {
+   "v": 371606.02,
+   "from": "bank_statement"
+  },
+  "inward_return_detail!B133": {
+   "v": "23-Sep-26",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!C133": {
+   "v": "520,872.00",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!D133": {
+   "v": 23699,
+   "from": "bank_statement"
+  },
+  "inward_return_detail!F133": {
+   "v": "4-Mar-26",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!H133": {
+   "v": 291748.85,
+   "from": "bank_statement"
+  },
+  "inward_return_detail!B134": {
+   "v": "8-Mar-26",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!C134": {
+   "v": "603,441.84",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!D134": {
+   "v": 37464,
+   "from": "bank_statement"
+  },
+  "inward_return_detail!F134": {
+   "v": "23-Apr-26",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!H134": {
+   "v": 5188417.07,
+   "from": "bank_statement"
+  },
+  "corporate_tax!A144": {
+   "v": "supply repayment",
+   "from": "corporate_tax"
+  },
+  "corporate_tax!B145": {
+   "v": 61027042,
+   "from": "corporate_tax"
+  },
+  "corporate_tax!B146": {
+   "v": 582320,
+   "from": "corporate_tax"
+  },
+  "corporate_tax!B147": {
+   "v": 0.009542,
+   "from": "formula"
+  },
+  "corporate_tax!B148": {
+   "v": 1388797,
+   "from": "corporate_tax"
+  },
+  "corporate_tax!B149": {
+   "v": 0.022757,
+   "from": "formula"
+  },
+  "corporate_tax!B150": {
+   "v": 7496175,
+   "from": "corporate_tax"
+  },
+  "corporate_tax!B151": {
+   "v": "trading transfer statement cheque",
+   "from": "corporate_tax"
+  },
+  "corporate_tax_coborrower!A154": {
+   "v": "trading repayment monthly balance",
+   "from": "corporate_tax_coborrower"
+  },
+  "corporate_tax_coborrower!B155": {
+   "v": 21044442,
+   "from": "corporate_tax_coborrower"
+  },
+  "corporate_tax_coborrower!B156": {
+   "v": 3821104,
+   "from": "corporate_tax_coborrower"
+  },
+  "corporate_tax_coborrower!B157": {
+   "v": 0.181573,
+   "from": "formula"
+  },
+  "corporate_tax_coborrower!B158": {
+   "v": 476273,
+   "from": "corporate_tax_coborrower"
+  },
+  "corporate_tax_coborrower!B159": {
+   "v": 0.022632,
+   "from": "formula"
+  },
+  "corporate_tax_coborrower!B160": {
+   "v": 197907,
+   "from": "corporate_tax_coborrower"
+  },
+  "corporate_tax_coborrower!B161": {
+   "v": "cheque monthly payment transfer",
+   "from": "corporate_tax_coborrower"
+  },
+  "vat!D146": {
+   "v": "1st Quarter",
+   "from": "formula"
+  },
+  "vat!E146": {
+   "v": "credit balance credit",
+   "from": "vat_returns"
+  },
+  "vat!F146": {
+   "v": 5708719.1,
+   "from": "vat_returns"
+  },
+  "vat!G146": {
+   "v": 83639.41,
+   "from": "vat_returns"
+  },
+  "vat!H146": {
+   "v": "trading renewal review",
+   "from": "vat_returns"
+  },
+  "vat!D147": {
+   "v": "02nd Quarter",
+   "from": "formula"
+  },
+  "vat!D148": {
+   "v": "03rd Quarter",
+   "from": "formula"
+  },
+  "vat!D149": {
+   "v": "04th Quarter",
+   "from": "formula"
+  },
+  "vat_variance!F150": {
+   "v": 5708719.1,
+   "from": "formula"
+  },
+  "vat_variance!I151": {
+   "v": -1,
+   "from": "formula"
+  },
+  "vat_variance!I152": {
+   "v": -1,
+   "from": "formula"
+  },
+  "receivables!A167": {
+   "v": "Current Receivables as at 29/03/2026 :",
+   "from": "receivables_ageing"
+  },
+  "receivables!C167": {
+   "v": 52403,
+   "from": "receivables_ageing"
+  },
+  "receivables!B168": {
+   "v": "61-90",
+   "from": "receivables_ageing"
+  },
+  "receivables!C168": {
+   "v": "statement account invoice",
+   "from": "receivables_ageing"
+  },
+  "receivables!D168": {
+   "v": "61-90",
+   "from": "receivables_ageing"
+  },
+  "receivables!E168": {
+   "v": "31-60",
+   "from": "receivables_ageing"
+  },
+  "receivables!F168": {
+   "v": "61-90",
+   "from": "receivables_ageing"
+  },
+  "receivables!G168": {
+   "v": "61-90",
+   "from": "receivables_ageing"
+  },
+  "receivables!H168": {
+   "v": "Total",
+   "from": "receivables_ageing"
+  },
+  "receivables!B169": {
+   "v": 8123,
+   "from": "receivables_ageing"
+  },
+  "receivables!C169": {
+   "v": 8349,
+   "from": "receivables_ageing"
+  },
+  "receivables!D169": {
+   "v": 7380,
+   "from": "receivables_ageing"
+  },
+  "receivables!E169": {
+   "v": 3685,
+   "from": "receivables_ageing"
+  },
+  "receivables!F169": {
+   "v": 3756,
+   "from": "receivables_ageing"
+  },
+  "receivables!G169": {
+   "v": 4238,
+   "from": "receivables_ageing"
+  },
+  "receivables!H169": {
+   "v": 52403,
+   "from": "receivables_ageing"
+  },
+  "receivables!B170": {
+   "v": 15.5,
+   "from": "receivables_ageing"
+  },
+  "receivables!C170": {
+   "v": 15.93,
+   "from": "receivables_ageing"
+  },
+  "receivables!D170": {
+   "v": 14.08,
+   "from": "receivables_ageing"
+  },
+  "receivables!E170": {
+   "v": 7.03,
+   "from": "receivables_ageing"
+  },
+  "receivables!F170": {
+   "v": 7.17,
+   "from": "receivables_ageing"
+  },
+  "receivables!G170": {
+   "v": 8.09,
+   "from": "receivables_ageing"
+  },
+  "receivables!H170": {
+   "v": 100,
+   "from": "receivables_ageing"
+  },
+  "projects_orders!A179": {
+   "v": "PROJECTS / ORDERS IN HAND (if any, mention the value) :",
+   "from": "formula"
+  },
+  "external_borrowings_heading!D181": {
+   "v": "CBRB EXPOSURE AS PER CBRB REPORT DATED 17-Sep-2026",
+   "from": "cbrb"
+  },
+  "external_borrowings!A183": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "cbrb"
+  },
+  "external_borrowings!C183": {
+   "v": "Borrower",
+   "from": "cbrb"
+  },
+  "external_borrowings!D183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!E183": {
+   "v": 9456,
+   "from": "cbrb"
+  },
+  "external_borrowings!F183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!G183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!H183": {
+   "v": 0,
+   "from": "formula"
+  },
+  "external_borrowings!I183": {
+   "v": 9456,
+   "from": "formula"
+  },
+  "external_borrowings!J183": {
+   "v": "Normal",
+   "from": "cbrb"
+  },
+  "external_borrowings!K183": {
+   "v": 19,
+   "from": "cbrb"
+  },
+  "external_borrowings!L183": {
+   "v": "goods renewal",
+   "from": "la_prior"
+  },
+  "other_bank_facilities!A198": {
+   "v": "ADCB",
+   "from": "other_bank_fol"
+  },
+  "other_bank_facilities!C198": {
+   "v": "customer monthly invoice trading",
+   "from": "other_bank_fol"
+  },
+  "other_bank_facilities!E198": {
+   "v": 8970,
+   "from": "other_bank_fol"
+  },
+  "other_bank_facilities!F198": {
+   "v": 5500,
+   "from": "formula"
+  },
+  "other_bank_facilities!G198": {
+   "v": 3470,
+   "from": "other_bank_fol"
+  },
+  "other_bank_facilities!H198": {
+   "v": 0.386845,
+   "from": "formula"
+  },
+  "other_bank_facilities!I198": {
+   "v": "cheque repayment facility",
+   "from": "other_bank_fol"
+  },
+  "other_bank_facilities!J198": {
+   "v": 462,
+   "from": "la_prior"
+  },
+  "other_bank_facilities!K198": {
+   "v": 0,
+   "from": "la_prior"
+  },
+  "other_bank_facilities!L198": {
+   "v": 462,
+   "from": "formula"
+  },
+  "other_bank_term_loans!A212": {
+   "v": "FAB",
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!C212": {
+   "v": "repayment account",
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!D212": {
+   "v": 1310,
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!E212": {
+   "v": 6,
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!F212": {
+   "v": 185,
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!G212": {
+   "v": "deposit business invoice limit",
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!I212": {
+   "v": 153,
+   "from": "formula"
+  },
+  "other_bank_term_loans!J212": {
+   "v": 338,
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!A213": {
+   "v": "Mashreq",
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!C213": {
+   "v": "facility transfer renewal monthly",
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!D213": {
+   "v": 815,
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!E213": {
+   "v": 73,
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!F213": {
+   "v": 280,
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!G213": {
+   "v": "payment goods customer",
+   "from": "other_bank_fol"
+  },
+  "other_bank_term_loans!I213": {
+   "v": 0,
+   "from": "formula"
+  },
+  "other_bank_term_loans!J213": {
+   "v": 276,
+   "from": "other_bank_fol"
+  },
+  "other_bank_clean!I224": {
+   "v": 5653,
+   "from": "formula"
+  },
+  "other_bank_clean!K224": {
+   "v": 0,
+   "from": "formula"
+  },
+  "pre_screening!C236": {
+   "v": "MERIDIAN MARINE TRADING LLC; RB5 exposure: credit statement account",
+   "from": "screening"
+  },
+  "pre_screening!C237": {
+   "v": "MERIDIAN MARINE TRADING LLC; Role: borrower; AECB score: 947; Total outstanding (AED): 25948; Monthly obligations (AED): 52459; Active facilities: 0; Defaults: 2; Bounced cheques: 7; Worst delinquency: repayment renewal review; Adverse indicators: Bounced cheques; Bounced cheques detail: limit repayment monthly customer deposit statement invoice business business supply limit monthly repayment; Court case detail: account cheque business trading monthly cheque limit supply limit limit facility renewal account statement limit payment credit; Report dated: 10.12.2025",
+   "from": "aecb"
+  },
+  "pre_screening!C238": {
+   "v": "MERIDIAN MARINE TRADING LLC; Blacklist: N; Blacklist reason: statement customer business payment trading business renewal statement business payment transfer facility invoice; Negation reason: renewal transfer; Firco: No Hit; Finacle (CRM): deposit transfer monthly; Raknet reject: No record found; RFL case history: OK; RLS collection: No Records Found",
+   "from": "screening"
+  },
+  "pre_screening!C239": {
+   "v": "MERIDIAN MARINE TRADING LLC; ALOC: Not listed in ALOC; Remarks: facility facility repayment transfer supply payment facility facility limit repayment supply repayment deposit trading goods account payment credit limit cheque facility renewal account goods statement facility facility invoice monthly transfer limit renewal customer monthly renewal business\nTALLAN STEEL FZCO; ALOC: Not listed in ALOC; Remarks: account limit business limit supply transfer cheque trading\nVERTEX CRATE TRADING LLC; ALOC: Not listed in ALOC; Remarks: business cheque supply facility monthly\nSARA NOOR ORREN; ALOC: transfer business invoice goods; Remarks: balance invoice account supply repayment goods credit invoice balance invoice credit goods invoice business customer supply",
+   "from": "aloc"
+  },
+  "pre_screening!C240": {
+   "v": "Yes",
+   "from": "cmr"
+  },
+  "pre_screening!D240": {
+   "v": "Comment on the reason for past dues transaction captured in Customer Monitoring Report",
+   "from": "formula"
+  },
+  "past_dues!A245": {
+   "v": "cheque account credit",
+   "from": "cmr"
+  },
+  "past_dues!B245": {
+   "v": 16,
+   "from": "cmr"
+  },
+  "past_dues!C245": {
+   "v": 811182.91,
+   "from": "cmr"
+  },
+  "past_dues!D245": {
+   "v": "15-Nov-27",
+   "from": "cmr"
+  },
+  "past_dues!E245": {
+   "v": "11-Jan-26",
+   "from": "cmr"
+  },
+  "past_dues!F245": {
+   "v": "9.00",
+   "from": "cmr"
+  },
+  "past_dues!A246": {
+   "v": "deposit trading customer",
+   "from": "bank_exposure"
+  },
+  "past_dues!B246": {
+   "v": 12,
+   "from": "bank_exposure"
+  },
+  "past_dues!C246": {
+   "v": 3,
+   "from": "bank_exposure"
+  },
+  "past_dues!F246": {
+   "v": "facility balance payment review",
+   "from": "bank_exposure"
+  },
+  "existing_covenants!A255": {
+   "v": "supply deposit customer invoice deposit limit renewal facility customer",
+   "from": "la_prior"
+  },
+  "existing_covenants!H255": {
+   "v": "External",
+   "from": "la_prior"
+  },
+  "top_counterparties!A268": {
+   "v": "MERIDIAN MARINE TRADING LLC - UAE",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!E268": {
+   "v": "TALLAN STEEL FZCO - trading transfer statement",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!E269": {
+   "v": "MAYA ELISE HADRIN - monthly credit deposit facility",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!E270": {
+   "v": "SARA NOOR ORREN - credit business payment",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!E271": {
+   "v": "VERTEX CRATE TRADING LLC - statement repayment statement",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!E272": {
+   "v": "MERIDIAN MARINE TRADING LLC - credit invoice transfer account",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!B273": {
+   "v": 0.24969999999999998,
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!D273": {
+   "v": 0.1421,
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!F273": {
+   "v": 0.098,
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!H273": {
+   "v": 0.1258,
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!B274": {
+   "v": "transfer credit statement supply",
+   "from": "buyer_supplier"
+  },
+  "top_counterparties!F274": {
+   "v": "monthly deposit cheque monthly",
+   "from": "buyer_supplier"
+  },
+  "additional_info_ntb!B280": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "call_report"
+  },
+  "structure_proposed!A284": {
+   "v": "8.00",
+   "from": "structure"
+  },
+  "structure_proposed!B284": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "structure"
+  },
+  "structure_proposed!C284": {
+   "v": 9604,
+   "from": "structure"
+  },
+  "structure_proposed!D284": {
+   "v": 149,
+   "from": "structure"
+  },
+  "related_party_details!A298": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "financials"
+  },
+  "related_party_details!F298": {
+   "v": "General Trading",
+   "from": "trade_licence"
+  },
+  "account_conduct!A305": {
+   "v": "Account conduct is conformity with business model :",
+   "from": "formula"
+  },
+  "account_conduct!K306": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "bank_statement"
+  },
+  "account_conduct!H307": {
+   "v": "Yes",
+   "from": "bank_statement"
+  },
+  "facility_utilization!A316": {
+   "v": "STLI",
+   "from": "turnover_report"
+  },
+  "facility_utilization!D316": {
+   "v": "facility transfer monthly facility payment deposit renewal credit repayment cheque renewal monthly payment limit supply",
+   "from": "turnover_report"
+  },
+  "utilization_summary!A322": {
+   "v": "Borrowing/Financing Entity",
+   "from": "formula"
+  },
+  "utilization_summary!C322": {
+   "v": 0.1465,
+   "from": "avg_balance_report"
+  },
+  "utilization_summary!E322": {
+   "v": 0.0088,
+   "from": "avg_balance_report"
+  },
+  "utilization_summary!G322": {
+   "v": "limit payment customer invoice review",
+   "from": "cmr"
+  },
+  "utilization_summary!A323": {
+   "v": "Related entity",
+   "from": "formula"
+  },
+  "local_sponsor!A327": {
+   "v": "Auto Loan/Finance",
+   "from": "formula"
+  },
+  "local_sponsor!A328": {
+   "v": "Credit Card",
+   "from": "formula"
+  },
+  "local_sponsor!A329": {
+   "v": "Personal Loan/Finance",
+   "from": "formula"
+  },
+  "local_sponsor!A330": {
+   "v": "Mortgage Loan/Home Finance",
+   "from": "formula"
+  },
+  "documents_attached!C333": {
+   "v": "MERIDIAN MARINE TRADING LLC - monthly monthly",
+   "from": "call_report"
+  },
+  "crops!A337": {
+   "v": "TWC",
+   "from": "formula"
+  },
+  "crops!D337": {
+   "v": 148662.95,
+   "from": "structure"
+  },
+  "crops!F337": {
+   "v": 39982.86,
+   "from": "structure"
+  },
+  "crops!G337": {
+   "v": 0.05,
+   "from": "formula"
+  },
+  "crops!H337": {
+   "v": 1999.143,
+   "from": "formula"
+  },
+  "crops!I337": {
+   "v": 41982.003,
+   "from": "formula"
+  },
+  "crops!A338": {
+   "v": "CREL (New/Enhancement)",
+   "from": "formula"
+  },
+  "crops!A339": {
+   "v": "FIGP (New/Enhancement)",
+   "from": "formula"
+  },
+  "keyman!A346": {
+   "v": "4,353,780.87",
+   "from": "la_prior"
+  },
+  "keyman!C346": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "la_prior"
+  },
+  "keyman!G346": {
+   "v": "INDIA",
+   "from": "la_prior"
+  },
+  "keyman!I346": {
+   "v": "supply repayment",
+   "from": "la_prior"
+  },
+  "guarantors!A353": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "structure"
+  },
+  "guarantors!D353": {
+   "v": "8864192",
+   "from": "intake"
+  },
+  "call_report!B3": {
+   "v": "Renewal/Enhancement",
+   "from": "call_report"
+  },
+  "call_report!D3": {
+   "v": "24-Sep-26",
+   "from": "call_report"
+  },
+  "call_report!F3": {
+   "v": "limit renewal supply renewal renewal balance customer",
+   "from": "call_report"
+  },
+  "call_report!B4": {
+   "v": "renewal monthly",
+   "from": "call_report"
+  },
+  "call_report!D4": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report!B5": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!D5": {
+   "v": "SARA NOOR ORREN",
+   "from": "call_report"
+  },
+  "call_report!F5": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B6": {
+   "v": 708458,
+   "from": "call_report"
+  },
+  "call_report!D6": {
+   "v": "limit transfer",
+   "from": "call_report"
+  },
+  "call_report!F6": {
+   "v": "Sharjah",
+   "from": "call_report"
+  },
+  "call_report!B7": {
+   "v": "business review statement limit customer limit review supply",
+   "from": "call_report"
+  },
+  "call_report!B8": {
+   "v": "invoice cheque facility cheque",
+   "from": "call_report"
+  },
+  "call_report!B9": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!A11": {
+   "v": "supply limit renewal goods business cheque renewal statement payment trading facility supply repayment review trading",
+   "from": "call_report"
+  },
+  "call_report!A13": {
+   "v": "business limit limit balance review trading account goods goods",
+   "from": "call_report"
+  },
+  "call_report!B15": {
+   "v": "NA",
+   "from": "call_report"
+  },
+  "call_report!B16": {
+   "v": 982,
+   "from": "call_report"
+  },
+  "call_report!B17": {
+   "v": "NA",
+   "from": "call_report"
+  },
+  "call_report!B18": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!B19": {
+   "v": "Private",
+   "from": "call_report"
+  },
+  "call_report!D19": {
+   "v": "review transfer renewal cheque limit supply review limit goods review account cheque limit repayment balance supply goods repayment deposit renewal facility supply business facility supply transfer facility repayment goods",
+   "from": "call_report"
+  },
+  "call_report!B20": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!D20": {
+   "v": "Yes",
+   "from": "emcr"
+  },
+  "call_report!A21": {
+   "v": "payment facility supply",
+   "from": "call_report"
+  },
+  "call_report!B23": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B24": {
+   "v": "facility review statement",
+   "from": "call_report"
+  },
+  "call_report!B25": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!B26": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B27": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B28": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B30": {
+   "v": "No Impact",
+   "from": "call_report"
+  },
+  "call_report!B31": {
+   "v": "No Impact",
+   "from": "call_report"
+  },
+  "call_report!B32": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B33": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B34": {
+   "v": "payment account statement goods credit goods cheque payment balance trading supply customer trading repayment renewal credit business business statement",
+   "from": "call_report"
+  },
+  "call_report!B36": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report!B38": {
+   "v": "balance trading credit",
+   "from": "call_report"
+  },
+  "call_report!D38": {
+   "v": "trading cheque cheque",
+   "from": "call_report"
+  },
+  "call_report_visit!B42": {
+   "v": "SARA NOOR ORREN",
+   "from": "call_report"
+  },
+  "call_report_visit!D42": {
+   "v": "SARA NOOR ORREN",
+   "from": "call_report"
+  },
+  "call_report_visit!F42": {
+   "v": "credit credit cheque review",
+   "from": "call_report"
+  },
+  "call_report_visit!B43": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report_visit!D43": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report_visit!F43": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report_visit!B45": {
+   "v": "supply balance credit limit renewal facility goods balance balance limit monthly statement business repayment credit repayment",
+   "from": "call_report"
+  },
+  "call_report_visit!B46": {
+   "v": "trading goods repayment goods trading payment repayment credit goods account balance transfer business review limit statement review cheque business credit payment trading monthly monthly",
+   "from": "call_report"
+  },
+  "call_report_visit!B47": {
+   "v": 12,
+   "from": "call_report"
+  },
+  "call_report_visit!D47": {
+   "v": 0,
+   "from": "call_report"
+  },
+  "call_report_visit!F47": {
+   "v": "review monthly",
+   "from": "call_report"
+  },
+  "call_report_visit!B48": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D48": {
+   "v": "repayment transfer",
+   "from": "call_report"
+  },
+  "call_report_visit!F48": {
+   "v": "invoice credit facility",
+   "from": "call_report"
+  },
+  "call_report_visit!B50": {
+   "v": 7201,
+   "from": "call_report"
+  },
+  "call_report_visit!D50": {
+   "v": 20,
+   "from": "call_report"
+  },
+  "call_report_visit!F50": {
+   "v": "payment repayment",
+   "from": "call_report"
+  },
+  "call_report_visit!B51": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_visit!D51": {
+   "v": "business statement",
+   "from": "call_report"
+  },
+  "call_report_visit!B53": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_visit!B55": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D55": {
+   "v": "cheque credit monthly",
+   "from": "call_report"
+  },
+  "call_report_visit!B56": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D56": {
+   "v": "16-Jul-27",
+   "from": "call_report"
+  },
+  "call_report_visit!B57": {
+   "v": "renewal customer goods deposit",
+   "from": "call_report"
+  },
+  "call_report_ownership!A62": {
+   "v": "SARA NOOR ORREN",
+   "from": "call_report"
+  },
+  "call_report_ownership!B64": {
+   "v": "SARA NOOR ORREN",
+   "from": "call_report"
+  },
+  "call_report_ownership!B65": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_ownership!A66": {
+   "v": "cheque transfer credit trading credit review goods invoice limit credit renewal trading limit customer facility monthly trading",
+   "from": "call_report"
+  },
+  "call_report_ownership!B67": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report_ownership!D67": {
+   "v": "trading limit cheque deposit",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A72": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B72": {
+   "v": "India",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C72": {
+   "v": "Supplier",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D72": {
+   "v": "International",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E72": {
+   "v": 0.3152,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F72": {
+   "v": "payment transfer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G72": {
+   "v": "borrower",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H72": {
+   "v": "credit trading goods statement",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J72": {
+   "v": "payment invoice goods cheque transfer repayment statement cheque business credit transfer trading",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A73": {
+   "v": "TALLAN STEEL FZCO",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B73": {
+   "v": "India",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C73": {
+   "v": "credit credit",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D73": {
+   "v": "review trading",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E73": {
+   "v": 0.4747,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F73": {
+   "v": "payment goods",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G73": {
+   "v": "co-borrower",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H73": {
+   "v": "limit payment",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J73": {
+   "v": "goods invoice cheque renewal supply facility goods business balance goods balance facility payment payment payment facility monthly limit trading cheque transfer credit credit renewal invoice account limit balance",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A74": {
+   "v": "VERTEX CRATE TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B74": {
+   "v": "India",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C74": {
+   "v": "Customer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D74": {
+   "v": "Local",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E74": {
+   "v": 0.23579999999999998,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F74": {
+   "v": "invoice repayment monthly",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G74": {
+   "v": "2022",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H74": {
+   "v": "deposit deposit cheque",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J74": {
+   "v": "deposit statement account facility",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A75": {
+   "v": "SARA NOOR ORREN",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B75": {
+   "v": "India",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C75": {
+   "v": "Customer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D75": {
+   "v": "International",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E75": {
+   "v": 0.9317,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F75": {
+   "v": "monthly repayment payment credit",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G75": {
+   "v": "2002",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H75": {
+   "v": "goods balance account customer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J75": {
+   "v": "invoice statement repayment",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A76": {
+   "v": "MAYA ELISE HADRIN",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B76": {
+   "v": "business review supply payment",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C76": {
+   "v": "Customer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D76": {
+   "v": "Local",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E76": {
+   "v": 0.4481,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F76": {
+   "v": "supply deposit facility",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G76": {
+   "v": "2019",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H76": {
+   "v": "payment transfer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J76": {
+   "v": "supply balance review balance deposit transfer credit review credit trading monthly credit",
+   "from": "call_report"
+  },
+  "call_report_referees!A84": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report_referees!B84": {
+   "v": "borrower",
+   "from": "call_report"
+  },
+  "call_report_referees!C84": {
+   "v": "monthly monthly",
+   "from": "call_report"
+  },
+  "call_report_referees!D84": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "call_report"
+  },
+  "call_report_referees!E84": {
+   "v": "1,273,252.85",
+   "from": "call_report"
+  },
+  "call_report_referees!F84": {
+   "v": "deposit cheque",
+   "from": "call_report"
+  },
+  "call_report_referees!G84": {
+   "v": "goods renewal customer",
+   "from": "call_report"
+  },
+  "system_checklist!B12": {
+   "v": "MERIDIAN MARINE TRADING LLC",
+   "from": "screening"
+  },
+  "system_checklist!C12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!D12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!E12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!F12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!G12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!H12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!I12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!J12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!K12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!L12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!M12": {
+   "v": "YES",
+   "from": "aloc"
+  },
+  "system_checklist!N12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!O12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!P12": {
+   "v": "limit balance statement monthly business trading",
+   "from": "screening"
+  }
+ },
+ "download": {
+  "values": {
+   "LA": {
+    "L2": "V.03_Jun_2026",
+    "A2": "COVER SUMMARY - MERIDIAN MARINE TRADING LLC , CIF#9595773",
+    "F5": "renewal invoice renewal",
+    "H8": "Conventional",
+    "B10": "kindly fill the SICR checklist",
+    "E10": "kindly fill the UTP checklist",
+    "B11": "NA",
+    "L13": 6051130,
+    "L14": 854146,
+    "L15": 5196984,
+    "L16": 6,
+    "A25": 11256766,
+    "B25": 8263341,
+    "C25": 2993425,
+    "D25": "18-Sep-27",
+    "E25": 6051130,
+    "F25": 854146,
+    "G25": 5196984,
+    "I25": "monthly deposit credit",
+    "K25": "supply cheque",
+    "B26": 0.734078,
+    "F26": 0.141155,
+    "A29": 0,
+    "B29": 1,
+    "C29": -1,
+    "F29": -1,
+    "G29": 2,
+    "H29": 0,
+    "J29": "24-Sep-26",
+    "A34": "SME",
+    "B34": 0,
+    "C34": 149,
+    "D34": 149,
+    "J34": 0,
+    "K34": 149,
+    "L34": 149,
+    "A35": "CREL",
+    "A36": "ABF",
+    "D36": 0,
+    "H36": 0,
+    "J36": 0,
+    "K36": 0,
+    "L36": 0,
+    "A37": "Term Loan/Finance",
+    "D37": 0,
+    "H37": 0,
+    "J37": 0,
+    "K37": 0,
+    "L37": 0,
+    "A38": "RBL/RIF",
+    "D38": 0,
+    "H38": 0,
+    "J38": 0,
+    "K38": 0,
+    "L38": 0,
+    "A39": "Mortgage/Home Finance",
+    "D39": 0,
+    "H39": 0,
+    "J39": 0,
+    "K39": 0,
+    "L39": 0,
+    "A40": "Auto Loan/Finance",
+    "D40": 0,
+    "F40": 0,
+    "G40": 4396,
+    "H40": 4396,
+    "J40": 0,
+    "K40": 4396,
+    "L40": 4396,
+    "A41": "Credit card",
+    "D41": 0,
+    "F41": 205,
+    "G41": 0,
+    "H41": 205,
+    "J41": 205,
+    "K41": 0,
+    "L41": 205,
+    "A42": "Leverage Loan/Finance",
+    "D42": 0,
+    "H42": 0,
+    "J42": 0,
+    "K42": 0,
+    "L42": 0,
+    "A43": "FIGP",
+    "D43": 0,
+    "H43": 0,
+    "J43": 0,
+    "K43": 0,
+    "L43": 0,
+    "C45": "MERIDIAN MARINE TRADING LLC - SME working capital (proposed structure): AED 149k (clean 0k, security 149k)\nMERIDIAN MARINE TRADING LLC - Auto Loan/Finance: AED 4,396,196 (4 lines) [related]\nCIF 337731170 - Credit card limit: AED 98,542 [related]\nCIF 841628875 - Credit card limit: AED 9 [related]\nCIF 686030374 - Credit card limit: AED 7 [related]\nCIF 944441111 - Credit card limit: AED 3 [related]\nCIF 854910128 - Credit card limit: AED 106,254 [related]\nCIF 533468316 - Credit card limit: AED 8 [related]",
+    "B48": 4750,
+    "B49": 205,
+    "E48": 5653,
+    "C53": "Borrower: 10",
+    "A59": "MERIDIAN MARINE TRADING LLC",
+    "C59": 9595773,
+    "E59": "Sharjah",
+    "F59": "MERIDIAN MARINE TRADING LLC",
+    "G59": "21-Oct-01",
+    "H59": "2-Oct-26",
+    "I59": "facility cheque customer transfer",
+    "J59": 6,
+    "L59": "Borrower",
+    "L60": "Co-borrower",
+    "A66": "MERIDIAN MARINE TRADING LLC",
+    "C66": "SERVICES - SERVICES",
+    "E66": "RT-AUTOMOTIVE",
+    "G66": "AUTOMOTIVE",
+    "I66": "balance renewal supply balance renewal payment account supply deposit balance payment limit credit payment transfer repayment customer invoice balance statement trading",
+    "L66": "review balance payment supply",
+    "A73": "4,873,411.88",
+    "B73": "6967629",
+    "D73": "4,059,302.89 - SARA NOOR ORREN\n6,981,963.92 - MAYA ELISE HADRIN",
+    "A77": "MERIDIAN MARINE TRADING LLC",
+    "A78": "MERIDIAN MARINE TRADING LLC",
+    "D78": "Jordan",
+    "E78": 0.5379,
+    "G78": 92,
+    "J78": "Self Sponsor",
+    "A79": "TALLAN STEEL FZCO",
+    "A80": "TALLAN STEEL FZCO",
+    "D80": "United Arab Emirates (UAE)",
+    "E80": 0.6918000000000001,
+    "J80": "NA",
+    "A81": "VERTEX CRATE TRADING LLC",
+    "A82": "VERTEX CRATE TRADING LLC",
+    "D82": "United Arab Emirates (UAE)",
+    "E82": 0.4073,
+    "J82": "NA",
+    "A87": "FYE'23 (3rd Last Year)",
+    "A88": "FYE'24 (2nd Last Year)",
+    "A89": "FYE'25 (Last year)",
+    "B89": 48203,
+    "C89": 0.2548,
+    "D89": 0.231868,
+    "A90": "YTD",
+    "A91": "Projected Sales FYE'27",
+    "E109": "17-Oct-25",
+    "G109": "26-Feb-26",
+    "A108": "PY figures",
+    "B108": 17884,
+    "C108": 253,
+    "A128": "Comment - Perfios related_FCU Indicators: statement goods transfer credit cheque; trading customer customer transfer supply repayment review balance review supply account trading review balance supply repayment statement statement statement supply balance deposit monthly payment repayment renewal statement credit facility facility repayment renewal customer goods account transfer limit review; invoice invoice monthly customer cheque supply facility payment invoice transfer statement cheque goods business limit statement statement",
+    "B132": "14-Oct-25",
+    "C132": "901,889.27",
+    "D132": 2415,
+    "F132": "30-Nov-25",
+    "H132": 371606.02,
+    "B133": "23-Sep-26",
+    "C133": "520,872.00",
+    "D133": 23699,
+    "F133": "4-Mar-26",
+    "H133": 291748.85,
+    "B134": "8-Mar-26",
+    "C134": "603,441.84",
+    "D134": 37464,
+    "F134": "23-Apr-26",
+    "H134": 5188417.07,
+    "A144": "supply repayment - Borrower: MERIDIAN MARINE TRADING LLC (TRN 421101860264316)",
+    "B145": 61027042,
+    "B146": 582320,
+    "B147": 0.009542,
+    "B148": 1388797,
+    "B149": 0.022757,
+    "B150": 7496175,
+    "B151": "trading transfer statement cheque",
+    "A154": "trading repayment monthly balance",
+    "B155": 21044442,
+    "B156": 3821104,
+    "B157": 0.181573,
+    "B158": 476273,
+    "B159": 0.022632,
+    "B160": 197907,
+    "B161": "cheque monthly payment transfer",
+    "D146": "1st Quarter",
+    "E146": "credit balance credit",
+    "F146": 5708719.1,
+    "G146": 83639.41,
+    "H146": "trading renewal review",
+    "D147": "02nd Quarter",
+    "D148": "03rd Quarter",
+    "D149": "04th Quarter",
+    "F150": 5708719.1,
+    "I151": -1,
+    "I152": -1,
+    "A167": "Current Receivables as at 29/03/2026 :",
+    "C167": 52403,
+    "B168": "61-90",
+    "C168": "statement account invoice",
+    "D168": "61-90",
+    "E168": "31-60",
+    "F168": "61-90",
+    "G168": "61-90",
+    "H168": "Total",
+    "B169": 8123,
+    "C169": 8349,
+    "D169": 7380,
+    "E169": 3685,
+    "F169": 3756,
+    "G169": 4238,
+    "H169": 52403,
+    "B170": 15.5,
+    "C170": 15.93,
+    "D170": 14.08,
+    "E170": 7.03,
+    "F170": 7.17,
+    "G170": 8.09,
+    "H170": 100,
+    "A179": "PROJECTS / ORDERS IN HAND (if any, mention the value) :",
+    "D181": "CBRB EXPOSURE AS PER CBRB REPORT DATED 17-Sep-2026",
+    "A183": "MERIDIAN MARINE TRADING LLC",
+    "C183": "Borrower",
+    "D183": 0,
+    "E183": 9456,
+    "F183": 0,
+    "G183": 0,
+    "H183": 0,
+    "I183": 9456,
+    "J183": "Normal",
+    "K183": 19,
+    "L183": "goods renewal",
+    "A198": "ADCB",
+    "C198": "customer monthly invoice trading",
+    "E198": 8970,
+    "F198": 5500,
+    "G198": 3470,
+    "H198": 0.386845,
+    "I198": "cheque repayment facility",
+    "J198": 462,
+    "K198": 0,
+    "L198": 462,
+    "A212": "FAB",
+    "C212": "repayment account",
+    "D212": 1310,
+    "E212": 6,
+    "F212": 185,
+    "G212": "deposit business invoice limit",
+    "I212": 153,
+    "J212": 338,
+    "A213": "Mashreq",
+    "C213": "facility transfer renewal monthly",
+    "D213": 815,
+    "E213": 73,
+    "F213": 280,
+    "G213": "payment goods customer",
+    "I213": 0,
+    "J213": 276,
+    "I224": 5653,
+    "K224": 0,
+    "C236": "MERIDIAN MARINE TRADING LLC; RB5 exposure: credit statement account",
+    "C237": "MERIDIAN MARINE TRADING LLC; Role: borrower; AECB score: 947; Total outstanding (AED): 25948; Monthly obligations (AED): 52459; Active facilities: 0; Defaults: 2; Bounced cheques: 7; Worst delinquency: repayment renewal review; Adverse indicators: Bounced cheques; Bounced cheques detail: limit repayment monthly customer deposit statement invoice business business supply limit monthly repayment; Court case detail: account cheque business trading monthly cheque limit supply limit limit facility renewal account statement limit payment credit; Report dated: 10.12.2025",
+    "C238": "MERIDIAN MARINE TRADING LLC; Blacklist: N; Blacklist reason: statement customer business payment trading business renewal statement business payment transfer facility invoice; Negation reason: renewal transfer; Firco: No Hit; Finacle (CRM): deposit transfer monthly; Raknet reject: No record found; RFL case history: OK; RLS collection: No Records Found",
+    "C239": "MERIDIAN MARINE TRADING LLC; ALOC: Not listed in ALOC; Remarks: facility facility repayment transfer supply payment facility facility limit repayment supply repayment deposit trading goods account payment credit limit cheque facility renewal account goods statement facility facility invoice monthly transfer limit renewal customer monthly renewal business\nTALLAN STEEL FZCO; ALOC: Not listed in ALOC; Remarks: account limit business limit supply transfer cheque trading\nVERTEX CRATE TRADING LLC; ALOC: Not listed in ALOC; Remarks: business cheque supply facility monthly\nSARA NOOR ORREN; ALOC: transfer business invoice goods; Remarks: balance invoice account supply repayment goods credit invoice balance invoice credit goods invoice business customer supply",
+    "C240": "Yes",
+    "D240": "Comment on the reason for past dues transaction captured in Customer Monitoring Report",
+    "A245": "cheque account credit",
+    "B245": 16,
+    "C245": 811182.91,
+    "D245": "15-Nov-27",
+    "E245": "11-Jan-26",
+    "F245": "9.00",
+    "A246": "deposit trading customer",
+    "B246": 12,
+    "C246": 3,
+    "F246": "facility balance payment review",
+    "A255": "supply deposit customer invoice deposit limit renewal facility customer",
+    "H255": "External",
+    "A268": "MERIDIAN MARINE TRADING LLC - UAE",
+    "E268": "TALLAN STEEL FZCO - trading transfer statement",
+    "E269": "MAYA ELISE HADRIN - monthly credit deposit facility",
+    "E270": "SARA NOOR ORREN - credit business payment",
+    "E271": "VERTEX CRATE TRADING LLC - statement repayment statement",
+    "E272": "MERIDIAN MARINE TRADING LLC - credit invoice transfer account",
+    "B273": 0.24969999999999998,
+    "D273": 0.1421,
+    "F273": 0.098,
+    "H273": 0.1258,
+    "B274": "transfer credit statement supply",
+    "F274": "monthly deposit cheque monthly",
+    "B280": "MERIDIAN MARINE TRADING LLC",
+    "A284": "8.00",
+    "B284": "MERIDIAN MARINE TRADING LLC",
+    "C284": 9604,
+    "D284": 149,
+    "A298": "MERIDIAN MARINE TRADING LLC",
+    "F298": "General Trading",
+    "A305": "Account conduct is conformity with business model :",
+    "K306": "MERIDIAN MARINE TRADING LLC",
+    "H307": "Yes",
+    "A316": "STLI",
+    "D316": "facility transfer monthly facility payment deposit renewal credit repayment cheque renewal monthly payment limit supply",
+    "A322": "Borrowing/Financing Entity",
+    "C322": 0.1465,
+    "E322": 0.0088,
+    "G322": "limit payment customer invoice review",
+    "A323": "Related entity",
+    "A327": "Auto Loan/Finance",
+    "A328": "Credit Card",
+    "A329": "Personal Loan/Finance",
+    "A330": "Mortgage Loan/Home Finance",
+    "C333": "MERIDIAN MARINE TRADING LLC - monthly monthly",
+    "A337": "TWC",
+    "D337": 148662.95,
+    "F337": 39982.86,
+    "G337": 0.05,
+    "H337": 1999.143,
+    "I337": 41982.003,
+    "A338": "CREL (New/Enhancement)",
+    "A339": "FIGP (New/Enhancement)",
+    "A346": "4,353,780.87",
+    "C346": "MERIDIAN MARINE TRADING LLC",
+    "G346": "INDIA",
+    "I346": "supply repayment",
+    "A353": "MERIDIAN MARINE TRADING LLC",
+    "D353": "8864192",
+    "D144": "B. Value Added Tax - Borrower: MERIDIAN MARINE TRADING LLC (TRN 421101860264316)"
+   },
+   "Call Report": {
+    "B3": "Renewal/Enhancement",
+    "D3": "24-Sep-26",
+    "F3": "limit renewal supply renewal renewal balance customer",
+    "B4": "renewal monthly",
+    "D4": "MERIDIAN MARINE TRADING LLC",
+    "B5": "No",
+    "D5": "SARA NOOR ORREN",
+    "F5": "No",
+    "B6": 708458,
+    "D6": "limit transfer",
+    "F6": "Sharjah",
+    "B7": "business review statement limit customer limit review supply",
+    "B8": "invoice cheque facility cheque",
+    "B9": "No",
+    "A11": "supply limit renewal goods business cheque renewal statement payment trading facility supply repayment review trading",
+    "A13": "business limit limit balance review trading account goods goods",
+    "B15": "NA",
+    "B16": 982,
+    "B17": "NA",
+    "B18": "Yes",
+    "B19": "Private",
+    "D19": "review transfer renewal cheque limit supply review limit goods review account cheque limit repayment balance supply goods repayment deposit renewal facility supply business facility supply transfer facility repayment goods",
+    "B20": "Yes",
+    "D20": "Yes",
+    "A21": "payment facility supply",
+    "B23": "No",
+    "B24": "facility review statement",
+    "B25": "Yes",
+    "B26": "No",
+    "B27": "No",
+    "B28": "No",
+    "B30": "No Impact",
+    "B31": "No Impact",
+    "B32": "No",
+    "B33": "No",
+    "B34": "payment account statement goods credit goods cheque payment balance trading supply customer trading repayment renewal credit business business statement",
+    "B36": "MERIDIAN MARINE TRADING LLC",
+    "B38": "balance trading credit",
+    "D38": "trading cheque cheque",
+    "B42": "SARA NOOR ORREN",
+    "D42": "SARA NOOR ORREN",
+    "F42": "credit credit cheque review",
+    "B43": "MERIDIAN MARINE TRADING LLC",
+    "D43": "MERIDIAN MARINE TRADING LLC",
+    "F43": "MERIDIAN MARINE TRADING LLC",
+    "B45": "supply balance credit limit renewal facility goods balance balance limit monthly statement business repayment credit repayment",
+    "B46": "trading goods repayment goods trading payment repayment credit goods account balance transfer business review limit statement review cheque business credit payment trading monthly monthly",
+    "B47": 12,
+    "D47": 0,
+    "F47": "review monthly",
+    "B48": "Yes",
+    "D48": "repayment transfer",
+    "F48": "invoice credit facility",
+    "B50": 7201,
+    "D50": 20,
+    "F50": "payment repayment",
+    "B51": "No",
+    "D51": "business statement",
+    "B53": "No",
+    "B55": "Yes",
+    "D55": "cheque credit monthly",
+    "B56": "Yes",
+    "D56": "16-Jul-27",
+    "B57": "renewal customer goods deposit",
+    "A62": "SARA NOOR ORREN",
+    "B64": "SARA NOOR ORREN",
+    "B65": "No",
+    "A66": "cheque transfer credit trading credit review goods invoice limit credit renewal trading limit customer facility monthly trading",
+    "B67": "MERIDIAN MARINE TRADING LLC",
+    "D67": "trading limit cheque deposit",
+    "A72": "MERIDIAN MARINE TRADING LLC",
+    "B72": "India",
+    "C72": "Supplier",
+    "D72": "International",
+    "E72": 0.3152,
+    "F72": "payment transfer",
+    "G72": "borrower",
+    "H72": "credit trading goods statement",
+    "J72": "payment invoice goods cheque transfer repayment statement cheque business credit transfer trading",
+    "A73": "TALLAN STEEL FZCO",
+    "B73": "India",
+    "C73": "credit credit",
+    "D73": "review trading",
+    "E73": 0.4747,
+    "F73": "payment goods",
+    "G73": "co-borrower",
+    "H73": "limit payment",
+    "J73": "goods invoice cheque renewal supply facility goods business balance goods balance facility payment payment payment facility monthly limit trading cheque transfer credit credit renewal invoice account limit balance",
+    "A74": "VERTEX CRATE TRADING LLC",
+    "B74": "India",
+    "C74": "Customer",
+    "D74": "Local",
+    "E74": 0.23579999999999998,
+    "F74": "invoice repayment monthly",
+    "G74": "2022",
+    "H74": "deposit deposit cheque",
+    "J74": "deposit statement account facility",
+    "A75": "SARA NOOR ORREN",
+    "B75": "India",
+    "C75": "Customer",
+    "D75": "International",
+    "E75": 0.9317,
+    "F75": "monthly repayment payment credit",
+    "G75": "2002",
+    "H75": "goods balance account customer",
+    "J75": "invoice statement repayment",
+    "A76": "MAYA ELISE HADRIN",
+    "B76": "business review supply payment",
+    "C76": "Customer",
+    "D76": "Local",
+    "E76": 0.4481,
+    "F76": "supply deposit facility",
+    "G76": "2019",
+    "H76": "payment transfer",
+    "J76": "supply balance review balance deposit transfer credit review credit trading monthly credit",
+    "A84": "MERIDIAN MARINE TRADING LLC",
+    "B84": "borrower",
+    "C84": "monthly monthly",
+    "D84": "MERIDIAN MARINE TRADING LLC",
+    "E84": "1,273,252.85",
+    "F84": "deposit cheque",
+    "G84": "goods renewal customer"
+   },
+   "System checklist_BU": {
+    "B12": "MERIDIAN MARINE TRADING LLC",
+    "C12": "YES",
+    "D12": "YES",
+    "E12": "YES",
+    "F12": "YES",
+    "G12": "YES",
+    "H12": "YES",
+    "I12": "YES",
+    "J12": "YES",
+    "K12": "YES",
+    "L12": "YES",
+    "M12": "YES",
+    "N12": "YES",
+    "O12": "YES",
+    "P12": "limit balance statement monthly business trading"
+   }
+  },
+  "overflow": [
+   {
+    "sheet": "LA",
+    "r1": 91,
+    "rows": {
+     "92": {
+      "A": "Co-borrower: TALLAN STEEL FZCO (TRN 271024867857341)"
+     },
+     "93": {
+      "A": "FYE'23 (3rd Last Year)"
+     },
+     "94": {
+      "A": "FYE'24 (2nd Last Year)"
+     },
+     "95": {
+      "A": "FYE'25 (Last year)"
+     },
+     "96": {
+      "A": "YTD"
+     },
+     "97": {
+      "A": "Projected Sales FYE'27"
+     },
+     "98": {
+      "A": "Co-borrower: TALLAN STEEL FZCO (TRN 168881189879030)"
+     },
+     "99": {
+      "A": "FYE'23 (3rd Last Year)"
+     },
+     "100": {
+      "A": "FYE'24 (2nd Last Year)"
+     },
+     "101": {
+      "A": "FYE'25 (Last year)"
+     },
+     "102": {
+      "A": "YTD"
+     },
+     "103": {
+      "A": "Projected Sales FYE'27"
+     },
+     "104": {
+      "A": "Co-borrower: MERIDIAN MARINE TRADING LLC (TRN 638926046683919)"
+     },
+     "105": {
+      "A": "FYE'23 (3rd Last Year)"
+     },
+     "106": {
+      "A": "FYE'24 (2nd Last Year)"
+     },
+     "107": {
+      "A": "FYE'25 (Last year)"
+     },
+     "108": {
+      "A": "YTD"
+     },
+     "109": {
+      "A": "Projected Sales FYE'27"
+     },
+     "110": {
+      "A": "Group total (Borrower + Co-borrower)"
+     },
+     "111": {
+      "A": "FYE'23 (3rd Last Year)"
+     },
+     "112": {
+      "A": "FYE'24 (2nd Last Year)"
+     },
+     "113": {
+      "A": "FYE'25 (Last year)"
+     },
+     "114": {
+      "A": "YTD"
+     },
+     "115": {
+      "A": "Projected Sales FYE'27"
+     }
+    },
+    "below": true
+   },
+   {
+    "sheet": "LA",
+    "r1": 126,
+    "below": true,
+    "plain": true,
+    "rows": {
+     "127": {
+      "A": "PY figures",
+      "B": 7655,
+      "C": 496
+     }
+    }
+   },
+   {
+    "sheet": "LA",
+    "r1": 161,
+    "below": true,
+    "plain": true,
+    "rows": {
+     "162": {
+      "A": "trading repayment monthly balance - Co-borrower: TALLAN STEEL FZCO (TRN 271024867857341)",
+      "D": "B. Value Added Tax - Co-borrower: TALLAN STEEL FZCO (TRN 271024867857341)",
+      "_cob1": true
+     },
+     "163": {
+      "A": "Sales",
+      "_cob1": true,
+      "B": 21044442,
+      "E": "No VAT return in the pack"
+     },
+     "164": {
+      "A": "Net Profit ",
+      "_cob1": true,
+      "B": 3821104
+     },
+     "165": {
+      "A": "NPM",
+      "_cob1": true,
+      "B": 0.181573
+     },
+     "166": {
+      "A": "EBITDA",
+      "_cob1": true,
+      "B": 476273
+     },
+     "167": {
+      "A": "EBITDA Margin",
+      "_cob1": true,
+      "B": 0.022632
+     },
+     "168": {
+      "A": "EQUITY",
+      "_cob1": true,
+      "B": 197907
+     },
+     "169": {
+      "A": "Audit Opinion",
+      "_cob1": true,
+      "B": "cheque monthly payment transfer"
+     },
+     "170": {},
+     "171": {
+      "A": "customer transfer transfer monthly - Co-borrower: TALLAN STEEL FZCO (TRN 168881189879030)",
+      "D": "B. Value Added Tax - Co-borrower: TALLAN STEEL FZCO (TRN 168881189879030)"
+     },
+     "172": {
+      "A": "Sales",
+      "B": 68496694,
+      "E": "No VAT return in the pack"
+     },
+     "173": {
+      "A": "Net Profit ",
+      "B": 814129
+     },
+     "174": {
+      "A": "NPM",
+      "B": 0.011886
+     },
+     "175": {
+      "A": "EBITDA",
+      "B": 260919
+     },
+     "176": {
+      "A": "EBITDA Margin",
+      "B": 0.003809
+     },
+     "177": {
+      "A": "EQUITY",
+      "B": 2380306
+     },
+     "178": {
+      "A": "Audit Opinion",
+      "B": "credit payment deposit"
+     },
+     "179": {},
+     "180": {
+      "A": "cheque account customer credit - Co-borrower: MERIDIAN MARINE TRADING LLC (TRN 638926046683919)",
+      "D": "B. Value Added Tax - Co-borrower: MERIDIAN MARINE TRADING LLC (TRN 638926046683919)"
+     },
+     "181": {
+      "A": "Sales",
+      "B": 70653790,
+      "E": "Period",
+      "F": "Sales",
+      "G": "Payable Tax"
+     },
+     "182": {
+      "A": "Net Profit ",
+      "B": 4758916,
+      "D": "1st Quarter",
+      "E": "credit balance credit",
+      "F": 5708719.1,
+      "G": 83639.41
+     },
+     "183": {
+      "A": "NPM",
+      "B": 0.067355
+     },
+     "184": {
+      "A": "EBITDA",
+      "B": 368743
+     },
+     "185": {
+      "A": "EBITDA Margin",
+      "B": 0.005219
+     },
+     "186": {
+      "A": "EQUITY",
+      "B": 3536968,
+      "D": "Last 1 Quarter Sales",
+      "F": 5708719.1
+     },
+     "187": {
+      "A": "Audit Opinion",
+      "B": "supply facility customer business"
+     },
+     "188": {},
+     "189": {
+      "A": "supply repayment - Total - all borrowing entities (MERIDIAN MARINE TRADING LLC (TRN 421101860264316) + TALLAN STEEL FZCO (TRN 271024867857341) + TALLAN STEEL FZCO (TRN 168881189879030) + MERIDIAN MARINE TRADING LLC (TRN 638926046683919))",
+      "D": "B. Value Added Tax - Total of all borrowing entities"
+     },
+     "190": {
+      "A": "Sales",
+      "B": "Not totalled: no return for MERIDIAN MARINE TRADING LLC (TRN 421101860264316), TALLAN STEEL FZCO (TRN 271024867857341), TALLAN STEEL FZCO (TRN 168881189879030), MERIDIAN MARINE TRADING LLC (TRN 638926046683919)",
+      "D": "Last 4 Quarter Sales - all entities",
+      "F": "Not totalled: no VAT return for TALLAN STEEL FZCO (TRN 271024867857341), TALLAN STEEL FZCO (TRN 168881189879030)"
+     }
+    },
+    "like": {
+     "162": {
+      "A": "A144",
+      "D": "D144"
+     },
+     "163": {
+      "A": "A145",
+      "B": "B145",
+      "E": "E145"
+     },
+     "164": {
+      "A": "A146",
+      "B": "B146"
+     },
+     "165": {
+      "A": "A147",
+      "B": "B147"
+     },
+     "166": {
+      "A": "A148",
+      "B": "B148"
+     },
+     "167": {
+      "A": "A149",
+      "B": "B149"
+     },
+     "168": {
+      "A": "A150",
+      "B": "B150"
+     },
+     "169": {
+      "A": "A151",
+      "B": "B151"
+     },
+     "170": {},
+     "171": {
+      "A": "A144",
+      "D": "D144"
+     },
+     "172": {
+      "A": "A145",
+      "B": "B145",
+      "E": "E145"
+     },
+     "173": {
+      "A": "A146",
+      "B": "B146"
+     },
+     "174": {
+      "A": "A147",
+      "B": "B147"
+     },
+     "175": {
+      "A": "A148",
+      "B": "B148"
+     },
+     "176": {
+      "A": "A149",
+      "B": "B149"
+     },
+     "177": {
+      "A": "A150",
+      "B": "B150"
+     },
+     "178": {
+      "A": "A151",
+      "B": "B151"
+     },
+     "179": {},
+     "180": {
+      "A": "A144",
+      "D": "D144"
+     },
+     "181": {
+      "A": "A145",
+      "B": "B145",
+      "E": "E145",
+      "F": "F145",
+      "G": "G145"
+     },
+     "182": {
+      "A": "A146",
+      "B": "B146",
+      "D": "D146",
+      "E": "E146",
+      "F": "F146",
+      "G": "G146"
+     },
+     "183": {
+      "A": "A147",
+      "B": "B147"
+     },
+     "184": {
+      "A": "A148",
+      "B": "B148"
+     },
+     "185": {
+      "A": "A149",
+      "B": "B149"
+     },
+     "186": {
+      "A": "A150",
+      "B": "B150",
+      "D": "D150",
+      "F": "F150"
+     },
+     "187": {
+      "A": "A151",
+      "B": "B151"
+     },
+     "188": {},
+     "189": {
+      "A": "A144",
+      "D": "D144"
+     },
+     "190": {
+      "A": "A145",
+      "B": "B145",
+      "D": "D150",
+      "F": "E146"
+     }
+    }
+   }
+  ],
+  "confidence": {
+   "LA": {
+    "B34": "low",
+    "C34": "low",
+    "D34": "low",
+    "J34": "low",
+    "K34": "low",
+    "L34": "low",
+    "F40": "low",
+    "G40": "low",
+    "H40": "low",
+    "J40": "low",
+    "K40": "low",
+    "L40": "low",
+    "F41": "low",
+    "G41": "low",
+    "H41": "low",
+    "J41": "low",
+    "K41": "low",
+    "L41": "low",
+    "C45": "low",
+    "A77": "low"
+   }
+  },
+  "overwrite": {},
+  "formulas": {},
+  "boldLead": {
+   "LA": [
+    "C236",
+    "C237",
+    "C238",
+    "C239"
+   ]
+  }
+ }
+}

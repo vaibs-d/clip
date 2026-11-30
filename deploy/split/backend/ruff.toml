@@ -1,0 +1,11 @@
+# Python lint for the CLIP backend: the error classes Sonar also reports (syntax errors,
+# undefined names, unused imports and variables, repeated keys). `ruff check .`
+target-version = "py312"
+extend-exclude = ["app/web", "app/tests/frontend"]
+
+[lint]
+select = ["E9", "F"]
+
+[lint.per-file-ignores]
+# last_safe in the JSON-repair helper is fixed with the change to this file now in review.
+"src/rya/providers/llm.py" = ["F841"]

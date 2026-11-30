@@ -1,0 +1,1981 @@
+{
+ "cells": {
+  "header!L2": {
+   "v": "V.03_Jun_2026",
+   "from": "formula"
+  },
+  "header!A2": {
+   "v": "COVER SUMMARY - SILVERLINE TEXTILE INDUSTRIES LLC , CIF#5690021",
+   "from": "formula"
+  },
+  "header!F5": {
+   "v": "account facility repayment",
+   "from": "la_prior"
+  },
+  "header!E8": {
+   "v": 7,
+   "from": "cmr"
+  },
+  "header!H8": {
+   "v": "Conventional",
+   "from": "intake"
+  },
+  "header!B10": {
+   "v": "kindly fill the SICR checklist",
+   "from": "formula"
+  },
+  "header!E10": {
+   "v": "kindly fill the UTP checklist",
+   "from": "formula"
+  },
+  "header!B11": {
+   "v": "NA",
+   "from": "formula"
+  },
+  "header!L13": {
+   "v": 5850911.37,
+   "from": "formula"
+  },
+  "header!L14": {
+   "v": 2850405,
+   "from": "formula"
+  },
+  "header!L15": {
+   "v": 3000506.37,
+   "from": "formula"
+  },
+  "header!L16": {
+   "v": "6 (2)",
+   "from": "formula"
+  },
+  "facility_snapshot!A25": {
+   "v": 5770105,
+   "from": "formula"
+  },
+  "facility_snapshot!B25": {
+   "v": 575883,
+   "from": "la_prior"
+  },
+  "facility_snapshot!C25": {
+   "v": 5194222,
+   "from": "la_prior"
+  },
+  "facility_snapshot!D25": {
+   "v": "payment facility review review",
+   "from": "la_prior"
+  },
+  "facility_snapshot!E25": {
+   "v": 5850911.37,
+   "from": "formula"
+  },
+  "facility_snapshot!F25": {
+   "v": 2850405,
+   "from": "structure"
+  },
+  "facility_snapshot!G25": {
+   "v": 3000506.37,
+   "from": "structure"
+  },
+  "facility_snapshot!I25": {
+   "v": "83%",
+   "from": "la_prior"
+  },
+  "facility_snapshot!K25": {
+   "v": "supply trading repayment cheque transfer limit supply balance customer facility monthly review business cheque review payment repayment account balance deposit statement payment renewal renewal review cheque",
+   "from": "structure"
+  },
+  "facility_snapshot!B26": {
+   "v": 0.099805,
+   "from": "formula"
+  },
+  "facility_snapshot!F26": {
+   "v": 0.487173,
+   "from": "formula"
+  },
+  "facility_snapshot!A29": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "facility_snapshot!B29": {
+   "v": 24299190,
+   "from": "bank_statement"
+  },
+  "facility_snapshot!C29": {
+   "v": -24299190,
+   "from": "formula"
+  },
+  "facility_snapshot!F29": {
+   "v": -24299190,
+   "from": "formula"
+  },
+  "facility_snapshot!G29": {
+   "v": 4,
+   "from": "cmr"
+  },
+  "facility_snapshot!H29": {
+   "v": 0.000001,
+   "from": "formula"
+  },
+  "facility_snapshot!J29": {
+   "v": "13-Feb-26",
+   "from": "call_report"
+  },
+  "group_exposure!A34": {
+   "v": "SME",
+   "from": "formula"
+  },
+  "group_exposure!B34": {
+   "v": 2071,
+   "from": "structure"
+  },
+  "group_exposure!C34": {
+   "v": 2850,
+   "from": "structure"
+  },
+  "group_exposure!D34": {
+   "v": 4921,
+   "from": "formula"
+  },
+  "group_exposure!J34": {
+   "v": 2071,
+   "from": "formula"
+  },
+  "group_exposure!K34": {
+   "v": 2850,
+   "from": "formula"
+  },
+  "group_exposure!L34": {
+   "v": 4921,
+   "from": "formula"
+  },
+  "group_exposure!A35": {
+   "v": "CREL",
+   "from": "formula"
+  },
+  "group_exposure!A36": {
+   "v": "ABF",
+   "from": "formula"
+  },
+  "group_exposure!D36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L36": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A37": {
+   "v": "Term Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L37": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A38": {
+   "v": "RBL/RIF",
+   "from": "formula"
+  },
+  "group_exposure!D38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L38": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A39": {
+   "v": "Mortgage/Home Finance",
+   "from": "formula"
+  },
+  "group_exposure!D39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L39": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A40": {
+   "v": "Auto Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L40": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A41": {
+   "v": "Credit card",
+   "from": "formula"
+  },
+  "group_exposure!D41": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!F41": {
+   "v": 1159,
+   "from": "cmr"
+  },
+  "group_exposure!G41": {
+   "v": 0,
+   "from": "cmr"
+  },
+  "group_exposure!H41": {
+   "v": 1159,
+   "from": "formula"
+  },
+  "group_exposure!J41": {
+   "v": 1159,
+   "from": "formula"
+  },
+  "group_exposure!K41": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L41": {
+   "v": 1159,
+   "from": "formula"
+  },
+  "group_exposure!A42": {
+   "v": "Leverage Loan/Finance",
+   "from": "formula"
+  },
+  "group_exposure!D42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L42": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!A43": {
+   "v": "FIGP",
+   "from": "formula"
+  },
+  "group_exposure!D43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!H43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!J43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!K43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "group_exposure!L43": {
+   "v": 0,
+   "from": "formula"
+  },
+  "exposure_summary!C45": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC - SME working capital (proposed structure): AED 4,921k (clean 2,071k, security 2,850k)\nCIF 472299838 - Credit card limit: AED 35,772 [related]\nCIF 621256319 - Credit card limit: AED 60,777 [related]\nCIF 655817053 - Credit card limit: AED 4 [related]\nCIF 823106946 - Credit card limit: AED 51,054 [related]\nCIF 545467518 - Credit card limit: AED 7 [related]\nCIF 258687023 - Credit card limit: AED 1 [related]\nCIF 405024341 - Credit card limit: AED 937,511 [related]\nCIF 907775294 - Credit card limit: AED 73,612 [related]",
+   "from": "bank_exposure"
+  },
+  "exposure_summary!B48": {
+   "v": 6080,
+   "from": "formula"
+  },
+  "exposure_summary!B49": {
+   "v": 3230,
+   "from": "formula"
+  },
+  "exposure_summary!E51": {
+   "v": 2.1,
+   "from": "formula"
+  },
+  "profile!A59": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "trade_licence"
+  },
+  "profile!C59": {
+   "v": 5690021,
+   "from": "cmr"
+  },
+  "profile!E59": {
+   "v": "UAQ",
+   "from": "trade_licence"
+  },
+  "profile!F59": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "trade_licence"
+  },
+  "profile!G59": {
+   "v": "21-Oct-02",
+   "from": "trade_licence"
+  },
+  "profile!H59": {
+   "v": "31-Aug-26",
+   "from": "cmr"
+  },
+  "profile!I59": {
+   "v": "payment monthly",
+   "from": "la_prior"
+  },
+  "profile!J59": {
+   "v": "6 (2)",
+   "from": "rating"
+  },
+  "profile!L59": {
+   "v": "Borrower",
+   "from": "intake"
+  },
+  "industry!A66": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "formula"
+  },
+  "industry!C66": {
+   "v": "TRADE - TRADE",
+   "from": "cmr"
+  },
+  "industry!E66": {
+   "v": "RT-AUTOMOTIVE",
+   "from": "cmr"
+  },
+  "industry!G66": {
+   "v": "AUTOMOTIVE",
+   "from": "formula"
+  },
+  "industry!I66": {
+   "v": "business payment invoice deposit transfer trading balance",
+   "from": "la_prior"
+  },
+  "industry!L66": {
+   "v": "18-Oct-12",
+   "from": "la_prior"
+  },
+  "group!A73": {
+   "v": "8416251",
+   "from": "cmr"
+  },
+  "group!B73": {
+   "v": "1,557,379.63",
+   "from": "cmr"
+  },
+  "group!D73": {
+   "v": "8,041,816.80 - DEV TARIQ PELLAR",
+   "from": "bank_exposure"
+  },
+  "ownership!A77": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "id"
+  },
+  "ownership!D77": {
+   "v": "India",
+   "from": "trade_licence"
+  },
+  "ownership!E77": {
+   "v": 0.7134,
+   "from": "trade_licence"
+  },
+  "ownership!G77": {
+   "v": 12,
+   "from": "id"
+  },
+  "ownership!J77": {
+   "v": "Self Sponsor",
+   "from": "id"
+  },
+  "financial_highlights!A87": {
+   "v": "FYE'23 (3rd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A88": {
+   "v": "FYE'24 (2nd Last Year)",
+   "from": "formula"
+  },
+  "financial_highlights!A89": {
+   "v": "FYE'25 (Last year)",
+   "from": "formula"
+  },
+  "financial_highlights!B89": {
+   "v": 80137,
+   "from": "la_prior"
+  },
+  "financial_highlights!C89": {
+   "v": 0.5,
+   "from": "la_prior"
+  },
+  "financial_highlights!D89": {
+   "v": 0.455,
+   "from": "formula"
+  },
+  "financial_highlights!A90": {
+   "v": "YTD",
+   "from": "formula"
+  },
+  "financial_highlights!A91": {
+   "v": "Projected Sales FYE'27",
+   "from": "formula"
+  },
+  "banking_conduct_12m!A97": {
+   "v": "FAB (Joint: SILVERLINE TEXTILE INDUSTRIES LLC)",
+   "from": "bank_statement"
+  },
+  "banking_conduct_12m!B97": {
+   "v": 1432,
+   "from": "bank_statement"
+  },
+  "banking_conduct_12m!C97": {
+   "v": 885,
+   "from": "bank_statement"
+  },
+  "banking_conduct_12m!D97": {
+   "v": 0,
+   "from": "bank_statement"
+  },
+  "banking_conduct_12m!E97": {
+   "v": 0,
+   "from": "bank_statement"
+  },
+  "banking_conduct_12m!F97": {
+   "v": 21,
+   "from": "bank_statement"
+  },
+  "banking_conduct_12m!G97": {
+   "v": 63,
+   "from": "bank_statement"
+  },
+  "banking_conduct_12m!H97": {
+   "v": 15,
+   "from": "bank_statement"
+  },
+  "banking_conduct_12m!I97": {
+   "v": 0,
+   "from": "bank_statement"
+  },
+  "banking_conduct_12m!J97": {
+   "v": 23,
+   "from": "bank_statement"
+  },
+  "banking_conduct_12m!K97": {
+   "v": 0,
+   "from": "bank_statement"
+  },
+  "banking_conduct_12m!L97": {
+   "v": 0,
+   "from": "formula"
+  },
+  "banking_conduct_periods!E109": {
+   "v": "30-Apr-26",
+   "from": "bank_statement"
+  },
+  "banking_conduct_periods!G109": {
+   "v": "1-Aug-26",
+   "from": "bank_statement"
+  },
+  "la_conduct_totals!B107": {
+   "v": 1432,
+   "from": "formula"
+  },
+  "la_conduct_totals!C107": {
+   "v": 885,
+   "from": "formula"
+  },
+  "la_conduct_totals!D107": {
+   "v": 0,
+   "from": "formula"
+  },
+  "la_conduct_totals!E107": {
+   "v": 0,
+   "from": "formula"
+  },
+  "la_conduct_totals!F107": {
+   "v": 21,
+   "from": "formula"
+  },
+  "la_conduct_totals!G107": {
+   "v": 63,
+   "from": "formula"
+  },
+  "la_conduct_totals!H107": {
+   "v": 15,
+   "from": "formula"
+  },
+  "la_conduct_totals!I107": {
+   "v": 0,
+   "from": "formula"
+  },
+  "la_conduct_totals!J107": {
+   "v": 23,
+   "from": "formula"
+  },
+  "la_conduct_totals!K107": {
+   "v": 0,
+   "from": "formula"
+  },
+  "la_conduct_totals!L107": {
+   "v": 0,
+   "from": "formula"
+  },
+  "py_conduct!A108": {
+   "v": "PY figures",
+   "from": "la_prior"
+  },
+  "py_conduct!B108": {
+   "v": 3952,
+   "from": "la_prior"
+  },
+  "py_conduct!C108": {
+   "v": 326,
+   "from": "la_prior"
+  },
+  "banking_conduct_comments!A128": {
+   "v": "Comment - Perfios related_FCU Indicators: payment transfer goods account balance statement cheque repayment business payment account invoice goods goods customer monthly credit payment review limit limit invoice customer payment credit balance credit account balance account cheque business invoice facility review monthly account business business",
+   "from": "bank_statement"
+  },
+  "inward_return_detail!D132": {
+   "v": 7504,
+   "from": "cmr"
+  },
+  "corporate_tax!B150": {
+   "v": 29412869,
+   "from": "financials"
+  },
+  "corporate_tax!B151": {
+   "v": "account trading statement deposit cheque goods",
+   "from": "financials"
+  },
+  "vat!D146": {
+   "v": "1st Quarter",
+   "from": "formula"
+  },
+  "vat!E146": {
+   "v": "facility renewal",
+   "from": "vat_returns"
+  },
+  "vat!F146": {
+   "v": 83961975.13,
+   "from": "vat_returns"
+  },
+  "vat!G146": {
+   "v": 21648.63,
+   "from": "vat_returns"
+  },
+  "vat!H146": {
+   "v": "1-Feb-26",
+   "from": "vat_returns"
+  },
+  "vat!D147": {
+   "v": "02nd Quarter",
+   "from": "formula"
+  },
+  "vat!D148": {
+   "v": "03rd Quarter",
+   "from": "formula"
+  },
+  "vat!D149": {
+   "v": "04th Quarter",
+   "from": "formula"
+  },
+  "vat_variance!F150": {
+   "v": 83961975.13,
+   "from": "formula"
+  },
+  "vat_variance!I151": {
+   "v": -1,
+   "from": "formula"
+  },
+  "vat_variance!I152": {
+   "v": -1,
+   "from": "formula"
+  },
+  "projects_orders!A179": {
+   "v": "PROJECTS / ORDERS IN HAND (if any, mention the value) :",
+   "from": "formula"
+  },
+  "external_borrowings_heading!D181": {
+   "v": "CBRB EXPOSURE AS PER CBRB REPORT DATED 06-Nov-2025",
+   "from": "cbrb"
+  },
+  "external_borrowings!A183": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "cbrb"
+  },
+  "external_borrowings!C183": {
+   "v": "Borrower",
+   "from": "cbrb"
+  },
+  "external_borrowings!D183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!E183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!F183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!G183": {
+   "v": 0,
+   "from": "cbrb"
+  },
+  "external_borrowings!H183": {
+   "v": 0,
+   "from": "formula"
+  },
+  "external_borrowings!I183": {
+   "v": 0,
+   "from": "formula"
+  },
+  "external_borrowings!J183": {
+   "v": "NA",
+   "from": "cbrb"
+  },
+  "external_borrowings!K183": {
+   "v": 24,
+   "from": "cbrb"
+  },
+  "external_borrowings!L183": {
+   "v": "balance transfer trading renewal invoice",
+   "from": "la_prior"
+  },
+  "pre_screening!C236": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC; RB5 exposure: cheque cheque goods balance\nDEV TARIQ PELLAR; RB5 exposure: credit goods\nCOBALT STEEL INDUSTRIES LLC; RB5 exposure: account business monthly trading\nZENITH TEXTILE INDUSTRIES LLC; RB5 exposure: credit monthly balance account",
+   "from": "screening"
+  },
+  "pre_screening!C237": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC; Role: borrower; AECB score: 269; Total outstanding (AED): 7; Monthly obligations (AED): 9; Active facilities: 91; Defaults: 7; Bounced cheques: 0; Worst delinquency: Service disconnected; Adverse indicators: monthly review account; Bounced cheques detail: trading statement transfer statement deposit deposit review account renewal facility credit monthly business deposit statement limit; Court case detail: credit transfer trading renewal trading invoice repayment supply invoice account balance facility credit account supply balance invoice limit trading credit balance account customer renewal balance limit credit account invoice repayment statement supply supply limit monthly cheque goods; Report dated: 03.01.2026",
+   "from": "aecb"
+  },
+  "pre_screening!C238": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC; Blacklist: N; Blacklist reason: limit monthly deposit payment facility credit repayment credit; Negation reason: monthly goods; Firco: No Hit; Finacle (CRM): statement goods repayment review; Raknet reject: No record found; RFL case history: invoice trading renewal review; RLS collection: No Records Found\nDEV TARIQ PELLAR; Blacklist: N; Blacklist reason: repayment trading facility trading deposit limit review goods credit facility account supply statement invoice business deposit balance invoice invoice goods credit payment supply account business goods; Negation reason: transfer transfer facility; Firco: No Hit; Finacle (CRM): renewal balance statement invoice facility trading limit repayment supply statement business goods review invoice monthly renewal repayment invoice facility renewal; Raknet reject: No record found; RFL case history: OK; RLS collection: review statement trading\nCOBALT STEEL INDUSTRIES LLC; Blacklist: N; Blacklist reason: monthly statement payment; Negation reason: payment goods; Firco: No Hit; Finacle (CRM): deposit limit goods; Raknet reject: No record found; RFL case history: OK; RLS collection: No Records Found\nZENITH TEXTILE INDUSTRIES LLC; Blacklist: N; Blacklist reason: repayment repayment business deposit goods repayment transfer trading credit balance renewal deposit limit transfer limit repayment statement account; Negation reason: facility business trading; Firco: No Hit; Finacle (CRM): renewal statement supply; Raknet reject: facility renewal; RFL case history: OK; RLS collection: No Records Found",
+   "from": "screening"
+  },
+  "pre_screening!C239": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC; ALOC: facility trading\nDEV TARIQ PELLAR; ALOC: credit cheque review review balance goods invoice\nCOBALT STEEL INDUSTRIES LLC; ALOC: trading balance trading credit\nZENITH TEXTILE INDUSTRIES LLC; ALOC: account balance",
+   "from": "screening"
+  },
+  "pre_screening!C240": {
+   "v": "Yes",
+   "from": "cmr"
+  },
+  "pre_screening!D240": {
+   "v": "Comment on the reason for past dues transaction captured in Customer Monitoring Report",
+   "from": "formula"
+  },
+  "past_dues!A245": {
+   "v": "balance transfer statement invoice",
+   "from": "cmr"
+  },
+  "past_dues!B245": {
+   "v": 23,
+   "from": "cmr"
+  },
+  "past_dues!C245": {
+   "v": 928642.3,
+   "from": "cmr"
+  },
+  "past_dues!D245": {
+   "v": "24-Jan-28",
+   "from": "cmr"
+  },
+  "past_dues!E245": {
+   "v": "20-Feb-26",
+   "from": "cmr"
+  },
+  "past_dues!F245": {
+   "v": "2.00",
+   "from": "cmr"
+  },
+  "past_dues!A246": {
+   "v": "credit credit deposit monthly repayment trading goods supply",
+   "from": "bank_exposure"
+  },
+  "past_dues!B246": {
+   "v": 24,
+   "from": "bank_exposure"
+  },
+  "past_dues!C246": {
+   "v": 3,
+   "from": "bank_exposure"
+  },
+  "past_dues!F246": {
+   "v": "supply business",
+   "from": "bank_exposure"
+  },
+  "existing_covenants!A255": {
+   "v": "transfer invoice renewal renewal monthly account supply supply account deposit monthly",
+   "from": "la_prior"
+  },
+  "existing_covenants!H255": {
+   "v": "External",
+   "from": "la_prior"
+  },
+  "top_counterparties!A268": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC - UAE",
+   "from": "call_report"
+  },
+  "top_counterparties!B273": {
+   "v": 0.258,
+   "from": "call_report"
+  },
+  "top_counterparties!D273": {
+   "v": 0.2048,
+   "from": "call_report"
+  },
+  "top_counterparties!F273": {
+   "v": 0.2407,
+   "from": "call_report"
+  },
+  "top_counterparties!H273": {
+   "v": 0.2191,
+   "from": "call_report"
+  },
+  "top_counterparties!B274": {
+   "v": "transfer deposit credit renewal",
+   "from": "call_report"
+  },
+  "top_counterparties!F274": {
+   "v": "India",
+   "from": "call_report"
+  },
+  "additional_info_ntb!B280": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "call_report"
+  },
+  "structure_proposed!A284": {
+   "v": "0.00",
+   "from": "structure"
+  },
+  "structure_proposed!B284": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "structure"
+  },
+  "structure_proposed!C284": {
+   "v": 0,
+   "from": "structure"
+  },
+  "structure_proposed!D284": {
+   "v": 4922,
+   "from": "structure"
+  },
+  "related_party_details!A298": {
+   "v": "COBALT STEEL INDUSTRIES LLC",
+   "from": "intake"
+  },
+  "related_party_details!A299": {
+   "v": "ZENITH TEXTILE INDUSTRIES LLC",
+   "from": "intake"
+  },
+  "related_party_details!A300": {
+   "v": "MARLOW MARINE INDUSTRIES LLC",
+   "from": "intake"
+  },
+  "account_conduct!A305": {
+   "v": "Account conduct is conformity with business model :",
+   "from": "formula"
+  },
+  "account_conduct!K306": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "bank_statement"
+  },
+  "account_conduct!H307": {
+   "v": "Yes",
+   "from": "bank_statement"
+  },
+  "utilization_summary!A322": {
+   "v": "Borrowing/Financing Entity",
+   "from": "formula"
+  },
+  "utilization_summary!G322": {
+   "v": "credit balance transfer customer",
+   "from": "cmr"
+  },
+  "utilization_summary!A323": {
+   "v": "Related entity",
+   "from": "formula"
+  },
+  "local_sponsor!A327": {
+   "v": "Auto Loan/Finance",
+   "from": "formula"
+  },
+  "local_sponsor!A328": {
+   "v": "Credit Card",
+   "from": "formula"
+  },
+  "local_sponsor!A329": {
+   "v": "Personal Loan/Finance",
+   "from": "formula"
+  },
+  "local_sponsor!A330": {
+   "v": "Mortgage Loan/Home Finance",
+   "from": "formula"
+  },
+  "documents_attached!C333": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC - customer repayment trading transfer",
+   "from": "call_report"
+  },
+  "crops!A337": {
+   "v": "TWC",
+   "from": "formula"
+  },
+  "crops!D337": {
+   "v": 4921513,
+   "from": "structure"
+  },
+  "crops!F337": {
+   "v": 11885.71,
+   "from": "structure"
+  },
+  "crops!G337": {
+   "v": 0.05,
+   "from": "formula"
+  },
+  "crops!H337": {
+   "v": 594.2855,
+   "from": "formula"
+  },
+  "crops!I337": {
+   "v": 12479.9955,
+   "from": "formula"
+  },
+  "crops!A338": {
+   "v": "CREL (New/Enhancement)",
+   "from": "formula"
+  },
+  "crops!A339": {
+   "v": "FIGP (New/Enhancement)",
+   "from": "formula"
+  },
+  "keyman!A346": {
+   "v": "8,125,124.21",
+   "from": "la_prior"
+  },
+  "keyman!C346": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "la_prior"
+  },
+  "keyman!G346": {
+   "v": "INDIA",
+   "from": "la_prior"
+  },
+  "keyman!I346": {
+   "v": "account business trading",
+   "from": "la_prior"
+  },
+  "guarantors!A353": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "structure"
+  },
+  "guarantors!D353": {
+   "v": "7723530",
+   "from": "intake"
+  },
+  "guarantors!A354": {
+   "v": "Dev Tariq Pellar",
+   "from": "structure"
+  },
+  "guarantors!D354": {
+   "v": "8,041,816.80",
+   "from": "bank_exposure"
+  },
+  "call_report!B3": {
+   "v": "Renewal/Enhancement",
+   "from": "call_report"
+  },
+  "call_report!D3": {
+   "v": "13-Feb-26",
+   "from": "call_report"
+  },
+  "call_report!F3": {
+   "v": "customer limit account",
+   "from": "call_report"
+  },
+  "call_report!B4": {
+   "v": "balance customer renewal",
+   "from": "call_report"
+  },
+  "call_report!D4": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "call_report"
+  },
+  "call_report!B5": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!D5": {
+   "v": "DEV TARIQ PELLAR",
+   "from": "call_report"
+  },
+  "call_report!F5": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B6": {
+   "v": 431669,
+   "from": "call_report"
+  },
+  "call_report!D6": {
+   "v": "goods transfer credit",
+   "from": "call_report"
+  },
+  "call_report!F6": {
+   "v": "renewal credit transfer business",
+   "from": "call_report"
+  },
+  "call_report!B7": {
+   "v": "cheque transfer account facility deposit deposit",
+   "from": "call_report"
+  },
+  "call_report!B8": {
+   "v": "supply credit deposit",
+   "from": "call_report"
+  },
+  "call_report!B9": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!A11": {
+   "v": "facility customer supply credit statement limit",
+   "from": "call_report"
+  },
+  "call_report!A13": {
+   "v": "invoice customer goods review review customer renewal transfer limit",
+   "from": "call_report"
+  },
+  "call_report!B15": {
+   "v": "Nil",
+   "from": "call_report"
+  },
+  "call_report!B16": {
+   "v": 0,
+   "from": "call_report"
+  },
+  "call_report!B17": {
+   "v": "NA",
+   "from": "call_report"
+  },
+  "call_report!B18": {
+   "v": "customer account statement",
+   "from": "call_report"
+  },
+  "call_report!B19": {
+   "v": "Private",
+   "from": "call_report"
+  },
+  "call_report!D19": {
+   "v": "repayment renewal supply balance cheque balance supply trading invoice balance",
+   "from": "call_report"
+  },
+  "call_report!B20": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!D20": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!A21": {
+   "v": "limit business balance supply transfer deposit business statement business statement supply supply statement monthly renewal limit cheque monthly transfer transfer balance deposit payment supply limit repayment supply balance supply customer limit goods credit",
+   "from": "call_report"
+  },
+  "call_report!B23": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B24": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B25": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B26": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report!B27": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B28": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B30": {
+   "v": "No Impact",
+   "from": "call_report"
+  },
+  "call_report!B31": {
+   "v": "No Impact",
+   "from": "call_report"
+  },
+  "call_report!B32": {
+   "v": "supply trading",
+   "from": "call_report"
+  },
+  "call_report!B33": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report!B34": {
+   "v": "deposit monthly",
+   "from": "call_report"
+  },
+  "call_report!B36": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "call_report"
+  },
+  "call_report!B38": {
+   "v": "monthly limit",
+   "from": "call_report"
+  },
+  "call_report!D38": {
+   "v": "goods balance limit review",
+   "from": "call_report"
+  },
+  "call_report_visit!B42": {
+   "v": "DEV TARIQ PELLAR",
+   "from": "call_report"
+  },
+  "call_report_visit!D42": {
+   "v": "DEV TARIQ PELLAR",
+   "from": "call_report"
+  },
+  "call_report_visit!F42": {
+   "v": "Satisfactory",
+   "from": "call_report"
+  },
+  "call_report_visit!B43": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "call_report"
+  },
+  "call_report_visit!D43": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "call_report"
+  },
+  "call_report_visit!F43": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "call_report"
+  },
+  "call_report_visit!B45": {
+   "v": "credit renewal customer",
+   "from": "call_report"
+  },
+  "call_report_visit!B46": {
+   "v": "cheque customer customer business credit credit trading cheque goods goods credit trading",
+   "from": "call_report"
+  },
+  "call_report_visit!B47": {
+   "v": 18,
+   "from": "call_report"
+  },
+  "call_report_visit!D47": {
+   "v": 14,
+   "from": "call_report"
+  },
+  "call_report_visit!F47": {
+   "v": "customer goods account",
+   "from": "call_report"
+  },
+  "call_report_visit!B48": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D48": {
+   "v": "account invoice customer customer",
+   "from": "call_report"
+  },
+  "call_report_visit!F48": {
+   "v": "balance credit",
+   "from": "call_report"
+  },
+  "call_report_visit!B50": {
+   "v": 5790,
+   "from": "call_report"
+  },
+  "call_report_visit!D50": {
+   "v": 16,
+   "from": "call_report"
+  },
+  "call_report_visit!F50": {
+   "v": "transfer supply balance statement",
+   "from": "call_report"
+  },
+  "call_report_visit!B51": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_visit!D51": {
+   "v": "deposit cheque renewal cheque deposit account account goods balance limit goods transfer trading monthly limit trading renewal limit payment trading",
+   "from": "call_report"
+  },
+  "call_report_visit!B53": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_visit!B55": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D55": {
+   "v": "goods credit supply",
+   "from": "call_report"
+  },
+  "call_report_visit!B56": {
+   "v": "Yes",
+   "from": "call_report"
+  },
+  "call_report_visit!D56": {
+   "v": "21-Apr-27",
+   "from": "call_report"
+  },
+  "call_report_visit!B57": {
+   "v": "balance payment goods",
+   "from": "call_report"
+  },
+  "call_report_ownership!A62": {
+   "v": "DEV TARIQ PELLAR",
+   "from": "call_report"
+  },
+  "call_report_ownership!B64": {
+   "v": "DEV TARIQ PELLAR",
+   "from": "call_report"
+  },
+  "call_report_ownership!B65": {
+   "v": "No",
+   "from": "call_report"
+  },
+  "call_report_ownership!A66": {
+   "v": "business invoice goods trading invoice transfer balance statement business invoice statement transfer statement monthly facility balance cheque supply invoice transfer business cheque deposit renewal payment balance deposit payment repayment limit renewal renewal transfer payment repayment limit limit limit",
+   "from": "call_report"
+  },
+  "call_report_ownership!B67": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "call_report"
+  },
+  "call_report_ownership!D67": {
+   "v": "account goods facility",
+   "from": "call_report"
+  },
+  "call_report_counterparties!A72": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "call_report"
+  },
+  "call_report_counterparties!B72": {
+   "v": "UAE",
+   "from": "call_report"
+  },
+  "call_report_counterparties!C72": {
+   "v": "Customer",
+   "from": "call_report"
+  },
+  "call_report_counterparties!D72": {
+   "v": "Local",
+   "from": "call_report"
+  },
+  "call_report_counterparties!E72": {
+   "v": 0.6527,
+   "from": "call_report"
+  },
+  "call_report_counterparties!F72": {
+   "v": "credit account supply",
+   "from": "call_report"
+  },
+  "call_report_counterparties!G72": {
+   "v": "2010",
+   "from": "call_report"
+  },
+  "call_report_counterparties!H72": {
+   "v": "statement supply invoice",
+   "from": "call_report"
+  },
+  "call_report_counterparties!J72": {
+   "v": "transfer account business balance",
+   "from": "call_report"
+  },
+  "call_report_referees!A84": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "call_report"
+  },
+  "call_report_referees!B84": {
+   "v": "borrower",
+   "from": "call_report"
+  },
+  "call_report_referees!C84": {
+   "v": "customer repayment trading transfer",
+   "from": "call_report"
+  },
+  "call_report_referees!D84": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "call_report"
+  },
+  "call_report_referees!E84": {
+   "v": "1,978,409.91",
+   "from": "call_report"
+  },
+  "call_report_referees!F84": {
+   "v": "renewal facility trading invoice",
+   "from": "call_report"
+  },
+  "call_report_referees!G84": {
+   "v": "goods deposit credit customer",
+   "from": "call_report"
+  },
+  "system_checklist!B12": {
+   "v": "SILVERLINE TEXTILE INDUSTRIES LLC",
+   "from": "screening"
+  },
+  "system_checklist!C12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!D12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!E12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!F12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!G12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!H12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!I12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!J12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!K12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!L12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!M12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!N12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!O12": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!P12": {
+   "v": "supply invoice credit balance supply invoice business",
+   "from": "screening"
+  },
+  "system_checklist!B13": {
+   "v": "DEV TARIQ PELLAR",
+   "from": "screening"
+  },
+  "system_checklist!C13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!D13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!E13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!F13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!G13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!H13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!I13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!J13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!K13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!L13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!M13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!N13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!O13": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!P13": {
+   "v": "supply trading trading goods review supply statement repayment transfer supply goods credit limit balance renewal invoice transfer repayment cheque goods customer statement statement invoice statement monthly",
+   "from": "screening"
+  },
+  "system_checklist!B14": {
+   "v": "COBALT STEEL INDUSTRIES LLC",
+   "from": "screening"
+  },
+  "system_checklist!C14": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!D14": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!E14": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!F14": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!G14": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!H14": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!I14": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!J14": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!K14": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!L14": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!M14": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!N14": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!O14": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!P14": {
+   "v": "supply payment renewal customer account",
+   "from": "screening"
+  },
+  "system_checklist!B15": {
+   "v": "ZENITH TEXTILE INDUSTRIES LLC",
+   "from": "screening"
+  },
+  "system_checklist!C15": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!D15": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!E15": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!F15": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!G15": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!H15": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!I15": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!J15": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!K15": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!L15": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!M15": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!N15": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!O15": {
+   "v": "YES",
+   "from": "screening"
+  },
+  "system_checklist!P15": {
+   "v": "goods payment monthly",
+   "from": "screening"
+  }
+ },
+ "download": {
+  "values": {
+   "LA": {
+    "L2": "V.03_Jun_2026",
+    "A2": "COVER SUMMARY - SILVERLINE TEXTILE INDUSTRIES LLC , CIF#5690021",
+    "F5": "account facility repayment",
+    "H8": "Conventional",
+    "B10": "kindly fill the SICR checklist",
+    "E10": "kindly fill the UTP checklist",
+    "B11": "NA",
+    "L13": 5850911.37,
+    "L14": 2850405,
+    "L15": 3000506.37,
+    "L16": "6 (2)",
+    "A25": 5770105,
+    "B25": 575883,
+    "C25": 5194222,
+    "D25": "payment facility review review",
+    "E25": 5850911.37,
+    "F25": 2850405,
+    "G25": 3000506.37,
+    "I25": "83%",
+    "K25": "supply trading repayment cheque transfer limit supply balance customer facility monthly review business cheque review payment repayment account balance deposit statement payment renewal renewal review cheque",
+    "B26": 0.099805,
+    "F26": 0.487173,
+    "A29": 0,
+    "B29": 24299190,
+    "C29": -24299190,
+    "F29": -24299190,
+    "G29": 4,
+    "H29": 0.000001,
+    "J29": "13-Feb-26",
+    "A34": "SME",
+    "B34": 2071,
+    "C34": 2850,
+    "D34": 4921,
+    "J34": 2071,
+    "K34": 2850,
+    "L34": 4921,
+    "A35": "CREL",
+    "A36": "ABF",
+    "D36": 0,
+    "H36": 0,
+    "J36": 0,
+    "K36": 0,
+    "L36": 0,
+    "A37": "Term Loan/Finance",
+    "D37": 0,
+    "H37": 0,
+    "J37": 0,
+    "K37": 0,
+    "L37": 0,
+    "A38": "RBL/RIF",
+    "D38": 0,
+    "H38": 0,
+    "J38": 0,
+    "K38": 0,
+    "L38": 0,
+    "A39": "Mortgage/Home Finance",
+    "D39": 0,
+    "H39": 0,
+    "J39": 0,
+    "K39": 0,
+    "L39": 0,
+    "A40": "Auto Loan/Finance",
+    "D40": 0,
+    "H40": 0,
+    "J40": 0,
+    "K40": 0,
+    "L40": 0,
+    "A41": "Credit card",
+    "D41": 0,
+    "F41": 1159,
+    "G41": 0,
+    "H41": 1159,
+    "J41": 1159,
+    "K41": 0,
+    "L41": 1159,
+    "A42": "Leverage Loan/Finance",
+    "D42": 0,
+    "H42": 0,
+    "J42": 0,
+    "K42": 0,
+    "L42": 0,
+    "A43": "FIGP",
+    "D43": 0,
+    "H43": 0,
+    "J43": 0,
+    "K43": 0,
+    "L43": 0,
+    "C45": "SILVERLINE TEXTILE INDUSTRIES LLC - SME working capital (proposed structure): AED 4,921k (clean 2,071k, security 2,850k)\nCIF 472299838 - Credit card limit: AED 35,772 [related]\nCIF 621256319 - Credit card limit: AED 60,777 [related]\nCIF 655817053 - Credit card limit: AED 4 [related]\nCIF 823106946 - Credit card limit: AED 51,054 [related]\nCIF 545467518 - Credit card limit: AED 7 [related]\nCIF 258687023 - Credit card limit: AED 1 [related]\nCIF 405024341 - Credit card limit: AED 937,511 [related]\nCIF 907775294 - Credit card limit: AED 73,612 [related]",
+    "B48": 6080,
+    "B49": 3230,
+    "E51": 2.1,
+    "A59": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "C59": 5690021,
+    "E59": "UAQ",
+    "F59": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "G59": "21-Oct-02",
+    "H59": "31-Aug-26",
+    "I59": "payment monthly",
+    "J59": "6 (2)",
+    "L59": "Borrower",
+    "A66": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "C66": "TRADE - TRADE",
+    "E66": "RT-AUTOMOTIVE",
+    "G66": "AUTOMOTIVE",
+    "I66": "business payment invoice deposit transfer trading balance",
+    "L66": "18-Oct-12",
+    "A73": "8416251",
+    "B73": "1,557,379.63",
+    "D73": "8,041,816.80 - DEV TARIQ PELLAR",
+    "A77": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "D77": "India",
+    "E77": 0.7134,
+    "G77": 12,
+    "J77": "Self Sponsor",
+    "A87": "FYE'23 (3rd Last Year)",
+    "A88": "FYE'24 (2nd Last Year)",
+    "A89": "FYE'25 (Last year)",
+    "B89": 80137,
+    "C89": 0.5,
+    "D89": 0.455,
+    "A90": "YTD",
+    "A91": "Projected Sales FYE'27",
+    "A97": "FAB (Joint: SILVERLINE TEXTILE INDUSTRIES LLC)",
+    "B97": 1432,
+    "C97": 885,
+    "D97": 0,
+    "E97": 0,
+    "F97": 21,
+    "G97": 63,
+    "H97": 15,
+    "I97": 0,
+    "J97": 23,
+    "K97": 0,
+    "L97": 0,
+    "E109": "30-Apr-26",
+    "G109": "1-Aug-26",
+    "B107": 1432,
+    "C107": 885,
+    "D107": 0,
+    "E107": 0,
+    "F107": 21,
+    "G107": 63,
+    "H107": 15,
+    "I107": 0,
+    "J107": 23,
+    "K107": 0,
+    "L107": 0,
+    "A108": "PY figures",
+    "B108": 3952,
+    "C108": 326,
+    "A128": "Comment - Perfios related_FCU Indicators: payment transfer goods account balance statement cheque repayment business payment account invoice goods goods customer monthly credit payment review limit limit invoice customer payment credit balance credit account balance account cheque business invoice facility review monthly account business business",
+    "D132": 7504,
+    "B150": 29412869,
+    "B151": "account trading statement deposit cheque goods",
+    "D146": "1st Quarter",
+    "E146": "facility renewal",
+    "F146": 83961975.13,
+    "G146": 21648.63,
+    "H146": "1-Feb-26",
+    "D147": "02nd Quarter",
+    "D148": "03rd Quarter",
+    "D149": "04th Quarter",
+    "F150": 83961975.13,
+    "I151": -1,
+    "I152": -1,
+    "A179": "PROJECTS / ORDERS IN HAND (if any, mention the value) :",
+    "D181": "CBRB EXPOSURE AS PER CBRB REPORT DATED 06-Nov-2025",
+    "A183": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "C183": "Borrower",
+    "D183": 0,
+    "E183": 0,
+    "F183": 0,
+    "G183": 0,
+    "H183": 0,
+    "I183": 0,
+    "J183": "NA",
+    "K183": 24,
+    "L183": "balance transfer trading renewal invoice",
+    "C236": "SILVERLINE TEXTILE INDUSTRIES LLC; RB5 exposure: cheque cheque goods balance\nDEV TARIQ PELLAR; RB5 exposure: credit goods\nCOBALT STEEL INDUSTRIES LLC; RB5 exposure: account business monthly trading\nZENITH TEXTILE INDUSTRIES LLC; RB5 exposure: credit monthly balance account",
+    "C237": "SILVERLINE TEXTILE INDUSTRIES LLC; Role: borrower; AECB score: 269; Total outstanding (AED): 7; Monthly obligations (AED): 9; Active facilities: 91; Defaults: 7; Bounced cheques: 0; Worst delinquency: Service disconnected; Adverse indicators: monthly review account; Bounced cheques detail: trading statement transfer statement deposit deposit review account renewal facility credit monthly business deposit statement limit; Court case detail: credit transfer trading renewal trading invoice repayment supply invoice account balance facility credit account supply balance invoice limit trading credit balance account customer renewal balance limit credit account invoice repayment statement supply supply limit monthly cheque goods; Report dated: 03.01.2026",
+    "C238": "SILVERLINE TEXTILE INDUSTRIES LLC; Blacklist: N; Blacklist reason: limit monthly deposit payment facility credit repayment credit; Negation reason: monthly goods; Firco: No Hit; Finacle (CRM): statement goods repayment review; Raknet reject: No record found; RFL case history: invoice trading renewal review; RLS collection: No Records Found\nDEV TARIQ PELLAR; Blacklist: N; Blacklist reason: repayment trading facility trading deposit limit review goods credit facility account supply statement invoice business deposit balance invoice invoice goods credit payment supply account business goods; Negation reason: transfer transfer facility; Firco: No Hit; Finacle (CRM): renewal balance statement invoice facility trading limit repayment supply statement business goods review invoice monthly renewal repayment invoice facility renewal; Raknet reject: No record found; RFL case history: OK; RLS collection: review statement trading\nCOBALT STEEL INDUSTRIES LLC; Blacklist: N; Blacklist reason: monthly statement payment; Negation reason: payment goods; Firco: No Hit; Finacle (CRM): deposit limit goods; Raknet reject: No record found; RFL case history: OK; RLS collection: No Records Found\nZENITH TEXTILE INDUSTRIES LLC; Blacklist: N; Blacklist reason: repayment repayment business deposit goods repayment transfer trading credit balance renewal deposit limit transfer limit repayment statement account; Negation reason: facility business trading; Firco: No Hit; Finacle (CRM): renewal statement supply; Raknet reject: facility renewal; RFL case history: OK; RLS collection: No Records Found",
+    "C239": "SILVERLINE TEXTILE INDUSTRIES LLC; ALOC: facility trading\nDEV TARIQ PELLAR; ALOC: credit cheque review review balance goods invoice\nCOBALT STEEL INDUSTRIES LLC; ALOC: trading balance trading credit\nZENITH TEXTILE INDUSTRIES LLC; ALOC: account balance",
+    "C240": "Yes",
+    "D240": "Comment on the reason for past dues transaction captured in Customer Monitoring Report",
+    "A245": "balance transfer statement invoice",
+    "B245": 23,
+    "C245": 928642.3,
+    "D245": "24-Jan-28",
+    "E245": "20-Feb-26",
+    "F245": "2.00",
+    "A246": "credit credit deposit monthly repayment trading goods supply",
+    "B246": 24,
+    "C246": 3,
+    "F246": "supply business",
+    "A255": "transfer invoice renewal renewal monthly account supply supply account deposit monthly",
+    "H255": "External",
+    "A268": "SILVERLINE TEXTILE INDUSTRIES LLC - UAE",
+    "B273": 0.258,
+    "D273": 0.2048,
+    "F273": 0.2407,
+    "H273": 0.2191,
+    "B274": "transfer deposit credit renewal",
+    "F274": "India",
+    "B280": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "A284": "0.00",
+    "B284": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "C284": 0,
+    "D284": 4922,
+    "A298": "COBALT STEEL INDUSTRIES LLC",
+    "A299": "ZENITH TEXTILE INDUSTRIES LLC",
+    "A300": "MARLOW MARINE INDUSTRIES LLC",
+    "A305": "Account conduct is conformity with business model :",
+    "K306": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "H307": "Yes",
+    "A322": "Borrowing/Financing Entity",
+    "G322": "credit balance transfer customer",
+    "A323": "Related entity",
+    "A327": "Auto Loan/Finance",
+    "A328": "Credit Card",
+    "A329": "Personal Loan/Finance",
+    "A330": "Mortgage Loan/Home Finance",
+    "C333": "SILVERLINE TEXTILE INDUSTRIES LLC - customer repayment trading transfer",
+    "A337": "TWC",
+    "D337": 4921513,
+    "F337": 11885.71,
+    "G337": 0.05,
+    "H337": 594.2855,
+    "I337": 12479.9955,
+    "A338": "CREL (New/Enhancement)",
+    "A339": "FIGP (New/Enhancement)",
+    "A346": "8,125,124.21",
+    "C346": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "G346": "INDIA",
+    "I346": "account business trading",
+    "A353": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "D353": "7723530",
+    "A354": "Dev Tariq Pellar",
+    "D354": "8,041,816.80"
+   },
+   "Call Report": {
+    "B3": "Renewal/Enhancement",
+    "D3": "13-Feb-26",
+    "F3": "customer limit account",
+    "B4": "balance customer renewal",
+    "D4": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "B5": "No",
+    "D5": "DEV TARIQ PELLAR",
+    "F5": "No",
+    "B6": 431669,
+    "D6": "goods transfer credit",
+    "F6": "renewal credit transfer business",
+    "B7": "cheque transfer account facility deposit deposit",
+    "B8": "supply credit deposit",
+    "B9": "No",
+    "A11": "facility customer supply credit statement limit",
+    "A13": "invoice customer goods review review customer renewal transfer limit",
+    "B15": "Nil",
+    "B16": 0,
+    "B17": "NA",
+    "B18": "customer account statement",
+    "B19": "Private",
+    "D19": "repayment renewal supply balance cheque balance supply trading invoice balance",
+    "B20": "Yes",
+    "D20": "Yes",
+    "A21": "limit business balance supply transfer deposit business statement business statement supply supply statement monthly renewal limit cheque monthly transfer transfer balance deposit payment supply limit repayment supply balance supply customer limit goods credit",
+    "B23": "No",
+    "B24": "No",
+    "B25": "No",
+    "B26": "Yes",
+    "B27": "No",
+    "B28": "No",
+    "B30": "No Impact",
+    "B31": "No Impact",
+    "B32": "supply trading",
+    "B33": "No",
+    "B34": "deposit monthly",
+    "B36": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "B38": "monthly limit",
+    "D38": "goods balance limit review",
+    "B42": "DEV TARIQ PELLAR",
+    "D42": "DEV TARIQ PELLAR",
+    "F42": "Satisfactory",
+    "B43": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "D43": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "F43": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "B45": "credit renewal customer",
+    "B46": "cheque customer customer business credit credit trading cheque goods goods credit trading",
+    "B47": 18,
+    "D47": 14,
+    "F47": "customer goods account",
+    "B48": "Yes",
+    "D48": "account invoice customer customer",
+    "F48": "balance credit",
+    "B50": 5790,
+    "D50": 16,
+    "F50": "transfer supply balance statement",
+    "B51": "No",
+    "D51": "deposit cheque renewal cheque deposit account account goods balance limit goods transfer trading monthly limit trading renewal limit payment trading",
+    "B53": "No",
+    "B55": "Yes",
+    "D55": "goods credit supply",
+    "B56": "Yes",
+    "D56": "21-Apr-27",
+    "B57": "balance payment goods",
+    "A62": "DEV TARIQ PELLAR",
+    "B64": "DEV TARIQ PELLAR",
+    "B65": "No",
+    "A66": "business invoice goods trading invoice transfer balance statement business invoice statement transfer statement monthly facility balance cheque supply invoice transfer business cheque deposit renewal payment balance deposit payment repayment limit renewal renewal transfer payment repayment limit limit limit",
+    "B67": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "D67": "account goods facility",
+    "A72": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "B72": "UAE",
+    "C72": "Customer",
+    "D72": "Local",
+    "E72": 0.6527,
+    "F72": "credit account supply",
+    "G72": "2010",
+    "H72": "statement supply invoice",
+    "J72": "transfer account business balance",
+    "A84": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "B84": "borrower",
+    "C84": "customer repayment trading transfer",
+    "D84": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "E84": "1,978,409.91",
+    "F84": "renewal facility trading invoice",
+    "G84": "goods deposit credit customer"
+   },
+   "System checklist_BU": {
+    "B12": "SILVERLINE TEXTILE INDUSTRIES LLC",
+    "C12": "YES",
+    "D12": "YES",
+    "E12": "YES",
+    "F12": "YES",
+    "G12": "YES",
+    "H12": "YES",
+    "I12": "YES",
+    "J12": "YES",
+    "K12": "YES",
+    "L12": "YES",
+    "M12": "YES",
+    "N12": "YES",
+    "O12": "YES",
+    "P12": "supply invoice credit balance supply invoice business",
+    "B13": "DEV TARIQ PELLAR",
+    "C13": "YES",
+    "D13": "YES",
+    "E13": "YES",
+    "F13": "YES",
+    "G13": "YES",
+    "H13": "YES",
+    "I13": "YES",
+    "J13": "YES",
+    "K13": "YES",
+    "L13": "YES",
+    "M13": "YES",
+    "N13": "YES",
+    "O13": "YES",
+    "P13": "supply trading trading goods review supply statement repayment transfer supply goods credit limit balance renewal invoice transfer repayment cheque goods customer statement statement invoice statement monthly",
+    "B14": "COBALT STEEL INDUSTRIES LLC",
+    "C14": "YES",
+    "D14": "YES",
+    "E14": "YES",
+    "F14": "YES",
+    "G14": "YES",
+    "H14": "YES",
+    "I14": "YES",
+    "J14": "YES",
+    "K14": "YES",
+    "L14": "YES",
+    "M14": "YES",
+    "N14": "YES",
+    "O14": "YES",
+    "P14": "supply payment renewal customer account",
+    "B15": "ZENITH TEXTILE INDUSTRIES LLC",
+    "C15": "YES",
+    "D15": "YES",
+    "E15": "YES",
+    "F15": "YES",
+    "G15": "YES",
+    "H15": "YES",
+    "I15": "YES",
+    "J15": "YES",
+    "K15": "YES",
+    "L15": "YES",
+    "M15": "YES",
+    "N15": "YES",
+    "O15": "YES",
+    "P15": "goods payment monthly"
+   }
+  },
+  "overflow": [
+   {
+    "sheet": "LA",
+    "r1": 126,
+    "below": true,
+    "plain": true,
+    "rows": {
+     "127": {
+      "A": "PY figures",
+      "B": 8101,
+      "C": 810
+     }
+    }
+   }
+  ],
+  "confidence": {
+   "LA": {
+    "B34": "low",
+    "C34": "low",
+    "D34": "low",
+    "J34": "low",
+    "K34": "low",
+    "L34": "low",
+    "F41": "low",
+    "G41": "low",
+    "H41": "low",
+    "J41": "low",
+    "K41": "low",
+    "L41": "low",
+    "C45": "low",
+    "A77": "low"
+   }
+  },
+  "overwrite": {},
+  "formulas": {},
+  "boldLead": {
+   "LA": [
+    "C236",
+    "C237",
+    "C238",
+    "C239"
+   ]
+  }
+ }
+}

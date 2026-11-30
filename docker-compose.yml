@@ -1,0 +1,68 @@
+# RWAP OSS self-host: `cp .env.example .env && docker compose up`
+# Brings up Postgres + the RWAP runtime (serve) + a background worker for jobs.
+# Point the volumes at your own agent project (must contain rya.agent.yaml).
+#
+# Production checklist (set these in .env): RYA_TOKEN (auth), RYA_SECRET_KEY
+# (encrypt secrets at rest), RYA_WEBHOOK_SECRET (signed inbound), and — for
+# multi-tenant — RYA_MULTITENANT=1 + RYA_ADMIN_TOKEN + RYA_APP_DB_PASSWORD.
+x-rya-env: &rya-env
+  RYA_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-rya}@postgres:5432/rya
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  RYA_LLM_MODEL: ${RYA_LLM_MODEL:-claude-haiku-4-5-20251001}
+  RYA_TOKEN: ${RYA_TOKEN:-}
+  RYA_SECRET_KEY: ${RYA_SECRET_KEY:-}
+  RYA_WEBHOOK_SECRET: ${RYA_WEBHOOK_SECRET:-}
+  RYA_MULTITENANT: ${RYA_MULTITENANT:-}
+  RYA_ADMIN_TOKEN: ${RYA_ADMIN_TOKEN:-}
+  RYA_APP_DB_PASSWORD: ${RYA_APP_DB_PASSWORD:-}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rya}
+      POSTGRES_DB: rya
+    ports:
+      - "55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - rya_pgdata:/var/lib/postgresql/data
+
+  rya:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment: *rya-env
+    ports:
+      - "8787:8787"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8787/healthz').status==200 else 1)\""]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+    volumes:
+      # Mount your agent project here (must contain rya.agent.yaml).
+      - ./examples/loan-renewal:/project
+
+  # Background worker — drains the job queue (delayed jobs, cron, retries).
+  # `rya serve` does NOT process jobs; without this, scheduled work never runs.
+  worker:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment: *rya-env
+    volumes:
+      - ./examples/loan-renewal:/project
+    command: ["rya", "worker", "--interval", "2"]
+
+volumes:
+  rya_pgdata:

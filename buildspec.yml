@@ -1,0 +1,26 @@
+version: 0.2
+
+env:
+  variables:
+    AWS_REGION: us-east-1
+    ACCOUNT_ID: "448049807063"
+    ECR_REPO: rya-loan-renewal
+    PROJECT: examples/loan-renewal
+
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to Amazon ECR...
+      - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+      - REPO_URI=$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO
+      - echo "SOURCE-CHECK $PROJECT/web/index.html:"; wc -c $PROJECT/web/index.html; grep -c SAMPLE_SETS $PROJECT/web/index.html || true
+  build:
+    commands:
+      - echo Building image with tag $IMAGE_TAG ...
+      - docker build --no-cache --platform linux/arm64 -f deploy/aws/Dockerfile.project --build-arg PROJECT=$PROJECT -t $REPO_URI:$IMAGE_TAG .
+  post_build:
+    commands:
+      - echo "IMAGE-CHECK /project/web/index.html:"; docker run --rm --entrypoint sh $REPO_URI:$IMAGE_TAG -c "wc -c /project/web/index.html; grep -c SAMPLE_SETS /project/web/index.html" || true
+      - echo Pushing image...
+      - docker push $REPO_URI:$IMAGE_TAG
+      - echo Pushed $REPO_URI:$IMAGE_TAG

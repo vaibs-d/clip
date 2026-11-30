@@ -1,0 +1,15 @@
+[project]
+name = "la-renewal-agent"
+version = "0.1.0"
+description = "BBG loan-renewal agent - runs on the RWAP agent backend"
+requires-python = ">=3.10"
+dependencies = [
+    # RWAP is the runtime this agent runs inside (rya serve / rya eval).
+    # The runtime lives at the root of this repo (src/rya).
+    "rya[api,postgres,llm,bedrock]",
+    "pypdf>=4.0",   # chunked extraction for oversized PDFs
+    "Pillow>=10",   # JPX (JPEG 2000) scanned pages + jbig2dec PBM output -> PNG
+]
+
+[tool.uv.sources]
+rya = { path = "../..", editable = true }
